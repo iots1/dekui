@@ -97,3 +97,8 @@ test('a stretched layout does not pull a combobox away from its arrow and list',
     assert.match(rule('\\.combobox input\\[type=text\\]'), /display: block/);
     assert.match(rule('\\.field'), /align-content: start/);
 });
+
+test('a select takes the font of the page, so it is as tall as the fields beside it', () => {
+    const selectors = /([^{}]*)\{\s*font: inherit;/.exec(css)?.[1] ?? '';
+    assert.match(selectors, /\bselect\b/);
+});

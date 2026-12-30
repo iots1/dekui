@@ -29,8 +29,7 @@ h3 { font-size: var(--text-md); color: var(--color-muted); }
 
 ul { list-style: none; }
 
-button, input, textarea { font: inherit; color: inherit; }
-
+button, input, select, textarea { font: inherit; color: inherit; }
 
 // Anything that can be clicked says so.
 button,
