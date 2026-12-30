@@ -1,14 +1,16 @@
 /** Marking a contract as signed on paper: it freezes, and the room is booked for its months. */
 
+import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { IReservation } from '../../reservations/domain/interfaces/reservation.interface.ts';
 import { isRoomFree } from '../../reservations/domain/reservation.model.ts';
 import { t } from '../contracts.text.ts';
-import { checkTerms, departureOf, LESSOR, termsOf } from './contract.model.ts';
+import { LESSOR } from './constants/lessor.constants.ts';
+import { checkTerms, departureOf, termsOf } from './contract.model.ts';
 import type { IParties } from './interfaces/parties.interface.ts';
+import type { ISigning } from './interfaces/signing.interface.ts';
 import type { Contract } from './types/contract.type.ts';
-import type { SigningOutcome } from './types/signing-outcome.type.ts';
 
 /** The parties as the paper shows them: frozen once signed, current until then. */
 export function partiesOf(contract: Contract, guest: IGuest | undefined): IParties {
@@ -34,7 +36,7 @@ export function sign(
         stays,
         today,
     }: { guest: IGuest; room: IRoom; stays: IReservation[]; today: string },
-): SigningOutcome {
+): Outcome<ISigning> {
     if (contract.status !== 'DRAFT') return { error: t('This contract is already signed') };
     const [problem] = checkTerms(contract);
     if (problem !== undefined) return { error: problem.message };

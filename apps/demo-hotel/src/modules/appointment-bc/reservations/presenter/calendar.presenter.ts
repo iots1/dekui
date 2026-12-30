@@ -19,21 +19,13 @@ import { CALENDAR_ROUTES } from '../../../calendar-bc/calendar/domain/constants/
 import { VIEWS } from '../../../calendar-bc/calendar/domain/constants/views.constants.ts';
 import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
+import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
-import { STATUS_LABELS } from '../domain/reservation.model.ts';
-import type { ReservationStatus } from '../domain/types/reservation-status.type.ts';
 import { t } from '../reservations.text.ts';
 import { createCalendarView } from '../view/calendar.view.ts';
+import { STAY_TONES } from './constants/tones.constants.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
 import { createStayActions, readStayData } from './stay-actions.presenter.ts';
-
-/** A cancelled stay holds no room, so it is not drawn. */
-const TONES: Record<ReservationStatus, ITimelineBar['tone'] | null> = {
-    BOOKED: 'accent',
-    CHECKED_IN: 'primary',
-    CHECKED_OUT: 'muted',
-    CANCELLED: null,
-};
 
 export function createCalendarPresenter(ctx: IPageContext): IPage {
     let data: IStayData | null = null;
@@ -63,7 +55,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             })),
         );
         const bars = stays.flatMap((stay) => {
-            const tone = TONES[stay.status];
+            const tone = STAY_TONES[stay.status];
             if (tone === null) return [];
             const guest = localized(guests.get(stay.guest_id)?.name);
             return [

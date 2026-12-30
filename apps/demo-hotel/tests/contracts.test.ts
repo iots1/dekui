@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { addMonths, ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
 import { ContractService } from '../src/modules/appointment-bc/contracts/api/contract.service.ts';
@@ -9,7 +9,6 @@ import {
     formatAmount,
 } from '../src/modules/appointment-bc/contracts/domain/baht.util.ts';
 import {
-    addMonths,
     checkTerms,
     endDateOf,
     nextNumber,

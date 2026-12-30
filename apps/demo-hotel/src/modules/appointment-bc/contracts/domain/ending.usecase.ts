@@ -4,29 +4,23 @@
  */
 import { addDays, daysBetween } from '@dekui/desktop-shell';
 
+import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import { t } from '../contracts.text.ts';
+import {
+    DEPOSIT_RETURN_DAYS,
+    NOTICE_DAYS,
+    PREPAID_REFUND_DAYS,
+} from './constants/ending.constants.ts';
 import { departureOf } from './contract.model.ts';
 import type { IEndingInput } from './interfaces/ending-input.interface.ts';
 import type { IEndingProblem } from './interfaces/ending-problem.interface.ts';
+import type { IEnding } from './interfaces/ending.interface.ts';
 import type { ISettlement } from './interfaces/settlement.interface.ts';
 import type { Contract } from './types/contract.type.ts';
 import type { EndedBy } from './types/ended-by.type.ts';
-import type { EndingOutcome } from './types/ending-outcome.type.ts';
-
-export const ENDED_BY_LABELS: Record<EndedBy, string> = {
-    TENANT: t('The tenant leaves'),
-    LESSOR: t('The lessor ends it'),
-    TERM: t('The term is over'),
-};
 
 export const isEndedBy = (value: unknown): value is EndedBy =>
     value === 'TENANT' || value === 'LESSOR' || value === 'TERM';
-
-/** Days the deposit may take to come back, without and with damage taken from it. */
-const RETURN_DAYS = { clean: 7, damaged: 14 } as const;
-const PREPAID_DAYS = 7;
-/** The notice the standard contract asks of a tenant. */
-const NOTICE_DAYS = 30;
 
 export function settlementOf(contract: Contract, input: IEndingInput): ISettlement {
     const { move_out_date, notice_date, damage_amount, unpaid_amount, prepaid_rent } = input;
@@ -35,11 +29,11 @@ export function settlementOf(contract: Contract, input: IEndingInput): ISettleme
         deposit_refund: Math.max(0, contract.deposit_amount - taken),
         refund_due_date: addDays(
             move_out_date,
-            damage_amount > 0 ? RETURN_DAYS.damaged : RETURN_DAYS.clean,
+            damage_amount > 0 ? DEPOSIT_RETURN_DAYS.damaged : DEPOSIT_RETURN_DAYS.clean,
         ),
         tenant_owes: Math.max(0, taken - contract.deposit_amount),
         prepaid_rent,
-        prepaid_due_date: addDays(notice_date, PREPAID_DAYS),
+        prepaid_due_date: addDays(notice_date, PREPAID_REFUND_DAYS),
         breaches: breachesOf(contract, input),
     };
 }
@@ -105,7 +99,11 @@ export function checkEnding(
 }
 
 /** The contract's last facts, or why it cannot end this way. */
-export function endContract(contract: Contract, input: IEndingInput, today: string): EndingOutcome {
+export function endContract(
+    contract: Contract,
+    input: IEndingInput,
+    today: string,
+): Outcome<{ ending: IEnding; settlement: ISettlement }> {
     if (contract.status !== 'SIGNED') return { error: t('Only a signed contract can be ended') };
     const [problem] = checkEnding(contract, input, today);
     if (problem !== undefined) return { error: problem.message };

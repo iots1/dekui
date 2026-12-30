@@ -1,13 +1,13 @@
 /** What can happen to a reservation, and what that does to its room. */
 import { addDays } from '@dekui/desktop-shell';
 
+import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { t } from '../reservations.text.ts';
 import type { IBookingRequest } from './interfaces/booking-request.interface.ts';
 import type { IReservationDraft } from './interfaces/reservation-draft.interface.ts';
 import type { IReservation } from './interfaces/reservation.interface.ts';
 import { isRoomFree } from './reservation.model.ts';
-import type { Outcome } from './types/outcome.type.ts';
 import type { StayPlace } from './types/stay-place.type.ts';
 
 export function checkIn(stay: IReservation, room: IRoom, today: string): Outcome<IReservation> {

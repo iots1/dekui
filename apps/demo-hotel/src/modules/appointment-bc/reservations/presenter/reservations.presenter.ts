@@ -10,9 +10,10 @@ import {
 import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
-import { nightsOf, STATUS_LABELS, staysOf } from '../domain/reservation.model.ts';
+import { nightsOf, staysOf } from '../domain/reservation.model.ts';
 import type { StayView } from '../domain/types/stay-view.type.ts';
 import { t } from '../reservations.text.ts';
 import { createReservationsView } from '../view/index.view.ts';

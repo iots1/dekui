@@ -4,16 +4,10 @@ import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { StayView } from '../domain/types/stay-view.type.ts';
 import { t } from '../reservations.text.ts';
+import { STAY_FILTERS } from './constants/filters.constants.ts';
 import type { IReservationRow } from './interfaces/reservation-row.interface.ts';
 import type { IReservationsViewOptions } from './interfaces/reservations-view-options.interface.ts';
 import type { IReservationsView } from './interfaces/reservations-view.interface.ts';
-
-const FILTERS: { value: StayView; label: string }[] = [
-    { value: 'arrivals', label: t('Arrivals today') },
-    { value: 'in-house', label: t('In house') },
-    { value: 'departures', label: t('Departures today') },
-    { value: 'all', label: t('All reservations') },
-];
 
 export function createReservationsView({
     filter,
@@ -31,7 +25,7 @@ export function createReservationsView({
     });
     const select = createSelect<StayView>({
         label: t('Which reservations'),
-        options: FILTERS,
+        options: STAY_FILTERS,
         value: filter,
         onChange: () => onFilter(),
         onDone: () => input.focus(),

@@ -6,8 +6,9 @@ import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.in
 import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
 import { t } from '../contracts.text.ts';
 import { formatAmount } from '../domain/baht.util.ts';
+import { ENDED_BY_LABELS } from '../domain/constants/ending.constants.ts';
 import { departureOf } from '../domain/contract.model.ts';
-import { checkEnding, endContract, ENDED_BY_LABELS, isEndedBy } from '../domain/ending.usecase.ts';
+import { checkEnding, endContract, isEndedBy } from '../domain/ending.usecase.ts';
 import type { IEndingInput } from '../domain/interfaces/ending-input.interface.ts';
 import type { ISettlement } from '../domain/interfaces/settlement.interface.ts';
 import type { Contract } from '../domain/types/contract.type.ts';

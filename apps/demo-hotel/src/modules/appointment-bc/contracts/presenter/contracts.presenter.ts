@@ -9,7 +9,8 @@ import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
 import { CONTRACTS_ROUTES } from '../domain/constants/routes.constants.ts';
-import { searchContracts, STATUS_LABELS } from '../domain/contract.model.ts';
+import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
+import { searchContracts } from '../domain/contract.model.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { createContractsView } from '../view/index.view.ts';
 import type { IContractRow } from '../view/interfaces/contract-row.interface.ts';

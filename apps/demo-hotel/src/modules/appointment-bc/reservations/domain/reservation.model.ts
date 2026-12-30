@@ -1,16 +1,7 @@
 import { daysBetween } from '@dekui/desktop-shell';
 
-import { t } from '../reservations.text.ts';
 import type { IReservation } from './interfaces/reservation.interface.ts';
-import type { ReservationStatus } from './types/reservation-status.type.ts';
 import type { StayView } from './types/stay-view.type.ts';
-
-export const STATUS_LABELS: Record<ReservationStatus, string> = {
-    BOOKED: t('Booked'),
-    CHECKED_IN: t('Checked in'),
-    CHECKED_OUT: t('Checked out'),
-    CANCELLED: t('Cancelled'),
-};
 
 export const nightsOf = (stay: Pick<IReservation, 'arrival_date' | 'departure_date'>): number =>
     daysBetween(stay.arrival_date, stay.departure_date);

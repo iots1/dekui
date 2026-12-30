@@ -4,8 +4,7 @@ import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 import type { IReservationDraft } from '../domain/interfaces/reservation-draft.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
 import type { ReservationStatus } from '../domain/types/reservation-status.type.ts';
-
-const PATH = '/reservations';
+import { RESERVATIONS_PATH } from './constants/reservations-path.constants.ts';
 
 export class ReservationService {
     readonly #api: ApiClient;
@@ -15,24 +14,24 @@ export class ReservationService {
     }
 
     findAll(): Promise<IReservation[]> {
-        return this.#api.findAll<IReservation>(PATH);
+        return this.#api.findAll<IReservation>(RESERVATIONS_PATH);
     }
 
     create(draft: IReservationDraft): Promise<IReservation> {
-        return this.#api.create<IReservation>(PATH, draft);
+        return this.#api.create<IReservation>(RESERVATIONS_PATH, draft);
     }
 
     reschedule(
         id: string,
         { room_id, arrival_date, departure_date }: IReservation,
     ): Promise<IReservation> {
-        const path = `${PATH}/${encodeURIComponent(id)}`;
+        const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
         const place = { room_id, arrival_date, departure_date };
         return this.#api.update<IReservation>(path, place);
     }
 
     setStatus(id: string, status: ReservationStatus): Promise<IReservation> {
-        const path = `${PATH}/${encodeURIComponent(id)}`;
+        const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
         return this.#api.update<IReservation>(path, { status });
     }
 }

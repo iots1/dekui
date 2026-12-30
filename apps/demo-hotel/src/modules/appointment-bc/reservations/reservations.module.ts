@@ -12,8 +12,9 @@ import {
 
 import { ReservationService } from './api/reservation.service.ts';
 import { RESERVATIONS_ROUTES } from './domain/constants/routes.constants.ts';
+import { STATUS_LABELS } from './domain/constants/status.constants.ts';
 import type { IReservation } from './domain/interfaces/reservation.interface.ts';
-import { STATUS_LABELS, staysOf } from './domain/reservation.model.ts';
+import { staysOf } from './domain/reservation.model.ts';
 import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { createReservationsPresenter } from './presenter/reservations.presenter.ts';

@@ -2,19 +2,13 @@
  * A rental contract for a month or more, and the rules of the standard residential lease of the
  * Office of the Consumer Protection Board (see docs/design/hotel-schema.md).
  */
-import { addDays } from '@dekui/desktop-shell';
+import { addDays, addMonths } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
+import { MAX_MONEY_UP_FRONT, MAX_MONTHS, PAYMENT_DUE_DAYS } from './constants/terms.constants.ts';
 import type { IContractProblem } from './interfaces/contract-problem.interface.ts';
 import type { IContractTerms } from './interfaces/contract-terms.interface.ts';
-import type { ContractStatus } from './types/contract-status.type.ts';
 import type { Contract } from './types/contract.type.ts';
-
-export const STATUS_LABELS: Record<ContractStatus, string> = {
-    DRAFT: t('Draft'),
-    SIGNED: t('Signed'),
-    ENDED: t('Ended'),
-};
 
 export const termsOf = (contract: IContractTerms): IContractTerms => ({
     guest_id: contract.guest_id,
@@ -26,34 +20,6 @@ export const termsOf = (contract: IContractTerms): IContractTerms => ({
     advance_rent: contract.advance_rent,
     payment_due_day: contract.payment_due_day,
 });
-
-/** Who lets the rooms. Made up: a fork writes its own here. */
-export const LESSOR = {
-    lessor_name: 'บริษัท บ้านพักตัวอย่าง จำกัด',
-    lessor_address: '99 ถนนตัวอย่าง ตำบลตัวอย่าง อำเภอเมือง จังหวัดเชียงใหม่ 50000',
-    lessor_phone: '053-000-000',
-    lessor_signatory: 'นางสาวผู้จัดการ ตัวอย่าง',
-} as const;
-
-/** A lease over three years has to be registered, which this form does not cover. */
-export const MAX_MONTHS = 36;
-/** Deposit and rent paid in advance, together, in months of rent. */
-const MAX_MONEY_UP_FRONT = 3;
-/** A bill goes out on the 1st, at least three days before it is due. */
-const DUE_DAYS = { first: 4, last: 28 } as const;
-
-/** The same day some months later, or the month's last day when it has no such day. */
-export function addMonths(iso: string, months: number): string {
-    const date = new Date(`${iso}T00:00:00Z`);
-    const day = date.getUTCDate();
-    date.setUTCDate(1);
-    date.setUTCMonth(date.getUTCMonth() + months);
-    const length = new Date(
-        Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
-    ).getUTCDate();
-    date.setUTCDate(Math.min(day, length));
-    return date.toISOString().slice(0, 10);
-}
 
 /** The day the room is free again, and the last day of the contract. */
 export const departureOf = ({ start_date, months }: IContractTerms): string =>
@@ -91,8 +57,8 @@ export function checkTerms(terms: Partial<IContractTerms>): IContractProblem[] {
         payment_due_day !== undefined &&
         !(
             Number.isInteger(payment_due_day) &&
-            payment_due_day >= DUE_DAYS.first &&
-            payment_due_day <= DUE_DAYS.last
+            payment_due_day >= PAYMENT_DUE_DAYS.first &&
+            payment_due_day <= PAYMENT_DUE_DAYS.last
         )
     ) {
         add('payment_due_day', t('The due day is from the 4th to the 28th'));

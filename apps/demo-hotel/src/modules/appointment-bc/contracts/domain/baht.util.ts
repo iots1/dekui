@@ -1,9 +1,7 @@
 /** An amount in Thai words, as contracts and receipts write it beside the figures. */
 import { LOCALE_TAGS } from '@dekui/desktop-shell';
 
-const DIGITS = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
-const PLACES = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
-const MILLION = 1_000_000;
+import { MILLION, THAI_DIGIT_WORDS, THAI_PLACE_WORDS } from './constants/baht.constants.ts';
 
 /** A whole number above zero. */
 function words(value: number): string {
@@ -18,7 +16,7 @@ function words(value: number): string {
         else if (place === 1 && digit === 2) out += 'ยี่สิบ';
         // A last one after anything else is read differently.
         else if (place === 0 && digit === 1 && value > 10) out += 'เอ็ด';
-        else out += `${DIGITS[digit] ?? ''}${PLACES[place] ?? ''}`;
+        else out += `${THAI_DIGIT_WORDS[digit] ?? ''}${THAI_PLACE_WORDS[place] ?? ''}`;
     }
     return out;
 }
