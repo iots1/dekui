@@ -56,7 +56,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | What a view reports | `on` and what happened | `onOpen`, `onAddFile` | `you` |
 | Interface | `I` + PascalCase | `IReservation`, `IGuestsView` | `check` |
 | Type alias | PascalCase, no prefix | `RoomStatus`, `StayPlace` | `check` |
-| Constant (§5) | UPPER_SNAKE_CASE; a unit goes in the name | `MAX_MONTHS`, `NOTICE_DAYS` | `you` |
+| Constant (§5) | UPPER_SNAKE_CASE; a unit goes in the name | `MAX_MONTHS`, `NOTICE_DAYS` | place: `check`; name: `you` |
 
 `lint` keeps functions in camelCase and types in PascalCase. For a variable or a property it accepts
 several cases, so choosing the right one is yours.
@@ -166,7 +166,7 @@ export interface IRoomTile { … }   // ✓ rooms/view/interfaces/room-tile.inte
 - `check` looks in `src/` only. `mock/` follows the same form by hand; a test may declare the shape it
   needs inside itself.
 
-## 5. A constant has a file of its own — place: `arch`; the rest: `you`
+## 5. A constant has a file of its own — `check`, `arch`
 
 A number or a text that stands for a rule gets a name, even when it is used once: `MAX_MONTHS` says what
 `36` does not. It stands in `constants/<idea>.constants.ts`, never in the file that uses it, however small it

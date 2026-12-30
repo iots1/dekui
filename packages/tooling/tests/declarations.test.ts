@@ -37,3 +37,36 @@ test('a declaration elsewhere, a wrong name and a wrong folder are reported', as
     assert.match(problems, /pair\.interface\.ts belongs in interfaces\//);
     assert.equal(problems.split('\n').length, 4, problems);
 });
+
+test('a constant stands in constants/, which holds nothing else', async () => {
+    const before = await found();
+    await write(
+        'src/constants/lease.constants.ts',
+        "import { t } from '../x.text.ts';\n\nexport const MAX_MONTHS = 36;\nexport const NOTICE_DAYS = 30;\n",
+    );
+    await write('src/x.text.ts', "const THAI = { Yes: 'ใช่' };\n");
+    await write(
+        'src/c.util.ts',
+        'const root = process.cwd();\nlet ROUNDS = 0;\nexport const rootOf = (): string => {\n    const LOCAL = root;\n    return LOCAL + String(ROUNDS++);\n};\n',
+    );
+    assert.deepEqual(await found(), before);
+
+    await write(
+        'src/d.util.ts',
+        'const NOTICE_DAYS = 30;\nexport const MAX_MONTHS = 36, MIN_MONTHS = 1;\n',
+    );
+    await write(
+        'src/constants/mixed.constants.ts',
+        'export const LIMIT = 1;\nexport const twice = (n: number): number => n * 2;\n',
+    );
+    await write('src/stray.constants.ts', 'export const STRAY = 1;\n');
+    const problems = (await found()).join('\n');
+    assert.match(problems, /d\.util\.ts declares NOTICE_DAYS: .*in constants\//);
+    assert.match(problems, /d\.util\.ts declares MIN_MONTHS/);
+    assert.match(
+        problems,
+        /mixed\.constants\.ts holds constants in UPPER_SNAKE_CASE, and nothing else/,
+    );
+    assert.match(problems, /stray\.constants\.ts belongs in constants\//);
+    assert.equal(problems.split('\n').length, before.length + 5, problems);
+});

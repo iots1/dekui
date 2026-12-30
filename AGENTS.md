@@ -22,8 +22,8 @@ so first if the kit really lacks something. `packages/` never imports from `apps
 
 Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost:5180),
 `pnpm storybook` (http://localhost:6006; `pnpm dev` starts it too), `pnpm check` (types, lint,
-format, file names, interfaces and types, repeated style values), `pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format`
-(both rewrite files), `pnpm gen` (generator).
+format, file names, where interfaces, types and constants stand, repeated style values), `pnpm test`,
+`pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files), `pnpm gen` (generator).
 
 ## Adding a page
 

@@ -1,6 +1,6 @@
 // The rules of the project, without fixing anything: types, lint, format, file names, where
-// interfaces and types stand, and repeated style values of the package it is started in. What
-// breaks one is printed and the command fails, so `pnpm build` and `git commit` stop there.
+// interfaces, types and constants stand, and repeated style values of the package it is started in.
+// What breaks one is printed and the command fails, so `pnpm build` and `git commit` stop there.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
