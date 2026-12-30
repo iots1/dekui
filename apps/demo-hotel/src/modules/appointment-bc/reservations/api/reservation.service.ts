@@ -1,5 +1,5 @@
 /** /reservations */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { IReservationDraft } from '../domain/interfaces/reservation-draft.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
@@ -8,7 +8,7 @@ import type { ReservationStatus } from '../domain/types/reservation-status.type.
 export class ReservationService {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 

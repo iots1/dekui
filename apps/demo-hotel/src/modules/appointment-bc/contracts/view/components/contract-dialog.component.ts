@@ -1,4 +1,4 @@
-import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
+import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
 
 import { t } from '../../contracts.text.ts';
 import type { IContractTerms } from '../../domain/interfaces/contract-terms.interface.ts';
@@ -28,7 +28,7 @@ function suggester(): (rent: unknown, form: IAmounts) => void {
 const schema = (
     { guests, rooms }: IContractDialogOptions,
     suggest = suggester(),
-): FormSection<IContractTerms>[] => [
+): IFormSection<IContractTerms>[] => [
     {
         id: 'contract',
         title: t('Rental contract'),

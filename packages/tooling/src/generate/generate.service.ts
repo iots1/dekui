@@ -7,6 +7,9 @@ import { format, resolveConfig } from 'prettier';
 
 import { isContext } from '../placement.util.ts';
 import * as appTemplates from './app-templates.util.ts';
+import type { IModuleAt } from './interfaces/module-at.interface.ts';
+import type { IPageNames } from './interfaces/page-names.interface.ts';
+import type { IPageOptions } from './interfaces/page-options.interface.ts';
 import {
     addImport,
     addMember,
@@ -19,6 +22,7 @@ import {
 import { assertKebab, camel, CliError, pascal, sentence, singular } from './names.util.ts';
 import * as templates from './page-templates.util.ts';
 import { COMMON_WORDS, SHARED_FILES } from './shared-templates.util.ts';
+import type { PlannedFile } from './types/planned-file.type.ts';
 
 /** The workspace these templates belong to; its Prettier settings format what is generated. */
 const CONFIG = fileURLToPath(new URL('../../../../.prettierrc.cjs', import.meta.url));
@@ -28,8 +32,6 @@ const KEEP = '.gitkeep';
 
 /** A single-quoted JS string, so a title may hold a quote. */
 const quote = (text: string): string => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
-
-type PlannedFile = { action: 'create' | 'update'; content: string } | { action: 'delete' };
 
 export class Plan {
     readonly #root: string;
@@ -121,30 +123,12 @@ export async function planApp(root: string, app: string, title?: string): Promis
     return plan.formatted();
 }
 
-interface PageOptions {
-    app?: string | undefined;
-    title?: string | undefined;
-    record?: string | undefined;
-    /** The title in Thai; the English one stands in until it is given. */
-    titleTh?: string | undefined;
-    /** Only a view and a presenter: the page shows data the application already has. */
-    blank?: boolean | undefined;
-    /** The bounded context of a module that is not there yet. */
-    context?: string | undefined;
-}
-
-/** A module and the folder of its bounded context. */
-interface ModuleAt {
-    context: string;
-    module: string;
-}
-
 async function foldersIn(path: string): Promise<string[]> {
     const entries = await readdir(path, { withFileTypes: true }).catch(() => []);
     return entries.filter((e) => e.isDirectory()).map((e) => e.name);
 }
 
-async function modulesIn(root: string, folder: string): Promise<ModuleAt[]> {
+async function modulesIn(root: string, folder: string): Promise<IModuleAt[]> {
     const modules = join(root, folder, 'src/modules');
     const found = await Promise.all(
         (await foldersIn(modules)).map(async (context) =>
@@ -154,14 +138,14 @@ async function modulesIn(root: string, folder: string): Promise<ModuleAt[]> {
     return found.flat();
 }
 
-const baseOf = (folder: string, { context, module }: ModuleAt): string =>
+const baseOf = (folder: string, { context, module }: IModuleAt): string =>
     `${folder}/src/modules/${context}/${module}`;
 
-const manifestOf = (folder: string, at: ModuleAt): string =>
+const manifestOf = (folder: string, at: IModuleAt): string =>
     `${baseOf(folder, at)}/${at.module}.module.ts`;
 
 /** Where a module is, or where a new one goes: a module name stands in one context only. */
-function placeOf(modules: ModuleAt[], module: string, context: string | undefined): ModuleAt {
+function placeOf(modules: IModuleAt[], module: string, context: string | undefined): IModuleAt {
     const known = modules.find((at) => at.module === module);
     if (known !== undefined) {
         if (context === undefined || context === known.context) return known;
@@ -179,7 +163,7 @@ function placeOf(modules: ModuleAt[], module: string, context: string | undefine
 
 async function refuseClashes(
     plan: Plan,
-    modules: ModuleAt[],
+    modules: IModuleAt[],
     folder: string,
     { route, path, key }: { route: string; path: string; key: string | null },
 ): Promise<void> {
@@ -200,7 +184,7 @@ export async function planPage(
     root: string,
     module: string,
     page: string = module,
-    options: PageOptions = {},
+    options: IPageOptions = {},
 ): Promise<Plan> {
     assertKebab(module, 'The module name');
     assertKebab(page, 'The page name');
@@ -211,7 +195,7 @@ export async function planPage(
     const modules = await modulesIn(root, folder);
     const at = placeOf(modules, module, options.context);
     const plan = new Plan(root);
-    const names: templates.PageNames = {
+    const names: IPageNames = {
         context: at.context,
         module,
         page,
@@ -274,7 +258,7 @@ export async function planPage(
 }
 
 /** The files of a page with a table of its own. */
-async function planTable(plan: Plan, folder: string, names: templates.PageNames): Promise<void> {
+async function planTable(plan: Plan, folder: string, names: IPageNames): Promise<void> {
     const { page, viewName, record } = names;
     const base = baseOf(folder, names);
     const shapes = {
@@ -300,7 +284,7 @@ async function planTable(plan: Plan, folder: string, names: templates.PageNames)
 }
 
 /** The services of a module, as `ctx.services` knows them. */
-async function planServices(plan: Plan, base: string, names: templates.PageNames): Promise<void> {
+async function planServices(plan: Plan, base: string, names: IPageNames): Promise<void> {
     const { module, record, Record, serviceKey } = names;
     const path = `${base}/interfaces/${module}-services.interface.ts`;
     if (!plan.exists(path)) {
@@ -317,7 +301,7 @@ async function planServices(plan: Plan, base: string, names: templates.PageNames
     );
 }
 
-function addResource(code: string, names: templates.PageNames): string {
+function addResource(code: string, names: IPageNames): string {
     const seeded = code.includes('seedFrom')
         ? code
         : addImport(code, "import { seedFrom } from '@dekui/desktop-shell';");
@@ -337,11 +321,7 @@ function addWords(code: string, words: Record<string, string>): string {
         );
 }
 
-function wirePage(
-    code: string,
-    names: templates.PageNames,
-    { isBlank }: { isBlank: boolean },
-): string {
+function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boolean }): string {
     const { module, page, record, Page, Record, serviceKey, route, title } = names;
     const Service = `${Record}Service`;
     const open = `run: () => app.workspace.open('${route}')`;

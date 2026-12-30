@@ -5,8 +5,8 @@ import {
     localized,
     messageOf,
     todayIso,
-    type Page,
-    type PageContext,
+    type IPage,
+    type IPageContext,
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
@@ -26,7 +26,7 @@ import { editTerms } from './contract-form.presenter.ts';
 const money = (amount: number): string =>
     `${amount.toLocaleString('th-TH')} บาท (${bahtText(amount)})`;
 
-export function createLeasePresenter(ctx: PageContext): Page {
+export function createLeasePresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms, reservations } = ctx.services;
     const id = ctx.params['contract'] ?? '';
     let shown: { contract: Contract; guest: IGuest; room: IRoom } | null = null;

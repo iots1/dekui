@@ -1,46 +1,25 @@
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import {
-    listView,
-    resolveCommit,
-    takesHighlight,
-    type Commit,
-    type Option,
-    type OptionValue,
-} from './combobox-match.util.ts';
+import { listView, resolveCommit, takesHighlight } from './combobox-match.util.ts';
 import { glyph } from './glyph.component.ts';
+import type { IComboboxOptions } from './interfaces/combobox-options.interface.ts';
+import type { ICombobox } from './interfaces/combobox.interface.ts';
+import type { ICommit } from './interfaces/commit.interface.ts';
+import type { IOption } from './interfaces/option.interface.ts';
 import { createListbox } from './listbox.component.ts';
-
-interface ComboboxOptions<Item extends Option> {
-    id?: string;
-    /** Called on demand, so option lists may depend on other fields. */
-    getOptions: () => Item[];
-    /** Text that matches nothing is kept as the value. */
-    allowFree?: boolean;
-    /** A box that must always hold something returns to this value instead of empty. */
-    fallback?: OptionValue;
-    onCommit?: (value: OptionValue | null, option: Item | undefined) => void;
-}
-
-export interface Combobox {
-    el: HTMLElement;
-    input: HTMLInputElement;
-    get: () => OptionValue | null;
-    set: (value: OptionValue | null | undefined) => void;
-    error: () => string | null;
-}
+import type { OptionValue } from './types/option-value.type.ts';
 
 /**
  * Type a code or part of the label, then Enter. For long or dependent lists, where a native
  * <select> would mean arrowing through every option.
  */
-export function createCombobox<Item extends Option>({
+export function createCombobox<Item extends IOption>({
     id,
     getOptions,
     allowFree = false,
     fallback,
     onCommit,
-}: ComboboxOptions<Item>): Combobox {
+}: IComboboxOptions<Item>): ICombobox {
     const input = h('input', {
         id,
         type: 'text',
@@ -105,7 +84,7 @@ export function createCombobox<Item extends Option>({
         text,
         unmatched: isUnmatched = false,
         option,
-    }: Commit<Item>): void {
+    }: ICommit<Item>): void {
         const changed = next !== value || (option?.key !== undefined && option.key !== pickedKey);
         value = next;
         pickedKey = option?.key;

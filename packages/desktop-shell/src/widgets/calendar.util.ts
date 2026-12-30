@@ -3,7 +3,9 @@
  * one another. A moment is `YYYY-MM-DDTHH:mm`, without a time zone: what a clock on the wall says.
  */
 import { addDays, daysBetween } from '../utils/date.util.ts';
-import type { CalendarRange } from './calendar.type.ts';
+import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
+import type { IColumnPlace } from './interfaces/column-place.interface.ts';
+import type { ILanePlace } from './interfaces/lane-place.interface.ts';
 
 export const DAY_MINUTES = 1440;
 /** The finest step of time on the grid. */
@@ -59,23 +61,23 @@ export function monthWeeks(day: string): string[][] {
 }
 
 /** The first and the last day something is on. An end at midnight leaves that day free. */
-export function daysOf({ start, end }: CalendarRange): { first: string; last: string } {
+export function daysOf({ start, end }: ICalendarRange): { first: string; last: string } {
     const first = dayOf(start);
     const last = dayOf(addMinutes(end, -1));
     return { first, last: last < first ? first : last };
 }
 
-export function touches(range: CalendarRange, day: string): boolean {
+export function touches(range: ICalendarRange, day: string): boolean {
     const { first, last } = daysOf(range);
     return first <= day && day <= last;
 }
 
 /** Drawn across the days, not at its hours: whole days, and anything of a day or longer. */
-export const isBanner = ({ start, end, isAllDay }: CalendarRange): boolean =>
+export const isBanner = ({ start, end, isAllDay }: ICalendarRange): boolean =>
     isAllDay || minutesBetween(start, end) >= DAY_MINUTES;
 
 /** Banners first, then by start; of two that start together, the longer first. */
-export function inOrder<Item extends CalendarRange>(items: Item[]): Item[] {
+export function inOrder<Item extends ICalendarRange>(items: Item[]): Item[] {
     return [...items].sort((a, b) => {
         const byBanner = Number(isBanner(b)) - Number(isBanner(a));
         if (byBanner !== 0) return byBanner;
@@ -84,22 +86,12 @@ export function inOrder<Item extends CalendarRange>(items: Item[]): Item[] {
     });
 }
 
-export interface LanePlace<Item> {
-    item: Item;
-    /** Zero-based column of its first day shown. */
-    column: number;
-    length: number;
-    lane: number;
-    startsBefore: boolean;
-    endsAfter: boolean;
-}
-
 /** Stacks what lies on `days` days from `from`, each in the highest lane that is free. */
-export function lanesOf<Item extends CalendarRange>(
+export function lanesOf<Item extends ICalendarRange>(
     items: Item[],
     from: string,
     days: number,
-): LanePlace<Item>[] {
+): ILanePlace<Item>[] {
     const taken: number[] = [];
     return inOrder(items).flatMap((item) => {
         const { first, last } = daysOf(item);
@@ -115,20 +107,11 @@ export function lanesOf<Item extends CalendarRange>(
     });
 }
 
-export interface ColumnPlace<Item> {
-    item: Item;
-    /** Minutes after midnight, cut to the day. */
-    top: number;
-    bottom: number;
-    column: number;
-    columns: number;
-}
-
 /** What has hours on `day`, side by side where the hours cross. */
-export function columnsOf<Item extends CalendarRange>(
+export function columnsOf<Item extends ICalendarRange>(
     items: Item[],
     day: string,
-): ColumnPlace<Item>[] {
+): IColumnPlace<Item>[] {
     const spans = inOrder(items.filter((item) => !isBanner(item) && touches(item, day))).map(
         (item) => {
             const top = Math.max(0, minutesBetween(atOf(day), item.start));
@@ -137,8 +120,8 @@ export function columnsOf<Item extends CalendarRange>(
             return { item, top, bottom: Math.max(bottom, top + SLOT_MINUTES) };
         },
     );
-    const places: ColumnPlace<Item>[] = [];
-    let cluster: ColumnPlace<Item>[] = [];
+    const places: IColumnPlace<Item>[] = [];
+    let cluster: IColumnPlace<Item>[] = [];
     let ends: number[] = [];
     const close = (): void => {
         for (const place of cluster) place.columns = ends.length;
@@ -158,7 +141,7 @@ export function columnsOf<Item extends CalendarRange>(
 }
 
 /** The same length somewhere else. */
-export function shifted(range: CalendarRange, minutes: number): CalendarRange {
+export function shifted(range: ICalendarRange, minutes: number): ICalendarRange {
     return {
         ...range,
         start: addMinutes(range.start, minutes),
@@ -167,14 +150,14 @@ export function shifted(range: CalendarRange, minutes: number): CalendarRange {
 }
 
 /** A later or earlier end. It keeps a day when it is whole days, and a slot otherwise. */
-export function lengthened(range: CalendarRange, minutes: number): CalendarRange {
+export function lengthened(range: ICalendarRange, minutes: number): ICalendarRange {
     const least = addMinutes(range.start, range.isAllDay ? DAY_MINUTES : SLOT_MINUTES);
     const end = addMinutes(range.end, minutes);
     return { ...range, end: end < least ? least : end };
 }
 
 /** Both ends included, in either order: days, or slots of a day. */
-export function rangeOf(anchor: string, cursor: string, isAllDay: boolean): CalendarRange {
+export function rangeOf(anchor: string, cursor: string, isAllDay: boolean): ICalendarRange {
     const [first, last] = anchor <= cursor ? [anchor, cursor] : [cursor, anchor];
     const step = isAllDay ? DAY_MINUTES : SLOT_MINUTES;
     return { start: first, end: addMinutes(last, step), isAllDay };

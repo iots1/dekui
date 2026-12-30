@@ -1,42 +1,26 @@
 import { h, uid } from '../../../core/dom.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { finishDialog, openDialog } from '../../../widgets/dialog.component.ts';
-import {
-    DOCK_DEFAULTS,
-    DOCK_SIZES,
-    type DockSettings,
-    type DockSize,
-} from '../../domain/dock.model.ts';
-
-interface DockSettingsOptions {
-    settings: DockSettings;
-    onChange: (settings: DockSettings) => void;
-}
-
-interface Choice {
-    input: HTMLInputElement;
-    el: HTMLElement;
-}
-
-interface Slider {
-    el: HTMLElement;
-    /** Moves it to the current setting. */
-    show: () => void;
-}
+import { DOCK_DEFAULTS, DOCK_SIZES } from '../../domain/dock.model.ts';
+import type { IDockSettings } from '../../domain/interfaces/dock-settings.interface.ts';
+import type { DockSize } from '../../domain/types/dock-size.type.ts';
+import type { IChoice } from '../interfaces/choice.interface.ts';
+import type { IDockSettingsOptions } from '../interfaces/dock-settings-options.interface.ts';
+import type { ISlider } from '../interfaces/slider.interface.ts';
 
 /**
  * The dock's settings. Every change shows at once; Tab moves between them, the arrows change
  * a value, Enter closes.
  */
-export function openDockSettings({ settings, onChange }: DockSettingsOptions): Promise<unknown> {
+export function openDockSettings({ settings, onChange }: IDockSettingsOptions): Promise<unknown> {
     let current = settings;
-    const change = (patch: Partial<DockSettings>): void => {
+    const change = (patch: Partial<IDockSettings>): void => {
         current = { ...current, ...patch };
         onChange(current);
     };
 
     const name = uid('dock-show');
-    const choice = (label: string, isHidden: boolean): Choice => {
+    const choice = (label: string, isHidden: boolean): IChoice => {
         const input = h('input', {
             type: 'radio',
             name,
@@ -48,7 +32,7 @@ export function openDockSettings({ settings, onChange }: DockSettingsOptions): P
     const shown = choice(t('Always visible'), false);
     const hidden = choice(t('Hide automatically'), true);
 
-    function slider(key: DockSize, label: string): Slider {
+    function slider(key: DockSize, label: string): ISlider {
         const id = uid(key);
         const output = h('output', { for: id });
         const input = h('input', {

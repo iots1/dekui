@@ -1,10 +1,10 @@
-import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
+import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
 
 import type { IBookingRequest } from '../../domain/interfaces/booking-request.interface.ts';
 import { t } from '../../reservations.text.ts';
 import type { IBookingDialogOptions } from '../interfaces/booking-dialog-options.interface.ts';
 
-const schema = ({ guests, rooms }: IBookingDialogOptions): FormSection<IBookingRequest>[] => [
+const schema = ({ guests, rooms }: IBookingDialogOptions): IFormSection<IBookingRequest>[] => [
     {
         id: 'booking',
         title: t('Reservation'),

@@ -1,8 +1,8 @@
 /** Objects and arrays alike: a path such as 'addresses.0.zipcode' goes through both. */
-type Node = Record<string, unknown> | null | undefined;
+import type { PathNode } from './types/path-node.type.ts';
 
 export function getPath(object: object, path: string): unknown {
-    return path.split('.').reduce<unknown>((node, key) => (node as Node)?.[key], object);
+    return path.split('.').reduce<unknown>((node, key) => (node as PathNode)?.[key], object);
 }
 
 export function setPath<Target extends object>(

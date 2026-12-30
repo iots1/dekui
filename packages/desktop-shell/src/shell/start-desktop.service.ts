@@ -1,10 +1,13 @@
 /** Puts an application's modules on a desktop: services, shell, windows and the global keys. */
 import { createThemeManager } from '@dekui/ui-framework/theme';
 
-import type { ApiClient } from '../api/api-client.service.ts';
-import type { App, AppModule, Command, Services, User, UserMenuItem } from '../core/app.type.ts';
-import type { Binding } from '../core/page.type.ts';
-import { createDesktop, type Desktop } from '../desktop/presenter/desktop.presenter.ts';
+import type { IApp } from '../core/interfaces/app.interface.ts';
+import type { IBinding } from '../core/interfaces/binding.interface.ts';
+import type { ICommand } from '../core/interfaces/command.interface.ts';
+import type { Services } from '../core/interfaces/services.interface.ts';
+import type { IUserMenuItem } from '../core/interfaces/user-menu-item.interface.ts';
+import { createDesktop } from '../desktop/presenter/desktop.presenter.ts';
+import type { IDesktop } from '../desktop/presenter/interfaces/desktop.interface.ts';
 import { changeLocale, locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { initKeyboard, isOverlayOpen } from '../keymap/keyboard.service.ts';
@@ -14,26 +17,12 @@ import { openDialog } from '../widgets/dialog.component.ts';
 import { openMenu } from '../widgets/menu.component.ts';
 import { toast } from '../widgets/toast.component.ts';
 import { SPACE_COUNT } from '../windows/domain/geometry.model.ts';
-import {
-    createWindowManager,
-    type WindowManager,
-} from '../windows/presenter/window-manager.presenter.ts';
+import type { IWindowManager } from '../windows/presenter/interfaces/window-manager.interface.ts';
+import { createWindowManager } from '../windows/presenter/window-manager.presenter.ts';
 import { openWindowMenu } from '../windows/presenter/window-menu.presenter.ts';
 import { openHelp } from './help.component.ts';
+import type { IDesktopOptions } from './interfaces/desktop-options.interface.ts';
 import { createShell } from './shell.view.ts';
-
-export interface DesktopOptions {
-    /** The element the desktop takes over. */
-    root: HTMLElement;
-    /** Prefix of everything kept in the browser's storage. */
-    id: string;
-    /** Shown in the menu bar. */
-    name: string;
-    user: User;
-    modules: AppModule[];
-    /** Where the modules' data comes from: a server, or the mock. */
-    api: ApiClient;
-}
 
 export async function startDesktop({
     root,
@@ -42,7 +31,7 @@ export async function startDesktop({
     user,
     modules,
     api,
-}: DesktopOptions): Promise<void> {
+}: IDesktopOptions): Promise<void> {
     // For screen readers, hyphenation and the font of each script.
     document.documentElement.lang = locale;
     document.title = name;
@@ -70,7 +59,7 @@ export async function startDesktop({
         return [];
     }
 
-    const app: App = {
+    const app: IApp = {
         id,
         services,
         modules,
@@ -131,7 +120,7 @@ export async function startDesktop({
         ],
     };
 
-    const userMenu = (): UserMenuItem[] =>
+    const userMenu = (): IUserMenuItem[] =>
         [
             ...modules.flatMap((m) => m.userMenu?.(app) ?? []),
             {
@@ -160,7 +149,7 @@ export async function startDesktop({
         spaceCount: SPACE_COUNT,
         onSpace: (index) => workspace.switchSpace(index),
     });
-    const workspace: WindowManager = createWindowManager({
+    const workspace: IWindowManager = createWindowManager({
         screen: shell.screen,
         routes,
         dockSlot: (slot) => desktop.slotOf(slot),
@@ -194,7 +183,7 @@ export async function startDesktop({
         }),
     });
 
-    const themeCommands = (): Command[] =>
+    const themeCommands = (): ICommand[] =>
         (themes?.list() ?? []).map((theme) => ({
             id: `theme.${theme.id}`,
             title: `${t('Theme')}: ${theme.label}`,
@@ -204,7 +193,7 @@ export async function startDesktop({
     const palette = (query?: string): void =>
         void openCommandPalette({ commands: app.commands(), search: app.search, query });
 
-    const globalKeys = (): Binding[] => [
+    const globalKeys = (): IBinding[] => [
         { keys: ['F1'], label: t('Help'), run: () => openHelp(bindings()) },
         { keys: ['Alt+0'], label: t('User menu'), run: openUserMenu },
         ...app
@@ -228,7 +217,7 @@ export async function startDesktop({
         })),
     ];
     // Page bindings come first so a page can override a global key.
-    const bindings = (): Binding[] => [
+    const bindings = (): IBinding[] => [
         ...((workspace.active?.page ?? desktop).keymap ?? []),
         ...globalKeys(),
     ];
@@ -246,7 +235,7 @@ export async function startDesktop({
     }
     shell.showMessage('');
 
-    const desktop: Desktop = createDesktop(app, workspace);
+    const desktop: IDesktop = createDesktop(app, workspace);
     shell.mount(desktop.el, desktop.dockEl);
     // Clicking or tabbing to the desktop gives it the keyboard.
     for (const type of ['pointerdown', 'focusin']) {

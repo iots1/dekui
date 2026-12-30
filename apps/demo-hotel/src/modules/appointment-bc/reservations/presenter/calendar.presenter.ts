@@ -5,11 +5,11 @@ import {
     messageOf,
     openMenu,
     todayIso,
-    type MenuItem,
-    type Page,
-    type PageContext,
-    type TimelineBar,
-    type TimelineSpan,
+    type IMenuItem,
+    type IPage,
+    type IPageContext,
+    type ITimelineBar,
+    type ITimelineSpan,
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
@@ -25,14 +25,14 @@ import type { IStayData } from './interfaces/stay-data.interface.ts';
 import { createStayActions, readStayData } from './stay-actions.presenter.ts';
 
 /** A cancelled stay holds no room, so it is not drawn. */
-const TONES: Record<ReservationStatus, TimelineBar['tone'] | null> = {
+const TONES: Record<ReservationStatus, ITimelineBar['tone'] | null> = {
     BOOKED: 'accent',
     CHECKED_IN: 'primary',
     CHECKED_OUT: 'muted',
     CANCELLED: null,
 };
 
-export function createCalendarPresenter(ctx: PageContext): Page {
+export function createCalendarPresenter(ctx: IPageContext): IPage {
     let data: IStayData | null = null;
 
     const view = createCalendarView({
@@ -130,7 +130,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
         else void run(id);
     }
 
-    function open(span: TimelineSpan, bar: TimelineBar | null): void {
+    function open(span: ITimelineSpan, bar: ITimelineBar | null): void {
         if (bar === null) {
             if (span.from < todayIso()) ctx.toast(t('The arrival day has passed'), 'error');
             else void bookSelection();
@@ -138,7 +138,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
         }
         const stay = data?.stays.find((s) => s.id === bar.id);
         if (stay === undefined) return;
-        const items: MenuItem[] = [];
+        const items: IMenuItem[] = [];
         if (stay.status === 'BOOKED') {
             items.push({ title: t('Check in'), run: () => actions.checkIn(bar.id) });
             items.push({

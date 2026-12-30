@@ -1,11 +1,11 @@
 /** How a page asks before deleting, writes, and says that reading failed. */
-import { messageOf, type DataGrid, type PageContext } from '@dekui/desktop-shell';
+import { messageOf, type IDataGrid, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../shared.text.ts';
 
 /** True when the user chose to delete. Cancel is the answer that Enter gives. */
 export async function confirmDelete(
-    ctx: PageContext,
+    ctx: IPageContext,
     title: string,
     body: string,
 ): Promise<boolean> {
@@ -22,7 +22,7 @@ export async function confirmDelete(
 
 /** Writes, says what was done, then reads again. A refusal is shown and nothing is read. */
 export async function writeThenReload(
-    ctx: PageContext,
+    ctx: IPageContext,
     write: () => Promise<unknown>,
     done: string,
     reload: () => Promise<void>,
@@ -38,8 +38,8 @@ export async function writeThenReload(
 
 /** In the grid while it has no rows yet, as a toast after that. */
 export function showLoadError<Row>(
-    ctx: PageContext,
-    grid: DataGrid<Row>,
+    ctx: IPageContext,
+    grid: IDataGrid<Row>,
     error: unknown,
     retry: () => Promise<void>,
 ): void {

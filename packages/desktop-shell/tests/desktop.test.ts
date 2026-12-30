@@ -13,6 +13,8 @@ import {
     toggle,
     unpin,
 } from '../src/desktop/domain/dock.model.ts';
+import type { ICell } from '../src/desktop/domain/interfaces/cell.interface.ts';
+import type { IKeyed } from '../src/desktop/domain/interfaces/keyed.interface.ts';
 import {
     addItem,
     cellsIn,
@@ -22,8 +24,6 @@ import {
     nudgeItem,
     reachedBy,
     tidy,
-    type Cell,
-    type Keyed,
 } from '../src/desktop/domain/layout.model.ts';
 import { dockPanel, panelSpots, placePanel } from '../src/desktop/domain/panels.model.ts';
 import { savedDesktop } from '../src/desktop/domain/saved-desktop.model.ts';
@@ -38,7 +38,8 @@ import {
 } from '../src/windows/domain/geometry.model.ts';
 
 const grid = { cols: 3, rows: 2 };
-const cells = (items: (Keyed & Cell)[]): string[] => items.map((i) => `${i.key}@${i.col},${i.row}`);
+const cells = (items: (IKeyed & ICell)[]): string[] =>
+    items.map((i) => `${i.key}@${i.col},${i.row}`);
 const entries = [
     { command: 'a', title: 'A', mark: 'A' },
     { title: 'not in use yet', mark: 'X' },

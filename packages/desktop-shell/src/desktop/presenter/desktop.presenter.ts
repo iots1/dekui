@@ -1,12 +1,15 @@
-import type { App, Dashboard } from '../../core/app.type.ts';
-import type { Binding, Page } from '../../core/page.type.ts';
+import type { IApp } from '../../core/interfaces/app.interface.ts';
+import type { IDashboard } from '../../core/interfaces/dashboard.interface.ts';
 import { localized } from '../../i18n/i18n.util.ts';
 import { t } from '../../i18n/shell.text.ts';
 import { messageOf } from '../../utils/error.util.ts';
-import { openMenu, type MenuItem, type Point } from '../../widgets/menu.component.ts';
-import type { WindowManager } from '../../windows/presenter/window-manager.presenter.ts';
+import type { IMenuItem } from '../../widgets/interfaces/menu-item.interface.ts';
+import type { IPoint } from '../../widgets/interfaces/point.interface.ts';
+import { openMenu } from '../../widgets/menu.component.ts';
+import type { IWindowManager } from '../../windows/presenter/interfaces/window-manager.interface.ts';
 import { createDesktopStore } from '../api/desktop.store.ts';
-import { loadWallpapers, readImage, type WallpaperPreset } from '../api/wallpaper.service.ts';
+import type { IWallpaperPreset } from '../api/interfaces/wallpaper-preset.interface.ts';
+import { loadWallpapers, readImage } from '../api/wallpaper.service.ts';
 import {
     defaultDock,
     dockSettings,
@@ -14,8 +17,12 @@ import {
     pinnedEntries,
     toggle,
     unpin,
-    type DockSettings,
 } from '../domain/dock.model.ts';
+import type { ICell } from '../domain/interfaces/cell.interface.ts';
+import type { IDesktopShortcut } from '../domain/interfaces/desktop-shortcut.interface.ts';
+import type { IDockSettings } from '../domain/interfaces/dock-settings.interface.ts';
+import type { IProgramTile } from '../domain/interfaces/program-tile.interface.ts';
+import type { IWallpaper } from '../domain/interfaces/wallpaper.interface.ts';
 import {
     addItem,
     fitToGrid,
@@ -23,10 +30,8 @@ import {
     nudgeItem,
     removeItem,
     tidy,
-    type Cell,
 } from '../domain/layout.model.ts';
-import { dockPanel, placePanel, type Spots } from '../domain/panels.model.ts';
-import type { Wallpaper } from '../domain/saved-desktop.model.ts';
+import { dockPanel, placePanel } from '../domain/panels.model.ts';
 import {
     appShortcut,
     availableApps,
@@ -34,54 +39,37 @@ import {
     isInUse,
     notOnDesktop,
     withIcons,
-    type DesktopItem,
-    type DesktopShortcut,
-    type ProgramTile,
 } from '../domain/shortcuts.model.ts';
+import type { DesktopItem } from '../domain/types/desktop-item.type.ts';
+import type { Spots } from '../domain/types/spots.type.ts';
 import { openAppsDialog } from '../view/components/apps-dialog.component.ts';
 import { openDockSettings } from '../view/components/dock-settings.component.ts';
-import type { Dock } from '../view/components/dock.component.ts';
-import type { PanelData } from '../view/components/widgets.component.ts';
 import { createDesktopView } from '../view/index.view.ts';
-
-/** The desktop is a page too: it has a keymap and takes the keyboard. */
-export interface Desktop extends Page {
-    dockEl: HTMLElement;
-    keymap: Binding[];
-    focusDefault: () => void;
-    onActivate: () => void;
-    showWindows: Dock['showWindows'];
-    slotOf: Dock['slotOf'];
-    chooseWallpaper: () => void;
-    openApps: () => void;
-    managePanels: (at?: Point) => void;
-    editDock: () => void;
-    /** Lets any page put a record on the desktop. */
-    pin: (shortcut: DesktopShortcut) => void;
-}
+import type { PanelData } from '../view/types/panel-data.type.ts';
+import type { IDesktop } from './interfaces/desktop.interface.ts';
 
 /**
  * The first screen and the user's own workspace: shortcuts, dock and side panels they arrange,
  * their wallpaper, today's numbers. Work opens in windows on top of it.
  */
-export function createDesktop(app: App, workspace: WindowManager): Desktop {
+export function createDesktop(app: IApp, workspace: IWindowManager): IDesktop {
     const store = createDesktopStore(window.localStorage, `${app.id}.desktop.${app.user.id}`);
     const entries = app.modules.flatMap((m) => m.launcher ?? []);
     const saved = store.load();
     const savedItems = saved?.items ?? null;
     let items: DesktopItem[] | null = savedItems === null ? null : withIcons(savedItems, entries);
-    let wallpaper: Wallpaper | null = saved?.wallpaper ?? null;
+    let wallpaper: IWallpaper | null = saved?.wallpaper ?? null;
     let dock = saved?.dock ?? defaultDock(entries);
     let hiddenPanels = saved?.hiddenPanels ?? [];
     let style = saved?.dock_style ?? dockSettings();
     let spots: Spots = saved?.panel_spots ?? {};
     let panels: PanelData[] = [];
-    const apps: ProgramTile[] = entries.map((entry) => ({
+    const apps: IProgramTile[] = entries.map((entry) => ({
         entry,
         shortcut: isInUse(entry) ? appShortcut(entry) : null,
     }));
-    let presets: WallpaperPreset[] = [];
-    let records: DesktopShortcut[] = [];
+    let presets: IWallpaperPreset[] = [];
+    let records: IDesktopShortcut[] = [];
     let ticket = 0;
 
     const view = createDesktopView({
@@ -140,9 +128,9 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
         showIcons();
     }
 
-    const move = (key: string, cell: Cell): void =>
+    const move = (key: string, cell: ICell): void =>
         change(moveItem(placed(), key, cell, view.gridSize()));
-    const add = (shortcut: DesktopShortcut, cell: Cell | null): void =>
+    const add = (shortcut: IDesktopShortcut, cell: ICell | null): void =>
         change(addItem(placed(), shortcut, view.gridSize(), cell));
 
     function remove(key: string): void {
@@ -168,7 +156,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
         showDock();
     }
 
-    function setStyle(next: DockSettings): void {
+    function setStyle(next: IDockSettings): void {
         style = next;
         view.applyDock(style);
         save();
@@ -178,7 +166,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
 
     const editDock = (): void => void openDockSettings({ settings: style, onChange: setStyle });
 
-    function dockMenu(at: Point): void {
+    function dockMenu(at: IPoint): void {
         const { is_auto_hidden, has_magnification } = style;
         void openMenu({
             title: 'Dock',
@@ -202,7 +190,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
     }
 
     /** What can be done with a program, wherever it was right-clicked. */
-    function appActions(shortcut: DesktopShortcut, after?: () => void): MenuItem[] {
+    function appActions(shortcut: IDesktopShortcut, after?: () => void): IMenuItem[] {
         const onDesktop = placed().some((i) => i.key === shortcut.key);
         return [
             onDesktop
@@ -232,7 +220,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
         }));
     }
 
-    function appMenu(shortcut: DesktopShortcut, at: Point): void {
+    function appMenu(shortcut: IDesktopShortcut, at: IPoint): void {
         void openMenu({
             title: shortcut.title,
             at,
@@ -272,7 +260,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
 
     const hidePanel = (id: string): void => setHidden(toggle(hiddenPanels, id));
 
-    function panelMenu(id: string, at: Point): void {
+    function panelMenu(id: string, at: IPoint): void {
         void openMenu({
             title: panels.find((p) => p.id === id)?.title ?? t('Panel'),
             at,
@@ -291,7 +279,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
         });
     }
 
-    function managePanels(at?: Point): void {
+    function managePanels(at?: IPoint): void {
         const ids = panels.map((p) => p.id);
         const isClear = ids.every((id) => hiddenPanels.includes(id));
         void openMenu({
@@ -320,7 +308,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
         });
     }
 
-    function open({ command, route, params }: DesktopShortcut): void {
+    function open({ command, route, params }: IDesktopShortcut): void {
         if (command !== undefined) {
             app.commands()
                 .find((c) => c.id === command)
@@ -330,7 +318,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
         }
     }
 
-    function iconMenu(item: DesktopItem, at: Point): void {
+    function iconMenu(item: DesktopItem, at: IPoint): void {
         const isApp = apps.some((a) => a.shortcut?.key === item.key);
         void openMenu({
             title: item.title,
@@ -344,7 +332,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
         });
     }
 
-    function desktopMenu(at: Point): void {
+    function desktopMenu(at: IPoint): void {
         void openMenu({
             title: t('Desktop'),
             at,
@@ -389,7 +377,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
     }
 
     /** Keeps the old one when the new one does not fit in storage. */
-    function setWallpaper(next: Wallpaper | null): void {
+    function setWallpaper(next: IWallpaper | null): void {
         const previous = wallpaper;
         wallpaper = next;
         if (!save()) wallpaper = previous;
@@ -430,7 +418,7 @@ export function createDesktop(app: App, workspace: WindowManager): Desktop {
     }
 
     async function refresh(): Promise<void> {
-        let data: Dashboard[];
+        let data: IDashboard[];
         try {
             data = await Promise.all(app.modules.flatMap((m) => m.dashboard?.(app) ?? []));
         } catch (error) {

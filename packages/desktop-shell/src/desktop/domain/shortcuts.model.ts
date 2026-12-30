@@ -1,58 +1,27 @@
-import { addItem, type Cell, type Grid, type Keyed } from './layout.model.ts';
-
-/**
- * A shortcut is plain data so it can be saved: it runs a `command`, or opens a `route`.
- * The same shape as Shortcut in core/app.ts, which domain code may not import.
- */
-export interface DesktopShortcut {
-    key: string;
-    title: string;
-    detail?: string;
-    /** Missing in shortcuts saved before there were icons. */
-    icon?: string;
-    mark: string;
-    color?: string;
-    command?: string;
-    route?: string;
-    params?: Record<string, string>;
-}
-
-/** A shortcut in its cell on the desktop. */
-export type DesktopItem = DesktopShortcut & Cell;
-
-/** What the desktop reads of a LauncherEntry. */
-export interface Program {
-    title: string;
-    detail?: string;
-    icon?: string;
-    mark: string;
-    color?: string;
-    command?: string;
-}
-
-/** A program in the dock or the list of apps; `shortcut` is null when it is not in use yet. */
-export interface ProgramTile<Link = DesktopShortcut | null> {
-    entry: Program;
-    shortcut: Link;
-}
+import type { IDesktopShortcut } from './interfaces/desktop-shortcut.interface.ts';
+import type { IGrid } from './interfaces/grid.interface.ts';
+import type { IKeyed } from './interfaces/keyed.interface.ts';
+import type { IProgram } from './interfaces/program.interface.ts';
+import { addItem } from './layout.model.ts';
+import type { DesktopItem } from './types/desktop-item.type.ts';
 
 /** Programs that are not in use yet have no command, so nothing to point at. */
-export const isInUse = <Entry extends Program>(
+export const isInUse = <Entry extends IProgram>(
     entry: Entry,
 ): entry is Entry & { command: string } => entry.command !== undefined;
 
-export function appShortcut(entry: Program & { command: string }): DesktopShortcut {
+export function appShortcut(entry: IProgram & { command: string }): IDesktopShortcut {
     const { command, title, icon, mark, color } = entry;
-    const shortcut: DesktopShortcut = { key: `app:${command}`, command, title, mark };
+    const shortcut: IDesktopShortcut = { key: `app:${command}`, command, title, mark };
     if (icon !== undefined) shortcut.icon = icon;
     if (color !== undefined) shortcut.color = color;
     return shortcut;
 }
 
 /** Shortcuts saved before there were icons. Every record saved so far is a person. */
-export const withIcons = <Item extends Pick<DesktopShortcut, 'icon' | 'route' | 'command'>>(
+export const withIcons = <Item extends Pick<IDesktopShortcut, 'icon' | 'route' | 'command'>>(
     items: Item[],
-    entries: Pick<Program, 'icon' | 'command'>[],
+    entries: Pick<IProgram, 'icon' | 'command'>[],
 ): (Item & { icon?: string })[] =>
     items.map((item) => {
         if (item.icon !== undefined) return item;
@@ -63,16 +32,16 @@ export const withIcons = <Item extends Pick<DesktopShortcut, 'icon' | 'route' | 
         return icon === undefined ? item : { ...item, icon };
     });
 
-export const availableApps = (entries: Program[]): DesktopShortcut[] =>
+export const availableApps = (entries: IProgram[]): IDesktopShortcut[] =>
     entries.filter(isInUse).map(appShortcut);
 
-export const defaultItems = (entries: Program[], grid: Grid): DesktopItem[] =>
+export const defaultItems = (entries: IProgram[], grid: IGrid): DesktopItem[] =>
     availableApps(entries).reduce<DesktopItem[]>(
         (items, shortcut) => addItem(items, shortcut, grid),
         [],
     );
 
-export const notOnDesktop = <Item extends Keyed>(shortcuts: Item[], items: Keyed[]): Item[] =>
+export const notOnDesktop = <Item extends IKeyed>(shortcuts: Item[], items: IKeyed[]): Item[] =>
     shortcuts.filter(
         (s, i) =>
             !items.some((item) => item.key === s.key) &&

@@ -1,5 +1,5 @@
 /** /contracts */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { IEnding } from '../domain/interfaces/ending.interface.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
@@ -9,7 +9,7 @@ import type { SignedContract } from '../domain/types/signed-contract.type.ts';
 export class ContractService {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 

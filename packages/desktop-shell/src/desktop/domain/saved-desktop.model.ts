@@ -1,22 +1,8 @@
-import { dockSettings, type DockSettings } from './dock.model.ts';
-import { panelSpots, type Spots } from './panels.model.ts';
-import type { DesktopItem } from './shortcuts.model.ts';
-
-/** One of the wallpapers on offer, or a picture of the user's own as a data URL. */
-export interface Wallpaper {
-    preset?: string;
-    image?: string;
-}
-
-/** A user's desktop as it is kept. What is null has never been changed by the user. */
-export interface SavedDesktop {
-    items: DesktopItem[] | null;
-    wallpaper: Wallpaper | null;
-    dock: string[] | null;
-    hiddenPanels: string[];
-    dock_style: DockSettings;
-    panel_spots: Spots;
-}
+import { dockSettings } from './dock.model.ts';
+import type { ISavedDesktop } from './interfaces/saved-desktop.interface.ts';
+import type { IWallpaper } from './interfaces/wallpaper.interface.ts';
+import { panelSpots } from './panels.model.ts';
+import type { DesktopItem } from './types/desktop-item.type.ts';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null;
@@ -35,7 +21,7 @@ const isItem = (value: unknown): value is DesktopItem =>
     Number.isFinite(value['col']) &&
     Number.isFinite(value['row']);
 
-function wallpaperOf(value: unknown): Wallpaper | null {
+function wallpaperOf(value: unknown): IWallpaper | null {
     if (!isRecord(value)) return null;
     const { preset, image } = value;
     if (typeof preset === 'string') return { preset };
@@ -43,7 +29,7 @@ function wallpaperOf(value: unknown): Wallpaper | null {
 }
 
 /** Reads what an older version, or a broken save, left behind; null when it is no desktop. */
-export function savedDesktop(saved: unknown): SavedDesktop | null {
+export function savedDesktop(saved: unknown): ISavedDesktop | null {
     if (!isRecord(saved)) return null;
     const items: unknown = saved['items'];
     return {

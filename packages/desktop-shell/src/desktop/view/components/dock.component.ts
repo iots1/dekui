@@ -1,40 +1,15 @@
 import { h } from '../../../core/dom.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { glyph } from '../../../widgets/glyph.component.ts';
-import type { Point } from '../../../widgets/menu.component.ts';
-import type { WindowEntry } from '../../../windows/domain/geometry.model.ts';
-import type { DockSettings } from '../../domain/dock.model.ts';
-import type { DesktopShortcut, ProgramTile } from '../../domain/shortcuts.model.ts';
+import type { IDesktopShortcut } from '../../domain/interfaces/desktop-shortcut.interface.ts';
+import type { IProgramTile } from '../../domain/interfaces/program-tile.interface.ts';
 import { dragDocked, dragShortcut, dropped } from '../drag.util.ts';
+import type { IDockCallbacks } from '../interfaces/dock-callbacks.interface.ts';
+import type { IDock } from '../interfaces/dock.interface.ts';
 import { isMenuKey, menuPoint } from '../menu-key.util.ts';
 import { mark } from './mark.component.ts';
 
 const STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-
-interface DockCallbacks {
-    onLaunch: (shortcut: DesktopShortcut) => void;
-    onMore: () => void;
-    onMenu: (shortcut: DesktopShortcut, at: Point) => void;
-    onUnpin: (key: string) => void;
-    onSettings: () => void;
-    /** Right-click on the dock itself. */
-    onBackground: (at: Point) => void;
-    onWindow: (id: string) => void;
-    /** A desktop icon was dropped on the bin. */
-}
-
-export interface Dock {
-    /** For an icon dragged with the pointer, which raises no drag events on the bin. */
-    isBinAt: (x: number, y: number) => boolean;
-    markBin: (isOver: boolean) => void;
-    el: HTMLElement;
-    apply: (settings: DockSettings) => void;
-    /** Where a window's entry is on screen, or null. */
-    slotOf: (id: string) => DOMRect | null;
-    /** The programs in pinned order. */
-    showApps: (apps: ProgramTile<DesktopShortcut>[]) => void;
-    showWindows: (list: WindowEntry[]) => void;
-}
 
 /**
  * The pinned programs, "more" for the rest, every open window, and a bin. ←→ move along it,
@@ -42,7 +17,7 @@ export interface Dock {
  * the desktop makes a shortcut; onto the bin unpins it. It floats at the bottom, and can hide
  * until the pointer reaches the edge or the keyboard reaches into it.
  */
-export function createDock(on: DockCallbacks): Dock {
+export function createDock(on: IDockCallbacks): IDock {
     const { onLaunch, onMore, onMenu, onUnpin, onSettings, onBackground } = on;
     const { onWindow } = on;
     const programs = h('div', { class: 'dock__programs' });
@@ -106,7 +81,7 @@ export function createDock(on: DockCallbacks): Dock {
         for (const item of items()) item.tabIndex = item === target ? 0 : -1;
     }
 
-    function program({ entry, shortcut }: ProgramTile<DesktopShortcut>): HTMLButtonElement {
+    function program({ entry, shortcut }: IProgramTile<IDesktopShortcut>): HTMLButtonElement {
         const button: HTMLButtonElement = h(
             'button',
             {

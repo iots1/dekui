@@ -2,15 +2,17 @@
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatDateLong, formatWeekday, todayIso } from '../utils/date.util.ts';
-import type { Drawing, DrawState } from './calendar-draw.type.ts';
 import { entryElement, wordsOf } from './calendar-entry.component.ts';
-import type { CalendarEntry } from './calendar.type.ts';
-import { atOf, isBanner, lanesOf, touches, type LanePlace } from './calendar.util.ts';
+import { atOf, isBanner, lanesOf, touches } from './calendar.util.ts';
+import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
+import type { IDrawState } from './interfaces/draw-state.interface.ts';
+import type { IDrawing } from './interfaces/drawing.interface.ts';
+import type { ILanePlace } from './interfaces/lane-place.interface.ts';
 
 /** Entries shown in a day before "+n more". */
 const LANES = 3;
 
-function cellOf(state: DrawState, day: string, id: string): HTMLElement {
+function cellOf(state: IDrawState, day: string, id: string): HTMLElement {
     const own = state.entries.filter((entry) => touches(entry, day));
     const selected = state.selection !== null && touches(state.selection, day);
     const words = own.map(wordsOf).join(', ');
@@ -36,8 +38,8 @@ function cellOf(state: DrawState, day: string, id: string): HTMLElement {
 }
 
 function placed(
-    state: DrawState,
-    place: LanePlace<CalendarEntry>,
+    state: IDrawState,
+    place: ILanePlace<ICalendarEntry>,
     isPreview: boolean,
 ): HTMLElement {
     const el = entryElement(
@@ -56,7 +58,7 @@ function placed(
     return el;
 }
 
-function lanesElement(state: DrawState, week: string[]): HTMLElement {
+function lanesElement(state: IDrawState, week: string[]): HTMLElement {
     const [first = ''] = week;
     const places = lanesOf(state.entries, first, week.length);
     // The one picked with Tab must be seen, so its week opens up.
@@ -102,7 +104,7 @@ function lanesElement(state: DrawState, week: string[]): HTMLElement {
     );
 }
 
-export function drawMonth(state: DrawState): Drawing {
+export function drawMonth(state: IDrawState): IDrawing {
     let activeId: string | null = null;
     const head = h(
         'div',

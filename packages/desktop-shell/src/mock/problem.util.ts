@@ -1,12 +1,12 @@
 /** What the mock throws, shaped like the errors of the backend. */
-import type { ErrorObject } from '../api/envelope.type.ts';
+import type { IErrorObject } from '../api/interfaces/error-object.interface.ts';
 
 export class Problem extends Error {
     readonly status: number;
     readonly code: number;
-    readonly errors: ErrorObject[];
+    readonly errors: IErrorObject[];
 
-    constructor(code: number, message: string, errors: ErrorObject[]) {
+    constructor(code: number, message: string, errors: IErrorObject[]) {
         super(message);
         this.status = Math.floor(code / 1000);
         this.code = code;

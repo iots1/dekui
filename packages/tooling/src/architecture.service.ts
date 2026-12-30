@@ -4,38 +4,23 @@
  *     presenter -> api (storage) -> domain (rules) -> view (screen)
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 
-import { pascal } from './generate/names.util.ts';
+import { declarationProblems } from './declarations.util.ts';
+import type { IImported } from './interfaces/imported.interface.ts';
+import type { IPlace } from './interfaces/place.interface.ts';
+import type { IRule } from './interfaces/rule.interface.ts';
 import {
     isLayer,
     isShapeFolder,
     placementProblem,
     sharedPlacementProblem,
     TEXT_FILE,
-    type Layer,
 } from './placement.util.ts';
+import type { Layer } from './types/layer.type.ts';
 
 const SHELL = '@dekui/desktop-shell';
-
-interface Imported {
-    from: string;
-    /** Values taken at run time; empty for `import type`. */
-    values: string[];
-    names: string[];
-}
-
-interface Rule {
-    /** Layers of the own module that may be imported. */
-    own: Layer[];
-    /** True when a value, not only a type, may come from domain/. */
-    takesDomainValues: boolean;
-    /** May this name be taken from the desktop as a value? */
-    isAllowed: (name: string) => boolean;
-    /** Names that may not be imported, even as types. */
-    hidden: string[];
-}
 
 const PURE = [
     'addDays',
@@ -62,14 +47,14 @@ const PURE = [
 ];
 /** What fetches or stands in for the server. The entry point hands a client to the modules. */
 const WIRING = ['ApiClient', 'createMockFetch', 'seedFrom', 'startDesktop'];
-const CONTEXT = ['App', 'PageContext', 'Services'];
+const CONTEXT = ['IApp', 'IPageContext', 'Services'];
 
-const RULES: Record<Layer, Rule> = {
+const RULES: Record<Layer, IRule> = {
     api: {
         own: ['api', 'domain'],
         takesDomainValues: true,
         isAllowed: (name) => PURE.includes(name),
-        hidden: ['PageContext'],
+        hidden: ['IPageContext'],
     },
     domain: {
         own: ['domain'],
@@ -98,14 +83,14 @@ function filesIn(folder: string): string[] {
 }
 
 /** `import`, `export … from` and `import()` of one file. */
-function importsOf(file: string): Imported[] {
+function importsOf(file: string): IImported[] {
     const source = ts.createSourceFile(
         file,
         readFileSync(file, 'utf8'),
         ts.ScriptTarget.ESNext,
         true,
     );
-    const found: Imported[] = [];
+    const found: IImported[] = [];
     const visit = (node: ts.Node): void => {
         const isDeclaration = ts.isImportDeclaration(node) || ts.isExportDeclaration(node);
         if (
@@ -151,17 +136,9 @@ function importsOf(file: string): Imported[] {
     return found;
 }
 
-/** Where a file below src/ stands: in a module or in shared/, and in which folder of it. */
-interface Place {
-    /** 'shared', or '<context>-bc/<module>'; empty elsewhere. */
-    unit: string;
-    /** The layer, or the file itself when it stands beside the layers. */
-    folder: string | undefined;
-}
-
 const SHARED = 'shared';
 
-function placeOf(source: string, file: string): Place {
+function placeOf(source: string, file: string): IPlace {
     const [top = '', ...rest] = relative(source, file).split(sep);
     if (top === SHARED) return { unit: SHARED, folder: rest[0] };
     if (top !== 'modules') return { unit: '', folder: undefined };
@@ -170,7 +147,12 @@ function placeOf(source: string, file: string): Place {
 }
 
 /** Why a file may not import a relative path, or null. */
-function relativeProblem(own: Place, other: Place, layer: Layer, values: string[]): string | null {
+function relativeProblem(
+    own: IPlace,
+    other: IPlace,
+    layer: Layer,
+    values: string[],
+): string | null {
     if (own.unit === SHARED && other.unit !== SHARED) return 'shared/ knows no module';
     const { folder: target } = other;
     if (target !== undefined && TEXT_FILE.test(target)) return null;
@@ -189,30 +171,6 @@ function relativeProblem(own: Place, other: Place, layer: Layer, values: string[
     }
     if (!isOwn) return 'another module is used through its domain/ only';
     return rule.own.includes(target) ? null : `${layer}/ may not import from ${target}/`;
-}
-
-/** An interface or a type alias stands in a file of its own, named for it. */
-function declarationProblems(file: string): string[] {
-    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ESNext);
-    // What stands inside `declare module` extends another package's type, and stays there.
-    const declared = source.statements.filter(
-        (node) => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node),
-    );
-    const [, stem = '', kind] = /^(.+)\.(interface|type)\.ts$/.exec(basename(file)) ?? [];
-    if (kind === undefined) {
-        return declared.map((node) => {
-            const folder = ts.isInterfaceDeclaration(node) ? 'interfaces' : 'types';
-            return `declares ${node.name.text}: it goes in a file of its own in ${folder}/`;
-        });
-    }
-    const expected = `${kind === 'interface' ? 'I' : ''}${pascal(stem)}`;
-    const [only, ...more] = declared;
-    const isExpected =
-        only !== undefined &&
-        more.length === 0 &&
-        only.name.text === expected &&
-        ts.isInterfaceDeclaration(only) === (kind === 'interface');
-    return isExpected ? [] : [`holds one ${kind}, named ${expected}`];
 }
 
 /** Each entry says which file imports what it may not, or stands where it does not belong. */

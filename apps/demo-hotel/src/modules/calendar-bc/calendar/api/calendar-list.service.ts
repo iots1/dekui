@@ -1,12 +1,12 @@
 /** /calendars */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { ICalendarInfo } from '../domain/interfaces/calendar-info.interface.ts';
 
 export class CalendarListService {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 

@@ -1,10 +1,9 @@
 import { h } from '../core/dom.util.ts';
-import type { Binding } from '../core/page.type.ts';
+import type { IBinding } from '../core/interfaces/binding.interface.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
 import { openDialog } from '../widgets/dialog.component.ts';
-
-type HelpRow = [keys: string, label: string];
+import type { HelpRow } from './types/help-row.type.ts';
 
 const FIELD_KEYS: HelpRow[] = [
     ['Tab / Shift+Tab', t('Next field / previous field')],
@@ -22,7 +21,7 @@ const FIELD_KEYS: HelpRow[] = [
     ['Shift+F10', t('Options of an icon or app (as right-click)')],
 ];
 
-export function openHelp(bindings: Binding[]): Promise<unknown> {
+export function openHelp(bindings: IBinding[]): Promise<unknown> {
     const rows: HelpRow[] = [
         ...bindings
             .filter((b) => b.enabled?.() ?? true)

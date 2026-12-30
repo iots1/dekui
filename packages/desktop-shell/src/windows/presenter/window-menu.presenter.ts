@@ -1,11 +1,11 @@
 import { t } from '../../i18n/shell.text.ts';
 import { openMenu } from '../../widgets/menu.component.ts';
 import { SPACE_COUNT } from '../domain/geometry.model.ts';
+import type { IWindowManager } from './interfaces/window-manager.interface.ts';
 import { adjustWindow } from './window-adjust.presenter.ts';
-import type { WindowManager } from './window-manager.presenter.ts';
 
 /** Everything the mouse can do to a window, for the keyboard. */
-export function openWindowMenu(windows: WindowManager): void {
+export function openWindowMenu(windows: IWindowManager): void {
     const win = windows.active;
     if (win === null) return;
     const spaces = Array.from({ length: SPACE_COUNT }, (_, i) => i).filter((i) => i !== win.space);

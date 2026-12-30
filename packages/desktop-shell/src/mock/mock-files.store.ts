@@ -1,11 +1,6 @@
-/** The pretend object storage: in the browser's IndexedDB, or in memory for tests. */
-export interface MockFiles {
-    put: (key: string, file: Blob) => Promise<void>;
-    get: (key: string) => Promise<Blob | null>;
-    remove: (key: string) => Promise<void>;
-}
+import type { IMockFiles } from './interfaces/mock-files.interface.ts';
 
-export function createMemoryFiles(): MockFiles {
+export function createMemoryFiles(): IMockFiles {
     const map = new Map<string, Blob>();
     return {
         put: (key, file): Promise<void> => {
@@ -22,7 +17,7 @@ export function createMemoryFiles(): MockFiles {
 
 const STORE = 'files';
 
-export function createIdbFiles(name: string): MockFiles {
+export function createIdbFiles(name: string): IMockFiles {
     let opening: Promise<IDBDatabase> | null = null;
 
     function open(): Promise<IDBDatabase> {

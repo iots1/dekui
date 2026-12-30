@@ -15,9 +15,9 @@ dev server as the browser asks for them, and by `tsc` for `pnpm build`.
 ## A module manifest
 
 ```ts
-const housekeepers: AppModule = {
+const housekeepers: IAppModule = {
     id: 'housekeepers',
-    services: (deps): HousekeepersServices => ({ housekeepers: new HousekeeperService(deps) }),
+    services: (deps): IHousekeepersServices => ({ housekeepers: new HousekeeperService(deps) }),
     routes: [{ name: 'housekeepers.list', path: 'housekeepers', title: 'Housekeepers', create }],
     commands: (app) => [{ id: 'housekeepers.list', title: 'Housekeepers', run }],
     launcher: [{ icon: 'template', mark: 'Ho', title: 'Housekeepers', detail: '', command }],
@@ -25,8 +25,8 @@ const housekeepers: AppModule = {
 ```
 
 `search` adds to the desktop search and the palette, `dashboard` adds numbers and lists to the
-desktop, `userMenu` and `init` are the rest. `AppModule` in
-`packages/desktop-shell/src/core/app.type.ts` describes each.
+desktop, `userMenu` and `init` are the rest. `IAppModule` in
+`packages/desktop-shell/src/core/interfaces/app-module.interface.ts` describes each.
 
 ## A page
 

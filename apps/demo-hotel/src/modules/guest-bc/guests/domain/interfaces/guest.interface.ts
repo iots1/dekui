@@ -1,8 +1,8 @@
-import type { LocalizedText } from '@dekui/desktop-shell';
+import type { ILocalizedText } from '@dekui/desktop-shell';
 
 export interface IGuest {
     id: string;
-    name: LocalizedText;
+    name: ILocalizedText;
     phone: string;
     email: string | null;
     /** Where they live, as a rental contract states it. */

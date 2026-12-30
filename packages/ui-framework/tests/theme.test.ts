@@ -4,13 +4,10 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
 
-import {
-    createThemeManager,
-    toCssVariables,
-    type ThemeFile,
-    type ThemeIndex,
-    type Tokens,
-} from '../src/theme.service.ts';
+import type { IThemeIndex } from '../src/interfaces/theme-index.interface.ts';
+import { createThemeManager, toCssVariables } from '../src/theme.service.ts';
+import type { ThemeFile } from '../src/types/theme-file.type.ts';
+import type { Tokens } from '../src/types/tokens.type.ts';
 
 const load = async (id: string): Promise<unknown> =>
     JSON.parse(await readFile(new URL(`../themes/${id}.json`, import.meta.url), 'utf8'));
@@ -65,7 +62,7 @@ test('every variable the styles use is defined by the default theme', async () =
 
 test('other themes only override tokens that exist', async () => {
     const base = new Set(toCssVariables(await tokensOf('default-theme')).map(([name]) => name));
-    for (const id of ((await load('index')) as ThemeIndex).themes) {
+    for (const id of ((await load('index')) as IThemeIndex).themes) {
         const unknown = toCssVariables(await tokensOf(id)).filter(([name]) => !base.has(name));
         assert.deepEqual(unknown, [], id);
     }

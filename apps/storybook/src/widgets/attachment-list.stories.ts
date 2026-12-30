@@ -1,11 +1,11 @@
-import { createAttachmentList, toast, type AttachedFile } from '@dekui/desktop-shell';
+import { createAttachmentList, toast, type IAttachedFile } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import { t } from '../storybook.text.ts';
 
-function render(start: AttachedFile[]): HTMLElement {
+function render(start: IAttachedFile[]): HTMLElement {
     let files = start;
-    const list = createAttachmentList<AttachedFile>({
+    const list = createAttachmentList<IAttachedFile>({
         label: t('Attached files'),
         button: t('Attach a file'),
         onAdd: (file) => {

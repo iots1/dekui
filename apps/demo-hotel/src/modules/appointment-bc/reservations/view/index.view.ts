@@ -1,4 +1,4 @@
-import { createDataGrid, createSelect, formatDate, h, type Column } from '@dekui/desktop-shell';
+import { createDataGrid, createSelect, formatDate, h, type IColumn } from '@dekui/desktop-shell';
 
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { StayView } from '../domain/types/stay-view.type.ts';
@@ -38,7 +38,7 @@ export function createReservationsView({
     const date = (
         title: string,
         field: 'arrival_date' | 'departure_date',
-    ): Column<IReservationRow> => ({
+    ): IColumn<IReservationRow> => ({
         title,
         render: (row: IReservationRow): string => formatDate(row[field]),
         sort: { value: (row: IReservationRow): string => row[field] },

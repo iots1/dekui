@@ -9,22 +9,13 @@ import {
     todayIso,
 } from '../utils/date.util.ts';
 import { addMonths, monthWeeks } from './calendar.util.ts';
-
-export interface MiniMonth {
-    el: HTMLElement;
-    /** Marks `day` and turns to its month. */
-    show: (day: string) => void;
-}
-
-interface MiniMonthOptions {
-    label: string;
-    onPick: (day: string) => void;
-}
+import type { IMiniMonthOptions } from './interfaces/mini-month-options.interface.ts';
+import type { IMiniMonth } from './interfaces/mini-month.interface.ts';
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const MONTH_STEPS: Record<string, number> = { PageUp: -1, PageDown: 1 };
 
-export function createMiniMonth({ label, onPick }: MiniMonthOptions): MiniMonth {
+export function createMiniMonth({ label, onPick }: IMiniMonthOptions): IMiniMonth {
     const title = h('strong', { 'aria-live': 'polite' });
     const body = h('div', { class: 'mini-month__days', role: 'grid', 'aria-label': label });
     let picked = todayIso();

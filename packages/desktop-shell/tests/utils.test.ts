@@ -16,11 +16,11 @@ import {
     matchOptions,
     resolveCommit,
     takesHighlight,
-    type Commit,
-    type Option,
 } from '../src/widgets/combobox-match.util.ts';
+import type { ICommit } from '../src/widgets/interfaces/commit.interface.ts';
+import type { IOption } from '../src/widgets/interfaces/option.interface.ts';
 
-const ROOM_TYPES: Option[] = [
+const ROOM_TYPES: IOption[] = [
     { value: 'single', label: 'Single', code: '1' },
     { value: 'double', label: 'Double', code: '2' },
     { value: 'suite', label: 'Suite', code: '3' },
@@ -93,8 +93,8 @@ test('combobox: untouched text keeps its value whatever is highlighted', () => {
         { value: 'garden', label: 'garden', key: 'a' },
         { value: 'sea', label: 'sea' },
     ];
-    const leave = (value: string): Commit<Option> =>
-        resolveCommit<Option>({
+    const leave = (value: string): ICommit<IOption> =>
+        resolveCommit<IOption>({
             options,
             value,
             text: value,

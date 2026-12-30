@@ -1,25 +1,13 @@
-import { createForm, h, toast, type FormSection } from '@dekui/desktop-shell';
+import { createForm, h, toast, type IFormSection } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import { roomTypes, sampleGuests } from '../sample.util.ts';
 import { t } from '../storybook.text.ts';
-
-interface Booking {
-    name_th: string;
-    room_type: string;
-    room: string;
-    arrival_date: string;
-    arrival_time: string;
-    nights: number;
-    card_number: string;
-    company: string;
-    has_breakfast: boolean;
-    note: string;
-}
+import type { IBooking } from './interfaces/booking.interface.ts';
 
 const companies = sampleGuests(5).map((g) => ({ label: g.name.en ?? '' }));
 
-const schema = (): FormSection<Booking>[] => [
+const schema = (): IFormSection<IBooking>[] => [
     {
         id: 'stay',
         title: t('Stay'),
@@ -76,7 +64,7 @@ export const AllFields: StoryObj = {
             { type: 'button', class: 'btn btn--primary' },
             t('Check the form'),
         );
-        const form = createForm<Booking>(schema(), { submitButton: check });
+        const form = createForm<IBooking>(schema(), { submitButton: check });
         form.load({});
         check.addEventListener('click', () => {
             const [first] = form.validate();

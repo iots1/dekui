@@ -2,44 +2,21 @@
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { FILE_TYPES, fileProblem, formatSize, MAX_FILE_BYTES } from '../utils/file.util.ts';
+import type { IAttachedFile } from './interfaces/attached-file.interface.ts';
+import type { IAttachmentListOptions } from './interfaces/attachment-list-options.interface.ts';
+import type { IAttachmentList } from './interfaces/attachment-list.interface.ts';
 import { createRecordList } from './record-list.component.ts';
 import { toast } from './toast.component.ts';
 
-export interface AttachedFile {
-    file_name: string;
-    size: number;
-}
-
-interface AttachmentListOptions<Item> {
-    label: string;
-    /** On the button that asks for a file. */
-    button: string;
-    /** The shortcut shown on the button; the page binds it to `pick()`. */
-    keys?: string;
-    onAdd: (file: File) => void;
-    onOpen: (item: Item) => void;
-    onRemove: (item: Item) => void;
-}
-
-export interface AttachmentList<Item> {
-    el: HTMLElement;
-    set: (items: Item[]) => void;
-    /** Ask for a file. Call it from a key press or a click, or the browser ignores it. */
-    pick: () => void;
-    focus: () => void;
-    /** While a file is being sent. */
-    setBusy: (isBusy: boolean) => void;
-}
-
 /** Enter opens a file and Delete removes it, as in any list. */
-export function createAttachmentList<Item extends AttachedFile>({
+export function createAttachmentList<Item extends IAttachedFile>({
     label,
     button,
     keys,
     onAdd,
     onOpen,
     onRemove,
-}: AttachmentListOptions<Item>): AttachmentList<Item> {
+}: IAttachmentListOptions<Item>): IAttachmentList<Item> {
     function take(file: File): void {
         const problem = fileProblem(file);
         if (problem === null) onAdd(file);

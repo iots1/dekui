@@ -3,50 +3,16 @@ import { locale } from '../../../i18n/i18n.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { renderResult } from '../../../palette/command-palette.component.ts';
 import { glyph } from '../../../widgets/glyph.component.ts';
-import type { Point } from '../../../widgets/menu.component.ts';
+import type { ISpot } from '../../domain/interfaces/spot.interface.ts';
 import { directionOf } from '../../domain/layout.model.ts';
-import type { Spot, Spots } from '../../domain/panels.model.ts';
-import type { DesktopShortcut } from '../../domain/shortcuts.model.ts';
 import { dragShortcut } from '../drag.util.ts';
+import type { IDrawnPanel } from '../interfaces/drawn-panel.interface.ts';
+import type { IFoundRecord } from '../interfaces/found-record.interface.ts';
+import type { IPanelStat } from '../interfaces/panel-stat.interface.ts';
+import type { IWidgetsOptions } from '../interfaces/widgets-options.interface.ts';
+import type { IWidgets } from '../interfaces/widgets.interface.ts';
 import { isMenuKey, menuPoint } from '../menu-key.util.ts';
-
-/** A record that can be opened, and dragged onto the desktop when it has a shortcut. */
-export interface FoundRecord {
-    title: string;
-    detail?: string;
-    shortcut?: DesktopShortcut;
-    run: () => unknown;
-}
-
-interface PanelStat {
-    label: string;
-    value: number;
-}
-
-/** Shows either numbers or records; `empty` is the text for no records. */
-export type PanelData = { id: string; title: string } & (
-    { stats: PanelStat[] } | { stats?: undefined; items: FoundRecord[]; empty: string }
-);
-
-interface WidgetsOptions {
-    onHide: (id: string) => void;
-    onMenu: (id: string, at: Point) => void;
-    onPlace: (id: string, spot: Spot) => void;
-    onReturn: (id: string) => void;
-    /** The desktop's rect. */
-    bounds: () => DOMRect;
-}
-
-export interface Widgets {
-    el: HTMLElement;
-    /** The panels to show, in order, and the spots of the ones placed by hand. */
-    show: (list: PanelData[], spots: Spots) => void;
-}
-
-interface DrawnPanel {
-    section: HTMLElement;
-    body: HTMLElement;
-}
+import type { PanelData } from '../types/panel-data.type.ts';
 
 const STEP = 24; // pixels per Shift+arrow
 const SLACK = 4; // a press that moves less than this is a click, not a drag
@@ -63,12 +29,12 @@ export function createWidgets({
     onPlace,
     onReturn,
     bounds,
-}: WidgetsOptions): Widgets {
+}: IWidgetsOptions): IWidgets {
     const panels = h('div', { class: 'desktop__panels' });
     const el = h('aside', { class: 'desktop__widgets', 'aria-label': t('Today') }, panels);
-    const made = new Map<string, DrawnPanel>(); // by panel id; kept, so focus and a drag survive a refresh
+    const made = new Map<string, IDrawnPanel>(); // by panel id; kept, so focus and a drag survive a refresh
 
-    const stat = (s: PanelStat): HTMLElement =>
+    const stat = (s: IPanelStat): HTMLElement =>
         h(
             'div',
             {},
@@ -76,7 +42,7 @@ export function createWidgets({
             h('dd', {}, s.value.toLocaleString(locale === 'th' ? 'th-TH' : 'en-GB')),
         );
 
-    const row = ({ shortcut, ...item }: FoundRecord): HTMLElement =>
+    const row = ({ shortcut, ...item }: IFoundRecord): HTMLElement =>
         h(
             'li',
             {},
@@ -102,7 +68,7 @@ export function createWidgets({
     }
 
     /** Where the panel is now, plus a move, held inside the desktop. */
-    function moved(section: HTMLElement, dx: number, dy: number): Spot {
+    function moved(section: HTMLElement, dx: number, dy: number): ISpot {
         const desk = bounds();
         const box = section.getBoundingClientRect();
         const within = (value: number, size: number, room: number): number =>
@@ -113,7 +79,7 @@ export function createWidgets({
         };
     }
 
-    function put(section: HTMLElement, spot: Spot | undefined): void {
+    function put(section: HTMLElement, spot: ISpot | undefined): void {
         section.classList.toggle('desktop__panel--floating', spot !== undefined);
         if (spot === undefined) {
             section.style.left = '';
@@ -139,7 +105,7 @@ export function createWidgets({
         const start = { x: event.clientX, y: event.clientY };
         const box = section.getBoundingClientRect();
         const grab = { x: start.x - box.left, y: start.y - box.top };
-        let spot: Spot | null = null;
+        let spot: ISpot | null = null;
         const move = (e: PointerEvent): void => {
             if (spot === null && Math.hypot(e.clientX - start.x, e.clientY - start.y) < SLACK)
                 return;
@@ -159,7 +125,7 @@ export function createWidgets({
         handle.addEventListener('pointercancel', stop);
     }
 
-    function panel({ id, title }: PanelData): DrawnPanel {
+    function panel({ id, title }: PanelData): IDrawnPanel {
         const body = h('div', {});
         const handle: HTMLElement = h(
             'h2',

@@ -1,26 +1,22 @@
 /** One entry as it is drawn. The cells and the status line say it; this is the picture. */
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import type { DrawState } from './calendar-draw.type.ts';
-import type { CalendarEntry, CalendarRange } from './calendar.type.ts';
 import { isBanner, timeOf } from './calendar.util.ts';
+import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
+import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
+import type { IDrawState } from './interfaces/draw-state.interface.ts';
+import type { IEntryLook } from './interfaces/entry-look.interface.ts';
 
-export const hoursOf = (range: CalendarRange): string =>
+export const hoursOf = (range: ICalendarRange): string =>
     isBanner(range) ? t('all day') : `${timeOf(range.start)}–${timeOf(range.end)}`;
 
-export const wordsOf = (entry: CalendarEntry): string =>
+export const wordsOf = (entry: ICalendarEntry): string =>
     [entry.title, entry.detail].filter((word) => word !== undefined && word !== '').join(' · ');
 
-interface EntryLook {
-    /** `bar` is filled, `dot` is a line of text, `block` stands on the hours. */
-    shape: 'bar' | 'dot' | 'block';
-    isPreview?: boolean;
-}
-
 export function entryElement(
-    entry: CalendarEntry,
-    state: DrawState,
-    { shape, isPreview = false }: EntryLook,
+    entry: ICalendarEntry,
+    state: IDrawState,
+    { shape, isPreview = false }: IEntryLook,
     extra: string = '',
 ): HTMLElement {
     const classes = [

@@ -1,30 +1,15 @@
 import { h } from '../core/dom.util.ts';
 import { finishDialog, openDialog } from './dialog.component.ts';
-
-export interface MenuItem {
-    title: string;
-    run: () => unknown;
-}
-
-/** A point on the screen, in pixels. */
-export interface Point {
-    x: number;
-    y: number;
-}
-
-interface MenuOptions {
-    title: string;
-    items: MenuItem[];
-    at?: Point | undefined;
-}
+import type { IMenuItem } from './interfaces/menu-item.interface.ts';
+import type { IMenuOptions } from './interfaces/menu-options.interface.ts';
 
 /**
  * A drop-down menu: ↑↓ and Enter, or the item's number. Runs the chosen item's `run()`
  * after the menu has closed and focus is back where it was. `at` = { x, y } opens it there,
  * as a context menu; otherwise it drops from the top left.
  */
-export async function openMenu({ title, items, at }: MenuOptions): Promise<void> {
-    const choose = (item: MenuItem): void => finishDialog(menu, item);
+export async function openMenu({ title, items, at }: IMenuOptions): Promise<void> {
+    const choose = (item: IMenuItem): void => finishDialog(menu, item);
     const buttons = items.map((item, i) =>
         h(
             'button',
@@ -54,7 +39,7 @@ export async function openMenu({ title, items, at }: MenuOptions): Promise<void>
         buttons,
     );
 
-    const chosen = openDialog<MenuItem>({ title, body: menu, className: 'dialog--menu' });
+    const chosen = openDialog<IMenuItem>({ title, body: menu, className: 'dialog--menu' });
     const dialog = menu.closest('dialog');
     if (at !== undefined && dialog !== null) {
         const x = Math.min(at.x, window.innerWidth - dialog.offsetWidth - 8);

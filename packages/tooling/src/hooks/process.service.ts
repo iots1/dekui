@@ -4,18 +4,14 @@ import { existsSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { text } from 'node:stream/consumers';
 
-import { parseHookInput, type HookInput } from './hook.util.ts';
+import { parseHookInput } from './hook.util.ts';
+import type { IHookInput } from './interfaces/hook-input.interface.ts';
+import type { IOutcome } from './interfaces/outcome.interface.ts';
 
-export interface Outcome {
-    status: number | null;
-    stdout: string;
-    stderr: string;
-}
-
-export const readHookInput = async (): Promise<HookInput> =>
+export const readHookInput = async (): Promise<IHookInput> =>
     parseHookInput(await text(process.stdin));
 
-export function run(command: string, args: string[], cwd: string): Outcome {
+export function run(command: string, args: string[], cwd: string): IOutcome {
     const { status, stdout, stderr, error } = spawnSync(command, args, {
         cwd,
         encoding: 'utf8',

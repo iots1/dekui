@@ -1,22 +1,9 @@
 /** What the Claude Code hooks decide, apart from the processes they start. */
 
-export interface HookInput {
-    cwd: string;
-    session_id: string;
-    /** The file a Write or an Edit touched. */
-    file_path: string | null;
-    /** True when this stop follows one that a hook has already blocked. */
-    stop_hook_active: boolean;
-}
-
-export interface Finding {
-    rule: string | null;
-    line: number;
-    column: number;
-    message: string;
-}
-
 /** A rule the project does not switch on, because older code still breaks it. */
+import type { IFinding } from './interfaces/finding.interface.ts';
+import type { IHookInput } from './interfaces/hook-input.interface.ts';
+
 export const NEW_LINE_RULE = '@typescript-eslint/no-unsafe-type-assertion';
 
 /** How many times in a row a failing `verify` sends Claude back to fix it. */
@@ -32,7 +19,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);
 
-export function parseHookInput(json: string): HookInput {
+export function parseHookInput(json: string): IHookInput {
     const parsed: unknown = JSON.parse(json);
     const input = isRecord(parsed) ? parsed : {};
     const tool = isRecord(input['tool_input']) ? input['tool_input'] : {};
@@ -72,7 +59,7 @@ export function addedLines(diff: string): Set<number> {
 }
 
 /** The messages of `eslint --format json`. */
-export function parseFindings(json: string): Finding[] {
+export function parseFindings(json: string): IFinding[] {
     const report: unknown = JSON.parse(json);
     if (!isList(report)) return [];
     return report.flatMap((file) => {
@@ -87,5 +74,5 @@ export function parseFindings(json: string): Finding[] {
 }
 
 /** Every finding of the project's own rules, and of the extra rule only those on new lines. */
-export const relevantFindings = (found: Finding[], added: Set<number>): Finding[] =>
+export const relevantFindings = (found: IFinding[], added: Set<number>): IFinding[] =>
     found.filter((finding) => finding.rule !== NEW_LINE_RULE || added.has(finding.line));

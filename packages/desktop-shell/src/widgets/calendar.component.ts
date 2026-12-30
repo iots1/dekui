@@ -15,16 +15,9 @@ import {
 } from '../utils/date.util.ts';
 import { openAdjustBar } from '../windows/view/adjust-bar.view.ts';
 import { agendaRows, drawAgenda } from './calendar-agenda.component.ts';
-import type { DrawState, PressKind } from './calendar-draw.type.ts';
 import { hoursOf, wordsOf } from './calendar-entry.component.ts';
 import { drawMonth } from './calendar-month.component.ts';
 import { drawTime } from './calendar-time.component.ts';
-import type {
-    CalendarEntry,
-    CalendarRange,
-    CalendarSource,
-    CalendarViewName,
-} from './calendar.type.ts';
 import {
     addMinutes,
     addMonths,
@@ -44,7 +37,17 @@ import {
     touches,
     weekStart,
 } from './calendar.util.ts';
-import type { Direction } from './timeline.util.ts';
+import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
+import type { ICalendarOptions } from './interfaces/calendar-options.interface.ts';
+import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
+import type { ICalendar } from './interfaces/calendar.interface.ts';
+import type { IDrawState } from './interfaces/draw-state.interface.ts';
+import type { IPress } from './interfaces/press.interface.ts';
+import type { ISpot } from './interfaces/spot.interface.ts';
+import type { CalendarSource } from './types/calendar-source.type.ts';
+import type { CalendarViewName } from './types/calendar-view-name.type.ts';
+import type { Direction } from './types/direction.type.ts';
+import type { PressKind } from './types/press-kind.type.ts';
 
 /** How far the list looks ahead. */
 const AGENDA_DAYS = 30;
@@ -64,59 +67,8 @@ const ARROWS: Record<string, Direction> = {
     ArrowDown: 'down',
 };
 
-export interface CalendarOptions {
-    label: string;
-    view?: CalendarViewName;
-    /** Enter or a click on an entry. */
-    onOpen: (entry: CalendarEntry) => void;
-    /** Enter, a double click or a drag over free time. */
-    onCreate: (range: CalendarRange) => void;
-    /** An entry was moved or lengthened. Refuse by showing the old entries again. */
-    onChange?: (entry: CalendarEntry, to: CalendarRange) => void;
-    /** The view or the cursor's day changed. */
-    onDay?: () => void;
-}
-
-export interface Calendar {
-    el: HTMLElement;
-    /** Draws from `source`, which is asked for the days on screen each time. */
-    show: (source: CalendarSource) => void;
-    focus: () => void;
-    readonly view: CalendarViewName;
-    setView: (view: CalendarViewName) => void;
-    /** The cursor's day. */
-    readonly day: string;
-    goTo: (day: string) => void;
-    /** A month, a week or a day back or forward, as the view has it. */
-    turn: (step: number) => void;
-    /** The words for what is on screen, such as the month. */
-    readonly title: string;
-    /** The entry the keys act on: picked with Tab, or the only one under the cursor. */
-    readonly entry: CalendarEntry | null;
-    /** What a new entry would take: the selection, or the cursor. */
-    readonly selection: CalendarRange;
-    /** Picks an entry of the cursor's day, as Tab would, such as one that was searched for. */
-    pick: (id: string) => void;
-    /** Takes the arrows for that entry; false when it may not change. */
-    adjust: (kind: 'move' | 'resize') => boolean;
-}
-
-interface Press {
-    kind: PressKind | 'select';
-    entry: CalendarEntry | null;
-    /** The moment under the pointer when it went down. */
-    at: string;
-    isAllDay: boolean;
-    hasMoved: boolean;
-}
-
-interface Spot {
-    at: string;
-    isAllDay: boolean;
-}
-
 /** The cell beneath the pointer, however many entries lie over it. */
-function spotAt({ clientX, clientY }: MouseEvent): Spot | null {
+function spotAt({ clientX, clientY }: MouseEvent): ISpot | null {
     for (const element of document.elementsFromPoint(clientX, clientY)) {
         const at = element instanceof HTMLElement ? element.dataset['at'] : undefined;
         if (element instanceof HTMLElement && at !== undefined) {
@@ -126,7 +78,7 @@ function spotAt({ clientX, clientY }: MouseEvent): Spot | null {
     return null;
 }
 
-const isSameTime = (a: CalendarRange, b: CalendarRange): boolean =>
+const isSameTime = (a: ICalendarRange, b: ICalendarRange): boolean =>
     a.start === b.start && a.end === b.end;
 
 export function createCalendar({
@@ -136,7 +88,7 @@ export function createCalendar({
     onCreate,
     onChange,
     onDay,
-}: CalendarOptions): Calendar {
+}: ICalendarOptions): ICalendar {
     const id = uid('calendar');
     const grid = h('div', { role: 'grid', tabindex: 0, 'aria-label': label });
     const status = h('p', { class: 'calendar__status', 'aria-live': 'polite' });
@@ -154,8 +106,8 @@ export function createCalendar({
     let listStart = day;
     /** How far the hours are scrolled, kept while they are drawn again. */
     let scrolled: number | null = null;
-    let moving: { entry: CalendarEntry; to: CalendarRange } | null = null;
-    let press: Press | null = null;
+    let moving: { entry: ICalendarEntry; to: ICalendarRange } | null = null;
+    let press: IPress | null = null;
     let reported = '';
 
     const isTimed = (): boolean => view === 'week' || view === 'day';
@@ -167,20 +119,20 @@ export function createCalendar({
         return Array.from({ length: count }, (_, i) => addDays(first, i));
     }
 
-    function entries(): CalendarEntry[] {
+    function entries(): ICalendarEntry[] {
         const shown = days();
         const [first = day] = shown;
         return source(first, addDays(shown.at(-1) ?? first, 1));
     }
 
-    const onDayOf = (on: string): CalendarEntry[] =>
+    const onDayOf = (on: string): ICalendarEntry[] =>
         inOrder(entries().filter((entry) => touches(entry, on)));
 
-    const picked = (): CalendarEntry | null =>
+    const picked = (): ICalendarEntry | null =>
         onDayOf(day).find((entry) => entry.id === pickedId) ?? null;
 
     /** The entries on the very cell of the cursor. */
-    function atCursor(): CalendarEntry[] {
+    function atCursor(): ICalendarEntry[] {
         if (view === 'agenda') return [];
         const own = onDayOf(day);
         if (!isTimed()) return own;
@@ -190,7 +142,7 @@ export function createCalendar({
         return own.filter((entry) => !isBanner(entry) && entry.start < end && at < entry.end);
     }
 
-    function under(): CalendarEntry | null {
+    function under(): ICalendarEntry | null {
         const own = atCursor();
         // On the hours the earliest is what one sees; a month day with several needs Tab.
         return picked() ?? (isTimed() || own.length === 1 ? (own[0] ?? null) : null);
@@ -201,10 +153,10 @@ export function createCalendar({
     const cursorAt = (): string => atOf(day, isWholeCursor() ? 0 : minutes);
 
     /** What Shift or a drag has selected, or null when only the cursor stands somewhere. */
-    const dragged = (): CalendarRange | null =>
+    const dragged = (): ICalendarRange | null =>
         anchor === null ? null : rangeOf(anchor, cursorAt(), isWholeCursor());
 
-    function selection(): CalendarRange {
+    function selection(): ICalendarRange {
         const own = dragged();
         if (own !== null) return own;
         const start = cursorAt();
@@ -249,7 +201,7 @@ export function createCalendar({
         return `${dates}${hours} · ${count}: ${names}${rest} · ${t('Tab for the next event')}`;
     }
 
-    function drawState(): DrawState {
+    function drawState(): IDrawState {
         const shown = days();
         return {
             id,
@@ -385,7 +337,7 @@ export function createCalendar({
     }
 
     /** Picks an entry of the cursor's day, and brings the cursor to it on the hours. */
-    function pickEntry(next: CalendarEntry | undefined): void {
+    function pickEntry(next: ICalendarEntry | undefined): void {
         anchor = null;
         pickedId = next?.id ?? null;
         if (next !== undefined && isTimed()) {
@@ -414,7 +366,7 @@ export function createCalendar({
     }
 
     /** Puts the cursor where a range begins, or ends. */
-    function follow(range: CalendarRange, kind: 'move' | 'resize'): void {
+    function follow(range: ICalendarRange, kind: 'move' | 'resize'): void {
         const at = kind === 'move' ? range.start : addMinutes(range.end, -SLOT_MINUTES);
         setDay(kind === 'move' ? daysOf(range).first : daysOf(range).last);
         if (isTimed()) {
@@ -424,10 +376,10 @@ export function createCalendar({
     }
 
     function stepped(
-        { entry, to }: { entry: CalendarEntry; to: CalendarRange },
+        { entry, to }: { entry: ICalendarEntry; to: ICalendarRange },
         direction: Direction,
         kind: 'move' | 'resize',
-    ): CalendarRange {
+    ): ICalendarRange {
         const sideways = direction === 'left' || direction === 'right';
         const sign = direction === 'left' || direction === 'up' ? -1 : 1;
         const onHours = isTimed() && !isBanner(entry);
@@ -441,7 +393,7 @@ export function createCalendar({
         const entry = under();
         const may = kind === 'move' ? entry?.canMove : entry?.canResize;
         if (entry === null || may !== true) return false;
-        const from: CalendarRange = {
+        const from: ICalendarRange = {
             start: entry.start,
             end: entry.end,
             isAllDay: entry.isAllDay,
@@ -482,13 +434,13 @@ export function createCalendar({
         return true;
     }
 
-    function setCursor({ at, isAllDay }: Spot): void {
+    function setCursor({ at, isAllDay }: ISpot): void {
         setDay(dayOf(at));
         isInAllDay = isTimed() && isAllDay;
         if (!isAllDay) minutes = minutesOf(at);
     }
 
-    function onPress(event: MouseEvent, entry: CalendarEntry, kind: PressKind): void {
+    function onPress(event: MouseEvent, entry: ICalendarEntry, kind: PressKind): void {
         if (event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
@@ -532,7 +484,7 @@ export function createCalendar({
         press.hasMoved = true;
         if ((kind === 'move' ? entry.canMove : entry.canResize) !== true) return;
         const by = minutesBetween(at, spot.at);
-        const from: CalendarRange = {
+        const from: ICalendarRange = {
             start: entry.start,
             end: entry.end,
             isAllDay: entry.isAllDay,
@@ -633,10 +585,10 @@ export function createCalendar({
         get title(): string {
             return title();
         },
-        get entry(): CalendarEntry | null {
+        get entry(): ICalendarEntry | null {
             return under();
         },
-        get selection(): CalendarRange {
+        get selection(): ICalendarRange {
             return selection();
         },
         pick: (on): void => {

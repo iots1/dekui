@@ -1,12 +1,12 @@
 /** /contract-attachments */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { IContractFile } from '../domain/interfaces/contract-file.interface.ts';
 
 export class ContractFileService {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 

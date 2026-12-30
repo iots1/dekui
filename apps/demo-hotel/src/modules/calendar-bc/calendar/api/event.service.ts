@@ -1,5 +1,5 @@
 /** /events */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
@@ -10,7 +10,7 @@ const pathOf = (id: string): string => `/events/${encodeURIComponent(id)}`;
 export class EventService {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 

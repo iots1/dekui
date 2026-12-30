@@ -1,5 +1,5 @@
 /** The modules of this application. `pnpm gen page` adds to the list. */
-import type { AppModule } from '@dekui/desktop-shell';
+import type { IAppModule } from '@dekui/desktop-shell';
 
 import contracts from './modules/appointment-bc/contracts/contracts.module.ts';
 import reservations from './modules/appointment-bc/reservations/reservations.module.ts';
@@ -7,4 +7,4 @@ import calendar from './modules/calendar-bc/calendar/calendar.module.ts';
 import guests from './modules/guest-bc/guests/guests.module.ts';
 import rooms from './modules/property-bc/rooms/rooms.module.ts';
 
-export const modules: AppModule[] = [guests, rooms, reservations, contracts, calendar];
+export const modules: IAppModule[] = [guests, rooms, reservations, contracts, calendar];

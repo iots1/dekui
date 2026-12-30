@@ -3,38 +3,12 @@
  * Each token becomes a CSS variable: tokens.color.accent -> --color-accent.
  * A theme with "extends" only states what differs from its base.
  */
-export type Tokens = Record<string, Record<string, string | number>>;
-
-export interface Theme {
-    label?: string;
-    colorScheme?: string;
-    tokens: Tokens;
-}
-
-/** A file in themes/: a whole theme, or what differs from the one it extends. */
-export type ThemeFile = Omit<Theme, 'tokens'> & { extends?: string; tokens?: Tokens };
-
-/** themes/index.json */
-export interface ThemeIndex {
-    default: string;
-    themes: string[];
-}
-
-export interface ThemeManager {
-    list: () => { id: string; label: string }[];
-    apply: (id: string) => void;
-    readonly current: string;
-}
-
-interface ThemeOptions {
-    /** 'index' answers the list of themes, any other id one theme. */
-    load?: (id: string) => Promise<unknown>;
-    storage?: Pick<Storage, 'getItem' | 'setItem'>;
-    /** The name the chosen theme is remembered under. */
-    storageKey?: string;
-    /** Where the CSS variables go: <html>. */
-    root?: Pick<HTMLElement, 'style' | 'dataset'> & { ownerDocument?: Document };
-}
+import type { IThemeIndex } from './interfaces/theme-index.interface.ts';
+import type { IThemeManager } from './interfaces/theme-manager.interface.ts';
+import type { IThemeOptions } from './interfaces/theme-options.interface.ts';
+import type { ITheme } from './interfaces/theme.interface.ts';
+import type { ThemeFile } from './types/theme-file.type.ts';
+import type { Tokens } from './types/tokens.type.ts';
 
 export const toCssVariables = (tokens: Tokens): [name: string, value: string][] =>
     Object.entries(tokens).flatMap(([group, values]) =>
@@ -44,7 +18,7 @@ export const toCssVariables = (tokens: Tokens): [name: string, value: string][] 
         ]),
     );
 
-export function mergeTheme(base: Theme, theme: ThemeFile): Theme {
+export function mergeTheme(base: ITheme, theme: ThemeFile): ITheme {
     const groups = new Set([...Object.keys(base.tokens), ...Object.keys(theme.tokens ?? {})]);
     const tokens = Object.fromEntries(
         [...groups].map((g) => [g, { ...base.tokens[g], ...theme.tokens?.[g] }]),
@@ -67,14 +41,14 @@ export async function createThemeManager({
     storage = localStorage,
     storageKey = 'theme',
     root = document.documentElement,
-}: ThemeOptions = {}): Promise<ThemeManager> {
-    const index = (await load('index')) as ThemeIndex;
+}: IThemeOptions = {}): Promise<IThemeManager> {
+    const index = (await load('index')) as IThemeIndex;
     const files = new Map(
         await Promise.all(
             index.themes.map(async (id) => [id, (await load(id)) as ThemeFile] as const),
         ),
     );
-    const resolve = (id: string): Theme => {
+    const resolve = (id: string): ITheme => {
         const theme = files.get(id);
         if (theme === undefined) throw new Error(`theme ${id} is not in themes/index.json`);
         if (theme.extends !== undefined) return mergeTheme(resolve(theme.extends), theme);

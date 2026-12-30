@@ -1,29 +1,18 @@
 /** The one way to the server. Hand it the mock's fetch, or the browser's for a real backend. */
 import { t } from '../i18n/shell.text.ts';
-import type {
-    ErrorBody,
-    ErrorObject,
-    Fetch,
-    Pagination,
-    Resource,
-    SuccessBody,
-} from './envelope.type.ts';
+import type { IApiClientOptions } from './interfaces/api-client-options.interface.ts';
+import type { IErrorBody } from './interfaces/error-body.interface.ts';
+import type { IErrorObject } from './interfaces/error-object.interface.ts';
+import type { IPagination } from './interfaces/pagination.interface.ts';
+import type { IResource } from './interfaces/resource.interface.ts';
+import type { ISuccessBody } from './interfaces/success-body.interface.ts';
+import type { Query } from './types/query.type.ts';
 
 /** Rows per request when a list has to be read page by page. */
 const PAGE_SIZE = 500;
 
-export type Query = Record<string, string | number | boolean | string[] | undefined>;
-
-interface ApiClientOptions {
-    /** Before every path: '/api', or 'https://example.com/inventory'. */
-    baseUrl: string;
-    fetch: Fetch;
-    /** Sent with every request, such as an Authorization header. */
-    headers?: () => Record<string, string>;
-}
-
 /** What the person at the screen is told. `detail` stays as the server wrote it. */
-function messageFor(error: ErrorObject | undefined, fallback: string): string {
+function messageFor(error: IErrorObject | undefined, fallback: string): string {
     if (error === undefined) return fallback;
     if (error.code === 'NOT_FOUND') return t('Record not found');
     if (error.code === '23505') return t('This value is already used');
@@ -36,11 +25,11 @@ export class ApiError extends Error {
     readonly status: number;
     /** The six-digit `status.code`. */
     readonly code: number;
-    readonly errors: ErrorObject[];
+    readonly errors: IErrorObject[];
     /** The attribute a validation error points at. */
     readonly field: string | null;
 
-    constructor(status: number, body?: Partial<ErrorBody>) {
+    constructor(status: number, body?: Partial<IErrorBody>) {
         const first = body?.errors?.[0];
         super(messageFor(first, body?.status?.message ?? `HTTP ${status}`));
         this.name = 'ApiError';
@@ -52,12 +41,12 @@ export class ApiError extends Error {
 }
 
 /** A resource object -> a plain record: the id beside the attributes. */
-const recordOf = ({ id, attributes }: Resource): unknown => ({ id, ...attributes });
+const recordOf = ({ id, attributes }: IResource): unknown => ({ id, ...attributes });
 
 export class ApiClient {
-    readonly #options: ApiClientOptions;
+    readonly #options: IApiClientOptions;
 
-    constructor(options: ApiClientOptions) {
+    constructor(options: IApiClientOptions) {
         this.#options = options;
     }
 
@@ -65,7 +54,7 @@ export class ApiClient {
         method: string,
         path: string,
         { query = {}, body }: { query?: Query; body?: object } = {},
-    ): Promise<SuccessBody<Data>> {
+    ): Promise<ISuccessBody<Data>> {
         const params = new URLSearchParams();
         for (const [key, value] of Object.entries(query)) {
             for (const item of [value].flat()) {
@@ -91,21 +80,21 @@ export class ApiClient {
             });
         }
         const json: unknown = await response.json().catch(() => ({}));
-        if (!response.ok) throw new ApiError(response.status, json as Partial<ErrorBody>);
-        return json as SuccessBody<Data>;
+        if (!response.ok) throw new ApiError(response.status, json as Partial<IErrorBody>);
+        return json as ISuccessBody<Data>;
     }
 
     /** Every row of a list. The server sends ten unless asked, and may refuse `ignore_limit`. */
     async findAll<Item>(path: string, query: Query = {}): Promise<Item[]> {
-        const first = await this.#request<Resource[]>('GET', path, {
+        const first = await this.#request<IResource[]>('GET', path, {
             query: { ...query, ignore_limit: true },
         });
         let rows = first.data;
-        const pagination: Pagination | undefined = first.meta.pagination;
+        const pagination: IPagination | undefined = first.meta.pagination;
         if (pagination !== undefined && rows.length < pagination.total) {
             rows = [];
             for (let page = 1; rows.length < pagination.total; page += 1) {
-                const next = await this.#request<Resource[]>('GET', path, {
+                const next = await this.#request<IResource[]>('GET', path, {
                     query: { ...query, page, limit: PAGE_SIZE },
                 });
                 if (next.data.length === 0) break;
@@ -116,15 +105,15 @@ export class ApiClient {
     }
 
     async findOne<Item>(path: string): Promise<Item> {
-        return recordOf((await this.#request<Resource>('GET', path)).data) as Item;
+        return recordOf((await this.#request<IResource>('GET', path)).data) as Item;
     }
 
     async create<Item>(path: string, dto: object): Promise<Item> {
-        return recordOf((await this.#request<Resource>('POST', path, { body: dto })).data) as Item;
+        return recordOf((await this.#request<IResource>('POST', path, { body: dto })).data) as Item;
     }
 
     async update<Item>(path: string, dto: object): Promise<Item> {
-        return recordOf((await this.#request<Resource>('PUT', path, { body: dto })).data) as Item;
+        return recordOf((await this.#request<IResource>('PUT', path, { body: dto })).data) as Item;
     }
 
     /**
@@ -158,6 +147,6 @@ export class ApiClient {
     }
 
     async remove(path: string): Promise<void> {
-        await this.#request<Resource>('DELETE', path);
+        await this.#request<IResource>('DELETE', path);
     }
 }

@@ -1,45 +1,14 @@
 import { h } from '../../../core/dom.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
-import type { Point } from '../../../widgets/menu.component.ts';
-import {
-    cellsIn,
-    directionOf,
-    neighbour,
-    reachedBy,
-    type Cell,
-    type Direction,
-    type Grid,
-} from '../../domain/layout.model.ts';
-import type { DesktopItem } from '../../domain/shortcuts.model.ts';
+import type { ICell } from '../../domain/interfaces/cell.interface.ts';
+import type { IGrid } from '../../domain/interfaces/grid.interface.ts';
+import { cellsIn, directionOf, neighbour, reachedBy } from '../../domain/layout.model.ts';
+import type { DesktopItem } from '../../domain/types/desktop-item.type.ts';
+import type { IIconGridOptions } from '../interfaces/icon-grid-options.interface.ts';
+import type { IIconGrid } from '../interfaces/icon-grid.interface.ts';
 import { isMenuKey, menuPoint } from '../menu-key.util.ts';
 import { dragByPointer, glide } from './icon-drag.component.ts';
 import { mark } from './mark.component.ts';
-
-interface IconGridOptions {
-    onOpen: (item: DesktopItem) => void;
-    /** Shift+arrow: one cell that way. */
-    onNudge: (key: string, direction: Direction) => void;
-    onRemove: (key: string) => void;
-    /** Dragged with the pointer to a cell that is free for it. */
-    onDrop: (key: string, cell: Cell) => void;
-    /** Where a dragged icon is thrown away. */
-    bin: { isAt: (x: number, y: number) => boolean; mark: (isOver: boolean) => void };
-    onMenu: (item: DesktopItem, at: Point) => void;
-    onLeave: () => void;
-    onResize: () => void;
-    /** What lies over the grid, as it is on screen. */
-    cover: () => DOMRect[];
-}
-
-export interface IconGrid {
-    el: HTMLElement;
-    size: () => Grid;
-    /** Without a key, the icon that had the keyboard last. */
-    focus: (key?: string) => void;
-    /** The cell under a pointer position. */
-    cellAt: (x: number, y: number) => Cell;
-    show: (items: DesktopItem[]) => void;
-}
 
 /**
  * The shortcuts. Arrows move between them, Shift+arrows move the icon itself, Delete takes
@@ -56,7 +25,7 @@ export function createIconGrid({
     onLeave,
     onResize,
     cover,
-}: IconGridOptions): IconGrid {
+}: IIconGridOptions): IIconGrid {
     let items: DesktopItem[] = [];
     let buttons = new Map<string, HTMLButtonElement>();
     let current: string | null = null;
@@ -67,7 +36,7 @@ export function createIconGrid({
     const el = h('div', { class: 'icons', role: 'toolbar', 'aria-label': t('Desktop shortcuts') });
 
     /** The cells the stylesheet laid out: how many, and how big. */
-    function measure(): Grid & { width: number; height: number } {
+    function measure(): IGrid & { width: number; height: number } {
         const style = getComputedStyle(el);
         // The first track of each is the size of a cell.
         if (el.clientWidth === 0) return { cols: 6, rows: 5, width: 1, height: 1 };
@@ -81,7 +50,7 @@ export function createIconGrid({
         };
     }
 
-    const size = (): Grid => {
+    const size = (): IGrid => {
         const { cols, rows, width, height } = measure();
         if (el.clientWidth === 0) return { cols, rows };
         const origin = el.getBoundingClientRect();
@@ -109,7 +78,7 @@ export function createIconGrid({
         if (current !== null) buttons.get(current)?.focus();
     }
 
-    const place = (element: HTMLElement, { col, row }: Cell): void => {
+    const place = (element: HTMLElement, { col, row }: ICell): void => {
         element.style.gridColumn = String(col + 1);
         element.style.gridRow = String(row + 1);
     };
@@ -141,7 +110,7 @@ export function createIconGrid({
         const grid = size();
         const { width, height } = measure();
         const origin = el.getBoundingClientRect();
-        const target = (x: number, y: number): Cell | null => {
+        const target = (x: number, y: number): ICell | null => {
             const within = (value: number, count: number): number =>
                 Math.max(0, Math.min(Math.floor(value), count - 1));
             const cell = {
@@ -250,7 +219,7 @@ export function createIconGrid({
         el,
         size,
         focus,
-        cellAt(x, y): Cell {
+        cellAt(x, y): ICell {
             const box = el.getBoundingClientRect();
             const { width, height } = measure();
             return {

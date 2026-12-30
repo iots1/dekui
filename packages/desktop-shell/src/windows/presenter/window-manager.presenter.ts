@@ -1,5 +1,7 @@
-import type { Route } from '../../core/app.type.ts';
-import type { AppWindow, Page, PageContext, Params, Workspace } from '../../core/page.type.ts';
+import type { IAppWindow } from '../../core/interfaces/app-window.interface.ts';
+import type { IPage } from '../../core/interfaces/page.interface.ts';
+import type { IRoute } from '../../core/interfaces/route.interface.ts';
+import type { Params } from '../../core/types/params.type.ts';
 import {
     adjusted,
     cascade,
@@ -7,92 +9,17 @@ import {
     halfOf,
     snapZone,
     SPACE_COUNT,
-    type Adjustment,
-    type Bounds,
-    type Point,
-    type ScreenRect,
-    type Side,
-    type Size,
-    type WindowEntry,
 } from '../domain/geometry.model.ts';
-import { createWindowView, type WindowView } from '../view/index.view.ts';
-
-export interface FocusOptions {
-    /** The click itself decides which control gets the caret. */
-    byPointer?: boolean;
-}
-
-/** Where windows live. */
-export interface WindowScreen {
-    el: HTMLElement;
-    size: () => Size;
-    /** The part the dock does not float over: where a new window opens. */
-    clear: () => Size;
-    /** The workspace button under a pointer position, or null. */
-    spaceAt: (point: Point) => number | null;
-    /** Changes workspace with the old one leaving as the new one arrives; `update` does it. */
-    slide: (direction: 'forward' | 'back', update: () => void) => void;
-    /** Lets a window be seen on its way to the dock, outside this area. */
-    setFlying: (isFlying: boolean) => void;
-    highlightSpace: (index: number | null) => void;
-}
-
-interface WindowManagerOptions {
-    screen: WindowScreen;
-    routes: Map<string, Route>;
-    makeContext: (win: AppWindow, params: Params) => PageContext;
-    onChange: () => void;
-    /** The desktop got the keyboard. */
-    onDesktop: (options: Required<FocusOptions>) => void;
-    /** The screen rect of a window's entry in the dock, or null. */
-    dockSlot: (id: string) => ScreenRect | null;
-}
-
-interface ManagedWindow extends AppWindow {
-    readonly path: string;
-    readonly view: WindowView;
-    space: number;
-    bounds: Bounds;
-    isMaximized: boolean;
-    isMinimized: boolean;
-    depth: number;
-    lastFocus: HTMLElement | null;
-}
-
-export interface Adjuster {
-    step: (by: Point) => void;
-    undo: () => void;
-}
-
-/** What the shell can do with windows, besides what a page can. */
-export interface WindowManager extends Workspace {
-    /** The window that has the keyboard, or null when the desktop does. */
-    readonly active: (AppWindow & { readonly space: number }) | null;
-    /** The current workspace. */
-    readonly space: number;
-    /** Every open window, in opening order. */
-    readonly list: WindowEntry[];
-    minimize: () => void;
-    toggleMaximize: () => void;
-    snap: (side: Side) => void;
-    /**
-     * Starts moving or resizing the active window in steps; null when the desktop is active.
-     * `undo` puts it back where it was.
-     */
-    adjust: (kind: Adjustment) => Adjuster | null;
-    /** Sends the active window there. */
-    moveToSpace: (index: number) => void;
-    switchSpace: (index: number) => void;
-    focusDesktop: (options?: FocusOptions) => void;
-    toggleDesktop: () => void;
-    activateIndex: (index: number) => void;
-    focusWindow: (id: string) => void;
-    openPath: (path: string) => void;
-    refreshTitles: () => void;
-    hasDirty: () => boolean;
-    /** Keep every window reachable after the browser window changes size. */
-    fit: () => void;
-}
+import type { IWindowEntry } from '../domain/interfaces/window-entry.interface.ts';
+import type { Adjustment } from '../domain/types/adjustment.type.ts';
+import type { Bounds } from '../domain/types/bounds.type.ts';
+import type { Side } from '../domain/types/side.type.ts';
+import { createWindowView } from '../view/index.view.ts';
+import type { IAdjuster } from './interfaces/adjuster.interface.ts';
+import type { IFocusOptions } from './interfaces/focus-options.interface.ts';
+import type { IManagedWindow } from './interfaces/managed-window.interface.ts';
+import type { IWindowManagerOptions } from './interfaces/window-manager-options.interface.ts';
+import type { IWindowManager } from './interfaces/window-manager.interface.ts';
 
 /**
  * Independent windows on several workspaces ("spaces").
@@ -104,23 +31,23 @@ export function createWindowManager({
     onChange,
     onDesktop,
     dockSlot,
-}: WindowManagerOptions): WindowManager {
-    const windows: ManagedWindow[] = []; // in opening order, which gives the Alt+number
-    let active: ManagedWindow | null = null;
+}: IWindowManagerOptions): IWindowManager {
+    const windows: IManagedWindow[] = []; // in opening order, which gives the Alt+number
+    let active: IManagedWindow | null = null;
     let space = 0;
     let heading = 0; // where a slide in progress is going; `space` follows a frame later
     let depth = 0;
     let sequence = 0;
-    let hidden: ManagedWindow[] = []; // what "show desktop" put away
+    let hidden: IManagedWindow[] = []; // what "show desktop" put away
     let flying = 0;
 
-    function routeOf(name: string): Route {
+    function routeOf(name: string): IRoute {
         const route = routes.get(name);
         if (route === undefined) throw new Error(`No route is called "${name}"`);
         return route;
     }
 
-    const buildPath = (route: Route, params: Params): string =>
+    const buildPath = (route: IRoute, params: Params): string =>
         route.path.replace(/:(\w+)/g, (_, key: string) => encodeURIComponent(String(params[key])));
 
     function match(path: string): { name: string; params: Params } | null {
@@ -142,14 +69,14 @@ export function createWindowManager({
         return null;
     }
 
-    const here = (): ManagedWindow[] => windows.filter((w) => w.space === space);
-    const front = (): ManagedWindow | null =>
+    const here = (): IManagedWindow[] => windows.filter((w) => w.space === space);
+    const front = (): IManagedWindow | null =>
         here()
             .filter((w) => !w.isMinimized)
             .sort((a, b) => b.depth - a.depth)[0] ?? null;
 
     /** A page keeps its window after it has closed, so what it hands back is looked up. */
-    const managed = (win: AppWindow): ManagedWindow | undefined => windows.find((w) => w === win);
+    const managed = (win: IAppWindow): IManagedWindow | undefined => windows.find((w) => w === win);
 
     function render(): void {
         const onSpace = here();
@@ -171,7 +98,7 @@ export function createWindowManager({
     }
 
     /** Play the trip to or from the dock; call after render(), when the dock is up to date. */
-    function fly(win: ManagedWindow, { isLeaving }: { isLeaving: boolean }): void {
+    function fly(win: IManagedWindow, { isLeaving }: { isLeaving: boolean }): void {
         if (win.space !== space) return;
         flying += 1;
         screen.setFlying(true);
@@ -181,7 +108,7 @@ export function createWindowManager({
         });
     }
 
-    function focusPage({ lastFocus, page, view }: ManagedWindow): void {
+    function focusPage({ lastFocus, page, view }: IManagedWindow): void {
         const isThere = lastFocus?.isConnected === true && lastFocus.closest('[hidden]') === null;
         if (isThere) lastFocus.focus();
         else page.focusDefault?.();
@@ -202,12 +129,12 @@ export function createWindowManager({
         });
     }
 
-    function focus(win: AppWindow, options?: FocusOptions): void {
+    function focus(win: IAppWindow, options?: IFocusOptions): void {
         const own = managed(win);
         if (own !== undefined) goTo(own.space, () => reveal(own, options));
     }
 
-    function reveal(win: ManagedWindow, { byPointer = false }: FocusOptions = {}): void {
+    function reveal(win: IManagedWindow, { byPointer = false }: IFocusOptions = {}): void {
         const isNew = win !== active;
         const wasMinimized = win.isMinimized;
         win.isMinimized = false;
@@ -224,7 +151,7 @@ export function createWindowManager({
         if (!byPointer) focusPage(win);
     }
 
-    function focusDesktop({ byPointer = false }: FocusOptions = {}): void {
+    function focusDesktop({ byPointer = false }: IFocusOptions = {}): void {
         if (active === null && byPointer) return;
         active = null;
         history.replaceState(null, '', location.pathname + location.search);
@@ -240,10 +167,10 @@ export function createWindowManager({
         else focus(next);
     }
 
-    function build(route: Route, params: Params, path: string, bounds?: Bounds): ManagedWindow {
+    function build(route: IRoute, params: Params, path: string, bounds?: Bounds): IManagedWindow {
         sequence += 1;
-        let beforeDrag: Pick<ManagedWindow, 'bounds' | 'isMaximized'> | null = null;
-        let page: Page | null = null;
+        let beforeDrag: Pick<IManagedWindow, 'bounds' | 'isMaximized'> | null = null;
+        let page: IPage | null = null;
         const view = createWindowView({
             focus: (byPointer) => focus(win, { byPointer }),
             focusMoved(element) {
@@ -296,7 +223,7 @@ export function createWindowManager({
                 if (!win.isMaximized) win.bounds = { ...win.bounds, ...size };
             },
         });
-        const win: ManagedWindow = {
+        const win: IManagedWindow = {
             id: `window-${sequence}`,
             path,
             title: route.title,
@@ -318,7 +245,7 @@ export function createWindowManager({
         return win;
     }
 
-    function open(name: string, params: Params = {}): AppWindow {
+    function open(name: string, params: Params = {}): IAppWindow {
         const route = routeOf(name);
         const path = buildPath(route, params);
         let win = windows.find((w) => w.path === path);
@@ -330,7 +257,7 @@ export function createWindowManager({
         return win;
     }
 
-    function remove(win: ManagedWindow): void {
+    function remove(win: IManagedWindow): void {
         windows.splice(windows.indexOf(win), 1);
         hidden = hidden.filter((w) => w !== win);
         win.view.el.remove();
@@ -338,7 +265,7 @@ export function createWindowManager({
         else render();
     }
 
-    async function close(win: AppWindow | null = active): Promise<void> {
+    async function close(win: IAppWindow | null = active): Promise<void> {
         if (win === null) return;
         if (win.page.isDirty?.() === true) focus(win); // show what is about to be discarded
         if (win.page.canClose !== undefined && !(await win.page.canClose())) return;
@@ -347,7 +274,7 @@ export function createWindowManager({
     }
 
     /** Swap a window's page in place, e.g. "new guest" becoming that guest's record. */
-    function replace(target: AppWindow, name: string, params: Params = {}): void {
+    function replace(target: IAppWindow, name: string, params: Params = {}): void {
         const win = managed(target);
         if (win === undefined) return; // closed while its page was saving
         const route = routeOf(name);
@@ -370,7 +297,7 @@ export function createWindowManager({
         } else render();
     }
 
-    function minimize(win: ManagedWindow | null = active): void {
+    function minimize(win: IManagedWindow | null = active): void {
         if (win === null) return;
         win.isMinimized = true;
         if (win === active) settle();
@@ -378,19 +305,19 @@ export function createWindowManager({
         fly(win, { isLeaving: true });
     }
 
-    function toggleMaximize(win: ManagedWindow | null = active): void {
+    function toggleMaximize(win: IManagedWindow | null = active): void {
         if (win === null) return;
         win.isMaximized = !win.isMaximized;
         render();
     }
 
-    function snap(win: ManagedWindow, side: Side): void {
+    function snap(win: IManagedWindow, side: Side): void {
         win.isMaximized = false;
         win.bounds = halfOf(side, screen.clear());
         render();
     }
 
-    function adjust(kind: Adjustment): Adjuster | null {
+    function adjust(kind: Adjustment): IAdjuster | null {
         const win = active;
         if (win === null) return null;
         const before = { bounds: win.bounds, isMaximized: win.isMaximized };
@@ -417,7 +344,7 @@ export function createWindowManager({
     }
 
     /** The window leaves; the user stays on the space they are on. */
-    function moveToSpace(win: ManagedWindow | null, index: number): void {
+    function moveToSpace(win: IManagedWindow | null, index: number): void {
         if (win === null || index === win.space) return;
         win.space = index;
         depth += 1;
@@ -475,7 +402,7 @@ export function createWindowManager({
             for (const win of windows) win.bounds = clampBounds(win.bounds, screen.size());
             render();
         },
-        get list(): WindowEntry[] {
+        get list(): IWindowEntry[] {
             const onSpace = here();
             return windows.map((w) => ({
                 id: w.id,
@@ -487,7 +414,7 @@ export function createWindowManager({
                 isDirty: w.page.isDirty?.() === true,
             }));
         },
-        get active(): ManagedWindow | null {
+        get active(): IManagedWindow | null {
             return active;
         },
         get space(): number {

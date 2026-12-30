@@ -1,10 +1,10 @@
-import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
+import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
 
 import { t } from '../../contracts.text.ts';
 import type { IEndingInput } from '../../domain/interfaces/ending-input.interface.ts';
 import type { IContractEndingOptions } from '../interfaces/contract-ending-options.interface.ts';
 
-const schema = ({ reasons }: IContractEndingOptions): FormSection<IEndingInput>[] => [
+const schema = ({ reasons }: IContractEndingOptions): IFormSection<IEndingInput>[] => [
     {
         id: 'ending',
         title: t('Handing back the room'),

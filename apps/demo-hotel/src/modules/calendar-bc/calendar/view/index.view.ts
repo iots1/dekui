@@ -6,10 +6,10 @@ import {
     createSegmented,
     h,
     uid,
-    type Calendar,
-    type MiniMonth,
-    type Option,
-    type Segmented,
+    type ICalendar,
+    type IMiniMonth,
+    type IOption,
+    type ISegmented,
 } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
@@ -34,14 +34,14 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
             text,
         );
 
-    const mini: MiniMonth = createMiniMonth({
+    const mini: IMiniMonth = createMiniMonth({
         label: t('Small month'),
         onPick: (day) => {
             calendar.goTo(day);
             calendar.focus();
         },
     });
-    const views: Segmented<PageView> = createSegmented<PageView>({
+    const views: ISegmented<PageView> = createSegmented<PageView>({
         label: t('View'),
         segments: options.views,
         value: options.view,
@@ -52,7 +52,7 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
         views.show(calendar.view);
         mini.show(calendar.day);
     };
-    const calendar: Calendar = createCalendar({
+    const calendar: ICalendar = createCalendar({
         label: t('Calendar'),
         view: options.view,
         onOpen: options.onOpen,
@@ -62,7 +62,7 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
     });
 
     const searchId = uid('search');
-    const search = createCombobox<Option>({
+    const search = createCombobox<IOption>({
         id: searchId,
         getOptions: options.events,
         onCommit: (value) => {

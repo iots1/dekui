@@ -1,5 +1,5 @@
 /** The pretend backend of this application: its tables, and what each one accepts. */
-import { seedFrom, todayIso, type MockResource } from '@dekui/desktop-shell';
+import { seedFrom, todayIso, type IMockResource } from '@dekui/desktop-shell';
 
 import type { ISeedContract } from './interfaces/seed-contract.interface.ts';
 import type { ISeedEvent } from './interfaces/seed-event.interface.ts';
@@ -10,7 +10,7 @@ const reservations = seedFrom('data/reservations.json');
 const contracts = seedFrom('data/contracts.json');
 const events = seedFrom('data/events.json');
 
-export const mockResources: MockResource[] = [
+export const mockResources: IMockResource[] = [
     {
         type: 'guests',
         columns: ['name_th', 'name_en', 'phone', 'email', 'address'],

@@ -2,23 +2,20 @@
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatDateLong, formatWeekday, todayIso } from '../utils/date.util.ts';
-import type { Drawing, DrawState } from './calendar-draw.type.ts';
 import { hoursOf, wordsOf } from './calendar-entry.component.ts';
-import type { CalendarEntry } from './calendar.type.ts';
 import { inOrder, touches } from './calendar.util.ts';
-
-export interface AgendaRow {
-    day: string;
-    entry: CalendarEntry;
-}
+import type { IAgendaRow } from './interfaces/agenda-row.interface.ts';
+import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
+import type { IDrawState } from './interfaces/draw-state.interface.ts';
+import type { IDrawing } from './interfaces/drawing.interface.ts';
 
 /** A row for each day an entry is on, so one that lasts is found on every day of it. */
-export const agendaRows = (days: string[], entries: CalendarEntry[]): AgendaRow[] =>
+export const agendaRows = (days: string[], entries: ICalendarEntry[]): IAgendaRow[] =>
     days.flatMap((day) =>
         inOrder(entries.filter((entry) => touches(entry, day))).map((entry) => ({ day, entry })),
     );
 
-export function drawAgenda(state: DrawState): Drawing {
+export function drawAgenda(state: IDrawState): IDrawing {
     const shown = state.entries.map((entry) =>
         entry.id === state.preview?.id ? state.preview : entry,
     );

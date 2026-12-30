@@ -1,5 +1,5 @@
 /** Rooms: the plan of the house. */
-import type { AppModule } from '@dekui/desktop-shell';
+import type { IAppModule } from '@dekui/desktop-shell';
 
 import { RoomService } from './api/room.service.ts';
 import type { IRoomsServices } from './interfaces/rooms-services.interface.ts';
@@ -10,7 +10,7 @@ declare module '@dekui/desktop-shell' {
     interface Services extends IRoomsServices {}
 }
 
-const rooms: AppModule = {
+const rooms: IAppModule = {
     id: 'rooms',
     services: (deps): IRoomsServices => ({ rooms: new RoomService(deps) }),
     routes: [

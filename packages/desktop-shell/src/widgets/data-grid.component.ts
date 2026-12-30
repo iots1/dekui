@@ -1,61 +1,13 @@
-import { h, uid, type Child } from '../core/dom.util.ts';
+import { h, uid } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import { paginate, type PageInfo } from '../utils/paginate.util.ts';
-import {
-    nextSort,
-    sortParam,
-    sortRows,
-    type Direction,
-    type Sort,
-    type SortValue,
-} from '../utils/sort.util.ts';
+import type { ISort } from '../utils/interfaces/sort.interface.ts';
+import { paginate } from '../utils/paginate.util.ts';
+import { nextSort, sortParam, sortRows } from '../utils/sort.util.ts';
+import type { Direction } from '../utils/types/direction.type.ts';
+import type { IDataGridOptions } from './interfaces/data-grid-options.interface.ts';
+import type { IDataGrid } from './interfaces/data-grid.interface.ts';
 import { openMenu } from './menu.component.ts';
 import { createPagination } from './pagination.component.ts';
-
-export interface Column<Row> {
-    title: string;
-    className?: string;
-    render: (row: Row) => Child;
-    /** `fields` are the API's columns; a leading '-' runs that one backwards. */
-    sort?: { value: (row: Row) => SortValue; fields?: string[] };
-}
-
-interface DataGridOptions<Row> {
-    columns: Column<Row>[];
-    onOpen: (row: Row) => void;
-    onSelect?: (row: Row | null, rowId: string) => void;
-    /** Needed when the server pages the list, and `onSort` when it sorts it. */
-    onPage?: (page: number) => void;
-    onSort?: () => void;
-    /** The keyboard goes back to the page, after a choice in the footer. */
-    onDone?: () => void;
-    emptyText: string;
-}
-
-export interface DataGrid<Row> {
-    el: HTMLElement;
-    id: string;
-    open: () => void;
-    turn: (delta: number) => void;
-    openSortMenu: () => void;
-    /** For the API when it pages the list; undefined means its default order. */
-    readonly sortParam: string | undefined;
-    readonly pageSize: number;
-    /** Rows on the page being shown. */
-    readonly size: number;
-    readonly current: Row | null;
-    /** `reset`: the question changed, so start again from the first page and row. */
-    setRows: (rows: Row[], options?: { meta?: Partial<PageInfo>; reset?: boolean }) => void;
-    /** Before the first rows only: a later reload keeps what is shown, selection included. */
-    showLoading: () => void;
-    /**
-     * Says in the table that the first load failed, with a way to try again. False when rows are
-     * already shown: the caller reports the error some other way, so they stay readable.
-     */
-    showLoadError: (message: string, retry: () => void) => boolean;
-    /** True when the table took the key. */
-    handleKey: (event: KeyboardEvent) => boolean;
-}
 
 /** A first load shorter than this shows nothing new, so the table does not flash. */
 const SLOW_LOAD_MS = 200;
@@ -77,14 +29,14 @@ export function createDataGrid<Row extends { id?: unknown }>({
     onSort,
     onDone,
     emptyText,
-}: DataGridOptions<Row>): DataGrid<Row> {
+}: IDataGridOptions<Row>): IDataGrid<Row> {
     const id = uid('grid');
     let all: Row[] = [];
     let rows: Row[] = [];
     let selected = 0;
     let page = 1;
     let isServerPaged = false;
-    let sort: Sort | null = null;
+    let sort: ISort | null = null;
     let hasRows = false;
     let isLoading = false;
     let retry: (() => void) | null = null;

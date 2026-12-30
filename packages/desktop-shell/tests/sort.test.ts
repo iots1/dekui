@@ -2,13 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {
-    nextSort,
-    sortParam,
-    sortRows,
-    type Direction,
-    type SortValue,
-} from '../src/utils/sort.util.ts';
+import { nextSort, sortParam, sortRows } from '../src/utils/sort.util.ts';
+import type { Direction } from '../src/utils/types/direction.type.ts';
+import type { SortValue } from '../src/utils/types/sort-value.type.ts';
 
 test('a column goes ascending, descending, then back to the list order', () => {
     const first = nextSort(null, 2);

@@ -1,5 +1,6 @@
 /** The words of the desktop itself. */
-import { createTranslator, type Translate } from './i18n.util.ts';
+import { createTranslator } from './i18n.util.ts';
+import type { Translate } from './types/translate.type.ts';
 
 const THAI = {
     'Only PDF, JPEG or PNG files': 'ใช้ได้เฉพาะไฟล์ PDF, JPEG หรือ PNG',

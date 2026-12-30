@@ -1,5 +1,6 @@
-import type { DialogAction, DialogOptions } from '../core/app.type.ts';
 import { h, uid } from '../core/dom.util.ts';
+import type { IDialogAction } from '../core/interfaces/dialog-action.interface.ts';
+import type { IDialogOptions } from '../core/interfaces/dialog-options.interface.ts';
 import { comboFromEvent, keepsEnter } from '../keymap/keyboard.service.ts';
 
 const finishers = new WeakMap<Element, (value: unknown) => void>();
@@ -9,7 +10,7 @@ export function blurActive(): void {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
-function lookOf(action: DialogAction): string {
+function lookOf(action: IDialogAction): string {
     if (action.primary !== true) return '';
     return action.isSave === true ? 'btn--primary' : 'btn--accent';
 }
@@ -36,7 +37,7 @@ export function openDialog<Value = unknown>({
     actions = [],
     className = '',
     beforeDismiss,
-}: DialogOptions<Value>): Promise<Value | null> {
+}: IDialogOptions<Value>): Promise<Value | null> {
     const titleId = uid('dialog');
     const previous = document.activeElement;
 
@@ -50,7 +51,7 @@ export function openDialog<Value = unknown>({
             resolve(value);
         };
 
-        const run = (action: DialogAction<Value | null>): void => {
+        const run = (action: IDialogAction<Value | null>): void => {
             if (action.validate?.() ?? true) finish(action.value);
         };
         const dismiss = async (): Promise<void> => {

@@ -2,9 +2,9 @@ import {
     localized,
     openMenu,
     todayIso,
-    type MenuItem,
-    type Page,
-    type PageContext,
+    type IMenuItem,
+    type IPage,
+    type IPageContext,
 } from '@dekui/desktop-shell';
 
 import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
@@ -19,7 +19,7 @@ import type { IReservationRow } from '../view/interfaces/reservation-row.interfa
 import type { IStayData } from './interfaces/stay-data.interface.ts';
 import { createStayActions, readStayData } from './stay-actions.presenter.ts';
 
-export function createReservationsPresenter(ctx: PageContext): Page {
+export function createReservationsPresenter(ctx: IPageContext): IPage {
     // Opened for one guest or one room, the list starts with everything about them.
     const { guest: ofGuest, room: ofRoom } = ctx.params;
     const isNarrowed = ofGuest !== undefined || ofRoom !== undefined;
@@ -82,7 +82,7 @@ export function createReservationsPresenter(ctx: PageContext): Page {
 
     function openActions(row: IReservationRow): void {
         const stay = stayOf(row);
-        const items: MenuItem[] = [];
+        const items: IMenuItem[] = [];
         if (stay?.status === 'BOOKED') {
             items.push({ title: t('Check in'), run: () => actions.checkIn(row.id) });
             items.push({ title: t('Cancel reservation'), run: () => actions.cancel(row.id) });

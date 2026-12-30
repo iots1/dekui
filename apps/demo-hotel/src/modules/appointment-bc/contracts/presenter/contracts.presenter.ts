@@ -1,4 +1,4 @@
-import { localized, messageOf, type Page, type PageContext } from '@dekui/desktop-shell';
+import { localized, messageOf, type IPage, type IPageContext } from '@dekui/desktop-shell';
 
 import {
     confirmDelete,
@@ -13,7 +13,7 @@ import { createContractsView } from '../view/index.view.ts';
 import type { IContractRow } from '../view/interfaces/contract-row.interface.ts';
 import { editTerms } from './contract-form.presenter.ts';
 
-export function createContractsPresenter(ctx: PageContext): Page {
+export function createContractsPresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms } = ctx.services;
     let all: Contract[] = [];
     let rows: IContractRow[] | null = null;

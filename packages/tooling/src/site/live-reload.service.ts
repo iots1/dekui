@@ -1,7 +1,9 @@
 // Dev only: tells open pages that a file changed, over Server-Sent Events.
 import { existsSync, mkdirSync, watch } from 'node:fs';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ServerResponse } from 'node:http';
 import { join, sep } from 'node:path';
+
+import type { ILiveReload } from './interfaces/live-reload.interface.ts';
 
 const PACKAGES = '../../packages';
 const FOLDERS = [
@@ -15,11 +17,6 @@ const FOLDERS = [
 ];
 const ROOT_FILES = ['index.html', 'manifest.webmanifest'];
 const SETTLE_MS = 100;
-
-export interface LiveReload {
-    /** Keeps the response open, to tell that page about changes. */
-    connect: (req: IncomingMessage, res: ServerResponse) => void;
-}
 
 /** Stylesheets can be swapped in place; anything else needs the page loaded again. */
 export const eventFor = (files: string[]): 'css' | 'reload' =>
@@ -56,7 +53,7 @@ function client(): void {
 
 export const CLIENT_SCRIPT: string = `(${client.toString()})();`;
 
-export function createLiveReload(root: string): LiveReload {
+export function createLiveReload(root: string): ILiveReload {
     const pages = new Set<ServerResponse>();
     const changed = new Set<string>();
     let timer: ReturnType<typeof setTimeout> | undefined;

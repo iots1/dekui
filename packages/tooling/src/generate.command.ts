@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 
 import { planApp, planComponent, planPage, type Plan } from './generate/generate.service.ts';
 import { CliError } from './generate/names.util.ts';
+import type { IPlanOptions } from './interfaces/plan-options.interface.ts';
 import { isContext } from './placement.util.ts';
 
 const HELP = `Usage: pnpm gen <what> <name> [options]
@@ -32,15 +33,7 @@ Examples
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 
-interface PlanOptions {
-    app?: string | undefined;
-    title?: string | undefined;
-    record?: string | undefined;
-    'title-th'?: string | undefined;
-    blank?: boolean | undefined;
-}
-
-function plan(what: string, name: string, options: PlanOptions): Promise<Plan> {
+function plan(what: string, name: string, options: IPlanOptions): Promise<Plan> {
     const parts = name.split('/');
     const context = parts.length > 1 && isContext(parts[0] ?? '') ? parts.shift() : undefined;
     const [first = '', second, ...rest] = parts;

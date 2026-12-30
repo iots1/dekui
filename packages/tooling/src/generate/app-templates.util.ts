@@ -110,15 +110,15 @@ await startDesktop({
 `;
 
 const MOCK = `/** The pretend backend of this application: its tables, and what each one accepts. */
-import type { MockResource } from '@dekui/desktop-shell';
+import type { IMockResource } from '@dekui/desktop-shell';
 
-export const mockResources: MockResource[] = [];
+export const mockResources: IMockResource[] = [];
 `;
 
 const REGISTRY = `/** The modules of this application. \`pnpm gen page\` adds to the list. */
-import type { AppModule } from '@dekui/desktop-shell';
+import type { IAppModule } from '@dekui/desktop-shell';
 
-export const modules: AppModule[] = [];
+export const modules: IAppModule[] = [];
 `;
 
 const ARCHITECTURE_TEST = `import assert from 'node:assert/strict';

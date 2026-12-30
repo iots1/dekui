@@ -1,12 +1,12 @@
 /** The scans of one signed contract: add, open and remove them. */
-import { messageOf, type PageContext } from '@dekui/desktop-shell';
+import { messageOf, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
 import type { IContractFilesView } from './interfaces/contract-files-view.interface.ts';
 import type { IContractFiles } from './interfaces/contract-files.interface.ts';
 
 export function createContractFiles(
-    ctx: PageContext,
+    ctx: IPageContext,
     view: () => IContractFilesView,
 ): IContractFiles {
     const { contractFiles } = ctx.services;

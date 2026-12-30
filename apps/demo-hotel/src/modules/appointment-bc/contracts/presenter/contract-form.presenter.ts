@@ -1,5 +1,5 @@
 /** Asking for the terms of a contract, new or still a draft. */
-import { localized, todayIso, type PageContext } from '@dekui/desktop-shell';
+import { localized, todayIso, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
 import { checkTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
@@ -9,7 +9,7 @@ import type { Contract } from '../domain/types/contract.type.ts';
 import { askTerms } from '../view/components/contract-dialog.component.ts';
 
 /** -> the saved contract, or null when cancelled. */
-export async function editTerms(ctx: PageContext, contract?: Contract): Promise<Contract | null> {
+export async function editTerms(ctx: IPageContext, contract?: Contract): Promise<Contract | null> {
     const { contracts, guests, rooms } = ctx.services;
     const [all, people, places] = await Promise.all([
         contracts.findAll(),

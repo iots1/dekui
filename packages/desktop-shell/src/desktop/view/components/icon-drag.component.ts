@@ -1,17 +1,18 @@
 /** A press that moves less than this is a click, not a drag. */
+import type { IOffset } from '../interfaces/offset.interface.ts';
+import type { IPointerDrag } from '../interfaces/pointer-drag.interface.ts';
+
 const SLACK = 4;
 const GLIDE_MS = 160;
 
-/** How far from its place something is drawn. */
-export interface Offset {
-    x: number;
-    y: number;
-}
-
-const translate = ({ x, y }: Offset): string => `translate(${x}px, ${y}px)`;
+const translate = ({ x, y }: IOffset): string => `translate(${x}px, ${y}px)`;
 
 /** Slides an element from one offset to another; at once where motion is turned down. */
-export function glide(element: HTMLElement, from: Offset, to: Offset = { x: 0, y: 0 }): Animation {
+export function glide(
+    element: HTMLElement,
+    from: IOffset,
+    to: IOffset = { x: 0, y: 0 },
+): Animation {
     const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     return element.animate([{ transform: translate(from) }, { transform: translate(to) }], {
         duration: isCalm ? 0 : GLIDE_MS,
@@ -20,30 +21,17 @@ export function glide(element: HTMLElement, from: Offset, to: Offset = { x: 0, y
     });
 }
 
-interface PointerDrag {
-    /** What was pressed. It stays in its place, faded, while its picture moves. */
-    source: HTMLElement;
-    /** The picture that follows the pointer, made when the press turns into a drag. */
-    picture: () => HTMLElement;
-    /** Every move, with where the middle of the picture now is. */
-    over: (x: number, y: number) => void;
-    /** Let go there: where the thing is now, or null when it is gone. */
-    drop: (x: number, y: number) => HTMLElement | null;
-    /** The drag is over, however it ended. */
-    end: () => void;
-}
-
 /**
  * Drags by pointer events rather than the browser's drag and drop, so that the picture follows
  * exactly and glides into place. Returns how to call the drag off.
  */
 export function dragByPointer(
     press: PointerEvent,
-    { source, picture, over, drop, end }: PointerDrag,
+    { source, picture, over, drop, end }: IPointerDrag,
 ): () => void {
     const start = source.getBoundingClientRect();
     const middle = { x: start.left + start.width / 2, y: start.top + start.height / 2 };
-    let moved: Offset = { x: 0, y: 0 };
+    let moved: IOffset = { x: 0, y: 0 };
     let floating: HTMLElement | null = null;
 
     const listen = new AbortController();

@@ -2,9 +2,12 @@
  * What the user keeps in the dock and which panels they have put away. Both are lists of keys,
  * so a program or panel added later behaves as new: unpinned, and shown.
  */
-import { appShortcut, availableApps, isInUse, type Program } from './shortcuts.model.ts';
+import type { IDockSettings } from './interfaces/dock-settings.interface.ts';
+import type { IProgram } from './interfaces/program.interface.ts';
+import { appShortcut, availableApps, isInUse } from './shortcuts.model.ts';
+import type { DockSize } from './types/dock-size.type.ts';
 
-export const defaultDock = (entries: Program[]): string[] =>
+export const defaultDock = (entries: IProgram[]): string[] =>
     availableApps(entries).map((s) => s.key);
 
 export const pin = (keys: string[], key: string): string[] =>
@@ -13,7 +16,7 @@ export const pin = (keys: string[], key: string): string[] =>
 export const unpin = (keys: string[], key: string): string[] => keys.filter((k) => k !== key);
 
 /** The launcher entries in the dock, in pinned order; keys of programs that are gone drop out. */
-export function pinnedEntries<Entry extends Program>(
+export function pinnedEntries<Entry extends IProgram>(
     entries: Entry[],
     keys: string[],
 ): (Entry & { command: string })[] {
@@ -25,24 +28,14 @@ export const toggle = (list: string[], id: string): string[] =>
     list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 
 /** Typed text against what a program is called and what it is for. */
-export function findEntries<Entry extends Program>(entries: Entry[], query: string): Entry[] {
+export function findEntries<Entry extends IProgram>(entries: Entry[], query: string): Entry[] {
     const wanted = query.trim().toLowerCase();
     return entries.filter((e) =>
         [e.title, e.detail, e.mark].join(' ').toLowerCase().includes(wanted),
     );
 }
 
-/** How the dock looks and behaves. Sizes are in pixels at the browser's default text size. */
-export interface DockSettings {
-    is_auto_hidden: boolean;
-    has_magnification: boolean;
-    icon_size: number;
-    dock_size: number;
-}
-
-export type DockSize = 'icon_size' | 'dock_size';
-
-export const DOCK_DEFAULTS: Readonly<DockSettings> = {
+export const DOCK_DEFAULTS: Readonly<IDockSettings> = {
     is_auto_hidden: false,
     has_magnification: false,
     icon_size: 44,
@@ -55,7 +48,7 @@ export const DOCK_SIZES: Record<DockSize, { min: number; max: number; step: numb
 };
 
 /** Whatever was saved, made safe to use: unknown or broken entries fall back to the default. */
-export function dockSettings(saved: Record<string, unknown> = {}): DockSettings {
+export function dockSettings(saved: Record<string, unknown> = {}): IDockSettings {
     const size = (name: DockSize): number => {
         const value = saved[name];
         const { min, max } = DOCK_SIZES[name];

@@ -4,32 +4,23 @@
  * GET and POST /<type>, and GET, PUT and DELETE /<type>/:id. A resource that holds files also has
  * the routes of a presigned upload.
  */
-import type { ErrorBody, Fetch, Resource, SuccessBody } from '../api/envelope.type.ts';
-import { collapsed, flattened, type Warning } from './localized.util.ts';
-import { createMockDb, type MockDb } from './mock-db.store.ts';
-import { createMemoryFiles, type MockFiles } from './mock-files.store.ts';
-import {
-    createLinks,
-    refusalOf,
-    STORAGE_PATH,
-    storedFile,
-    type Links,
-} from './mock-upload.service.ts';
-import type { MockResource, MockRow } from './mock.type.ts';
+
+import type { IResource } from '../api/interfaces/resource.interface.ts';
+import type { Fetch } from '../api/types/fetch.type.ts';
+import type { IAnswer } from './interfaces/answer.interface.ts';
+import type { IAsked } from './interfaces/asked.interface.ts';
+import type { IMockFiles } from './interfaces/mock-files.interface.ts';
+import type { IMockOptions } from './interfaces/mock-options.interface.ts';
+import type { IMockResource } from './interfaces/mock-resource.interface.ts';
+import type { IMockRow } from './interfaces/mock-row.interface.ts';
+import type { IWarning } from './interfaces/warning.interface.ts';
+import { collapsed, flattened } from './localized.util.ts';
+import { createMockDb } from './mock-db.store.ts';
+import { createMemoryFiles } from './mock-files.store.ts';
+import { createLinks, refusalOf, STORAGE_PATH, storedFile } from './mock-upload.service.ts';
 import { duplicate, invalid, notFound, Problem } from './problem.util.ts';
 import { listed } from './query.util.ts';
 import { uuidv7 } from './uuid.util.ts';
-
-interface MockOptions {
-    resources: MockResource[];
-    storage: Pick<Storage, 'getItem' | 'setItem'>;
-    /** Where uploaded files go; kept in memory when not given. */
-    files?: MockFiles;
-    /** Before the table names in storage. */
-    prefix: string;
-    /** The `baseUrl` of the client. */
-    basePath: string;
-}
 
 const OWN_COLUMNS = ['id', 'created_at', 'updated_at'];
 const meta = (extra: object = {}): { timestamp: string } => ({
@@ -37,7 +28,7 @@ const meta = (extra: object = {}): { timestamp: string } => ({
     timestamp: new Date().toISOString(),
 });
 
-function resourceOf(type: string, row: MockRow, fields: string[] | null = null): Resource {
+function resourceOf(type: string, row: IMockRow, fields: string[] | null = null): IResource {
     const attributes = Object.fromEntries(
         Object.entries(row).filter(
             ([key]) =>
@@ -67,17 +58,12 @@ function bodyOf(sent: RequestInit['body']): Record<string, unknown> {
 
 const isBlank = (value: unknown): boolean => value === null || value === undefined || value === '';
 
-interface Answer {
-    status: number;
-    body: SuccessBody | ErrorBody;
-}
-
 function success(
     code: number,
-    data: Resource | Resource[],
-    { self, warnings = [], ...rest }: { self: string; warnings?: Warning[] },
+    data: IResource | IResource[],
+    { self, warnings = [], ...rest }: { self: string; warnings?: IWarning[] },
     extra: object = {},
-): Answer {
+): IAnswer {
     return {
         status: Math.floor(code / 1000),
         body: {
@@ -94,11 +80,11 @@ function success(
 
 /** What a body may write, checked as the DTO would be. */
 function accepted(
-    resource: MockResource,
-    rows: MockRow[],
+    resource: IMockResource,
+    rows: IMockRow[],
     sent: Record<string, unknown>,
-    own: MockRow | undefined,
-): { values: Record<string, unknown>; warnings: Warning[] } {
+    own: IMockRow | undefined,
+): { values: Record<string, unknown>; warnings: IWarning[] } {
     const { body, warnings } = flattened(sent, resource.columns);
     const values = Object.fromEntries(
         Object.entries(body).filter(([key]) => resource.columns.includes(key)),
@@ -120,25 +106,17 @@ function accepted(
     return { values, warnings };
 }
 
-interface Asked {
-    db: MockDb;
-    files: MockFiles;
-    links: Links;
-    resource: MockResource;
-    method: string;
-    id: string | undefined;
-    url: URL;
-    sent: RequestInit['body'];
-}
-
 /** A record keeps the file it was made with. */
-function changes(resource: MockResource, values: Record<string, unknown>): Record<string, unknown> {
+function changes(
+    resource: IMockResource,
+    values: Record<string, unknown>,
+): Record<string, unknown> {
     if (resource.holdsFiles !== true) return values;
     const fixed = ['object_key', 'content_type', 'size'];
     return Object.fromEntries(Object.entries(values).filter(([key]) => !fixed.includes(key)));
 }
 
-async function answer(asked: Asked): Promise<Answer> {
+async function answer(asked: IAsked): Promise<IAnswer> {
     const { db, files, links, resource, method, id, url, sent } = asked;
     const rows = await db.table(resource);
     const live = rows.filter((row) => row['is_deleted'] !== true);
@@ -172,7 +150,7 @@ async function answer(asked: Asked): Promise<Answer> {
         const about =
             resource.holdsFiles === true ? await storedFile(files, type, values['object_key']) : {};
         const blank = Object.fromEntries(resource.columns.map((column) => [column, null]));
-        const row: MockRow = {
+        const row: IMockRow = {
             ...blank,
             ...values,
             ...about,
@@ -190,7 +168,7 @@ async function answer(asked: Asked): Promise<Answer> {
     if (method === 'GET') return success(200000, resourceOf(type, own), { self: path });
     if (method === 'PUT') {
         const { values, warnings } = accepted(resource, rows, bodyOf(sent), own);
-        const row: MockRow = { ...own, ...changes(resource, values), updated_at: now };
+        const row: IMockRow = { ...own, ...changes(resource, values), updated_at: now };
         db.save(
             resource,
             rows.map((other) => (other.id === id ? row : other)),
@@ -198,7 +176,7 @@ async function answer(asked: Asked): Promise<Answer> {
         return success(200000, resourceOf(type, row), { self: path, warnings });
     }
     if (method === 'DELETE') {
-        const row: MockRow = { ...own, is_deleted: true, deleted_at: now };
+        const row: IMockRow = { ...own, is_deleted: true, deleted_at: now };
         db.save(
             resource,
             rows.map((other) => (other.id === id ? row : other)),
@@ -214,7 +192,7 @@ async function answer(asked: Asked): Promise<Answer> {
 }
 
 /** POST /<type>/presign: where to PUT the bytes. */
-function ticketFor({ resource, sent, url }: Asked, basePath: string): Answer {
+function ticketFor({ resource, sent, url }: IAsked, basePath: string): IAnswer {
     const body = bodyOf(sent);
     const refusal = refusalOf(body['content_type'], body['size']);
     if (refusal !== null) throw refusal;
@@ -228,7 +206,7 @@ function ticketFor({ resource, sent, url }: Asked, basePath: string): Answer {
 }
 
 /** GET /<type>/:id/download-url: a link that works without the client's headers. */
-async function linkTo({ db, files, links, resource, id, url }: Asked): Promise<Answer> {
+async function linkTo({ db, files, links, resource, id, url }: IAsked): Promise<IAnswer> {
     const rows = await db.table(resource);
     const own = rows.find((row) => row.id === id && row['is_deleted'] !== true);
     const key = own?.['object_key'];
@@ -243,7 +221,7 @@ async function linkTo({ db, files, links, resource, id, url }: Asked): Promise<A
 }
 
 /** The object storage's own answer to a PUT: no envelope. */
-async function store(files: MockFiles, key: string, sent: RequestInit['body']): Promise<Response> {
+async function store(files: IMockFiles, key: string, sent: RequestInit['body']): Promise<Response> {
     if (!(sent instanceof Blob) || refusalOf(sent.type, sent.size) !== null) {
         return new Response(null, { status: 400 });
     }
@@ -251,7 +229,7 @@ async function store(files: MockFiles, key: string, sent: RequestInit['body']): 
     return new Response(null, { status: 200 });
 }
 
-async function route(asked: Asked, rest: string[], basePath: string): Promise<Answer> {
+async function route(asked: IAsked, rest: string[], basePath: string): Promise<IAnswer> {
     const { resource, method, id, url } = asked;
     if (resource.holdsFiles === true) {
         if (method === 'POST' && id === 'presign' && rest.length === 0) {
@@ -263,7 +241,7 @@ async function route(asked: Asked, rest: string[], basePath: string): Promise<An
     return answer(asked);
 }
 
-function failure(caught: unknown): Answer {
+function failure(caught: unknown): IAnswer {
     if (!(caught instanceof Problem)) console.error(caught);
     const problem =
         caught instanceof Problem
@@ -291,7 +269,7 @@ export function createMockFetch({
     files = createMemoryFiles(),
     prefix,
     basePath,
-}: MockOptions): Fetch {
+}: IMockOptions): Fetch {
     const db = createMockDb(storage, prefix);
     const links = createLinks();
 
@@ -302,7 +280,7 @@ export function createMockFetch({
             return store(files, [id, ...rest].join('/'), body);
         }
         const resource = resources.find((r) => r.type === type);
-        let result: Answer;
+        let result: IAnswer;
         try {
             if (resource === undefined) throw notFound(`${method} ${url.pathname}`);
             const asked = { db, files, links, resource, method, id, url, sent: body };

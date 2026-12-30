@@ -1,28 +1,13 @@
 import { t } from '../i18n/shell.text.ts';
 import { blurActive, openDialog } from './dialog.component.ts';
-import type { FieldName } from './field.component.ts';
-import { createForm, type FormSection } from './form.component.ts';
-
-/** Rules that span fields, or need more than the form knows. */
-export type FormCheck<Values> = (
-    values: Partial<Values>,
-) => { field: FieldName<Values>; message: string }[];
-
-interface FormDialogOptions<Values> {
-    title: string;
-    schema: FormSection<Values>[];
-    values?: Partial<Values> | undefined;
-    check?: FormCheck<Values>;
-    submitLabel?: string;
-    /** False for a form that does not save, whose button is then not green. */
-    isSave?: boolean;
-}
+import { createForm } from './form.component.ts';
+import type { IFormDialogOptions } from './interfaces/form-dialog-options.interface.ts';
 
 /**
  * A schema form in a dialog. Resolves with the values, or null when cancelled.
  */
 export async function openFormDialog<Values extends object>(
-    options: FormDialogOptions<Values>,
+    options: IFormDialogOptions<Values>,
 ): Promise<Partial<Values> | null> {
     const { title, schema, values = {}, check, submitLabel = t('Save'), isSave = true } = options;
     const form = createForm<Values>(schema, {

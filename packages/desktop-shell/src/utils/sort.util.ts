@@ -3,18 +3,12 @@
  * { value(row), fields }, `fields` being the data source's columns; a leading '-' runs that one backwards.
  */
 
-export type Direction = 'asc' | 'desc';
-
-/** `column` is the index of a column in the table. */
-export interface Sort {
-    column: number;
-    direction: Direction;
-}
-
-export type SortValue = string | number | boolean | null | undefined;
-
 /** Choosing a column again reverses it; a third time returns the list's own order. */
-export function nextSort(current: Sort | null, column: number): Sort | null {
+import type { ISort } from './interfaces/sort.interface.ts';
+import type { Direction } from './types/direction.type.ts';
+import type { SortValue } from './types/sort-value.type.ts';
+
+export function nextSort(current: ISort | null, column: number): ISort | null {
     if (current?.column !== column) return { column, direction: 'asc' };
     return current.direction === 'asc' ? { column, direction: 'desc' } : null;
 }

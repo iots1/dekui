@@ -1,14 +1,5 @@
-/** What can stand between two tags. Nothing is drawn for null, undefined and false. */
-export type Child = Node | string | number | false | null | undefined | Child[];
-
-/** Attributes and properties; `on<event>` adds a listener. */
-export type Props = {
-    [Type in keyof HTMLElementEventMap as `on${Type}`]?: (event: HTMLElementEventMap[Type]) => void;
-} & {
-    class?: string;
-    dataset?: Record<string, string | number>;
-    [name: string]: unknown;
-};
+import type { Child } from './types/child.type.ts';
+import type { Props } from './types/props.type.ts';
 
 function toNodes(child: Child): (Node | string)[] {
     if (child === null || child === undefined || child === false) return [];

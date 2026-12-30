@@ -3,9 +3,9 @@ import {
     messageOf,
     openMenu,
     todayIso,
-    type MenuItem,
-    type Page,
-    type PageContext,
+    type IMenuItem,
+    type IPage,
+    type IPageContext,
 } from '@dekui/desktop-shell';
 
 import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts';
@@ -20,7 +20,7 @@ import { t } from '../rooms.text.ts';
 import { createRoomsView } from '../view/index.view.ts';
 import type { IRoomPlanData } from './interfaces/room-plan-data.interface.ts';
 
-export function createRoomsPresenter(ctx: PageContext): Page {
+export function createRoomsPresenter(ctx: IPageContext): IPage {
     const { rooms, reservations, guests } = ctx.services;
     let data: IRoomPlanData | null = null;
 
@@ -127,7 +127,7 @@ export function createRoomsPresenter(ctx: PageContext): Page {
         const found = find(id);
         if (found === null) return;
         const { room, stay } = found;
-        const items: MenuItem[] = [];
+        const items: IMenuItem[] = [];
         if (stay?.status === 'BOOKED') {
             items.push({ title: t('Check in'), run: () => doCheckIn(id) });
         }

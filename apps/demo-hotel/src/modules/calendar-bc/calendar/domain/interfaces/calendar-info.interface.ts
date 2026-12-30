@@ -1,9 +1,9 @@
-import type { CalendarColor, LocalizedText } from '@dekui/desktop-shell';
+import type { CalendarColor, ILocalizedText } from '@dekui/desktop-shell';
 
 export interface ICalendarInfo {
     id: string;
     code: string;
-    name: LocalizedText;
+    name: ILocalizedText;
     color: CalendarColor;
     is_visible: boolean;
 }

@@ -1,14 +1,7 @@
-/**
- * Two languages, Thai and English. The language is fixed while the page is open: changing it
- * reloads, so words may be read once, in constants and module manifests.
- */
-export type Locale = 'th' | 'en';
-
-/** A bilingual field as the API sends it: always both keys, null for a side never written. */
-export interface LocalizedText {
-    th: string | null;
-    en: string | null;
-}
+import type { ILocalizedText } from './interfaces/localized-text.interface.ts';
+import type { Locale } from './types/locale.type.ts';
+import type { Translate } from './types/translate.type.ts';
+import type { Values } from './types/values.type.ts';
 
 const STORAGE_KEY = 'dekui.locale';
 
@@ -28,13 +21,9 @@ export function changeLocale(next: Locale): void {
     window.location.reload();
 }
 
-export type Values = Record<string, string | number>;
-
 /** `{name}` in a text stands for that value. */
 const filled = (text: string, values: Values = {}): string =>
     text.replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
-
-export type Translate<Key extends string> = (key: Key, values?: Values) => string;
 
 /**
  * The words of one part of the screen. The English text is the key, so the code reads as it
@@ -48,7 +37,7 @@ export function createTranslator<Key extends string>(
 }
 
 /** The chosen language, or the other one when that side is empty. */
-export function localized(value: LocalizedText | null | undefined, lang: Locale = locale): string {
+export function localized(value: ILocalizedText | null | undefined, lang: Locale = locale): string {
     const other = lang === 'th' ? 'en' : 'th';
     return value?.[lang] ?? value?.[other] ?? '';
 }

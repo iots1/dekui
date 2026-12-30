@@ -1,5 +1,5 @@
 /** Ending a signed contract: ask, show what it comes to, then free the room and keep the facts. */
-import { formatDate, todayIso, type PageContext } from '@dekui/desktop-shell';
+import { formatDate, todayIso, type IPageContext } from '@dekui/desktop-shell';
 
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
@@ -40,7 +40,7 @@ function summaryOf(settlement: ISettlement): string {
 
 /** The stay the contract booked now ends on the day the room is handed back. */
 async function freeRoom(
-    ctx: PageContext,
+    ctx: IPageContext,
     { reservation_id }: Contract,
     room: IRoom,
     moveOut: string,
@@ -72,7 +72,7 @@ async function freeRoom(
 
 /** -> true when the contract was ended. */
 export async function endSigned(
-    ctx: PageContext,
+    ctx: IPageContext,
     contract: Contract,
     room: IRoom,
 ): Promise<boolean> {

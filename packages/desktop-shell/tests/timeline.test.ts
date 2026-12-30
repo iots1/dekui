@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { ITimelineSpan } from '../src/widgets/interfaces/timeline-span.interface.ts';
 import {
     changed,
     covers,
@@ -8,10 +9,9 @@ import {
     placementOf,
     selectionOf,
     startShowing,
-    type TimelineSpan,
 } from '../src/widgets/timeline.util.ts';
 
-const stay: TimelineSpan = { rowId: 'b', from: '2027-01-30', to: '2027-02-02' };
+const stay: ITimelineSpan = { rowId: 'b', from: '2027-01-30', to: '2027-02-02' };
 const ROWS = ['a', 'b', 'c'];
 
 test('the day a span ends on is free for the next one', () => {

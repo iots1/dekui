@@ -1,5 +1,5 @@
 /** The calendar: what the staff plan, shown with the stays of the hotel. */
-import { dayOf, formatDate, localized, todayIso, type AppModule } from '@dekui/desktop-shell';
+import { dayOf, formatDate, localized, todayIso, type IAppModule } from '@dekui/desktop-shell';
 
 import { CalendarListService } from './api/calendar-list.service.ts';
 import { EventService } from './api/event.service.ts';
@@ -16,7 +16,7 @@ declare module '@dekui/desktop-shell' {
 /** As many as the palette shows of one kind. */
 const FOUND = 8;
 
-const calendar: AppModule = {
+const calendar: IAppModule = {
     id: 'calendar',
     services: (deps): ICalendarServices => ({
         calendar: new EventService(deps),

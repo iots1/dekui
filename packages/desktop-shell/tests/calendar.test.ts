@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { CalendarRange } from '../src/widgets/calendar.type.ts';
 import {
     addMinutes,
     addMonths,
@@ -16,9 +15,10 @@ import {
     rangeOf,
     weekStart,
 } from '../src/widgets/calendar.util.ts';
+import type { ICalendarRange } from '../src/widgets/interfaces/calendar-range.interface.ts';
 
-const timed = (start: string, end: string): CalendarRange => ({ start, end, isAllDay: false });
-const whole = (start: string, end: string): CalendarRange => ({
+const timed = (start: string, end: string): ICalendarRange => ({ start, end, isAllDay: false });
+const whole = (start: string, end: string): ICalendarRange => ({
     start: atOf(start),
     end: atOf(end),
     isAllDay: true,

@@ -6,8 +6,8 @@ import {
     messageOf,
     openMenu,
     timeOf,
-    type DialogAction,
-    type PageContext,
+    type IDialogAction,
+    type IPageContext,
 } from '@dekui/desktop-shell';
 
 import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
@@ -52,7 +52,7 @@ function whenOf({ event, starts_at, ends_at }: IOccurrence): string {
 }
 
 export function createEventActions(
-    ctx: PageContext,
+    ctx: IPageContext,
     { data, redraw, reload }: IEventActionsDeps,
 ): IEventActions {
     const { calendar } = ctx.services;
@@ -76,7 +76,7 @@ export function createEventActions(
         { canBeAlone = true }: { canBeAlone?: boolean } = {},
     ): Promise<Scope | null> {
         if (occurrence.series === null) return Promise.resolve('this');
-        const alone: DialogAction<Scope | null> = {
+        const alone: IDialogAction<Scope | null> = {
             label: t('This event'),
             value: 'this',
             key: 'T',

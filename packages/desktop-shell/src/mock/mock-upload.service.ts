@@ -3,7 +3,8 @@
  * to its URL, then create the record that names the object.
  */
 import { FILE_TYPES, fileProblem, MAX_FILE_BYTES } from '../utils/file.util.ts';
-import type { MockFiles } from './mock-files.store.ts';
+import type { ILinks } from './interfaces/links.interface.ts';
+import type { IMockFiles } from './interfaces/mock-files.interface.ts';
 import { invalid, type Problem } from './problem.util.ts';
 
 /** The path under `basePath` that stands for the object storage. */
@@ -26,14 +27,8 @@ export function refusalOf(type: unknown, size: unknown): Problem | null {
     return invalid([{ field, detail: DETAILS[problem] }]);
 }
 
-export interface Links {
-    /** The link to a stored file, the same one every time it is asked for. */
-    to: (key: string, file: Blob) => string;
-    drop: (key: string) => void;
-}
-
 /** Stands for signed URLs. A link lives until its file is removed or the page is closed. */
-export function createLinks(): Links {
+export function createLinks(): ILinks {
     const links = new Map<string, string>();
     return {
         to(key, file): string {
@@ -51,7 +46,7 @@ export function createLinks(): Links {
 
 /** What the record says about its file comes from the stored object, not from the body. */
 export async function storedFile(
-    files: MockFiles,
+    files: IMockFiles,
     type: string,
     key: unknown,
 ): Promise<{ content_type: string; size: number }> {

@@ -1,48 +1,27 @@
 /**
  * Icons sit on a grid of cells. Like macOS, a column fills before the next one starts.
  */
-export interface Cell {
-    col: number;
-    row: number;
-}
-
-/** How many cells fit on the screen right now. */
-export interface Grid {
-    cols: number;
-    rows: number;
-    /** True where something else lies over a cell, inside the grid or past its edge. */
-    isCovered?: (cell: Cell) => boolean;
-}
-
 /**
  * How many whole cells fit along a side. Counted from the lengths, not from the grid's tracks,
  * which include those made for an icon beyond the edge. The pixel allows for rounding.
  */
+import type { IBox } from './interfaces/box.interface.ts';
+import type { ICell } from './interfaces/cell.interface.ts';
+import type { IGrid } from './interfaces/grid.interface.ts';
+import type { IKeyed } from './interfaces/keyed.interface.ts';
+import type { Direction } from './types/direction.type.ts';
+
 export const cellsIn = (length: number, cell: number): number =>
     Math.max(1, Math.floor((length + 1) / cell));
 
-/** A rectangle measured from the top left corner of the grid. */
-export interface Box {
-    left: number;
-    top: number;
-    right: number;
-    bottom: number;
-}
-
 /** True for the cells a box reaches into, however little. */
 export const reachedBy =
-    (box: Box, { width, height }: { width: number; height: number }) =>
-    ({ col, row }: Cell): boolean =>
+    (box: IBox, { width, height }: { width: number; height: number }) =>
+    ({ col, row }: ICell): boolean =>
         col * width < box.right &&
         (col + 1) * width > box.left &&
         row * height < box.bottom &&
         (row + 1) * height > box.top;
-
-export interface Keyed {
-    key: string;
-}
-
-export type Direction = readonly [dx: number, dy: number];
 
 const DIRECTIONS: Record<string, Direction> = {
     ArrowLeft: [-1, 0],
@@ -53,13 +32,13 @@ const DIRECTIONS: Record<string, Direction> = {
 
 export const directionOf = (key: string): Direction | null => DIRECTIONS[key] ?? null;
 
-const at = <Item extends Cell>(items: Item[], { col, row }: Cell): Item | null =>
+const at = <Item extends ICell>(items: Item[], { col, row }: ICell): Item | null =>
     items.find((i) => i.col === col && i.row === row) ?? null;
-const isCovered = (cell: Cell, grid: Grid): boolean => grid.isCovered?.(cell) === true;
+const isCovered = (cell: ICell, grid: IGrid): boolean => grid.isCovered?.(cell) === true;
 const clamp = (value: number, max: number): number =>
     Math.min(Math.max(value, 0), Math.max(max - 1, 0));
 
-export function freeCell(items: Cell[], grid: Grid): Cell {
+export function freeCell(items: ICell[], grid: IGrid): ICell {
     const { cols, rows } = grid;
     for (let col = 0; col < cols; col += 1) {
         for (let row = 0; row < rows; row += 1) {
@@ -72,11 +51,11 @@ export function freeCell(items: Cell[], grid: Grid): Cell {
 }
 
 /** Moving onto another icon swaps the two. */
-export function moveItem<Item extends Keyed & Cell>(
+export function moveItem<Item extends IKeyed & ICell>(
     items: Item[],
     key: string,
-    cell: Cell,
-    grid: Grid,
+    cell: ICell,
+    grid: IGrid,
 ): Item[] {
     const item = items.find((i) => i.key === key);
     if (item === undefined) return items;
@@ -91,11 +70,11 @@ export function moveItem<Item extends Keyed & Cell>(
 }
 
 /** One cell that way, or past what covers the cells there. Unmoved at the edge. */
-export function nudgeItem<Item extends Keyed & Cell>(
+export function nudgeItem<Item extends IKeyed & ICell>(
     items: Item[],
     key: string,
     [dx, dy]: Direction,
-    grid: Grid,
+    grid: IGrid,
 ): Item[] {
     const item = items.find((i) => i.key === key);
     if (item === undefined) return items;
@@ -106,12 +85,12 @@ export function nudgeItem<Item extends Keyed & Cell>(
     return isOutside ? items : moveItem(items, key, cell, grid);
 }
 
-export function addItem<Item extends Keyed>(
-    items: (Item & Cell)[],
+export function addItem<Item extends IKeyed>(
+    items: (Item & ICell)[],
     shortcut: Item,
-    grid: Grid,
-    cell: Cell | null = null,
-): (Item & Cell)[] {
+    grid: IGrid,
+    cell: ICell | null = null,
+): (Item & ICell)[] {
     if (items.some((i) => i.key === shortcut.key)) {
         return cell === null ? items : moveItem(items, shortcut.key, cell, grid);
     }
@@ -120,15 +99,15 @@ export function addItem<Item extends Keyed>(
     return [...items, { ...shortcut, ...place }];
 }
 
-export const removeItem = <Item extends Keyed>(items: Item[], key: string): Item[] =>
+export const removeItem = <Item extends IKeyed>(items: Item[], key: string): Item[] =>
     items.filter((i) => i.key !== key);
 
 /** Each of `items` in turn goes to the first cell that `placed` leaves free. */
-const settle = <Item extends Cell>(items: Item[], placed: Item[], grid: Grid): Item[] =>
+const settle = <Item extends ICell>(items: Item[], placed: Item[], grid: IGrid): Item[] =>
     items.reduce((done, item) => [...done, { ...item, ...freeCell(done, grid) }], placed);
 
 /** Keep reading order, close the gaps. */
-export const tidy = <Item extends Cell>(items: Item[], grid: Grid): Item[] =>
+export const tidy = <Item extends ICell>(items: Item[], grid: IGrid): Item[] =>
     settle(
         [...items].sort((a, b) => (a.col === b.col ? a.row - b.row : a.col - b.col)),
         [],
@@ -136,7 +115,7 @@ export const tidy = <Item extends Cell>(items: Item[], grid: Grid): Item[] =>
     );
 
 /** Icons saved on a bigger screen move into free cells instead of going out of sight. */
-export function fitToGrid<Item extends Cell>(items: Item[], grid: Grid): Item[] {
+export function fitToGrid<Item extends ICell>(items: Item[], grid: IGrid): Item[] {
     const inside = items.filter(
         (i) => i.col < grid.cols && i.row < grid.rows && !isCovered(i, grid),
     );
@@ -146,7 +125,7 @@ export function fitToGrid<Item extends Cell>(items: Item[], grid: Grid): Item[] 
 
 /** The icon an arrow key should go to, or null at the edge. Prefers the same row or column. */
 export function neighbour(
-    items: (Keyed & Cell)[],
+    items: (IKeyed & ICell)[],
     key: string,
     [dx, dy]: Direction,
 ): string | null {

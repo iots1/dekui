@@ -1,22 +1,6 @@
-import { h, uid, type Child } from '../core/dom.util.ts';
-
-interface ListboxOptions<Item> {
-    renderItem: (item: Item) => Child;
-    onPick: (item: Item) => void;
-    onHighlight?: (item: Item | null, itemId: string | null) => void;
-    className?: string;
-}
-
-export interface Listbox<Item> {
-    el: HTMLUListElement;
-    setItems: (items: Item[], active?: number) => void;
-    highlight: (index: number) => void;
-    readonly current: Item | null;
-    readonly index: number;
-    readonly size: number;
-    /** True when the list took the key. */
-    handleKey: (event: KeyboardEvent) => boolean;
-}
+import { h, uid } from '../core/dom.util.ts';
+import type { IListboxOptions } from './interfaces/listbox-options.interface.ts';
+import type { IListbox } from './interfaces/listbox.interface.ts';
 
 /**
  * Arrow-key list that keeps focus in the owning input. Used by combobox, command
@@ -27,7 +11,7 @@ export function createListbox<Item>({
     onPick,
     onHighlight,
     className = 'listbox',
-}: ListboxOptions<Item>): Listbox<Item> {
+}: IListboxOptions<Item>): IListbox<Item> {
     const id = uid('listbox');
     const el = h('ul', { class: className, role: 'listbox', id });
     let items: Item[] = [];

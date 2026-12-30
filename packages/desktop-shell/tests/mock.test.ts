@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { ApiClient, ApiError } from '../src/api/api-client.service.ts';
-import type { ErrorBody, Resource, SuccessBody } from '../src/api/envelope.type.ts';
+import type { IErrorBody } from '../src/api/interfaces/error-body.interface.ts';
+import type { IResource } from '../src/api/interfaces/resource.interface.ts';
+import type { ISuccessBody } from '../src/api/interfaces/success-body.interface.ts';
+import type { IMockResource } from '../src/mock/interfaces/mock-resource.interface.ts';
 import { createMockFetch } from '../src/mock/mock-server.service.ts';
-import type { MockResource } from '../src/mock/mock.type.ts';
 import { uuidv7 } from '../src/mock/uuid.util.ts';
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
@@ -17,7 +19,7 @@ const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     };
 };
 
-const items = (count: number): MockResource => ({
+const items = (count: number): IMockResource => ({
     type: 'room-items',
     columns: ['code', 'name_th', 'name_en', 'qty', 'is_active'],
     required: ['code'],
@@ -40,7 +42,7 @@ interface Sent<Body> {
 }
 
 function server(count = 25): {
-    send: <Body = SuccessBody<Resource[]>>(
+    send: <Body = ISuccessBody<IResource[]>>(
         method: string,
         path: string,
         body?: object,
@@ -117,7 +119,7 @@ test('an unknown parameter or field is refused, naming the parameter', async () 
         ['filter=code||$nope||1', 'filter'],
         ['limit=9999', 'limit'],
     ] as const) {
-        const { status, body } = await send<ErrorBody>('GET', `/room-items?${query}`);
+        const { status, body } = await send<IErrorBody>('GET', `/room-items?${query}`);
         assert.equal(status, 400);
         assert.equal(body.status.code, 400002);
         assert.equal(body.errors[0]?.source?.parameter, parameter);
@@ -136,7 +138,7 @@ test('a limit over 500 is cut short and flagged, and findAll reads the other pag
 
 test('a body is written flat or nested, and a flat key wins', async () => {
     const { send } = server(0);
-    const created = await send<SuccessBody<Resource>>('POST', '/room-items', {
+    const created = await send<ISuccessBody<IResource>>('POST', '/room-items', {
         code: 'A',
         name: { th: 'ก', en: 'ignored' },
         name_en: 'A',
@@ -149,7 +151,7 @@ test('a body is written flat or nested, and a flat key wins', async () => {
     assert.equal(created.body.meta.warnings?.[0]?.code, 'LOCALIZED_INPUT_IGNORED');
     assert.equal(created.body.links.self, `/api/room-items/${created.body.data.id}`);
 
-    const changed = await send<SuccessBody<Resource>>(
+    const changed = await send<ISuccessBody<IResource>>(
         'PUT',
         `/room-items/${created.body.data.id}`,
         { name: { en: null } },
@@ -159,10 +161,10 @@ test('a body is written flat or nested, and a flat key wins', async () => {
 
 test('a missing or taken value is refused, pointing at the field', async () => {
     const { send, api } = server(1);
-    const missing = await send<ErrorBody>('POST', '/room-items', {});
+    const missing = await send<IErrorBody>('POST', '/room-items', {});
     assert.equal(missing.body.status.code, 400001);
     assert.equal(missing.body.errors[0]?.source?.pointer, '/data/attributes/code');
-    const taken = await send<ErrorBody>('POST', '/room-items', { code: 'I001' });
+    const taken = await send<IErrorBody>('POST', '/room-items', { code: 'I001' });
     assert.equal(taken.status, 409);
     assert.equal(taken.body.errors[0]?.code, '23505');
     await assert.rejects(
@@ -177,7 +179,7 @@ test('a removed row is gone from the list, and removing it again is 404', async 
     const path = `/room-items/${first?.id ?? ''}`;
     await api.remove(path);
     assert.equal((await api.findAll('/room-items')).length, 1);
-    const again = await send<ErrorBody>('DELETE', path);
+    const again = await send<IErrorBody>('DELETE', path);
     assert.equal(again.status, 404);
     assert.equal(again.body.status.code, 404000);
     assert.equal(again.body.errors[0]?.code, 'NOT_FOUND');

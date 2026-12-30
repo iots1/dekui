@@ -1,5 +1,5 @@
 /** What the list and the calendar both do to stays. */
-import { addDays, localized, messageOf, todayIso, type PageContext } from '@dekui/desktop-shell';
+import { addDays, localized, messageOf, todayIso, type IPageContext } from '@dekui/desktop-shell';
 
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
@@ -15,7 +15,7 @@ import type { IStayData } from './interfaces/stay-data.interface.ts';
 const byId = <Item extends { id: string }>(items: Item[]): Map<string, Item> =>
     new Map(items.map((item) => [item.id, item]));
 
-export async function readStayData(ctx: PageContext): Promise<IStayData> {
+export async function readStayData(ctx: IPageContext): Promise<IStayData> {
     const [stays, guests, rooms] = await Promise.all([
         ctx.services.reservations.findAll(),
         ctx.services.guests.findAll(),
@@ -25,7 +25,7 @@ export async function readStayData(ctx: PageContext): Promise<IStayData> {
 }
 
 export function createStayActions(
-    ctx: PageContext,
+    ctx: IPageContext,
     { data, reload }: IStayActionsDeps,
 ): IStayActions {
     const { reservations, rooms } = ctx.services;

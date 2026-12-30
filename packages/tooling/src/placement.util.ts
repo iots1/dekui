@@ -3,7 +3,7 @@
  * says which layer it is for. Interfaces and type aliases stand in interfaces/ and types/, in a
  * layer or, for what the files beside the layers use, in the module itself.
  */
-export type Layer = 'api' | 'domain' | 'view' | 'presenter';
+import type { Layer } from './types/layer.type.ts';
 
 const ANYWHERE = ['util'];
 /** Folders that hold only shapes, with the file type of each. */

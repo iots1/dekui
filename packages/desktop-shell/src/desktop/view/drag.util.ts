@@ -1,14 +1,9 @@
-import type { DesktopShortcut } from '../domain/shortcuts.model.ts';
-
 /** What the browser's drag and drop carries here. Icons on the desktop move by pointer. */
+import type { IDesktopShortcut } from '../domain/interfaces/desktop-shortcut.interface.ts';
+import type { IDropped } from './interfaces/dropped.interface.ts';
+
 const SHORTCUT = 'application/x-dekui-shortcut';
 const DOCKED = 'application/x-dekui-docked';
-
-export interface Dropped {
-    dockKey: string | null;
-    shortcut: DesktopShortcut | null;
-    file: File | null;
-}
 
 function carry(
     { dataTransfer }: DragEvent,
@@ -21,7 +16,7 @@ function carry(
     dataTransfer.effectAllowed = effect;
 }
 
-export const dragShortcut = (event: DragEvent, shortcut: DesktopShortcut): void =>
+export const dragShortcut = (event: DragEvent, shortcut: IDesktopShortcut): void =>
     carry(event, SHORTCUT, JSON.stringify(shortcut), 'copy');
 
 /** Added to a shortcut dragged out of the dock, so the bin knows to unpin it. */
@@ -34,7 +29,7 @@ export const carries = (event: DragEvent): boolean => {
     return types.includes(SHORTCUT) || types.includes('Files');
 };
 
-export function dropped(event: DragEvent): Dropped {
+export function dropped(event: DragEvent): IDropped {
     const read = (type: string): string | null => {
         const text = event.dataTransfer?.getData(type) ?? '';
         return text === '' ? null : text;
@@ -43,7 +38,7 @@ export function dropped(event: DragEvent): Dropped {
     return {
         dockKey: read(DOCKED),
         // Only dragShortcut() writes this type.
-        shortcut: shortcut === null ? null : (JSON.parse(shortcut) as DesktopShortcut),
+        shortcut: shortcut === null ? null : (JSON.parse(shortcut) as IDesktopShortcut),
         file: event.dataTransfer?.files[0] ?? null,
     };
 }

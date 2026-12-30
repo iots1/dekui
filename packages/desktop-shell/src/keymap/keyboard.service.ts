@@ -6,22 +6,13 @@
  * Letters and digits are read from the physical key (event.code), so shortcuts keep
  * working while the keyboard is switched to Thai.
  */
-import type { Binding } from '../core/page.type.ts';
-
-/** The part of a KeyboardEvent that says what was pressed. */
-export interface KeyPress {
-    key: string;
-    code?: string;
-    ctrlKey?: boolean;
-    metaKey?: boolean;
-    altKey?: boolean;
-    shiftKey?: boolean;
-}
+import type { IBinding } from '../core/interfaces/binding.interface.ts';
+import type { IKeyPress } from './interfaces/key-press.interface.ts';
 
 export const isMac: boolean =
     typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac OS X');
 
-export function comboFromEvent(event: KeyPress): string {
+export function comboFromEvent(event: IKeyPress): string {
     const { code = '' } = event;
     let { key } = event;
     if (/^Key[A-Z]$/.test(code)) key = code.slice(3);
@@ -44,7 +35,7 @@ export function formatCombo(combo: string): string {
         .replace('PageUp', 'PgUp');
 }
 
-export function findBinding(bindings: Binding[], combo: string): Binding | undefined {
+export function findBinding(bindings: IBinding[], combo: string): IBinding | undefined {
     return bindings.find((b) => b.keys.includes(combo) && (b.enabled?.() ?? true));
 }
 
@@ -65,7 +56,7 @@ export function isOverlayOpen(): boolean {
  * Document-level dispatcher. Widgets handle their own keys first and call
  * preventDefault(); anything they leave alone is matched against getBindings().
  */
-export function initKeyboard(getBindings: () => Binding[]): void {
+export function initKeyboard(getBindings: () => IBinding[]): void {
     document.addEventListener('keydown', (event) => {
         if (event.defaultPrevented || event.isComposing || isOverlayOpen()) return;
         const combo = comboFromEvent(event);

@@ -1,5 +1,5 @@
 /** /rooms */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { IRoom } from '../domain/interfaces/room.interface.ts';
 import type { RoomStatus } from '../domain/types/room-status.type.ts';
@@ -7,7 +7,7 @@ import type { RoomStatus } from '../domain/types/room-status.type.ts';
 export class RoomService {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 

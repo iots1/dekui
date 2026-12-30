@@ -1,5 +1,5 @@
 /** The `contracts` module. */
-import type { AppModule } from '@dekui/desktop-shell';
+import type { IAppModule } from '@dekui/desktop-shell';
 
 import { ContractFileService } from './api/contract-file.service.ts';
 import { ContractService } from './api/contract.service.ts';
@@ -12,7 +12,7 @@ declare module '@dekui/desktop-shell' {
     interface Services extends IContractsServices {}
 }
 
-const contracts: AppModule = {
+const contracts: IAppModule = {
     id: 'contracts',
     services: (deps): IContractsServices => ({
         contracts: new ContractService(deps),

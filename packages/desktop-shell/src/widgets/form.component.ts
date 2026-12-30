@@ -1,60 +1,19 @@
 import { h, uid } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { getPath, setPath } from '../utils/object.util.ts';
-import {
-    createField,
-    type Field,
-    type FieldDef,
-    type FieldInput,
-    type FieldValue,
-    type FormApi,
-} from './field.component.ts';
-import type { LookupItem } from './lookup.component.ts';
-
-export interface FormSection<Values> {
-    id: string;
-    title: string;
-    groups: { title?: string; fields: FieldDef<Values>[] }[];
-}
-
-export interface FormError {
-    name: string;
-    message: string;
-}
-
-interface FormOptions {
-    onChange?: (name: string) => void;
-    /** The keyboard moved into that section. */
-    onSection?: (id: string) => void;
-    /** What Enter presses. */
-    submitButton?: { click: () => void };
-}
-
-interface DrawnSection<Values> extends FormSection<Values> {
-    el: HTMLElement;
-    names: string[];
-}
-
-export interface Form<Values> extends FormApi<Values> {
-    el: HTMLFormElement;
-    sections: DrawnSection<Values>[];
-    /** Re-run visible/required/hint rules after fill(). */
-    refresh: () => void;
-    /** What is wrong, with the messages painted on the fields. */
-    validate: () => FormError[];
-    load: (values: Partial<Values>) => void;
-    setError: (name: string, message: string | null) => void;
-    isDirty: () => boolean;
-    focus: (name: string) => void;
-    focusSection: (id: string) => void;
-    stepSection: (delta: number) => void;
-}
-
-/** The callbacks of a field, whatever type of value it holds. */
-interface ChangeHandler<Values> {
-    validate?(value: FieldValue, values: Partial<Values>): string | null;
-    onChange?(value: FieldValue, form: FormApi<Values>, option?: LookupItem): void;
-}
+import { createField } from './field.component.ts';
+import type { IChangeHandler } from './interfaces/change-handler.interface.ts';
+import type { IDrawnSection } from './interfaces/drawn-section.interface.ts';
+import type { IField } from './interfaces/field.interface.ts';
+import type { IFormApi } from './interfaces/form-api.interface.ts';
+import type { IFormError } from './interfaces/form-error.interface.ts';
+import type { IFormOptions } from './interfaces/form-options.interface.ts';
+import type { IFormSection } from './interfaces/form-section.interface.ts';
+import type { IForm } from './interfaces/form.interface.ts';
+import type { ILookupItem } from './interfaces/lookup-item.interface.ts';
+import type { FieldDef } from './types/field-def.type.ts';
+import type { FieldInput } from './types/field-input.type.ts';
+import type { FieldValue } from './types/field-value.type.ts';
 
 /**
  * Schema-driven form.
@@ -63,16 +22,16 @@ interface ChangeHandler<Values> {
  * line), like any web form.
  */
 export function createForm<Values extends object>(
-    schema: FormSection<Values>[],
-    { onChange, onSection, submitButton }: FormOptions = {},
-): Form<Values> {
-    const fields = new Map<string, Field<Values>>();
-    const sections: DrawnSection<Values>[] = [];
+    schema: IFormSection<Values>[],
+    { onChange, onSection, submitButton }: IFormOptions = {},
+): IForm<Values> {
+    const fields = new Map<string, IField<Values>>();
+    const sections: IDrawnSection<Values>[] = [];
     let baseline = '';
     let submitted = false;
     let silent = true;
 
-    const api: FormApi<Values> = {
+    const api: IFormApi<Values> = {
         values() {
             const out: Partial<Values> = {};
             for (const [name, field] of fields) setPath(out, name, field.get());
@@ -127,8 +86,8 @@ export function createForm<Values extends object>(
     }
 
     // A field's own value always has the type its `def` expects; the compiler sees only the union.
-    function reportChange(def: FieldDef<Values>, value: FieldValue, option?: LookupItem): void {
-        (def as ChangeHandler<Values>).onChange?.(value, api, option);
+    function reportChange(def: FieldDef<Values>, value: FieldValue, option?: ILookupItem): void {
+        (def as IChangeHandler<Values>).onChange?.(value, api, option);
     }
 
     function resolve<Answer>(
@@ -154,9 +113,9 @@ export function createForm<Values extends object>(
         }
     }
 
-    function validate(): FormError[] {
+    function validate(): IFormError[] {
         const values = api.values();
-        const errors: FormError[] = [];
+        const errors: IFormError[] = [];
         for (const [name, field] of fields) {
             let message: string | null = null;
             if (!field.el.hidden) {
@@ -171,7 +130,7 @@ export function createForm<Values extends object>(
                 }
                 if (message === null && value !== null) {
                     message =
-                        (field.def as ChangeHandler<Values>).validate?.(value, values) ?? null;
+                        (field.def as IChangeHandler<Values>).validate?.(value, values) ?? null;
                 }
             }
             field.setError(message);

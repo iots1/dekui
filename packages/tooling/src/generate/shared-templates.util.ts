@@ -30,31 +30,31 @@ export const COMMON_THAI = {
 export const t: Translate<keyof typeof COMMON_THAI> = createTranslator(COMMON_THAI);
 `,
     'presenter/page-keys.util.ts': `/** The keys that pages of one kind share. */
-import type { Binding, DataGrid, PageContext } from '@dekui/desktop-shell';
+import type { IBinding, IDataGrid, IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../shared.text.ts';
 
-export const closeKey = (ctx: PageContext): Binding => ({
+export const closeKey = (ctx: IPageContext): IBinding => ({
     keys: ['Escape'],
     label: t('Close'),
     run: () => ctx.workspace.close(ctx.win),
 });
 
 /** A list page: sorting and paging its grid. */
-export const gridKeys = <Row>(grid: DataGrid<Row>): Binding[] => [
+export const gridKeys = <Row>(grid: IDataGrid<Row>): IBinding[] => [
     { keys: ['Alt+R'], label: t('Sort'), run: grid.openSortMenu },
     { keys: ['PageDown'], label: t('Next page'), run: (): void => grid.turn(1) },
     { keys: ['PageUp'], label: t('Previous page'), run: (): void => grid.turn(-1) },
 ];
 `,
     'presenter/page-data.util.ts': `/** How a page asks before deleting, writes, and says that reading failed. */
-import { messageOf, type DataGrid, type PageContext } from '@dekui/desktop-shell';
+import { messageOf, type IDataGrid, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../shared.text.ts';
 
 /** True when the user chose to delete. Cancel is the answer that Enter gives. */
 export async function confirmDelete(
-    ctx: PageContext,
+    ctx: IPageContext,
     title: string,
     body: string,
 ): Promise<boolean> {
@@ -71,7 +71,7 @@ export async function confirmDelete(
 
 /** Writes, says what was done, then reads again. A refusal is shown and nothing is read. */
 export async function writeThenReload(
-    ctx: PageContext,
+    ctx: IPageContext,
     write: () => Promise<unknown>,
     done: string,
     reload: () => Promise<void>,
@@ -87,8 +87,8 @@ export async function writeThenReload(
 
 /** In the grid while it has no rows yet, as a toast after that. */
 export function showLoadError<Row>(
-    ctx: PageContext,
-    grid: DataGrid<Row>,
+    ctx: IPageContext,
+    grid: IDataGrid<Row>,
     error: unknown,
     retry: () => Promise<void>,
 ): void {
@@ -96,12 +96,12 @@ export function showLoadError<Row>(
     if (!grid.showLoadError(message, () => void retry())) ctx.toast(message, 'error');
 }
 `,
-    'view/search-box.util.ts': `import type { DataGrid } from '@dekui/desktop-shell';
+    'view/search-box.util.ts': `import type { IDataGrid } from '@dekui/desktop-shell';
 
 /** A search box over a grid: typing filters, the arrows drive the grid, Escape clears. */
 export function connectSearch<Row>(
     input: HTMLInputElement,
-    grid: DataGrid<Row>,
+    grid: IDataGrid<Row>,
     onFilter: () => void,
 ): void {
     input.setAttribute('aria-controls', grid.id);

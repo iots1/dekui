@@ -22,7 +22,7 @@ so first if the kit really lacks something. `packages/` never imports from `apps
 
 Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost:5180),
 `pnpm storybook` (http://localhost:6006; `pnpm dev` starts it too), `pnpm check` (types, lint,
-format, file names, repeated style values), `pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format`
+format, file names, interfaces and types, repeated style values), `pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format`
 (both rewrite files), `pnpm gen` (generator).
 
 ## Adding a page
@@ -57,15 +57,8 @@ services, routes, commands and dock entries.
 
 Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it.
 
-An `interface` or a `type` alias is never declared in the file that uses it:
-
-| What | Where | Name |
-|---|---|---|
-| interface | `<layer>/interfaces/room-tile.interface.ts`, one each | `IRoomTile` |
-| type alias, such as a status union in place of an enum | `<layer>/types/room-status.type.ts`, one each | `RoomStatus` |
-
-Those of the files beside the layers, such as a module's services, stand in `<module>/interfaces/`
-and `<module>/types/`. A layer takes only types from there. A `declare module` block stays where it is.
+Those that the files beside the layers use, such as a module's services, stand in
+`<module>/interfaces/` and `<module>/types/`. A layer takes only types from there.
 
 `view/` holds the pages: `index.view.ts` is the module's first page, and others stand beside it
 (`lease-document.view.ts`). The parts a page is made of, dialogs included, are
@@ -92,6 +85,20 @@ only through its `domain/`; its services arrive in `ctx.services`. Each app's
 - Files are `kebab-case.type.ts`; the types are listed in `packages/tooling/src/file-names.util.ts`.
 - Data keys are `snake_case`; dates are ISO in data and formatted only on screen.
 - Identifiers, comments, commits and documents are English. A comment says why, not what.
+
+## Interfaces and types
+
+In `src/` of every package and application, an `interface` or a `type` alias is never declared in
+the file that uses it:
+
+| What | Where | Name |
+|---|---|---|
+| interface | `interfaces/room-tile.interface.ts`, one each | `IRoomTile` |
+| type alias, such as a status union in place of an enum | `types/room-status.type.ts`, one each | `RoomStatus` |
+
+The folder stands beside the files that use it: in a module, inside the layer; for `components/`, one
+level up. `Services` keeps its name, because applications extend it with `declare module`, and that
+block stays where it is. `pnpm check` reports what breaks this.
 
 ## Shared values
 

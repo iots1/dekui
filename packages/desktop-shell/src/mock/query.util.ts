@@ -1,6 +1,7 @@
 /** The query parameters of a list, read and refused as the backend does. */
-import type { Pagination } from '../api/envelope.type.ts';
-import type { MockRow } from './mock.type.ts';
+
+import type { IListed } from './interfaces/listed.interface.ts';
+import type { IMockRow } from './interfaces/mock-row.interface.ts';
 import { badParameter } from './problem.util.ts';
 
 const DEFAULT_LIMIT = 10;
@@ -57,7 +58,7 @@ const OPERATORS: Record<string, (actual: unknown, value: string) => boolean> = {
 };
 
 /** `field||$operator||value` */
-function condition(text: string, parameter: string, columns: string[]): (row: MockRow) => boolean {
+function condition(text: string, parameter: string, columns: string[]): (row: IMockRow) => boolean {
     const [field = '', operator = '', value = ''] = text.split('||');
     const column = columnOf(field, parameter, columns);
     const test = Object.hasOwn(OPERATORS, operator) ? OPERATORS[operator] : undefined;
@@ -66,7 +67,7 @@ function condition(text: string, parameter: string, columns: string[]): (row: Mo
 }
 
 /** s={"status":"BOOKED","name.th":{"$cont":"a"}} */
-function search(text: string, columns: string[]): ((row: MockRow) => boolean)[] {
+function search(text: string, columns: string[]): ((row: IMockRow) => boolean)[] {
     let parsed: unknown;
     try {
         parsed = JSON.parse(text);
@@ -94,15 +95,7 @@ function numberOf(query: URLSearchParams, name: string, fallback: number, max: n
     return value;
 }
 
-export interface Listed {
-    rows: MockRow[];
-    pagination: Pagination;
-    /** The columns asked for, or null for all of them. */
-    fields: string[] | null;
-    isPaged: boolean;
-}
-
-export function listed(all: MockRow[], query: URLSearchParams, columns: string[]): Listed {
+export function listed(all: IMockRow[], query: URLSearchParams, columns: string[]): IListed {
     for (const name of query.keys()) {
         if (!KNOWN.includes(name)) throw badParameter(name, `property ${name} should not exist`);
     }

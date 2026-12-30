@@ -1,5 +1,5 @@
 /** /guests */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { IGuestDraft } from '../domain/interfaces/guest-draft.interface.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
@@ -7,7 +7,7 @@ import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 export class GuestService {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 

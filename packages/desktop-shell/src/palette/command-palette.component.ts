@@ -1,18 +1,11 @@
-import type { Command, SearchResult } from '../core/app.type.ts';
-import { h, type Child } from '../core/dom.util.ts';
+import { h } from '../core/dom.util.ts';
+import type { Child } from '../core/types/child.type.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
 import { finishDialog, openDialog } from '../widgets/dialog.component.ts';
 import { createListbox } from '../widgets/listbox.component.ts';
-
-type Result = Command | SearchResult;
-
-interface PaletteOptions {
-    commands: Command[];
-    search: (keyword: string) => Promise<SearchResult[]>;
-    /** Typed in already when it opens. */
-    query?: string | undefined;
-}
+import type { IPaletteOptions } from './interfaces/palette-options.interface.ts';
+import type { Result } from './types/result.type.ts';
 
 export const renderResult = (item: Result): Child[] => [
     h('span', { class: 'result__title' }, item.title),
@@ -25,7 +18,7 @@ export async function openCommandPalette({
     commands,
     search,
     query: initialQuery = '',
-}: PaletteOptions): Promise<void> {
+}: IPaletteOptions): Promise<void> {
     let ticket = 0;
     const pick = (item: Result): void => finishDialog(input, item);
     const list = createListbox<Result>({ renderItem: renderResult, onPick: pick });

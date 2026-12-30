@@ -1,20 +1,13 @@
 import { h } from '../../../core/dom.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { finishDialog, openDialog } from '../../../widgets/dialog.component.ts';
-import type { Point } from '../../../widgets/menu.component.ts';
+import type { IPoint } from '../../../widgets/interfaces/point.interface.ts';
 import { findEntries } from '../../domain/dock.model.ts';
-import type { DesktopShortcut, ProgramTile } from '../../domain/shortcuts.model.ts';
+import type { IProgramTile } from '../../domain/interfaces/program-tile.interface.ts';
 import { dragShortcut } from '../drag.util.ts';
+import type { IAppsDialogOptions } from '../interfaces/apps-dialog-options.interface.ts';
 import { isMenuKey, menuPoint } from '../menu-key.util.ts';
 import { mark } from './mark.component.ts';
-
-interface AppsDialogOptions {
-    apps: ProgramTile[];
-    isPinned: (key: string) => boolean;
-    onOpen: (shortcut: DesktopShortcut) => void;
-    /** `redraw` shows what the choice changed. */
-    onOptions: (shortcut: DesktopShortcut, at: Point, redraw: () => void) => void;
-}
 
 /**
  * Every program in one place. Type to narrow, ↓ into the tiles, arrows move, Enter opens,
@@ -25,7 +18,7 @@ export function openAppsDialog({
     isPinned,
     onOpen,
     onOptions,
-}: AppsDialogOptions): Promise<unknown> {
+}: IAppsDialogOptions): Promise<unknown> {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -41,17 +34,17 @@ export function openAppsDialog({
 
     const tiles = (): HTMLButtonElement[] => [...grid.querySelectorAll('button')];
 
-    function launch({ shortcut }: ProgramTile): void {
+    function launch({ shortcut }: IProgramTile): void {
         if (shortcut === null) return;
         finishDialog(body, null);
         onOpen(shortcut);
     }
 
-    function options({ shortcut }: ProgramTile, at: Point): void {
+    function options({ shortcut }: IProgramTile, at: IPoint): void {
         if (shortcut !== null) onOptions(shortcut, at, draw);
     }
 
-    function tile(app: ProgramTile): HTMLButtonElement {
+    function tile(app: IProgramTile): HTMLButtonElement {
         const { entry, shortcut } = app;
         const button: HTMLButtonElement = h(
             'button',

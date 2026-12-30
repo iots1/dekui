@@ -1,9 +1,9 @@
-import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
+import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
 
 import type { IGuestDraft } from '../../domain/interfaces/guest-draft.interface.ts';
 import { t } from '../../guests.text.ts';
 
-const SCHEMA: FormSection<IGuestDraft>[] = [
+const SCHEMA: IFormSection<IGuestDraft>[] = [
     {
         id: 'guest',
         title: t('Guest'),

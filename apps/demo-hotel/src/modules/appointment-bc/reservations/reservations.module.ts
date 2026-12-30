@@ -3,10 +3,10 @@ import {
     formatDate,
     localized,
     todayIso,
-    type App,
-    type AppModule,
-    type Dashboard,
-    type SearchResult,
+    type IApp,
+    type IAppModule,
+    type IDashboard,
+    type ISearchResult,
 } from '@dekui/desktop-shell';
 
 import { ReservationService } from './api/reservation.service.ts';
@@ -21,7 +21,7 @@ declare module '@dekui/desktop-shell' {
     interface Services extends IReservationsServices {}
 }
 
-async function results(stays: IReservation[], app: App): Promise<SearchResult[]> {
+async function results(stays: IReservation[], app: IApp): Promise<ISearchResult[]> {
     const [guests, rooms] = await Promise.all([
         app.services.guests.findAll(),
         app.services.rooms.findAll(),
@@ -37,7 +37,7 @@ async function results(stays: IReservation[], app: App): Promise<SearchResult[]>
     });
 }
 
-async function dashboard(app: App): Promise<Dashboard> {
+async function dashboard(app: IApp): Promise<IDashboard> {
     const [stays, rooms] = await Promise.all([
         app.services.reservations.findAll(),
         app.services.rooms.findAll(),
@@ -66,7 +66,7 @@ async function dashboard(app: App): Promise<Dashboard> {
     };
 }
 
-const reservations: AppModule = {
+const reservations: IAppModule = {
     id: 'reservations',
     services: (deps): IReservationsServices => ({ reservations: new ReservationService(deps) }),
     routes: [

@@ -3,12 +3,9 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import { roomTypes } from '../sample.util.ts';
 import { t } from '../storybook.text.ts';
+import type { IComboboxArgs } from './interfaces/combobox-args.interface.ts';
 
-interface ComboboxArgs {
-    allowFree: boolean;
-}
-
-const meta: Meta<ComboboxArgs> = {
+const meta: Meta<IComboboxArgs> = {
     title: 'Widgets/Combobox',
     args: { allowFree: false },
     render: ({ allowFree }) => {
@@ -24,5 +21,5 @@ const meta: Meta<ComboboxArgs> = {
 export default meta;
 
 /** Type a code or part of the name, then Enter. ↓ opens the list. */
-export const RoomType: StoryObj<ComboboxArgs> = {};
-export const FreeText: StoryObj<ComboboxArgs> = { args: { allowFree: true } };
+export const RoomType: StoryObj<IComboboxArgs> = {};
+export const FreeText: StoryObj<IComboboxArgs> = { args: { allowFree: true } };

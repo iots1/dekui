@@ -5,19 +5,15 @@ import {
     h,
     toast,
     todayIso,
-    type TimelineBar,
-    type TimelineRow,
+    type ITimelineBar,
+    type ITimelineRow,
 } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
+import type { ITimelineArgs } from './interfaces/timeline-args.interface.ts';
 import { t } from './timeline.text.ts';
 
-interface TimelineArgs {
-    rooms: number;
-    days: number;
-}
-
-const roomsOf = (count: number): TimelineRow[] =>
+const roomsOf = (count: number): ITimelineRow[] =>
     Array.from({ length: count }, (_, i) => ({
         id: String(i + 1),
         title: String(101 + i),
@@ -25,15 +21,15 @@ const roomsOf = (count: number): TimelineRow[] =>
         isBlocked: i === 3,
     }));
 
-function sampleBars(): TimelineBar[] {
+function sampleBars(): ITimelineBar[] {
     const today = todayIso();
     const bar = (
         id: string,
         rowId: string,
         start: number,
         length: number,
-        tone: TimelineBar['tone'],
-    ): TimelineBar => ({
+        tone: ITimelineBar['tone'],
+    ): ITimelineBar => ({
         id,
         rowId,
         from: addDays(today, start),
@@ -52,7 +48,7 @@ function sampleBars(): TimelineBar[] {
     ];
 }
 
-function render({ rooms, days }: TimelineArgs): HTMLElement {
+function render({ rooms, days }: ITimelineArgs): HTMLElement {
     let bars = sampleBars();
     const rows = roomsOf(rooms);
     const timeline = createTimeline({
@@ -99,7 +95,7 @@ function render({ rooms, days }: TimelineArgs): HTMLElement {
     );
 }
 
-const meta: Meta<TimelineArgs> = {
+const meta: Meta<ITimelineArgs> = {
     title: 'Widgets/Timeline',
     argTypes: {
         rooms: { control: { type: 'number', min: 0, max: 100 } },
@@ -111,5 +107,5 @@ const meta: Meta<TimelineArgs> = {
 export default meta;
 
 /** Rows against days, such as rooms against nights. */
-export const Rooms: StoryObj<TimelineArgs> = {};
-export const Empty: StoryObj<TimelineArgs> = { args: { rooms: 0 } };
+export const Rooms: StoryObj<ITimelineArgs> = {};
+export const Empty: StoryObj<ITimelineArgs> = { args: { rooms: 0 } };

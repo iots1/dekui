@@ -1,5 +1,5 @@
-import type { ToastTone } from '../core/app.type.ts';
 import { h } from '../core/dom.util.ts';
+import type { ToastTone } from '../core/types/toast-tone.type.ts';
 
 let region: HTMLElement | undefined;
 

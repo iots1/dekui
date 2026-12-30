@@ -1,118 +1,18 @@
-import { h, uid, type Props } from '../core/dom.util.ts';
+import { h, uid } from '../core/dom.util.ts';
+import type { Props } from '../core/types/props.type.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatDate, formatDateLong, parseDate, parseTime } from '../utils/date.util.ts';
 import { attachDigitKeys, onlyDigits, thaiDigitsToArabic } from '../utils/digit-input.util.ts';
-import type { Option, OptionValue } from './combobox-match.util.ts';
 import { createCombobox } from './combobox.component.ts';
-import { createLookup, type LookupItem } from './lookup.component.ts';
-
-export type FieldValue = OptionValue | null;
-
-/**
- * A column of the data that a field can hold, or one of a nested object: 'order.clinic_id'. A name
- * that the data does not have does not compile.
- */
-export type FieldName<Values> = {
-    [Key in keyof Values & string]-?: NonNullable<Values[Key]> extends OptionValue
-        ? Key
-        : `${Key}.${keyof NonNullable<Values[Key]> & string}`;
-}[keyof Values & string];
-
-/** What a field may do to the form it is in. */
-export interface FormApi<Values> {
-    values: () => Partial<Values>;
-    get: (name: FieldName<Values>) => FieldValue | undefined;
-    set: (name: FieldName<Values>, value: FieldValue) => void;
-    /** Set a derived value without running that field's onChange (avoids loops). */
-    fill: (name: FieldName<Values>, value: FieldValue | undefined) => void;
-    input: (name: FieldName<Values>) => FieldInput | undefined;
-    changed: (name: FieldName<Values>, option?: LookupItem) => void;
-}
-
-/** A fixed answer, or one that depends on what is filled in. */
-type Rule<Values, Answer> = Answer | ((values: Partial<Values>) => Answer);
-
-interface BaseField<Values, Value> {
-    name: FieldName<Values>;
-    label: string;
-    /** Columns out of 12. */
-    span?: number;
-    required?: Rule<Values, boolean>;
-    visible?: Rule<Values, boolean>;
-    hint?: Rule<Values, string>;
-    flag?: Rule<Values, string>;
-    /** Tab jumps over the field when it is already filled for the user. */
-    skip?: (values: Partial<Values>, from: string) => boolean;
-    /** Runs on a filled field. The message, or null when the value is fine. */
-    validate?(value: Value, values: Partial<Values>): string | null;
-    /** `option` is the row picked, for a combobox or a lookup. */
-    onChange?(value: Value | null, form: FormApi<Values>, option?: LookupItem): void;
-}
-
-interface TextField<Values> extends BaseField<Values, string> {
-    maxLength?: number;
-}
-
-/** One entry per `type`, with the options and the kind of value it has. */
-interface FieldTypes<Values> {
-    text: TextField<Values> & { type?: 'text' };
-    textarea: TextField<Values> & { type: 'textarea' };
-    digits: TextField<Values> & { type: 'digits' };
-    time: BaseField<Values, string> & { type: 'time' };
-    date: BaseField<Values, string> & { type: 'date' };
-    number: BaseField<Values, number> & { type: 'number' };
-    checkbox: BaseField<Values, boolean> & { type: 'checkbox' };
-    /** For a short fixed list. */
-    select: BaseField<Values, OptionValue> & { type: 'select'; options: Option[] };
-    /** For a long list, or one that depends on other fields. */
-    combobox: BaseField<Values, OptionValue> & {
-        type: 'combobox';
-        options: Option[] | ((values: Partial<Values>) => Option[]);
-        /** Text that matches nothing is kept as the value. */
-        allowFree?: boolean;
-    };
-    /** Type-ahead against the server; `onPick` takes the rest of the row. */
-    lookup: BaseField<Values, string> & {
-        type: 'lookup';
-        search: (keyword: string) => Promise<LookupItem[]>;
-        onPick?(option: LookupItem, form: FormApi<Values>): void;
-    };
-}
-
-type FieldType = keyof FieldTypes<object>;
-
-/** One field of a form schema. */
-export type FieldDef<Values> = FieldTypes<Values>[FieldType];
-
-export type FieldInput = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-
-interface Control {
-    el: HTMLElement;
-    input: FieldInput;
-    get: () => FieldValue | undefined;
-    set: (value: FieldValue | undefined) => void;
-    /** Why what is typed cannot be read, or null. */
-    error?: () => string | null;
-    hint?: () => string;
-}
-
-export interface FieldState {
-    visible: boolean;
-    required: boolean;
-    note: string;
-    flag: string;
-}
-
-export interface Field<Values> {
-    def: FieldDef<Values>;
-    el: HTMLElement;
-    input: FieldInput;
-    get: () => FieldValue;
-    set: (value: FieldValue | undefined) => void;
-    formatError: () => string | null;
-    refresh: (state: FieldState) => void;
-    setError: (message: string | null) => void;
-}
+import type { IControl } from './interfaces/control.interface.ts';
+import type { IFieldTypes } from './interfaces/field-types.interface.ts';
+import type { IField } from './interfaces/field.interface.ts';
+import type { IFormApi } from './interfaces/form-api.interface.ts';
+import type { IOption } from './interfaces/option.interface.ts';
+import { createLookup } from './lookup.component.ts';
+import type { FieldDef } from './types/field-def.type.ts';
+import type { FieldType } from './types/field-type.type.ts';
+import type { FieldValue } from './types/field-value.type.ts';
 
 const textInput = (
     id: string,
@@ -135,9 +35,9 @@ const toText = (value: FieldValue | undefined): string => String(value ?? '');
 const TYPES: {
     [Type in FieldType]: <Values>(
         id: string,
-        def: FieldTypes<Values>[Type],
-        form: FormApi<Values>,
-    ) => Control;
+        def: IFieldTypes<Values>[Type],
+        form: IFormApi<Values>,
+    ) => IControl;
 } = {
     text(id, def) {
         const input = textInput(id, def);
@@ -258,8 +158,8 @@ const TYPES: {
      */
     select(id, def) {
         const blank = def.required === true ? t('— Select —') : t('— None —');
-        const rows: Option[] = [{ value: null, label: blank }, ...def.options];
-        const text = (o: Option): string =>
+        const rows: IOption[] = [{ value: null, label: blank }, ...def.options];
+        const text = (o: IOption): string =>
             o.code !== undefined ? `${o.code} · ${o.label}` : o.label;
         let typed = ''; // codes past 9 take two digits
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -308,7 +208,7 @@ const TYPES: {
         };
     },
     combobox(id, def, form) {
-        const getOptions = (): Option[] =>
+        const getOptions = (): IOption[] =>
             typeof def.options === 'function' ? def.options(form.values()) : def.options;
         return createCombobox({
             id,
@@ -330,11 +230,11 @@ const TYPES: {
     },
 };
 
-export function createField<Values>(def: FieldDef<Values>, form: FormApi<Values>): Field<Values> {
+export function createField<Values>(def: FieldDef<Values>, form: IFormApi<Values>): IField<Values> {
     const id = uid(def.name.replaceAll('.', '-'));
     const type = def.type ?? 'text';
     // `type` picks the entry that takes exactly this `def`, which the compiler cannot follow.
-    const create = TYPES[type] as (id: string, def: object, form: object) => Control;
+    const create = TYPES[type] as (id: string, def: object, form: object) => IControl;
     const control = create(id, def, form);
     const hint = h('small', { class: 'field__hint' });
     const error = h('small', { class: 'field__error', id: `${id}-error` });

@@ -8,12 +8,12 @@ import {
     localized,
     messageOf,
     todayIso,
-    type Binding,
-    type CalendarEntry,
     type CalendarViewName,
-    type Option,
-    type Page,
-    type PageContext,
+    type IBinding,
+    type ICalendarEntry,
+    type IOption,
+    type IPage,
+    type IPageContext,
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
@@ -38,7 +38,7 @@ import type { ICalendarPageData } from './interfaces/calendar-page-data.interfac
 const isNotTyping = (): boolean =>
     !(document.activeElement?.matches('input:not([type="checkbox"]), textarea, select') ?? false);
 
-export function createCalendarPresenter(ctx: PageContext): Page {
+export function createCalendarPresenter(ctx: IPageContext): IPage {
     const { calendar: service, calendarLists } = ctx.services;
     let data: ICalendarPageData | null = null;
     /** What each entry on screen stands for. */
@@ -72,10 +72,10 @@ export function createCalendarPresenter(ctx: PageContext): Page {
     const roomNumber = (id: string): string =>
         data?.rooms.find((room) => room.id === id)?.number ?? '?';
 
-    function entriesOf(from: string, to: string): CalendarEntry[] {
+    function entriesOf(from: string, to: string): ICalendarEntry[] {
         if (data === null) return [];
         const shown = new Map(data.calendars.filter((c) => c.is_visible).map((c) => [c.id, c]));
-        const own = occurrencesOf(data.events, from, to).flatMap((occurrence): CalendarEntry[] => {
+        const own = occurrencesOf(data.events, from, to).flatMap((occurrence): ICalendarEntry[] => {
             const { event, key, starts_at, ends_at } = occurrence;
             const info = shown.get(event.calendar_id);
             if (info === undefined) return [];
@@ -103,7 +103,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
             .filter(
                 (s) => s.status !== 'CANCELLED' && s.arrival_date < to && s.departure_date > from,
             )
-            .map((stay): CalendarEntry => {
+            .map((stay): ICalendarEntry => {
                 const id = `stay:${stay.id}`;
                 stays.set(id, stay);
                 return {
@@ -194,7 +194,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
         view.el.querySelector<HTMLElement>(`input[data-id="${id}"]`)?.focus();
     }
 
-    function searchOptions(): Option[] {
+    function searchOptions(): IOption[] {
         return findEvents(data?.events ?? [], '', todayIso()).map(({ event, starts_at }) => ({
             value: `${event.id}@${starts_at}`,
             label: [localized(event.title), formatDate(starts_at), event.location]
@@ -241,7 +241,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
         } else if (chosen === 'rooms') showView('rooms');
     }
 
-    function open(entry: CalendarEntry): Promise<void> {
+    function open(entry: ICalendarEntry): Promise<void> {
         const stay = stays.get(entry.id);
         if (stay !== undefined) return openStay(stay);
         const occurrence = events.get(entry.id);
@@ -264,7 +264,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
         else ctx.toast(t('Stays are changed in the Rooms view'));
     }
 
-    const letter = (key: string, label: string, run: () => void, hidden = false): Binding => ({
+    const letter = (key: string, label: string, run: () => void, hidden = false): IBinding => ({
         keys: [key],
         label,
         run,

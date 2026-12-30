@@ -1,4 +1,4 @@
-import { localized, type Page, type PageContext } from '@dekui/desktop-shell';
+import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
 
 import {
     confirmDelete,
@@ -12,7 +12,7 @@ import { t } from '../guests.text.ts';
 import { editGuest } from '../view/components/guest-dialog.component.ts';
 import { createGuestsView } from '../view/index.view.ts';
 
-export function createGuestsPresenter(ctx: PageContext): Page {
+export function createGuestsPresenter(ctx: IPageContext): IPage {
     const { guests, reservations } = ctx.services;
     let rows: IGuest[] | null = null;
 

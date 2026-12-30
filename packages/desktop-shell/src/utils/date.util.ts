@@ -1,6 +1,8 @@
-import { locale, type Locale } from '../i18n/i18n.util.ts';
+import { locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
+import type { Locale } from '../i18n/types/locale.type.ts';
 import { thaiDigitsToArabic } from './digit-input.util.ts';
+import type { Parsed } from './types/parsed.type.ts';
 
 const MONTHS: Record<Locale, string[]> = {
     en: [
@@ -47,9 +49,6 @@ function partsOf(iso: string): [year: number, month: number, day: number] {
 export function todayIso(now: Date = new Date()): string {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
-
-/** Null for empty input, { error } for unreadable input, what was read otherwise. */
-export type Parsed<Result> = (Result & { error?: undefined }) | { error: string } | null;
 
 /** Accepts ddmmyyyy, d/m/yyyy or yyyy-mm-dd. A year above 2400 is read as Buddhist era. */
 export function parseDate(text: string | null | undefined): Parsed<{ iso: string }> {

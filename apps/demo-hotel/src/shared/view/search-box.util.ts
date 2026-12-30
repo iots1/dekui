@@ -1,9 +1,9 @@
-import type { DataGrid } from '@dekui/desktop-shell';
+import type { IDataGrid } from '@dekui/desktop-shell';
 
 /** A search box over a grid: typing filters, the arrows drive the grid, Escape clears. */
 export function connectSearch<Row>(
     input: HTMLInputElement,
-    grid: DataGrid<Row>,
+    grid: IDataGrid<Row>,
     onFilter: () => void,
 ): void {
     input.setAttribute('aria-controls', grid.id);

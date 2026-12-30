@@ -1,15 +1,9 @@
 /** Reads and extends the object literals the app is wired with, leaving the rest untouched. */
 import ts from 'typescript';
 
+import type { IManifestSummary } from './interfaces/manifest-summary.interface.ts';
 import { CliError } from './names.util.ts';
-
-type List = ts.ObjectLiteralExpression | ts.ArrayLiteralExpression;
-
-export interface ManifestSummary {
-    id: string | undefined;
-    services: (string | undefined)[];
-    routes: { name: string | undefined; path: string | undefined }[];
-}
+import type { List } from './types/list.type.ts';
 
 const parse = (code: string): ts.SourceFile =>
     ts.createSourceFile('module.ts', code, ts.ScriptTarget.ESNext, true);
@@ -171,7 +165,7 @@ export function addImport(code: string, line: string): string {
 }
 
 /** What a manifest already claims, to refuse a clash instead of silently overriding it. */
-export function describeManifest(code: string): ManifestSummary {
+export function describeManifest(code: string): IManifestSummary {
     const object = defaultExport(code);
     const services = container(object, 'services');
     const routes = container(object, 'routes');

@@ -1,18 +1,6 @@
 import { h } from '../core/dom.util.ts';
-
-interface SelectOptions<Value> {
-    label: string;
-    options: { value: Value; label: string }[];
-    value: Value;
-    onChange: (value: Value) => void;
-    onDone?: (() => void) | undefined;
-}
-
-export interface Select<Value> {
-    el: HTMLSelectElement;
-    set: (value: Value) => void;
-    get: () => Value;
-}
+import type { ISelectOptions } from './interfaces/select-options.interface.ts';
+import type { ISelect } from './interfaces/select.interface.ts';
 
 /**
  * A native <select>, for short lists that act as a setting or a filter (forms use the
@@ -26,7 +14,7 @@ export function createSelect<Value>({
     value,
     onChange,
     onDone,
-}: SelectOptions<Value>): Select<Value> {
+}: ISelectOptions<Value>): ISelect<Value> {
     // True while the coming change is a finished choice, not an arrow passing through.
     let isPicking = false;
     const el = h('select', {

@@ -1,33 +1,15 @@
 import { h } from '../core/dom.util.ts';
 import { comboFromEvent } from '../keymap/keyboard.service.ts';
+import type { ILookupItem } from './interfaces/lookup-item.interface.ts';
+import type { ILookupOptions } from './interfaces/lookup-options.interface.ts';
+import type { ILookup } from './interfaces/lookup.interface.ts';
 import { createListbox } from './listbox.component.ts';
-
-export interface LookupItem {
-    label: string;
-    code?: string;
-}
-
-interface LookupOptions<Item extends LookupItem> {
-    id?: string;
-    search: (keyword: string) => Promise<Item[]>;
-    onPick: (item: Item) => void;
-    placeholder?: string;
-    label?: string;
-    minLength?: number;
-    isPickOnly?: boolean;
-}
-
-export interface Lookup {
-    el: HTMLElement;
-    input: HTMLInputElement;
-    clear: () => void;
-}
 
 /**
  * Type-ahead against the server. Typed text is
  * kept, unless `isPickOnly`: then only a picked row counts.
  */
-export function createLookup<Item extends LookupItem>(options: LookupOptions<Item>): Lookup {
+export function createLookup<Item extends ILookupItem>(options: ILookupOptions<Item>): ILookup {
     const { id, search, onPick, placeholder, label, minLength = 1, isPickOnly = false } = options;
     const input = h('input', {
         id,

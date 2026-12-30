@@ -1,12 +1,13 @@
 import { createRecordList, localized, toast } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { sampleGuests, type SampleGuest } from '../sample.util.ts';
+import type { ISampleGuest } from '../interfaces/sample-guest.interface.ts';
+import { sampleGuests } from '../sample.util.ts';
 import { t } from '../storybook.text.ts';
 
 function render(count: number): HTMLElement {
     let guests = sampleGuests(count);
-    const list = createRecordList<SampleGuest>({
+    const list = createRecordList<ISampleGuest>({
         label: t('Guests arriving today'),
         empty: t('No one arrives today'),
         render: (guest) => localized(guest.name),

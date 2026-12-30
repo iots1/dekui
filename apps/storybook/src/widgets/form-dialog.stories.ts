@@ -1,16 +1,11 @@
-import { h, openFormDialog, toast, type FormSection } from '@dekui/desktop-shell';
+import { h, openFormDialog, toast, type IFormSection } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import { t } from '../storybook.text.ts';
+import type { IGuestDraft } from './interfaces/guest-draft.interface.ts';
 
-interface GuestDraft {
-    name_th: string;
-    name_en: string;
-    phone: string;
-}
-
-async function edit(values?: GuestDraft): Promise<void> {
-    const schema: FormSection<GuestDraft>[] = [
+async function edit(values?: IGuestDraft): Promise<void> {
+    const schema: IFormSection<IGuestDraft>[] = [
         {
             id: 'guest',
             title: t('Guest'),
@@ -34,7 +29,7 @@ async function edit(values?: GuestDraft): Promise<void> {
     else toast(t('Saved {name}', { name: saved.name_th ?? '' }), 'success');
 }
 
-const trigger = (label: string, values?: GuestDraft): HTMLElement =>
+const trigger = (label: string, values?: IGuestDraft): HTMLElement =>
     h(
         'button',
         { type: 'button', class: 'btn btn--primary', onclick: () => void edit(values) },

@@ -92,7 +92,7 @@ test('the pages are wired into the module and the registry', async () => {
     );
     assert.match(words, /Housekeepers: 'แม่บ้าน'/);
     const registry = await readFile(join(app, 'src/registry.config.ts'), 'utf8');
-    assert.match(registry, /modules: AppModule\[\] = \[housekeepers\]/);
+    assert.match(registry, /modules: IAppModule\[\] = \[housekeepers\]/);
 });
 
 test('the first page of a module is view/index.view.ts, its parts are in view/components/', () => {

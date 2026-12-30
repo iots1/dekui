@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { ApiClient, ApiError } from '../src/api/api-client.service.ts';
-import { createMemoryFiles, type MockFiles } from '../src/mock/mock-files.store.ts';
+import type { IMockFiles } from '../src/mock/interfaces/mock-files.interface.ts';
+import { createMemoryFiles } from '../src/mock/mock-files.store.ts';
 import { createMockFetch } from '../src/mock/mock-server.service.ts';
 import { fileProblem, formatSize, MAX_FILE_BYTES } from '../src/utils/file.util.ts';
 
@@ -15,7 +16,7 @@ interface Row {
     owner_id: string;
 }
 
-function server(): { api: ApiClient; files: MockFiles } {
+function server(): { api: ApiClient; files: IMockFiles } {
     const map = new Map<string, string>();
     const files = createMemoryFiles();
     const fetch = createMockFetch({

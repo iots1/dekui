@@ -1,57 +1,10 @@
 import { h } from '../../core/dom.util.ts';
 import { t } from '../../i18n/shell.text.ts';
-import {
-    flightFrames,
-    type Bounds,
-    type Point,
-    type ScreenRect,
-    type Size,
-} from '../domain/geometry.model.ts';
+import { flightFrames } from '../domain/geometry.model.ts';
+import type { IPoint } from '../domain/interfaces/point.interface.ts';
 import { trapTab } from './focus-trap.util.ts';
-
-interface WindowCallbacks {
-    /** `byPointer`: the click itself decides which control gets the caret. */
-    focus: (byPointer: boolean) => void;
-    focusMoved: (element: HTMLElement) => void;
-    clicked: () => void;
-    close: () => void;
-    minimize: () => void;
-    maximize: () => void;
-    /** -> where the window is when the drag begins. */
-    dragStart: (pointer: Point) => Point;
-    drag: (position: Point, pointer: Point) => void;
-    drop: (pointer: Point) => void;
-    resized: (size: Size) => void;
-}
-
-interface WindowTitle {
-    isDirty: boolean;
-    /** Its place on this workspace, or null when it is on another one. */
-    index: number | null;
-}
-
-interface WindowState {
-    /** Ignored while maximised. */
-    bounds: Bounds;
-    isMaximized: boolean;
-    isHidden: boolean;
-    isActive: boolean;
-    depth: number;
-}
-
-export interface WindowView {
-    el: HTMLElement;
-    mount: (pageEl: HTMLElement) => void;
-    /** Takes the keyboard itself, when nothing in the page has it: a page still loading. */
-    holdFocus: () => void;
-    setTitle: (text: string, state: WindowTitle) => void;
-    place: (state: WindowState) => void;
-    /**
-     * Into `slot` when leaving for the dock, out of it when coming back.
-     * Resolves when the window has landed.
-     */
-    fly: (slot: ScreenRect | null, options: { isLeaving: boolean }) => Promise<void>;
-}
+import type { IWindowCallbacks } from './interfaces/window-callbacks.interface.ts';
+import type { IWindowView } from './interfaces/window-view.interface.ts';
 
 const keepFocus = (event: Event): void => event.preventDefault();
 
@@ -70,7 +23,7 @@ function milliseconds(el: Element, name: string): number {
  * One window: title bar with close / minimise / maximise, and a body that holds a page.
  * The bar drags it, double-click maximises, the lower right corner resizes.
  */
-export function createWindowView(on: WindowCallbacks): WindowView {
+export function createWindowView(on: IWindowCallbacks): IWindowView {
     const number = h('kbd', {});
     const title = h('span', { class: 'window__name' });
     const dirty = h('span', { class: 'window__dirty', title: t('Unsaved') }, '●');
@@ -85,7 +38,7 @@ export function createWindowView(on: WindowCallbacks): WindowView {
             onclick: run,
         });
 
-    let drag: { x: number; y: number; from: Point | null } | null = null;
+    let drag: { x: number; y: number; from: IPoint | null } | null = null;
     let flight: Animation | null = null;
     let shouldHide = false;
     let depth = 0;

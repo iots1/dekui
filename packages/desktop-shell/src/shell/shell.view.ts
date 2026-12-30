@@ -1,34 +1,12 @@
 import { h } from '../core/dom.util.ts';
-import type { Binding } from '../core/page.type.ts';
+import type { IBinding } from '../core/interfaces/binding.interface.ts';
 import { locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
 import { formatDateLong, todayIso } from '../utils/date.util.ts';
 import { glyph } from '../widgets/glyph.component.ts';
-import type { Point } from '../widgets/menu.component.ts';
-import type { WindowScreen } from '../windows/presenter/window-manager.presenter.ts';
-
-export interface Shell {
-    renderStatus: (bindings: Binding[]) => void;
-    screen: WindowScreen;
-    /** `counts[i]` = windows on workspace i. */
-    renderSpaces: (current: number, counts: number[]) => void;
-    mount: (desktopEl: HTMLElement, dockEl: HTMLElement) => void;
-    /** Says something in place of the windows; an empty text takes it away. */
-    showMessage: (text: string) => void;
-}
-
-interface ShellOptions {
-    appName: string;
-    userName: string;
-    spaceCount: number;
-    onMenu: () => void;
-    onPalette: () => void;
-    onThemes: () => void;
-    onLanguage: () => void;
-    onPanels: (at: Point) => void;
-    onSpace: (index: number) => void;
-}
+import type { IShellOptions } from './interfaces/shell-options.interface.ts';
+import type { IShell } from './interfaces/shell.interface.ts';
 
 // Mouse use of the chrome leaves the caret where the user was typing.
 const keepFocus = (event: Event): void => event.preventDefault();
@@ -64,8 +42,8 @@ export function createShell(
         onThemes,
         onLanguage,
         onSpace,
-    }: ShellOptions,
-): Shell {
+    }: IShellOptions,
+): IShell {
     let latestSlide: ViewTransition | null = null;
     let dockBar: HTMLElement | null = null;
     const clock = h('time', { class: 'menubar__clock' });
@@ -177,7 +155,7 @@ export function createShell(
     tick();
     setInterval(tick, 15000);
 
-    function renderStatus(bindings: Binding[]): void {
+    function renderStatus(bindings: IBinding[]): void {
         statusEl.replaceChildren(
             ...bindings
                 .filter((b) => b.hidden !== true && (b.enabled?.() ?? true))

@@ -1,5 +1,5 @@
 /** Says so when an event with a reminder is coming, whichever page is open. */
-import { localized, messageOf, timeOf, todayIso, type App } from '@dekui/desktop-shell';
+import { localized, messageOf, timeOf, todayIso, type IApp } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
 import { dueReminders } from '../domain/reminder.usecase.ts';
@@ -13,7 +13,7 @@ const pad = (n: number): string => String(n).padStart(2, '0');
 const nowAt = (now: Date = new Date()): string =>
     `${todayIso(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
-export function watchReminders(app: App): void {
+export function watchReminders(app: IApp): void {
     const sent = new Set<string>();
     let hasFailed = false;
 

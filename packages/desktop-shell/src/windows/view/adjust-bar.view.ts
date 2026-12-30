@@ -1,37 +1,26 @@
 import { h } from '../../core/dom.util.ts';
 import { t } from '../../i18n/shell.text.ts';
-import type { Point } from '../domain/geometry.model.ts';
+import type { IPoint } from '../domain/interfaces/point.interface.ts';
+import type { IAdjustBarCallbacks } from './interfaces/adjust-bar-callbacks.interface.ts';
+import type { IAdjustBarOptions } from './interfaces/adjust-bar-options.interface.ts';
 
 const STEP = 40;
 const FINE_STEP = 8;
-const ARROWS: Record<string, Point> = {
+const ARROWS: Record<string, IPoint> = {
     ArrowLeft: { x: -1, y: 0 },
     ArrowRight: { x: 1, y: 0 },
     ArrowUp: { x: 0, y: -1 },
     ArrowDown: { x: 0, y: 1 },
 };
 
-interface AdjustBarCallbacks {
-    step: (by: Point, isShift: boolean) => void;
-    /** Called once, when the keys are given back. */
-    done: (isKept: boolean) => void;
-}
-
-interface AdjustBarOptions {
-    /** What the keys do, when it is not what they do to a window. */
-    hint?: string;
-    /** Whether losing the focus, such as by a click, keeps what was done. */
-    keepsOnBlur?: boolean;
-}
-
 /** Says what the arrows do and holds the keyboard until Enter or Escape. */
 export function openAdjustBar(
     label: string,
-    on: AdjustBarCallbacks,
+    on: IAdjustBarCallbacks,
     {
         hint = t('Arrows, Shift for small steps · Enter keeps · Esc cancels'),
         keepsOnBlur = true,
-    }: AdjustBarOptions = {},
+    }: IAdjustBarOptions = {},
 ): void {
     const previous = document.activeElement;
     let isOpen = true;

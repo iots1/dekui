@@ -2,9 +2,7 @@
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatDateLong, formatWeekday, todayIso } from '../utils/date.util.ts';
-import type { Drawing, DrawState } from './calendar-draw.type.ts';
 import { entryElement, wordsOf } from './calendar-entry.component.ts';
-import type { CalendarEntry } from './calendar.type.ts';
 import {
     addMinutes,
     atOf,
@@ -15,13 +13,17 @@ import {
     SLOT_MINUTES,
     timeOf,
     touches,
-    type ColumnPlace,
 } from './calendar.util.ts';
+import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
+import type { ICellSpot } from './interfaces/cell-spot.interface.ts';
+import type { IColumnPlace } from './interfaces/column-place.interface.ts';
+import type { IDrawState } from './interfaces/draw-state.interface.ts';
+import type { IDrawing } from './interfaces/drawing.interface.ts';
 
 const SLOTS = DAY_MINUTES / SLOT_MINUTES;
 const percent = (minutes: number): string => `${(minutes / DAY_MINUTES) * 100}%`;
 
-function headerOf(state: DrawState): HTMLElement {
+function headerOf(state: IDrawState): HTMLElement {
     return h(
         'div',
         { class: 'calendar__days', role: 'row' },
@@ -47,14 +49,7 @@ function headerOf(state: DrawState): HTMLElement {
     );
 }
 
-interface CellSpot {
-    day: string;
-    /** Minutes after midnight, or null for the row of whole days. */
-    minutes: number | null;
-    id: string;
-}
-
-function cellOf(state: DrawState, { day, minutes, id }: CellSpot): HTMLElement {
+function cellOf(state: IDrawState, { day, minutes, id }: ICellSpot): HTMLElement {
     const isAllDay = minutes === null;
     const at = atOf(day, minutes ?? 0);
     const end = addMinutes(at, isAllDay ? DAY_MINUTES : SLOT_MINUTES);
@@ -90,10 +85,10 @@ function cellOf(state: DrawState, { day, minutes, id }: CellSpot): HTMLElement {
     });
 }
 
-function wholeRowOf(state: DrawState): HTMLElement {
+function wholeRowOf(state: IDrawState): HTMLElement {
     const [first = ''] = state.days;
     const banners = state.entries.filter(isBanner);
-    const put = (entries: CalendarEntry[], isPreview: boolean): HTMLElement[] =>
+    const put = (entries: ICalendarEntry[], isPreview: boolean): HTMLElement[] =>
         lanesOf(entries, first, state.days.length).map((place) => {
             const el = entryElement(place.item, state, { shape: 'bar', isPreview });
             el.style.gridColumn = `${place.column + 1} / span ${place.length}`;
@@ -119,8 +114,8 @@ function wholeRowOf(state: DrawState): HTMLElement {
 }
 
 function blockOf(
-    state: DrawState,
-    place: ColumnPlace<CalendarEntry>,
+    state: IDrawState,
+    place: IColumnPlace<ICalendarEntry>,
     isPreview: boolean,
 ): HTMLElement {
     const el = entryElement(
@@ -137,7 +132,7 @@ function blockOf(
     return el;
 }
 
-function columnOf(state: DrawState, day: string, column: number): HTMLElement {
+function columnOf(state: IDrawState, day: string, column: number): HTMLElement {
     const preview = state.preview === null ? [] : columnsOf([state.preview], day);
     return h(
         'div',
@@ -154,7 +149,7 @@ function columnOf(state: DrawState, day: string, column: number): HTMLElement {
     );
 }
 
-export function drawTime(state: DrawState): Drawing {
+export function drawTime(state: IDrawState): IDrawing {
     const column = state.days.indexOf(state.day);
     const activeId = state.isInAllDay
         ? `${state.id}-all-${column}`

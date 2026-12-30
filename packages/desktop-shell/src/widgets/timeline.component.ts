@@ -8,6 +8,12 @@ import { locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { addDays, formatDateLong, todayIso } from '../utils/date.util.ts';
 import { openAdjustBar } from '../windows/view/adjust-bar.view.ts';
+import type { IChange } from './interfaces/change.interface.ts';
+import type { ITimelineBar } from './interfaces/timeline-bar.interface.ts';
+import type { ITimelineOptions } from './interfaces/timeline-options.interface.ts';
+import type { ITimelineRow } from './interfaces/timeline-row.interface.ts';
+import type { ITimelineSpan } from './interfaces/timeline-span.interface.ts';
+import type { ITimeline } from './interfaces/timeline.interface.ts';
 import {
     changed,
     covers,
@@ -15,53 +21,8 @@ import {
     placementOf,
     selectionOf,
     startShowing,
-    type Change,
-    type Direction,
-    type TimelineSpan,
 } from './timeline.util.ts';
-
-export interface TimelineRow {
-    id: string;
-    title: string;
-    detail?: string;
-    /** Shown as closed, such as a room under repair. */
-    isBlocked?: boolean;
-}
-
-export interface TimelineBar extends TimelineSpan {
-    id: string;
-    label: string;
-    tone: 'accent' | 'primary' | 'muted' | 'warning';
-    canMove?: boolean;
-    canResize?: boolean;
-}
-
-interface TimelineOptions {
-    label: string;
-    /** How many days are on screen. */
-    days?: number;
-    /** A length in the words of the application, such as nights for rooms. */
-    lengthOf?: (days: number) => string;
-    /** Enter or a double click: the days picked, and the bar under the cursor. */
-    onOpen: (span: TimelineSpan, bar: TimelineBar | null) => void;
-    /** A bar was moved or lengthened. Refuse by showing the old rows again. */
-    onChange?: (bar: TimelineBar, next: TimelineSpan) => void;
-}
-
-export interface Timeline {
-    el: HTMLElement;
-    show: (rows: TimelineRow[], bars: TimelineBar[]) => void;
-    focus: () => void;
-    /** The cursor's day, or the days selected with it. Null without rows. */
-    readonly selection: TimelineSpan | null;
-    /** The bar under the cursor. */
-    readonly bar: TimelineBar | null;
-    goTo: (day: string) => void;
-    /** A week back or forward. */
-    turn: (weeks: number) => void;
-    /** Takes the arrows for the bar under the cursor; false when it may not change. */
-    adjust: (kind: Change['kind']) => boolean;
-}
+import type { Direction } from './types/direction.type.ts';
 
 const WEEK = 7;
 const ARROWS: Record<string, Direction> = {
@@ -89,7 +50,7 @@ export function createTimeline({
     lengthOf = countOf,
     onOpen,
     onChange,
-}: TimelineOptions): Timeline {
+}: ITimelineOptions): ITimeline {
     const id = uid('timeline');
     const grid = h('div', {
         class: 'timeline__grid',
@@ -100,24 +61,24 @@ export function createTimeline({
     const status = h('p', { class: 'timeline__status', 'aria-live': 'polite' });
     const el = h('div', { class: 'timeline' }, grid, status);
 
-    let rows: TimelineRow[] = [];
-    let bars: TimelineBar[] = [];
+    let rows: ITimelineRow[] = [];
+    let bars: ITimelineBar[] = [];
     // A day before today stays in sight: that is who is leaving.
     let start = addDays(todayIso(), -1);
     let rowId = '';
     let day = todayIso();
     let anchor: string | null = null;
     /** A bar on its way somewhere else. */
-    let moving: { bar: TimelineBar; to: TimelineSpan } | null = null;
+    let moving: { bar: ITimelineBar; to: ITimelineSpan } | null = null;
     let isPressed = false;
     /** The bar just changed: the cursor goes where the page puts it, also when refused. */
     let follow = '';
 
-    const barAt = (row: string, on: string): TimelineBar | null =>
+    const barAt = (row: string, on: string): ITimelineBar | null =>
         bars.find((bar) => covers(bar, row, on)) ?? null;
-    const selection = (): TimelineSpan | null =>
+    const selection = (): ITimelineSpan | null =>
         rowId === '' ? null : selectionOf(rowId, anchor ?? day, day);
-    const clashes = (bar: TimelineBar, to: TimelineSpan): boolean =>
+    const clashes = (bar: ITimelineBar, to: ITimelineSpan): boolean =>
         bars.some((other) => other.id !== bar.id && overlaps(other, to));
     const cellId = (row: number, column: number): string => `${id}-${row}-${column}`;
 
@@ -162,7 +123,7 @@ export function createTimeline({
         );
     }
 
-    function barElement(bar: TimelineBar, at: TimelineSpan, extra: string): HTMLElement | null {
+    function barElement(bar: ITimelineBar, at: ITimelineSpan, extra: string): HTMLElement | null {
         const place = placementOf(at, start, days);
         if (place === null) return null;
         const el = h(
@@ -186,7 +147,7 @@ export function createTimeline({
         return el;
     }
 
-    function rowElement(row: TimelineRow, index: number): HTMLElement {
+    function rowElement(row: ITimelineRow, index: number): HTMLElement {
         const picked = selection();
         const cells = Array.from({ length: days }, (_, column) => {
             const date = addDays(start, column);
@@ -312,11 +273,11 @@ export function createTimeline({
         render();
     }
 
-    function adjust(kind: Change['kind']): boolean {
+    function adjust(kind: IChange['kind']): boolean {
         const bar = barAt(rowId, day);
         const may = kind === 'move' ? bar?.canMove : bar?.canResize;
         if (bar === null || may !== true) return false;
-        const from: TimelineSpan = { rowId: bar.rowId, from: bar.from, to: bar.to };
+        const from: ITimelineSpan = { rowId: bar.rowId, from: bar.from, to: bar.to };
         moving = { bar, to: from };
         anchor = null;
         render();
@@ -404,10 +365,10 @@ export function createTimeline({
             render();
         },
         focus: () => grid.focus(),
-        get selection(): TimelineSpan | null {
+        get selection(): ITimelineSpan | null {
             return selection();
         },
-        get bar(): TimelineBar | null {
+        get bar(): ITimelineBar | null {
             return barAt(rowId, day);
         },
         goTo,

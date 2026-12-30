@@ -1,29 +1,26 @@
 /** The pretend database: each table is one entry of the browser's storage. */
-import type { MockResource, MockRow } from './mock.type.ts';
+
+import type { IMockDb } from './interfaces/mock-db.interface.ts';
+import type { IMockResource } from './interfaces/mock-resource.interface.ts';
+import type { IMockRow } from './interfaces/mock-row.interface.ts';
 import { uuidv7 } from './uuid.util.ts';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
 
-export interface MockDb {
-    /** Every row, soft-deleted ones included. */
-    table: (resource: MockResource) => Promise<MockRow[]>;
-    save: (resource: MockResource, rows: MockRow[]) => void;
-}
-
 export function createMockDb(
     storage: Pick<Storage, 'getItem' | 'setItem'>,
     prefix: string,
-): MockDb {
-    const save = (resource: MockResource, rows: MockRow[]): void => {
+): IMockDb {
+    const save = (resource: IMockResource, rows: IMockRow[]): void => {
         storage.setItem(prefix + resource.type, JSON.stringify(rows));
     };
-    const seeding = new Map<string, Promise<MockRow[]>>();
+    const seeding = new Map<string, Promise<IMockRow[]>>();
 
-    async function seed(resource: MockResource): Promise<MockRow[]> {
+    async function seed(resource: IMockResource): Promise<IMockRow[]> {
         const given = (await resource.seed?.()) ?? [];
         const now = new Date().toISOString();
-        const rows = (Array.isArray(given) ? given.filter(isRecord) : []).map((row): MockRow => ({
+        const rows = (Array.isArray(given) ? given.filter(isRecord) : []).map((row): IMockRow => ({
             created_at: now,
             updated_at: now,
             is_deleted: false,
@@ -36,9 +33,9 @@ export function createMockDb(
 
     return {
         save,
-        async table(resource): Promise<MockRow[]> {
+        async table(resource): Promise<IMockRow[]> {
             const stored = storage.getItem(prefix + resource.type);
-            if (stored !== null) return JSON.parse(stored) as MockRow[];
+            if (stored !== null) return JSON.parse(stored) as IMockRow[];
             // Two requests at once must not both write the seed.
             const pending = seeding.get(resource.type) ?? seed(resource);
             seeding.set(resource.type, pending);

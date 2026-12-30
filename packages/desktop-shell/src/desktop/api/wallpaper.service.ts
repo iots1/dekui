@@ -1,22 +1,15 @@
 import { assetUrl } from '@dekui/ui-framework/theme';
 
-import type { LocalizedText } from '../../i18n/i18n.util.ts';
-
-/** One entry of assets/wallpapers.json; `image` is a CSS background-image. */
-export interface WallpaperPreset {
-    id: string;
-    label: LocalizedText;
-    image: string;
-}
+import type { IWallpaperPreset } from './interfaces/wallpaper-preset.interface.ts';
 
 // A photo kept in browser storage has to be small; this is still sharp on a full screen.
 const MAX_SIDE = 1920;
 
-export async function loadWallpapers(): Promise<WallpaperPreset[]> {
+export async function loadWallpapers(): Promise<IWallpaperPreset[]> {
     const response = await fetch(assetUrl('wallpapers.json'));
     if (!response.ok) throw new Error('wallpapers.json not found');
     // A file of this project, not something a user can change.
-    return (await response.json()) as WallpaperPreset[];
+    return (await response.json()) as IWallpaperPreset[];
 }
 
 /** An image file -> a resized JPEG data URL. */

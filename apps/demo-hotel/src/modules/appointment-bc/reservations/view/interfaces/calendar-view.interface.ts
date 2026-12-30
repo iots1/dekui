@@ -1,6 +1,6 @@
-import type { Timeline } from '@dekui/desktop-shell';
+import type { ITimeline } from '@dekui/desktop-shell';
 
 export interface ICalendarView {
     el: HTMLElement;
-    timeline: Timeline;
+    timeline: ITimeline;
 }

@@ -3,38 +3,24 @@
  * last day of a stay is free for the next one.
  */
 import { addDays, daysBetween } from '../utils/date.util.ts';
+import type { IChange } from './interfaces/change.interface.ts';
+import type { IPlacement } from './interfaces/placement.interface.ts';
+import type { ITimelineSpan } from './interfaces/timeline-span.interface.ts';
 
-export interface TimelineSpan {
-    rowId: string;
-    from: string;
-    /** The first day that is not part of it. */
-    to: string;
-}
-
-export type Direction = 'left' | 'right' | 'up' | 'down';
-
-export const overlaps = (a: TimelineSpan, b: TimelineSpan): boolean =>
+export const overlaps = (a: ITimelineSpan, b: ITimelineSpan): boolean =>
     a.rowId === b.rowId && a.from < b.to && b.from < a.to;
 
-export const covers = (span: TimelineSpan, rowId: string, day: string): boolean =>
+export const covers = (span: ITimelineSpan, rowId: string, day: string): boolean =>
     span.rowId === rowId && span.from <= day && day < span.to;
 
 /** The days between two cursor positions, both included, whichever came first. */
-export function selectionOf(rowId: string, anchor: string, cursor: string): TimelineSpan {
+export function selectionOf(rowId: string, anchor: string, cursor: string): ITimelineSpan {
     const [first, last] = anchor <= cursor ? [anchor, cursor] : [cursor, anchor];
     return { rowId, from: first, to: addDays(last, 1) };
 }
 
-export interface Placement {
-    /** Zero-based column of the first day shown of it. */
-    column: number;
-    length: number;
-    startsBefore: boolean;
-    endsAfter: boolean;
-}
-
 /** Where a span lies among `days` columns beginning at `start`, or null when outside. */
-export function placementOf(span: TimelineSpan, start: string, days: number): Placement | null {
+export function placementOf(span: ITimelineSpan, start: string, days: number): IPlacement | null {
     const first = daysBetween(start, span.from);
     const end = daysBetween(start, span.to);
     if (end <= 0 || first >= days) return null;
@@ -54,20 +40,12 @@ export function startShowing(day: string, start: string, days: number): string {
     return column < days ? start : addDays(day, 1 - days);
 }
 
-export interface Change {
-    direction: Direction;
-    /** 'move' shifts the whole span; 'resize' only its end. */
-    kind: 'move' | 'resize';
-    /** How many days a left or right arrow is worth. */
-    step: number;
-}
-
 /** A span after one arrow. It keeps at least one day, and stays on a row that exists. */
 export function changed(
-    span: TimelineSpan,
-    { direction, kind, step }: Change,
+    span: ITimelineSpan,
+    { direction, kind, step }: IChange,
     rowIds: string[],
-): TimelineSpan {
+): ITimelineSpan {
     const sign = direction === 'left' || direction === 'up' ? -1 : 1;
     if (direction === 'up' || direction === 'down') {
         if (kind === 'resize') return span;

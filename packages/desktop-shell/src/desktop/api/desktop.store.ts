@@ -1,10 +1,6 @@
-import { savedDesktop, type SavedDesktop } from '../domain/saved-desktop.model.ts';
-
-export interface DesktopStore {
-    load: () => SavedDesktop | null;
-    /** Throws when the browser's storage is full. */
-    save: (state: Partial<SavedDesktop>) => void;
-}
+import type { ISavedDesktop } from '../domain/interfaces/saved-desktop.interface.ts';
+import { savedDesktop } from '../domain/saved-desktop.model.ts';
+import type { IDesktopStore } from './interfaces/desktop-store.interface.ts';
 
 /**
  * Each user's desktop on this computer. A computer may be shared, so the key carries the user id.
@@ -12,9 +8,9 @@ export interface DesktopStore {
 export function createDesktopStore(
     storage: Pick<Storage, 'getItem' | 'setItem'>,
     key: string,
-): DesktopStore {
+): IDesktopStore {
     return {
-        load(): SavedDesktop | null {
+        load(): ISavedDesktop | null {
             try {
                 return savedDesktop(JSON.parse(storage.getItem(key) ?? 'null'));
             } catch {

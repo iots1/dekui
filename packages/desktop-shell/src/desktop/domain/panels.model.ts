@@ -1,21 +1,12 @@
-/** Pixels from the desktop's corner. */
-export interface Spot {
-    x: number;
-    y: number;
-}
+import type { ISpot } from './interfaces/spot.interface.ts';
+import type { Spots } from './types/spots.type.ts';
 
-/**
- * Where the user has put their panels, by panel id.
- * A panel with no entry stays in the column down the right side.
- */
-export type Spots = Record<string, Spot>;
-
-const spot = ({ x, y }: Spot): Spot => ({
+const spot = ({ x, y }: ISpot): ISpot => ({
     x: Math.max(0, Math.round(x)),
     y: Math.max(0, Math.round(y)),
 });
 
-export const placePanel = (spots: Spots, id: string, point: Spot): Spots => ({
+export const placePanel = (spots: Spots, id: string, point: ISpot): Spots => ({
     ...spots,
     [id]: spot(point),
 });
@@ -23,7 +14,7 @@ export const placePanel = (spots: Spots, id: string, point: Spot): Spots => ({
 export const dockPanel = (spots: Spots, id: string): Spots =>
     Object.fromEntries(Object.entries(spots).filter(([key]) => key !== id));
 
-const isSpot = (value: unknown): value is Spot =>
+const isSpot = (value: unknown): value is ISpot =>
     typeof value === 'object' &&
     value !== null &&
     'x' in value &&

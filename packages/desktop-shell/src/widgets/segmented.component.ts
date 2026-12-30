@@ -1,30 +1,14 @@
 /** One of a few, side by side, such as the views of a page. Each may name its key. */
 import { h } from '../core/dom.util.ts';
-
-export interface Segment<Value extends string> {
-    value: Value;
-    title: string;
-    keys?: string;
-}
-
-export interface Segmented<Value extends string> {
-    el: HTMLElement;
-    show: (value: Value) => void;
-}
-
-interface SegmentedOptions<Value extends string> {
-    label: string;
-    segments: Segment<Value>[];
-    value: Value;
-    onPick: (value: Value) => void;
-}
+import type { ISegmentedOptions } from './interfaces/segmented-options.interface.ts';
+import type { ISegmented } from './interfaces/segmented.interface.ts';
 
 export function createSegmented<Value extends string>({
     label,
     segments,
     value,
     onPick,
-}: SegmentedOptions<Value>): Segmented<Value> {
+}: ISegmentedOptions<Value>): ISegmented<Value> {
     const buttons = segments.map((segment) =>
         h(
             'button',

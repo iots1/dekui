@@ -5,14 +5,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
-const MOST_PLACES = 2;
+import type { IDeclaration } from './interfaces/declaration.interface.ts';
 
-interface Declaration {
-    property: string;
-    value: string;
-    line: number;
-    rule: number;
-}
+const MOST_PLACES = 2;
 
 /** A length or a time, such as 1px or 0.35s; shares (%) and bare numbers are not values. */
 const MEASURE =
@@ -20,7 +15,7 @@ const MEASURE =
 /** Bare numbers that are nevertheless a choice of the design. */
 const BARE_PROPERTIES: readonly string[] = ['font-weight', 'opacity'];
 
-const literalsOf = ({ property, value }: Declaration): string[] => {
+const literalsOf = ({ property, value }: IDeclaration): string[] => {
     const found = BARE_PROPERTIES.includes(property)
         ? (value.match(/^(?:\d*\.)?\d+/g) ?? [])
         : (value.match(MEASURE) ?? []);
@@ -34,11 +29,11 @@ const familyOf = (property: string): string =>
         '',
     );
 
-function declarations(scss: string): Declaration[] {
+function declarations(scss: string): IDeclaration[] {
     // Comments and #{…} go first, keeping the line count: neither opens a rule.
     const source = scss.replace(/\/\/.*$/gm, '').replace(/#\{[^}\n]*\}/g, 'x');
     const open: number[] = [0];
-    const found: Declaration[] = [];
+    const found: IDeclaration[] = [];
     let rules = 0;
     let line = 1;
     for (const [, text = '', mark = ''] of source.matchAll(/([^{};]*)([{};])/g)) {

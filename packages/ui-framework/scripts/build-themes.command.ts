@@ -1,14 +1,11 @@
 // themes/*.json -> dist/themes/<id>.css, so the framework can be used without JavaScript.
-// A page that switches themes reads the JSON at run time (src/theme.ts).
+// A page that switches themes reads the JSON at run time (src/theme.service.ts).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
-import {
-    mergeTheme,
-    toCssVariables,
-    type Theme,
-    type ThemeFile,
-    type ThemeIndex,
-} from '../src/theme.service.ts';
+import type { IThemeIndex } from '../src/interfaces/theme-index.interface.ts';
+import type { ITheme } from '../src/interfaces/theme.interface.ts';
+import { mergeTheme, toCssVariables } from '../src/theme.service.ts';
+import type { ThemeFile } from '../src/types/theme-file.type.ts';
 
 const read = async (id: string): Promise<unknown> =>
     JSON.parse(await readFile(new URL(`../themes/${id}.json`, import.meta.url), 'utf8'));
@@ -17,9 +14,9 @@ await mkdir(out, { recursive: true });
 
 // The files are ours, and tests/theme.test.ts checks what is in them.
 const readTheme = async (id: string): Promise<ThemeFile> => (await read(id)) as ThemeFile;
-const whole = (file: ThemeFile): Theme => ({ ...file, tokens: file.tokens ?? {} });
+const whole = (file: ThemeFile): ITheme => ({ ...file, tokens: file.tokens ?? {} });
 
-const index = (await read('index')) as ThemeIndex;
+const index = (await read('index')) as IThemeIndex;
 for (const id of index.themes) {
     const own = await readTheme(id);
     const theme =

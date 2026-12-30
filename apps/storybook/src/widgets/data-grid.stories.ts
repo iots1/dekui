@@ -1,16 +1,13 @@
 import { createDataGrid, h, localized, toast } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-import { sampleGuests, type SampleGuest } from '../sample.util.ts';
+import type { ISampleGuest } from '../interfaces/sample-guest.interface.ts';
+import { sampleGuests } from '../sample.util.ts';
 import { t } from '../storybook.text.ts';
-
-interface GridArgs {
-    count: number;
-    state: 'rows' | 'loading' | 'failed';
-}
+import type { IGridArgs } from './interfaces/grid-args.interface.ts';
 
 /** Put together as a list page does it: the search box keeps the keyboard and drives the table. */
-function render({ count, state }: GridArgs): HTMLElement {
+function render({ count, state }: IGridArgs): HTMLElement {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -18,7 +15,7 @@ function render({ count, state }: GridArgs): HTMLElement {
         'aria-label': t('Search guests'),
         placeholder: t('Search by name or phone'),
     });
-    const grid = createDataGrid<SampleGuest>({
+    const grid = createDataGrid<ISampleGuest>({
         emptyText: t('No guest found'),
         onOpen: (row) => toast(t('Opened {name}', { name: localized(row.name) })),
         onDone: () => input.focus(),
@@ -74,7 +71,7 @@ function render({ count, state }: GridArgs): HTMLElement {
     );
 }
 
-const meta: Meta<GridArgs> = {
+const meta: Meta<IGridArgs> = {
     title: 'Widgets/Data grid',
     argTypes: {
         count: { control: { type: 'number', min: 0, max: 500 } },
@@ -86,7 +83,7 @@ const meta: Meta<GridArgs> = {
 export default meta;
 
 /** ↑↓ moves the row, Enter opens it, typing filters. */
-export const Rows: StoryObj<GridArgs> = {};
-export const Empty: StoryObj<GridArgs> = { args: { count: 0 } };
-export const Loading: StoryObj<GridArgs> = { args: { state: 'loading' } };
-export const Failed: StoryObj<GridArgs> = { args: { state: 'failed' } };
+export const Rows: StoryObj<IGridArgs> = {};
+export const Empty: StoryObj<IGridArgs> = { args: { count: 0 } };
+export const Loading: StoryObj<IGridArgs> = { args: { state: 'loading' } };
+export const Failed: StoryObj<IGridArgs> = { args: { state: 'failed' } };

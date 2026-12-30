@@ -1,23 +1,13 @@
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import { rangeText, type PageInfo } from '../utils/paginate.util.ts';
+import type { IPageInfo } from '../utils/interfaces/page-info.interface.ts';
+import { rangeText } from '../utils/paginate.util.ts';
+import type { IPager } from './interfaces/pager.interface.ts';
+import type { IPaginationOptions } from './interfaces/pagination-options.interface.ts';
 import { createSelect } from './select.component.ts';
 
 export const PAGE_SIZES: number[] = [10, 20, 50, 100];
 const STORAGE_KEY = 'dekui.page-size';
-
-interface PaginationOptions {
-    onPage: (page: number) => void;
-    onSize: () => void;
-    onDone?: (() => void) | undefined;
-}
-
-export interface Pager {
-    el: HTMLElement;
-    set: (incoming: Partial<PageInfo>) => void;
-    turn: (delta: number) => void;
-    readonly pageSize: number;
-}
 
 function savedSize(): number {
     const saved = Number(localStorage.getItem(STORAGE_KEY));
@@ -29,9 +19,9 @@ function savedSize(): number {
  * and `onSize()` says the page size (`pageSize`) changed. The page buttons never take focus:
  * keyboard users turn pages with PageUp/PageDown.
  */
-export function createPagination({ onPage, onSize, onDone }: PaginationOptions): Pager {
+export function createPagination({ onPage, onSize, onDone }: IPaginationOptions): IPager {
     let pageSize = savedSize();
-    let meta: PageInfo = { page: 1, page_size: pageSize, total: 0, total_pages: 1 };
+    let meta: IPageInfo = { page: 1, page_size: pageSize, total: 0, total_pages: 1 };
 
     const button = (label: string, key: string, delta: number): HTMLButtonElement =>
         h(
@@ -70,7 +60,7 @@ export function createPagination({ onPage, onSize, onDone }: PaginationOptions):
         onSize();
     }
 
-    function set(incoming: Partial<PageInfo>): void {
+    function set(incoming: Partial<IPageInfo>): void {
         meta = { ...meta, ...incoming, total_pages: Math.max(1, incoming.total_pages ?? 1) };
         range.textContent = rangeText(meta);
         position.textContent = t('Page {page} of {total}', {

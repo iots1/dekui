@@ -1,23 +1,13 @@
 import { thaiRowToDigits } from '../utils/digit-input.util.ts';
-
-export type OptionValue = string | number | boolean;
-
-export interface Option<Value = OptionValue | null> {
-    value: Value;
-    label: string;
-    code?: string;
-    /** Shown once chosen, instead of the label. */
-    text?: string;
-    /** Tells options apart when values repeat. */
-    key?: string;
-    aliases?: string[];
-}
+import type { ICommitOptions } from './interfaces/commit-options.interface.ts';
+import type { ICommit } from './interfaces/commit.interface.ts';
+import type { IOption } from './interfaces/option.interface.ts';
 
 const norm = (s: string | null | undefined): string => (s ?? '').trim().toLowerCase();
 const bare = (code: string): string => norm(code).replace(/^0+(?=\d)/, '');
 
 /** Lower is better, null means no match. */
-function rank(option: Option<unknown>, query: string): number | null {
+function rank(option: IOption<unknown>, query: string): number | null {
     const q = norm(query);
     const label = norm(option.label);
     const aliases = (option.aliases ?? []).map(norm);
@@ -30,7 +20,7 @@ function rank(option: Option<unknown>, query: string): number | null {
     return null;
 }
 
-export function matchOptions<Item extends Option<unknown>>(
+export function matchOptions<Item extends IOption<unknown>>(
     options: Item[],
     query: string | undefined,
 ): Item[] {
@@ -57,7 +47,7 @@ export function matchOptions<Item extends Option<unknown>>(
  * The rows to show and the one to highlight. An opened list (no query) starts at the current
  * value, even when that is past the `limit` rows that fit.
  */
-export function listView<Item extends Option<unknown>>(
+export function listView<Item extends IOption<unknown>>(
     options: Item[],
     { value, query, limit = 50 }: { value?: unknown; query?: string; limit?: number },
 ): { rows: Item[]; index: number } {
@@ -81,36 +71,19 @@ export const takesHighlight = ({
     asked: boolean;
 }): boolean => (key === 'Enter' && (arrowed || asked)) || (key === 'Tab' && arrowed);
 
-interface CommitOptions<Item extends Option<unknown>> {
-    options: Item[];
-    value: Item['value'] | string | null;
-    text: string;
-    highlighted?: Item | null | undefined;
-    picked?: boolean;
-    allowFree?: boolean;
-}
-
-/** What the box holds from now on, and what it shows. */
-export interface Commit<Item extends Option<unknown>> {
-    value: Item['value'] | string | null;
-    text: string;
-    option?: Item;
-    unmatched?: boolean;
-}
-
 /**
  * What a combobox should hold when the user leaves it.
  * `picked` = the user confirmed `highlighted`, see takesHighlight().
  */
-export function resolveCommit<Item extends Option<unknown>>({
+export function resolveCommit<Item extends IOption<unknown>>({
     options,
     value,
     text,
     highlighted = null,
     picked = false,
     allowFree = false,
-}: CommitOptions<Item>): Commit<Item> {
-    const chosen = (option: Item): Commit<Item> => ({
+}: ICommitOptions<Item>): ICommit<Item> {
+    const chosen = (option: Item): ICommit<Item> => ({
         value: option.value,
         text: option.text ?? option.label,
         option,

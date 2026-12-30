@@ -4,39 +4,23 @@
  * real ones; `name` shows how a field in two languages is written.
  */
 
+import type { IPageNames } from './interfaces/page-names.interface.ts';
 import { pascal } from './names.util.ts';
-
-/** Every spelling of the page's name that the templates use. */
-export interface PageNames {
-    /** The folder of the bounded context, such as 'guest-bc'. */
-    context: string;
-    module: string;
-    page: string;
-    /** 'index' for the first page of a module, the page's name for the others. */
-    viewName: string;
-    record: string;
-    /** Quoted, ready to stand in the code. */
-    title: string;
-    Page: string;
-    Record: string;
-    serviceKey: string;
-    route: string;
-}
 
 export const manifest = ({ module, name }: { module: string; name: string }): string =>
     `/** The \`${module}\` module. */
-import type { AppModule } from '@dekui/desktop-shell';
+import type { IAppModule } from '@dekui/desktop-shell';
 
-const ${name}: AppModule = {
+const ${name}: IAppModule = {
     id: '${module}',
 };
 
 export default ${name};
 `;
 
-export const service = ({ page, record, Record }: PageNames): string =>
+export const service = ({ page, record, Record }: IPageNames): string =>
     `/** /${page} */
-import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
@@ -44,7 +28,7 @@ import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 export class ${Record}Service {
     readonly #api: ApiClient;
 
-    constructor({ api }: ServiceDeps) {
+    constructor({ api }: IServiceDeps) {
         this.#api = api;
     }
 
@@ -64,18 +48,18 @@ export class ${Record}Service {
 }
 `;
 
-export const recordShape = ({ Record }: PageNames): string =>
-    `import type { LocalizedText } from '@dekui/desktop-shell';
+export const recordShape = ({ Record }: IPageNames): string =>
+    `import type { ILocalizedText } from '@dekui/desktop-shell';
 
 /** Sample fields: replace them with the real ones. */
 export interface I${Record} {
     id: string;
     code: string;
-    name: LocalizedText;
+    name: ILocalizedText;
 }
 `;
 
-export const draftShape = ({ Record }: PageNames): string =>
+export const draftShape = ({ Record }: IPageNames): string =>
     `/** What is sent to the server: flat columns, one per language. */
 export interface I${Record}Draft {
     code: string;
@@ -84,21 +68,21 @@ export interface I${Record}Draft {
 }
 `;
 
-export const viewShape = ({ record, Page, Record }: PageNames): string =>
-    `import type { DataGrid } from '@dekui/desktop-shell';
+export const viewShape = ({ record, Page, Record }: IPageNames): string =>
+    `import type { IDataGrid } from '@dekui/desktop-shell';
 
 import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
 
 export interface I${Page}View {
     el: HTMLElement;
-    grid: DataGrid<I${Record}>;
+    grid: IDataGrid<I${Record}>;
     readonly keyword: string;
     focus: () => void;
     show: (rows: I${Record}[], options?: { reset?: boolean }) => void;
 }
 `;
 
-export const viewOptionsShape = ({ record, Page, Record }: PageNames): string =>
+export const viewOptionsShape = ({ record, Page, Record }: IPageNames): string =>
     `import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
 
 export interface I${Page}ViewOptions {
@@ -108,7 +92,7 @@ export interface I${Page}ViewOptions {
 }
 `;
 
-export const blankViewShape = ({ Page }: PageNames): string =>
+export const blankViewShape = ({ Page }: IPageNames): string =>
     `export interface I${Page}View {
     el: HTMLElement;
     focus: () => void;
@@ -122,7 +106,7 @@ export const componentShape = (name: string): string =>
 }
 `;
 
-export const servicesShape = ({ record, Record, serviceKey, module }: PageNames): string =>
+export const servicesShape = ({ record, Record, serviceKey, module }: IPageNames): string =>
     `import type { ${Record}Service } from '../api/${record}.service.ts';
 
 export interface I${pascal(module)}Services {
@@ -130,7 +114,7 @@ export interface I${pascal(module)}Services {
 }
 `;
 
-export const model = ({ record, Page, Record }: PageNames): string =>
+export const model = ({ record, Page, Record }: IPageNames): string =>
     `import type { I${Record}Draft } from './interfaces/${record}-draft.interface.ts';
 import type { I${Record} } from './interfaces/${record}.interface.ts';
 
@@ -158,7 +142,7 @@ export function search${Page}(rows: I${Record}[], keyword = ''): I${Record}[] {
 }
 `;
 
-export const view = ({ module, page, record, Page, Record, title }: PageNames): string =>
+export const view = ({ module, page, record, Page, Record, title }: IPageNames): string =>
     `import { createDataGrid, h, localized } from '@dekui/desktop-shell';
 
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
@@ -223,13 +207,13 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptio
 }
 `;
 
-export const dialog = ({ module, page, record, Record, title }: PageNames): string =>
-    `import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
+export const dialog = ({ module, page, record, Record, title }: IPageNames): string =>
+    `import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
 import { t } from '../../${module}.text.ts';
 
-const SCHEMA: FormSection<I${Record}Draft>[] = [
+const SCHEMA: IFormSection<I${Record}Draft>[] = [
     {
         id: '${page}',
         title: t(${title}),
@@ -267,8 +251,8 @@ export const presenter = ({
     Page,
     Record,
     serviceKey,
-}: PageNames): string =>
-    `import { localized, type Page, type PageContext } from '@dekui/desktop-shell';
+}: IPageNames): string =>
+    `import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
 
 import {
     confirmDelete,
@@ -282,7 +266,7 @@ import { t } from '../${module}.text.ts';
 import { create${Page}View } from '../view/${viewName}.view.ts';
 import { edit${Record} } from '../view/components/${record}-dialog.component.ts';
 
-export function create${Page}Presenter(ctx: PageContext): Page {
+export function create${Page}Presenter(ctx: IPageContext): IPage {
     const { ${serviceKey} } = ctx.services;
     let rows: I${Record}[] | null = null;
 
@@ -340,7 +324,7 @@ export function create${Page}Presenter(ctx: PageContext): Page {
 `;
 
 /** A page without a table of its own: the presenter fills the view with what it asks for. */
-export const blankView = ({ module, page, Page, title }: PageNames): string =>
+export const blankView = ({ module, page, Page, title }: IPageNames): string =>
     `import { h } from '@dekui/desktop-shell';
 
 import { t } from '../${module}.text.ts';
@@ -357,13 +341,13 @@ export function create${Page}View(): I${Page}View {
 }
 `;
 
-export const blankPresenter = ({ viewName, Page }: PageNames): string =>
-    `import type { Page, PageContext } from '@dekui/desktop-shell';
+export const blankPresenter = ({ viewName, Page }: IPageNames): string =>
+    `import type { IPage, IPageContext } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { create${Page}View } from '../view/${viewName}.view.ts';
 
-export function create${Page}Presenter(ctx: PageContext): Page {
+export function create${Page}Presenter(ctx: IPageContext): IPage {
     const view = create${Page}View();
 
     return {
@@ -413,7 +397,7 @@ export const seed = (): string =>
 `;
 
 /** The table the pretend backend keeps for the page. */
-export const resource = ({ page }: PageNames): string =>
+export const resource = ({ page }: IPageNames): string =>
     `{
     type: '${page}',
     columns: ['code', 'name_th', 'name_en'],
@@ -423,7 +407,7 @@ export const resource = ({ page }: PageNames): string =>
 }`;
 
 export const test = (
-    { context, module, page, record, Page, Record }: PageNames,
+    { context, module, page, record, Page, Record }: IPageNames,
     { hasMock }: { hasMock: boolean },
 ): string => {
     const imports = `import assert from 'node:assert/strict';

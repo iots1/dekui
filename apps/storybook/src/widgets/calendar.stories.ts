@@ -8,32 +8,18 @@ import {
     toast,
     todayIso,
     weekStart,
-    type CalendarColor,
-    type CalendarEntry,
     type CalendarViewName,
+    type ICalendarEntry,
 } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
 import { t } from './calendar.text.ts';
+import type { ICalendarArgs } from './interfaces/calendar-args.interface.ts';
+import type { ISample } from './interfaces/sample.interface.ts';
 
-interface CalendarArgs {
-    view: CalendarViewName;
-}
-
-interface Sample {
-    title: string;
-    color: CalendarColor;
-    /** Days after this week's Sunday. */
-    day: number;
-    /** Minutes after that day's midnight. */
-    from: number;
-    to: number;
-    detail?: string;
-}
-
-function sampleEntries(): CalendarEntry[] {
+function sampleEntries(): ICalendarEntry[] {
     const first = weekStart(todayIso());
-    const samples: Sample[] = [
+    const samples: ISample[] = [
         { title: t('Meeting'), color: 'blue', day: 1, from: 540, to: 630 },
         { title: t('Interview'), color: 'purple', day: 1, from: 600, to: 660 },
         { title: t('Lunch'), color: 'green', day: 1, from: 720, to: 780 },
@@ -54,10 +40,10 @@ function sampleEntries(): CalendarEntry[] {
     }));
 }
 
-function render({ view }: CalendarArgs): HTMLElement {
+function render({ view }: ICalendarArgs): HTMLElement {
     let entries = sampleEntries();
     let created = 0;
-    const source = (): CalendarEntry[] => entries;
+    const source = (): ICalendarEntry[] => entries;
 
     const title = h('strong', { 'aria-live': 'polite' });
     const mini = createMiniMonth({
@@ -167,7 +153,7 @@ function render({ view }: CalendarArgs): HTMLElement {
     return el;
 }
 
-const meta: Meta<CalendarArgs> = {
+const meta: Meta<ICalendarArgs> = {
     title: 'Widgets/Calendar',
     argTypes: { view: { control: 'select', options: ['month', 'week', 'day', 'agenda'] } },
     args: { view: 'month' },
@@ -175,7 +161,7 @@ const meta: Meta<CalendarArgs> = {
 };
 export default meta;
 
-export const Month: StoryObj<CalendarArgs> = {};
-export const Week: StoryObj<CalendarArgs> = { args: { view: 'week' } };
-export const Day: StoryObj<CalendarArgs> = { args: { view: 'day' } };
-export const List: StoryObj<CalendarArgs> = { args: { view: 'agenda' } };
+export const Month: StoryObj<ICalendarArgs> = {};
+export const Week: StoryObj<ICalendarArgs> = { args: { view: 'week' } };
+export const Day: StoryObj<ICalendarArgs> = { args: { view: 'day' } };
+export const List: StoryObj<ICalendarArgs> = { args: { view: 'agenda' } };
