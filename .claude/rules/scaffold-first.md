@@ -30,6 +30,7 @@ The contexts of the hotel are designed in `docs/design/hotel-schema.md`. In `app
 | `finance-bc` | `finance` (not made yet) | invoices, payments, deposits, refunds |
 | `housekeeping-bc` | `housekeeping` (not made yet) | cleaning, inspection, damage, maintenance |
 | `utility-bc` | `utility` (not made yet) | meters, readings, utility rates |
+| `calendar-bc` | `calendar` (not made yet) | calendars, events, attendees, reminders |
 
 - A page goes into the module of the context that **owns** its data: invoices are
   `pnpm gen page finance/invoices`, not a module `invoices`.

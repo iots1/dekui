@@ -272,7 +272,7 @@ footer a { margin-left: auto; }
 <rect class="dashed" x="680" y="316" width="220" height="66" rx="8"/>
 <text x="790" y="345" class="t">utility</text>
 <text x="790" y="365" class="s">utility-bc</text>
-</svg></div><figcaption id="fig-2"><span lang="th">ลูกศรคือการ import domain ของกันจริงในโค้ดวันนี้ ส่วนฐานข้อมูลของทั้ง 6 context ออกแบบไว้ใน docs/design/hotel-schema.md</span><span lang="en">Arrows are real imports of another context’s domain in today’s code. The databases of all six are designed in docs/design/hotel-schema.md.</span></figcaption></figure>
+</svg></div><figcaption id="fig-2"><span lang="th">ลูกศรคือการ import domain ของกันจริงในโค้ดวันนี้ ส่วนฐานข้อมูลของทั้ง 7 context ออกแบบไว้ใน docs/design/hotel-schema.md</span><span lang="en">Arrows are real imports of another context’s domain in today’s code. The databases of all seven are designed in docs/design/hotel-schema.md.</span></figcaption></figure>
 <h3><span lang="th">หน้าใหม่ควรอยู่ context ไหน</span><span lang="en">Which context does a new page belong to?</span></h3>
 <ol>
 <li><span lang="th">ดูว่าใคร<strong>เป็นเจ้าของข้อมูล</strong> หน้าใบแจ้งหนี้เป็นของการเงิน จึงเป็น <code>finance/invoices</code> ไม่ใช่ module ชื่อ <code>invoices</code></span><span lang="en">Ask who <strong>owns the data</strong>. Invoices belong to finance, so the page is <code>finance/invoices</code>, not a module called <code>invoices</code>.</span></li>
@@ -530,8 +530,8 @@ function firstAmount(rows: Invoice[]): number {
 <li><span lang="th">ทำงานนั้นจบในเบราว์เซอร์ด้วยคีย์บอร์ดอย่างเดียว ทั้งไทยและอังกฤษ และ console ไม่มี error</span><span lang="en">The task was finished in a browser with the keyboard alone, in Thai and English, with a clean console.</span></li>
 <li><span lang="th">ถ้าอะไรยังไม่ผ่าน บอกไว้ตรงๆ</span><span lang="en">Anything still failing is said plainly.</span></li>
 </ul></div>
-<p lang="th">อ่านต่อ: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> คือกฎฉบับเต็ม, <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> คือวิธีทำทีละเรื่อง และ <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> คือฐานข้อมูลของทั้ง 6 context</p>
-<p lang="en">Read on: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> has the full rules, the <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> take one job at a time, and the <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> is the database of all six contexts.</p>
+<p lang="th">อ่านต่อ: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> คือกฎฉบับเต็ม, <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> คือวิธีทำทีละเรื่อง และ <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> คือฐานข้อมูลของทั้ง 7 context</p>
+<p lang="en">Read on: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> has the full rules, the <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> take one job at a time, and the <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> is the database of all seven contexts.</p>
 </section>
 </main>
 <footer>

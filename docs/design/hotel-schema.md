@@ -1,7 +1,7 @@
 # Hotel schema
 
 The data design of a hotel / serviced apartment that sells both **daily** and **monthly** stays,
-split by business language into six bounded contexts. It is the target the demo grows towards;
+split by business language into seven bounded contexts. It is the target the demo grows towards;
 **no API is built from it yet** (the UI components come first). The demo still runs on three small
 tables of its own, in `apps/demo-hotel/mock/`.
 
@@ -15,6 +15,7 @@ tables of its own, in `apps/demo-hotel/mock/`.
 | `guest-bc` | guests, identification (KYC), TM.30, stay history, points | [guest.sql](schema/guest.sql) |
 | `housekeeping-bc` | cleaning queue and schedules, inspection, damage, maintenance | [housekeeping.sql](schema/housekeeping.sql) |
 | `utility-bc` | water and electricity meters of monthly stays | [utility.sql](schema/utility.sql) |
+| `calendar-bc` | calendars, events and their series, attendees, reminders | [calendar.sql](schema/calendar.sql) |
 
 Each context has its own database. A reference into another context is a bare `uuid` (marked with
 a comment), with no foreign key; what a screen must show is copied at the time (guest name, room
@@ -68,6 +69,30 @@ erDiagram
 A deposit is money owed back, so it lives in its own ledger and never counts as revenue; only
 damage and money owed are taken from it. The database refuses to deduct and refund more than was held, to bill one month twice, to charge one
 meter reading or damage twice, and to take one payment request twice (`idempotency_key`).
+
+## calendar-bc
+
+What the staff put on the calendar themselves: a meeting, a visit of the fire inspector, the pool
+being cleaned every Monday.
+
+```mermaid
+erDiagram
+    calendars ||--o{ events : holds
+    calendars ||--o{ calendar_preferences : "shown to"
+    events ||--o{ events : "occurrence of"
+    events ||--o{ event_attendees : invites
+    events ||--o{ event_reminders : "reminds with"
+    event_reminders ||--o{ reminder_deliveries : sent
+```
+
+- A series is **one row** with an RFC 5545 `recurrence_rule`; its occurrences are worked out when
+  read. An occurrence changed or cancelled on its own is a second row that names the series and the
+  start it takes the place of (`recurring_event_id`, `original_starts_at`).
+- "This and following" ends the old series the moment before and starts a new one.
+- A whole day is midnight to midnight, `[starts_at, ends_at)`, as everywhere else.
+- **Stays are not copied here.** The screen reads them from `appointment-bc` and draws them beside
+  the events, read only.
+- An event never blocks a room: closing a room stays with `housekeeping-bc` and its `RoomBlocked`.
 
 ## Events
 
