@@ -45,7 +45,7 @@ const page = (title: string): string => `<!DOCTYPE html>
 </html>
 `;
 
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#c7d2fe"/><path d="M14 18h36v28H14z M14 26h36" fill="none" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/></svg>
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#c7d2fe"/><path d="M14 18h36v28H14z M14 26h36" fill="none" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/></svg>
 `;
 
 const packageJson = (app: string): string =>
@@ -109,19 +109,19 @@ await startDesktop({
 });
 `;
 
-const MOCK = `/** The pretend backend of this application: its tables, and what each one accepts. */
+const mock = `/** The pretend backend of this application: its tables, and what each one accepts. */
 import type { IMockResource } from '@dekui/desktop-shell';
 
 export const mockResources: IMockResource[] = [];
 `;
 
-const REGISTRY = `/** The modules of this application. \`pnpm gen page\` adds to the list. */
+const registry = `/** The modules of this application. \`pnpm gen page\` adds to the list. */
 import type { IAppModule } from '@dekui/desktop-shell';
 
 export const modules: IAppModule[] = [];
 `;
 
-const ARCHITECTURE_TEST = `import assert from 'node:assert/strict';
+const architectureTest = `import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { layerViolations } from '@dekui/tooling/architecture';
@@ -141,7 +141,7 @@ export const appFiles = ({
     'package.json': packageJson(app),
     'index.html': page(title),
     'manifest.webmanifest': manifest(app, title),
-    'assets/icon.svg': ICON,
+    'assets/icon.svg': icon,
     'styles/index.scss': '// Styles only this application needs, on top of the framework.\n',
     'tsconfig.json': json({ extends: '../../tsconfig.base.json', include: ['src', 'mock'] }),
     'tsconfig.build.json': json({
@@ -154,13 +154,13 @@ export const appFiles = ({
         },
     }),
     'src/main.entry.ts': main(app, title),
-    'src/registry.config.ts': REGISTRY,
-    'mock/index.ts': MOCK,
+    'src/registry.config.ts': registry,
+    'mock/index.ts': mock,
     'src/modules/.gitkeep': '',
     'tests/tsconfig.json': json({
         extends: '../tsconfig.json',
         compilerOptions: { types: ['node'] },
         include: ['.', '../src', '../mock'],
     }),
-    'tests/architecture.test.ts': ARCHITECTURE_TEST,
+    'tests/architecture.test.ts': architectureTest,
 });

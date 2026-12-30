@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
 
-import { CLIENT_SCRIPT, eventFor } from '../src/site/live-reload.service.ts';
+import { clientScript, eventFor } from '../src/site/live-reload.service.ts';
 
 test('only built stylesheets are swapped without a reload', () => {
     const built = [
@@ -17,5 +17,5 @@ test('only built stylesheets are swapped without a reload', () => {
 });
 
 test('the browser script is valid JavaScript on its own', () => {
-    assert.doesNotThrow(() => new Script(CLIENT_SCRIPT));
+    assert.doesNotThrow(() => new Script(clientScript));
 });

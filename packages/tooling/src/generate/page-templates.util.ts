@@ -380,23 +380,6 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
 }
 `;
 
-/** The words every generated list page shows, with their Thai. */
-export const WORDS: Record<string, string> = {
-    Code: 'รหัส',
-    Name: 'ชื่อ',
-    'Name (Thai)': 'ชื่อ (ไทย)',
-    'Name (English)': 'ชื่อ (อังกฤษ)',
-    Search: 'ค้นหา',
-    'Search by code or name': 'ค้นด้วยรหัสหรือชื่อ',
-    'Nothing here': 'ยังไม่มีข้อมูล',
-    Add: 'เพิ่ม',
-    Edit: 'แก้ไข',
-    Saved: 'บันทึกแล้ว',
-    'Delete this record?': 'ลบรายการนี้?',
-    Delete: 'ลบ',
-    Deleted: 'ลบแล้ว',
-};
-
 export const text = (module: string): string =>
     `/** The words of the ${module} module: the English text on screen, and its Thai. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';

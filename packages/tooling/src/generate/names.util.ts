@@ -1,10 +1,10 @@
 /** One kebab-case name -> every spelling the generated code needs. */
-const KEBAB = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+import { KEBAB_NAME } from './constants/names.constants.ts';
 
 export class CliError extends Error {}
 
 export function assertKebab(name: string, what: string): string {
-    if (!KEBAB.test(name)) throw new CliError(`${what} must be kebab-case, got "${name}"`);
+    if (!KEBAB_NAME.test(name)) throw new CliError(`${what} must be kebab-case, got "${name}"`);
     return name;
 }
 

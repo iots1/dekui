@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { NEW_LINE_RULE } from '../src/hooks/constants/lint.constants.ts';
+import { MAX_ROUNDS } from '../src/hooks/constants/verify.constants.ts';
 import {
     addedLines,
     isLinted,
-    MAX_ROUNDS,
     needsVerify,
-    NEW_LINE_RULE,
     nextRound,
     parseFindings,
     parseHookInput,

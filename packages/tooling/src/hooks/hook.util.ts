@@ -1,19 +1,8 @@
 /** What the Claude Code hooks decide, apart from the processes they start. */
-import { LINTED_FOLDERS } from '../source-folders.util.ts';
+import { DIFF_HUNK, LINTED_PATH, NEW_LINE_RULE } from './constants/lint.constants.ts';
+import { MAX_ROUNDS, VERIFIED_PATH } from './constants/verify.constants.ts';
 import type { IFinding } from './interfaces/finding.interface.ts';
 import type { IHookInput } from './interfaces/hook-input.interface.ts';
-
-/** A rule the project does not switch on, because older code still breaks it. */
-export const NEW_LINE_RULE = '@typescript-eslint/no-unsafe-type-assertion';
-
-/** How many times in a row a failing `verify` sends Claude back to fix it. */
-export const MAX_ROUNDS = 3;
-
-const FOLDER = LINTED_FOLDERS.map((name) => name.replace('.', '\\.')).join('|');
-const LINTED = new RegExp(`^(apps|packages)/[^/]+/(${FOLDER})/.+\\.ts$`);
-const VERIFIED =
-    /^(apps\/|packages\/|(tsconfig\.base|package|turbo)\.json$|eslint\.config\.mjs$|\.prettierrc\.cjs$|pnpm-(lock|workspace)\.yaml$)/;
-const HUNK = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null;
@@ -33,9 +22,10 @@ export function parseHookInput(json: string): IHookInput {
 }
 
 /** `path` is relative to the repository, with forward slashes. */
-export const isLinted = (path: string): boolean => LINTED.test(path);
+export const isLinted = (path: string): boolean => LINTED_PATH.test(path);
 
-export const needsVerify = (paths: string[]): boolean => paths.some((path) => VERIFIED.test(path));
+export const needsVerify = (paths: string[]): boolean =>
+    paths.some((path) => VERIFIED_PATH.test(path));
 
 /**
  * The round a failure starts, or null when the rounds are used up. `previous` is the round of the
@@ -50,7 +40,7 @@ export function nextRound(isFollowUp: boolean, previous: number): number | null 
 export function addedLines(diff: string): Set<number> {
     const lines = new Set<number>();
     for (const row of diff.split('\n')) {
-        const hunk = HUNK.exec(row);
+        const hunk = DIFF_HUNK.exec(row);
         if (hunk === null) continue;
         const start = Number(hunk[1]);
         const count = Number(hunk[2] ?? 1);

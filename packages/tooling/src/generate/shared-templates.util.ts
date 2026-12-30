@@ -3,18 +3,8 @@
  * page calls these, so that no page holds a copy of its own.
  */
 
-/** The words of shared.text.ts that a module spreads into its own. */
-export const COMMON_WORDS: readonly string[] = [
-    'Cancel',
-    'Close',
-    'Delete',
-    'Next page',
-    'Previous page',
-    'Sort',
-];
-
 /** By path, from src/shared/. */
-export const SHARED_FILES: Record<string, string> = {
+export const sharedFiles: Record<string, string> = {
     'shared.text.ts': `/** Words that the pages share, or the code in shared/ shows. A module spreads them in. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 

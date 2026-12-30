@@ -7,10 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
-import { MAX_ROUNDS, needsVerify, nextRound } from './hook.util.ts';
+import { MAX_ROUNDS, VERIFY_SHOWN_LINES } from './constants/verify.constants.ts';
+import { needsVerify, nextRound } from './hook.util.ts';
 import { bin, readHookInput, repositoryRoot, run } from './process.service.ts';
-
-const SHOWN_LINES = 80;
 
 /** Tracked and untracked files that differ from the last commit. */
 function changedPaths(root: string): string[] {
@@ -71,7 +70,7 @@ async function verify(): Promise<number> {
             ...(round === MAX_ROUNDS
                 ? ['This is the last round: if it cannot be fixed, tell the user what still fails.']
                 : []),
-            ...output.slice(-SHOWN_LINES),
+            ...output.slice(-VERIFY_SHOWN_LINES),
         ].join('\n'),
     );
     return 2;

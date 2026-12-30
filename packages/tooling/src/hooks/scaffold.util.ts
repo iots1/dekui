@@ -1,25 +1,25 @@
 /** Which new files the generator makes, so that nobody starts one by hand. */
-import { MODULES, placementProblem } from '../placement.util.ts';
-
-const APP_FILE = /^apps\/([^/]+)\/(.+)$/;
+import { MODULES_FOLDER } from '../constants/placement.constants.ts';
+import { placementProblem } from '../placement.util.ts';
+import { APP_FILE_PATH } from './constants/scaffold.constants.ts';
 
 /**
  * Why the new file `path` may not be written by hand, with the command to run instead; null when it
  * may. `exists` answers for paths of the repository.
  */
 export function scaffoldProblem(path: string, exists: (path: string) => boolean): string | null {
-    const [, app, file] = APP_FILE.exec(path) ?? [];
+    const [, app, file] = APP_FILE_PATH.exec(path) ?? [];
     if (app === undefined || file === undefined) return null;
     if (!exists(`apps/${app}/package.json`)) {
         return `There is no application "${app}". Run: pnpm gen app ${app}`;
     }
-    if (!file.startsWith(`${MODULES}/`) || !file.endsWith('.ts')) return null;
+    if (!file.startsWith(`${MODULES_FOLDER}/`) || !file.endsWith('.ts')) return null;
 
-    const inModules = file.slice(MODULES.length + 1);
+    const inModules = file.slice(MODULES_FOLDER.length + 1);
     const [context = '', module = ''] = inModules.split('/');
     const misplaced = placementProblem(inModules);
     if (misplaced !== null) return `${path}: ${misplaced}.`;
-    if (!exists(`apps/${app}/${MODULES}/${context}/${module}/${module}.module.ts`)) {
+    if (!exists(`apps/${app}/${MODULES_FOLDER}/${context}/${module}/${module}.module.ts`)) {
         return [
             `There is no module "${module}" in ${context}. First decide which bounded context owns the`,
             'data, and whether a module of it already takes the page. Then run one of:',

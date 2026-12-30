@@ -3,13 +3,8 @@
 // back to Claude; any other failure is only shown to the user.
 import { existsSync, readFileSync } from 'node:fs';
 
-import {
-    addedLines,
-    isLinted,
-    NEW_LINE_RULE,
-    parseFindings,
-    relevantFindings,
-} from './hook.util.ts';
+import { NEW_LINE_RULE } from './constants/lint.constants.ts';
+import { addedLines, isLinted, parseFindings, relevantFindings } from './hook.util.ts';
 import { bin, locate, readHookInput, run } from './process.service.ts';
 
 /** The lines of `path` that the last commit does not have. */

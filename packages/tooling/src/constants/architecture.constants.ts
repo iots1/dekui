@@ -1,0 +1,40 @@
+export const SHELL_PACKAGE = '@dekui/desktop-shell';
+
+export const PURE_SHELL_NAMES: readonly string[] = [
+    'DAY_MINUTES',
+    'HOUR_MINUTES',
+    'LOCALE_TAGS',
+    'WEEK_DAYS',
+    'addDays',
+    'addMinutes',
+    'addMonths',
+    'atOf',
+    'createTranslator',
+    'dayOf',
+    'daysBetween',
+    'daysOf',
+    'formatDate',
+    'formatDateLong',
+    'formatWeekday',
+    'joinFacts',
+    'locale',
+    'localized',
+    'minutesBetween',
+    'monthStart',
+    'parseDate',
+    'parseTime',
+    'timeOf',
+    'todayIso',
+    'weekStart',
+    'weekdayIndex',
+];
+
+/** What fetches or stands in for the server. The entry point hands a client to the modules. */
+export const WIRING_SHELL_NAMES: readonly string[] = [
+    'ApiClient',
+    'createMockFetch',
+    'seedFrom',
+    'startDesktop',
+];
+
+export const CONTEXT_TYPES: string[] = ['IApp', 'IPageContext', 'Services'];

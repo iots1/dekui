@@ -1,0 +1,27 @@
+import type { Layer } from '../types/layer.type.ts';
+
+export const SHARED_FOLDER = 'shared';
+
+export const ANY_LAYER_TYPES: readonly string[] = ['util'];
+
+/** Folders that hold only declarations, with the file type of each. */
+export const DECLARATION_FOLDERS: Record<string, string> = {
+    constants: 'constants',
+    interfaces: 'interface',
+    types: 'type',
+};
+
+export const LAYER_TYPES: Record<Layer, readonly string[]> = {
+    domain: ['model', 'usecase'],
+    api: ['service', 'mapper', 'store'],
+    view: ['view', 'component'],
+    presenter: ['presenter'],
+};
+
+/** The words of a module, beside its layers: any layer may read them. */
+export const TEXT_FILE: RegExp = /^[a-z0-9-]+\.text\.ts$/;
+
+/** Where the modules of an application stand, from its folder. */
+export const MODULES_FOLDER = 'src/modules';
+
+export const MODULE_HOME = 'modules/<context>-bc/<module>/';

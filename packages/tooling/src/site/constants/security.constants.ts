@@ -1,0 +1,9 @@
+/** What only a server can send: serve.command.ts does. Whoever hosts the built site has to as well. */
+export const SECURITY_HEADERS: Record<string, string> = {
+    // Cannot be said in a <meta> tag.
+    'Content-Security-Policy': "frame-ancestors 'none'",
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+};

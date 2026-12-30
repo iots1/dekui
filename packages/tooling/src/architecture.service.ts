@@ -7,6 +7,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 
+import {
+    CONTEXT_TYPES,
+    PURE_SHELL_NAMES,
+    SHELL_PACKAGE,
+    WIRING_SHELL_NAMES,
+} from './constants/architecture.constants.ts';
+import { SHARED_FOLDER, TEXT_FILE } from './constants/placement.constants.ts';
 import { declarationProblems } from './declarations.util.ts';
 import type { IImported } from './interfaces/imported.interface.ts';
 import type { IPlace } from './interfaces/place.interface.ts';
@@ -16,67 +23,32 @@ import {
     isLayer,
     placementProblem,
     sharedPlacementProblem,
-    TEXT_FILE,
 } from './placement.util.ts';
 import type { Layer } from './types/layer.type.ts';
 
-const SHELL = '@dekui/desktop-shell';
-
-const PURE = [
-    'DAY_MINUTES',
-    'HOUR_MINUTES',
-    'LOCALE_TAGS',
-    'WEEK_DAYS',
-    'addDays',
-    'addMinutes',
-    'addMonths',
-    'atOf',
-    'createTranslator',
-    'dayOf',
-    'daysBetween',
-    'daysOf',
-    'formatDate',
-    'formatDateLong',
-    'formatWeekday',
-    'joinFacts',
-    'locale',
-    'localized',
-    'minutesBetween',
-    'monthStart',
-    'parseDate',
-    'parseTime',
-    'timeOf',
-    'todayIso',
-    'weekStart',
-    'weekdayIndex',
-];
-/** What fetches or stands in for the server. The entry point hands a client to the modules. */
-const WIRING = ['ApiClient', 'createMockFetch', 'seedFrom', 'startDesktop'];
-const CONTEXT = ['IApp', 'IPageContext', 'Services'];
-
-const RULES: Record<Layer, IRule> = {
+const rules: Record<Layer, IRule> = {
     api: {
         own: ['api', 'domain'],
         takesDomainValues: true,
-        isAllowed: (name) => PURE.includes(name),
+        isAllowed: (name) => PURE_SHELL_NAMES.includes(name),
         hidden: ['IPageContext'],
     },
     domain: {
         own: ['domain'],
         takesDomainValues: true,
-        isAllowed: (name) => PURE.includes(name),
-        hidden: CONTEXT,
+        isAllowed: (name) => PURE_SHELL_NAMES.includes(name),
+        hidden: CONTEXT_TYPES,
     },
     view: {
         own: ['view'],
         takesDomainValues: false,
-        isAllowed: (name) => !WIRING.includes(name),
-        hidden: CONTEXT,
+        isAllowed: (name) => !WIRING_SHELL_NAMES.includes(name),
+        hidden: CONTEXT_TYPES,
     },
     presenter: {
         own: ['api', 'domain', 'view', 'presenter'],
         takesDomainValues: true,
-        isAllowed: (name) => name !== 'h' && !WIRING.includes(name),
+        isAllowed: (name) => name !== 'h' && !WIRING_SHELL_NAMES.includes(name),
         hidden: [],
     },
 };
@@ -141,11 +113,9 @@ function importsOf(file: string): IImported[] {
     return found;
 }
 
-const SHARED = 'shared';
-
 function placeOf(source: string, file: string): IPlace {
     const [top = '', ...rest] = relative(source, file).split(sep);
-    if (top === SHARED) return { unit: SHARED, folder: rest[0] };
+    if (top === SHARED_FOLDER) return { unit: SHARED_FOLDER, folder: rest[0] };
     if (top !== 'modules') return { unit: '', folder: undefined };
     const [context = '', module = '', folder] = rest;
     return { unit: `${context}/${module}`, folder };
@@ -158,10 +128,11 @@ function relativeProblem(
     layer: Layer,
     values: string[],
 ): string | null {
-    if (own.unit === SHARED && other.unit !== SHARED) return 'shared/ knows no module';
+    if (own.unit === SHARED_FOLDER && other.unit !== SHARED_FOLDER)
+        return 'shared/ knows no module';
     const { folder: target } = other;
     if (target !== undefined && TEXT_FILE.test(target)) return null;
-    const isOwn = other.unit === own.unit || other.unit === SHARED;
+    const isOwn = other.unit === own.unit || other.unit === SHARED_FOLDER;
     // What stands beside the layers, for all of them. A constant there may be read by a view too.
     if (target !== undefined && isDeclarationFolder(target)) {
         if (!isOwn) return 'another module is used through its domain/ only';
@@ -170,7 +141,7 @@ function relativeProblem(
             : null;
     }
     if (!isLayer(target)) return 'a layer imports only from the layers of a module or of shared/';
-    const rule = RULES[layer];
+    const rule = rules[layer];
     if (target === 'domain') {
         return !rule.takesDomainValues && values.length > 0
             ? 'a view takes only types from domain/ (import type)'
@@ -185,7 +156,7 @@ export function layerViolations(appRoot: string): string[] {
     const source = join(resolve(appRoot), 'src');
     const roots = [
         { root: join(source, 'modules'), problemWith: placementProblem },
-        { root: join(source, SHARED), problemWith: sharedPlacementProblem },
+        { root: join(source, SHARED_FOLDER), problemWith: sharedPlacementProblem },
     ];
     const problems: string[] = [];
     for (const { root, problemWith } of roots) {
@@ -198,7 +169,7 @@ export function layerViolations(appRoot: string): string[] {
             const own = placeOf(source, file);
             const layer = own.folder;
             if (!isLayer(layer)) continue;
-            const rule = RULES[layer];
+            const rule = rules[layer];
             for (const { from, values, names } of importsOf(file)) {
                 const say = (why: string): void => {
                     problems.push(`${relative(appRoot, file)} imports '${from}': ${why}`);
@@ -206,13 +177,13 @@ export function layerViolations(appRoot: string): string[] {
                 if (names.some((name) => rule.hidden.includes(name))) {
                     say(`${layer}/ does not see the application`);
                 }
-                if (from === SHELL) {
+                if (from === SHELL_PACKAGE) {
                     const refused = values.filter((name) => !rule.isAllowed(name));
                     if (refused.length > 0) say(`${layer}/ may not use ${refused.join(', ')}`);
                     continue;
                 }
                 if (!from.startsWith('.')) {
-                    say(`only ${SHELL} is used by a layer`);
+                    say(`only ${SHELL_PACKAGE} is used by a layer`);
                     continue;
                 }
                 const target = placeOf(source, resolve(dirname(file), from));

@@ -77,7 +77,7 @@ a sub-folder such as GitHub Pages. `.github/workflows/ci.yml` checks, tests and 
 [developer-guideline.html](developer-guideline.html) under `docs/`. In a fork, set **Settings → Pages → Source** to *GitHub Actions*.
 
 The pages carry a Content-Security-Policy. A web server of your own should also send the headers in
-`packages/tooling/src/site/security.util.ts`.
+`packages/tooling/src/site/constants/security.constants.ts`.
 
 ## Recipes
 

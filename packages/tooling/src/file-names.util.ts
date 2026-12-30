@@ -2,31 +2,9 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export const FILE_TYPES: readonly string[] = [
-    'command',
-    'component',
-    'config',
-    'constants',
-    'entry',
-    'interface',
-    'mapper',
-    'model',
-    'module',
-    'presenter',
-    'service',
-    'store',
-    'stories',
-    'test',
-    'text',
-    'type',
-    'usecase',
-    'util',
-    'view',
-];
+import { FILE_NAME, FILE_TYPES } from './constants/file-names.constants.ts';
 
-const NAME = new RegExp(`^[a-z0-9]+(-[a-z0-9]+)*\\.(${FILE_TYPES.join('|')})\\.ts$`);
-
-export const isFileName = (name: string): boolean => name === 'index.ts' || NAME.test(name);
+export const isFileName = (name: string): boolean => name === 'index.ts' || FILE_NAME.test(name);
 
 /** The .ts files under `folders` of `root` that are not named by the rule. */
 export async function badFileNames(root: string, folders: readonly string[]): Promise<string[]> {

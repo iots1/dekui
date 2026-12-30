@@ -34,7 +34,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | What | Form | Example | Checked by |
 |---|---|---|---|
 | Folder | kebab-case; a bounded context ends in `-bc` | `property-bc/rooms` | `-bc`: `arch`; case: `you` |
-| File | `<kebab-case>.<type>.ts`, the types listed in `packages/tooling/src/file-names.util.ts` | `room-state.model.ts` | `check` |
+| File | `<kebab-case>.<type>.ts`, the types listed in `packages/tooling/src/constants/file-names.constants.ts` | `room-state.model.ts` | `check` |
 | Page: presenter, view | named for the page, a list in the plural | `guests.presenter.ts` | `you` |
 | Record: service, model | named for one record | `guest.service.ts` | `you` |
 | First page of a module | `view/index.view.ts` | `rooms/view/index.view.ts` | `you` |

@@ -5,8 +5,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 
-import { isContext, MODULES } from '../placement.util.ts';
+import { MODULES_FOLDER } from '../constants/placement.constants.ts';
+import { isContext } from '../placement.util.ts';
 import * as appTemplates from './app-templates.util.ts';
+import { APPS_FOLDER, KEEP_FILE, REGISTRY_PATH } from './constants/app-layout.constants.ts';
+import { COMMON_WORDS, PAGE_WORDS } from './constants/words.constants.ts';
 import type { IModuleAt } from './interfaces/module-at.interface.ts';
 import type { IPageNames } from './interfaces/page-names.interface.ts';
 import type { IPageOptions } from './interfaces/page-options.interface.ts';
@@ -29,14 +32,11 @@ import {
     singular,
 } from './names.util.ts';
 import * as templates from './page-templates.util.ts';
-import { COMMON_WORDS, SHARED_FILES } from './shared-templates.util.ts';
+import { sharedFiles } from './shared-templates.util.ts';
 import type { PlannedFile } from './types/planned-file.type.ts';
 
 /** The workspace these templates belong to; its Prettier settings format what is generated. */
-const CONFIG = fileURLToPath(new URL('../../../../.prettierrc.cjs', import.meta.url));
-const APPS = 'apps';
-const REGISTRY = 'src/registry.config.ts';
-const KEEP = '.gitkeep';
+const prettierConfig = fileURLToPath(new URL('../../../../.prettierrc.cjs', import.meta.url));
 
 /** A single-quoted JS string, so a title may hold a quote. */
 const quote = (text: string): string => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
@@ -77,7 +77,7 @@ export class Plan {
 
     /** Formatted like the rest of the project, so generated code passes the check as it is. */
     async formatted(): Promise<this> {
-        const options = await resolveConfig(CONFIG, { config: CONFIG });
+        const options = await resolveConfig(prettierConfig, { config: prettierConfig });
         for (const [path, file] of this.files) {
             if (file.action === 'delete' || !/\.(ts|json|html|scss)$/.test(path)) continue;
             file.content = await format(file.content, { ...options, filepath: path });
@@ -100,9 +100,11 @@ export class Plan {
 
 /** The desktop applications: apps/ also holds tools, such as Storybook, that have no registry. */
 export async function appsIn(root: string): Promise<string[]> {
-    const entries = await readdir(join(root, APPS), { withFileTypes: true }).catch(() => []);
+    const entries = await readdir(join(root, APPS_FOLDER), { withFileTypes: true }).catch(() => []);
     return entries
-        .filter((e) => e.isDirectory() && existsSync(join(root, APPS, e.name, REGISTRY)))
+        .filter(
+            (e) => e.isDirectory() && existsSync(join(root, APPS_FOLDER, e.name, REGISTRY_PATH)),
+        )
         .map((e) => e.name);
 }
 
@@ -110,8 +112,9 @@ export async function appsIn(root: string): Promise<string[]> {
 async function appFolder(root: string, app: string | undefined): Promise<string> {
     const apps = await appsIn(root);
     const [only, ...more] = apps;
-    if (app === undefined && only !== undefined && more.length === 0) return `${APPS}/${only}`;
-    if (app !== undefined && apps.includes(app)) return `${APPS}/${app}`;
+    if (app === undefined && only !== undefined && more.length === 0)
+        return `${APPS_FOLDER}/${only}`;
+    if (app !== undefined && apps.includes(app)) return `${APPS_FOLDER}/${app}`;
     const known = apps.length === 0 ? 'there is none' : apps.join(', ');
     throw new CliError(
         app === undefined
@@ -122,11 +125,12 @@ async function appFolder(root: string, app: string | undefined): Promise<string>
 
 export async function planApp(root: string, app: string, title?: string): Promise<Plan> {
     assertKebab(app, 'The app name');
-    if (existsSync(join(root, APPS, app))) throw new CliError(`The app "${app}" already exists`);
+    if (existsSync(join(root, APPS_FOLDER, app)))
+        throw new CliError(`The app "${app}" already exists`);
     const plan = new Plan(root);
     const files = appTemplates.appFiles({ app, title: title ?? sentence(app) });
     for (const [path, content] of Object.entries(files)) {
-        plan.create(`${APPS}/${app}/${path}`, content);
+        plan.create(`${APPS_FOLDER}/${app}/${path}`, content);
     }
     return plan.formatted();
 }
@@ -137,7 +141,7 @@ async function foldersIn(path: string): Promise<string[]> {
 }
 
 async function modulesIn(root: string, folder: string): Promise<IModuleAt[]> {
-    const modules = join(root, folder, MODULES);
+    const modules = join(root, folder, MODULES_FOLDER);
     const found = await Promise.all(
         (await foldersIn(modules)).map(async (context) =>
             (await foldersIn(join(modules, context))).map((module) => ({ context, module })),
@@ -147,7 +151,7 @@ async function modulesIn(root: string, folder: string): Promise<IModuleAt[]> {
 }
 
 const baseOf = (folder: string, { context, module }: IModuleAt): string =>
-    `${folder}/${MODULES}/${context}/${module}`;
+    `${folder}/${MODULES_FOLDER}/${context}/${module}`;
 
 const manifestOf = (folder: string, at: IModuleAt): string =>
     `${baseOf(folder, at)}/${at.module}.module.ts`;
@@ -234,8 +238,8 @@ export async function planPage(
     } else {
         await planTable(plan, folder, names);
     }
-    plan.delete(`${folder}/${MODULES}/${KEEP}`);
-    for (const [path, content] of Object.entries(SHARED_FILES)) {
+    plan.delete(`${folder}/${MODULES_FOLDER}/${KEEP_FILE}`);
+    for (const [path, content] of Object.entries(sharedFiles)) {
         const shared = `${folder}/src/shared/${path}`;
         if (!plan.exists(shared)) plan.create(shared, content);
     }
@@ -245,7 +249,7 @@ export async function planPage(
     const manifest = manifestOf(folder, at);
     if (!modules.includes(at)) {
         plan.create(manifest, templates.manifest({ module, name: camel(module) }));
-        await plan.update(`${folder}/${REGISTRY}`, (code) =>
+        await plan.update(`${folder}/${REGISTRY_PATH}`, (code) =>
             addToConst(
                 addImport(
                     code,
@@ -262,7 +266,7 @@ export async function planPage(
     if (!plan.exists(words)) plan.create(words, templates.text(module));
     await plan.update(words, (code) =>
         addWords(code, {
-            ...(isBlank ? {} : templates.WORDS),
+            ...(isBlank ? {} : PAGE_WORDS),
             [title]: options.titleTh ?? title,
         }),
     );

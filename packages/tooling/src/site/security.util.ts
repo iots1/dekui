@@ -1,18 +1,8 @@
 /**
  * What the pages are served with: a Content-Security-Policy written into index.html, so that it
- * travels with the built site to any web server, and the headers only a server can send.
+ * travels with the built site to any web server.
  */
 import { createHash } from 'node:crypto';
-
-/** Sent by serve.command.ts. Whoever hosts the built site has to send them too. */
-export const SECURITY_HEADERS: Record<string, string> = {
-    // Cannot be said in a <meta> tag.
-    'Content-Security-Policy': "frame-ancestors 'none'",
-    'X-Frame-Options': 'DENY',
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'no-referrer',
-    'Cross-Origin-Opener-Policy': 'same-origin',
-};
 
 const hashOf = (script: string): string =>
     `'sha256-${createHash('sha256').update(script).digest('base64')}'`;

@@ -4,11 +4,8 @@ import { readdir } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import ts from 'typescript';
 
+import { INTERFACES_EXTENDED_BY_APPS, SHAPE_FILE } from './constants/declarations.constants.ts';
 import { pascal } from './generate/names.util.ts';
-
-/** Applications add to these by name, through `declare module`, so they take no prefix. */
-const EXTENDED_BY_APPS = ['Services'];
-const SHAPE_FILE = /^(.+)\.(interface|type)\.ts$/;
 
 /** What a file declares that it may not, or does not hold that its name promises. */
 export function declarationProblems(file: string): string[] {
@@ -25,7 +22,7 @@ export function declarationProblems(file: string): string[] {
         });
     }
     const plain = pascal(stem);
-    const isPrefixed = kind === 'interface' && !EXTENDED_BY_APPS.includes(plain);
+    const isPrefixed = kind === 'interface' && !INTERFACES_EXTENDED_BY_APPS.includes(plain);
     const expected = `${isPrefixed ? 'I' : ''}${plain}`;
     const [only, ...more] = declared;
     const isExpected =

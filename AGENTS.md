@@ -83,7 +83,7 @@ only through its `domain/`; its services arrive in `ctx.services`. Each app's
 - Every named function types its inputs and its return.
 - `===` only; compare explicitly (`!== null`, `!== ''`), never `!!x` or `Boolean(x)`.
 - 4 spaces, single quotes, semicolons, trailing commas, 100 columns.
-- Files are `kebab-case.type.ts`; the types are listed in `packages/tooling/src/file-names.util.ts`.
+- Files are `kebab-case.type.ts`; the types are listed in `packages/tooling/src/constants/file-names.constants.ts`.
 - Data keys are `snake_case`; dates are ISO in data and formatted only on screen.
 - Identifiers, comments, commits and documents are English. A comment says why, not what.
 

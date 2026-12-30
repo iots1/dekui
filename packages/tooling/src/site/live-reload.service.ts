@@ -3,20 +3,12 @@ import { existsSync, mkdirSync, watch } from 'node:fs';
 import type { ServerResponse } from 'node:http';
 import { join, sep } from 'node:path';
 
+import {
+    RELOAD_FOLDERS,
+    RELOAD_ROOT_FILES,
+    RELOAD_SETTLE_MS,
+} from './constants/live-reload.constants.ts';
 import type { ILiveReload } from './interfaces/live-reload.interface.ts';
-
-const PACKAGES = '../../packages';
-const FOLDERS = [
-    'src',
-    'assets',
-    'data',
-    'dist',
-    `${PACKAGES}/desktop-shell/dist`,
-    `${PACKAGES}/ui-framework/dist`,
-    `${PACKAGES}/ui-framework/themes`,
-];
-const ROOT_FILES = ['index.html', 'manifest.webmanifest'];
-const SETTLE_MS = 100;
 
 /** Stylesheets can be swapped in place; anything else needs the page loaded again. */
 export const eventFor = (files: string[]): 'css' | 'reload' =>
@@ -51,7 +43,7 @@ function client(): void {
     });
 }
 
-export const CLIENT_SCRIPT: string = `(${client.toString()})();`;
+export const clientScript: string = `(${client.toString()})();`;
 
 export function createLiveReload(root: string): ILiveReload {
     const pages = new Set<ServerResponse>();
@@ -69,18 +61,18 @@ export function createLiveReload(root: string): ILiveReload {
         if (name.split(sep).some((part) => part.startsWith('.')) || name.endsWith('~')) return;
         changed.add(join(folder, name));
         clearTimeout(timer);
-        timer = setTimeout(announce, SETTLE_MS);
+        timer = setTimeout(announce, RELOAD_SETTLE_MS);
     }
 
     // Sass may not have written dist yet.
     mkdirSync(join(root, 'dist'), { recursive: true });
-    for (const folder of FOLDERS.filter((name) => existsSync(join(root, name)))) {
+    for (const folder of RELOAD_FOLDERS.filter((name) => existsSync(join(root, name)))) {
         watch(join(root, folder), { recursive: true }, (_, name) => {
             if (name !== null) note(name, folder);
         });
     }
     watch(root, (_, name) => {
-        if (name !== null && ROOT_FILES.includes(name)) note(name);
+        if (name !== null && RELOAD_ROOT_FILES.includes(name)) note(name);
     });
 
     return {

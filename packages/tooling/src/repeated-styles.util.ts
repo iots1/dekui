@@ -5,20 +5,17 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
+import {
+    BARE_NUMBER_PROPERTIES,
+    CSS_MEASURE,
+    MAX_RULES_PER_LITERAL,
+} from './constants/repeated-styles.constants.ts';
 import type { IDeclaration } from './interfaces/declaration.interface.ts';
 
-const MOST_PLACES = 2;
-
-/** A length or a time, such as 1px or 0.35s; shares (%) and bare numbers are not values. */
-const MEASURE =
-    /(?<![\w.-])-?(?:\d*\.)?\d+(?:px|rem|em|vw|vh|vmin|vmax|cqw|cqh|ch|mm|cm|pt|ms|s)\b/g;
-/** Bare numbers that are nevertheless a choice of the design. */
-const BARE_PROPERTIES: readonly string[] = ['font-weight', 'opacity'];
-
 const literalsOf = ({ property, value }: IDeclaration): string[] => {
-    const found = BARE_PROPERTIES.includes(property)
+    const found = BARE_NUMBER_PROPERTIES.includes(property)
         ? (value.match(/^(?:\d*\.)?\d+/g) ?? [])
-        : (value.match(MEASURE) ?? []);
+        : (value.match(CSS_MEASURE) ?? []);
     return found.filter((literal) => Number.parseFloat(literal) !== 0 && literal !== '1');
 };
 
@@ -78,7 +75,7 @@ export async function repeatedStyles(root: string): Promise<string[]> {
         }
     }
     return [...places]
-        .filter(([, rules]) => rules.size > MOST_PLACES)
+        .filter(([, rules]) => rules.size > MAX_RULES_PER_LITERAL)
         .map(
             ([key, rules]) =>
                 `${key} is written in ${rules.size} rules, name it once: ` +

@@ -7,14 +7,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { styleText } from 'node:util';
 
+import { LINTED_GLOB, SOURCE_FOLDERS } from './constants/source-folders.constants.ts';
 import { misplacedDeclarations } from './declarations.util.ts';
 import { badFileNames } from './file-names.util.ts';
 import { repeatedStyles } from './repeated-styles.util.ts';
-import { LINTED_FOLDERS, SOURCE_FOLDERS } from './source-folders.util.ts';
 
-const BIN = fileURLToPath(new URL('../../../node_modules/.bin', import.meta.url));
-const FILES = `{${LINTED_FOLDERS.join(',')}}/**/*.ts`;
-const STEPS: { name: string; command: string; args: string[] }[] = [
+const bin = fileURLToPath(new URL('../../../node_modules/.bin', import.meta.url));
+const steps: { name: string; command: string; args: string[] }[] = [
     ...['.', 'tests', 'scripts']
         .filter((folder) => existsSync(join(folder, 'tsconfig.json')))
         .map((folder) => ({
@@ -22,14 +21,14 @@ const STEPS: { name: string; command: string; args: string[] }[] = [
             command: 'tsc',
             args: ['--pretty', '-p', folder],
         })),
-    { name: 'lint', command: 'eslint', args: ['--color', '--max-warnings', '0', FILES] },
-    { name: 'format', command: 'prettier', args: ['--check', '--log-level', 'warn', FILES] },
+    { name: 'lint', command: 'eslint', args: ['--color', '--max-warnings', '0', LINTED_GLOB] },
+    { name: 'format', command: 'prettier', args: ['--check', '--log-level', 'warn', LINTED_GLOB] },
 ];
 
 /** Resolves to what the command printed, or to null when it found nothing wrong. */
 function run(command: string, args: string[], signal?: AbortSignal): Promise<string | null> {
     return new Promise((resolve) => {
-        const child = spawn(join(BIN, command), args, {
+        const child = spawn(join(bin, command), args, {
             // Windows needs a shell to run the .cmd shim.
             shell: process.platform === 'win32',
             ...(signal === undefined ? {} : { signal }),
@@ -52,7 +51,7 @@ function run(command: string, args: string[], signal?: AbortSignal): Promise<str
 /** Runs every step, so one report names everything there is to fix. */
 export async function check(signal?: AbortSignal): Promise<boolean> {
     const results = await Promise.all(
-        STEPS.map(async ({ name, command, args }) => ({
+        steps.map(async ({ name, command, args }) => ({
             name,
             problem: await run(command, args, signal),
         })),

@@ -5,9 +5,7 @@ import { existsSync, watch } from 'node:fs';
 import { join } from 'node:path';
 
 import { check } from '../check.command.ts';
-
-const SETTLE_MS = 500;
-const FOLDERS = ['src', 'mock', 'tests'];
+import { CHECK_SETTLE_MS, CHECKED_FOLDERS } from './constants/dev.constants.ts';
 
 // `pnpm dev` puts node_modules/.bin on PATH; Windows needs a shell to run the .cmd shim.
 const sass = spawn(
@@ -32,10 +30,10 @@ function checkSoon(): void {
         running.abort();
         running = new AbortController();
         void check(running.signal);
-    }, SETTLE_MS);
+    }, CHECK_SETTLE_MS);
 }
 
-for (const folder of FOLDERS) {
+for (const folder of CHECKED_FOLDERS) {
     const path = join(process.cwd(), folder);
     if (!existsSync(path)) continue;
     watch(path, { recursive: true }, (_, name) => {

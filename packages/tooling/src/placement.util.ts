@@ -3,38 +3,25 @@
  * says which layer it is for. Interfaces, type aliases and constants stand in interfaces/, types/
  * and constants/, in a layer or, for what the files beside the layers use, in the module itself.
  */
+import {
+    ANY_LAYER_TYPES,
+    DECLARATION_FOLDERS,
+    LAYER_TYPES,
+    MODULE_HOME,
+    TEXT_FILE,
+} from './constants/placement.constants.ts';
 import type { Layer } from './types/layer.type.ts';
-
-const ANYWHERE = ['util'];
-/** Folders that hold only declarations, with the file type of each. */
-const DECLARATIONS: Record<string, string> = {
-    constants: 'constants',
-    interfaces: 'interface',
-    types: 'type',
-};
-const LAYER_TYPES: Record<Layer, readonly string[]> = {
-    domain: ['model', 'usecase'],
-    api: ['service', 'mapper', 'store'],
-    view: ['view', 'component'],
-    presenter: ['presenter'],
-};
-/** The words of a module, beside its layers: any layer may read them. */
-export const TEXT_FILE: RegExp = /^[a-z0-9-]+\.text\.ts$/;
 
 export const isContext = (name: string): boolean => name.endsWith('-bc');
 
 export const isLayer = (name: string | undefined): name is Layer =>
     name !== undefined && Object.hasOwn(LAYER_TYPES, name);
 
-export const isDeclarationFolder = (name: string): boolean => Object.hasOwn(DECLARATIONS, name);
-
-/** Where the modules of an application stand, from its folder. */
-export const MODULES = 'src/modules';
-
-const HOME = 'modules/<context>-bc/<module>/';
+export const isDeclarationFolder = (name: string): boolean =>
+    Object.hasOwn(DECLARATION_FOLDERS, name);
 
 function declarationFolderProblem(folder: string, rest: string[]): string | null {
-    const type = DECLARATIONS[folder];
+    const type = DECLARATION_FOLDERS[folder];
     const [name, ...deeper] = rest;
     return deeper.length === 0 && name?.endsWith(`.${type}.ts`) === true
         ? null
@@ -65,11 +52,11 @@ function layerProblem(folder: string, rest: string[]): string | null {
     const [first = '', ...below] = rest;
     if (isDeclarationFolder(first)) return declarationFolderProblem(first, below);
     const type = rest.at(-1)?.split('.').at(-2) ?? '';
-    const folderOfType = Object.entries(DECLARATIONS).find(([, kind]) => kind === type)?.[0];
+    const folderOfType = Object.entries(DECLARATION_FOLDERS).find(([, kind]) => kind === type)?.[0];
     if (folderOfType !== undefined) return `*.${type}.ts belongs in ${folderOfType}/`;
     const misfiled = folder === 'view' ? partProblem(type, rest[0] === 'components') : null;
     if (misfiled !== null) return misfiled;
-    if (ANYWHERE.includes(type) || LAYER_TYPES[folder].includes(type)) return null;
+    if (ANY_LAYER_TYPES.includes(type) || LAYER_TYPES[folder].includes(type)) return null;
     const home = Object.entries(LAYER_TYPES).find(([, types]) => types.includes(type));
     return home === undefined
         ? `*.${type}.ts is not a file of a module's layer`
@@ -79,9 +66,9 @@ function layerProblem(folder: string, rest: string[]): string | null {
 /** `path` starts at `src/modules/`. Null when the file is where it belongs. */
 export function placementProblem(path: string): string | null {
     const [context = '', module, folder, ...rest] = path.split('/');
-    if (module === undefined) return `a file belongs to a module: ${HOME}<layer>/`;
-    if (!isContext(context)) return `${context}/ is not a bounded context: use ${HOME}`;
-    if (folder === undefined) return `a file belongs to a module: ${HOME}<layer>/`;
+    if (module === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
+    if (!isContext(context)) return `${context}/ is not a bounded context: use ${MODULE_HOME}`;
+    if (folder === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
     if (rest.length === 0) {
         if (folder === `${module}.module.ts` || TEXT_FILE.test(folder)) return null;
         return `only ${module}.module.ts and *.text.ts stand beside the layers`;
