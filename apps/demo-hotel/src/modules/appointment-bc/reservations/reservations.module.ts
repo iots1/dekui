@@ -1,6 +1,7 @@
 /** Reservations: booking, check-in and check-out. */
 import {
     formatDate,
+    joinFacts,
     localized,
     todayIso,
     type IApp,
@@ -12,6 +13,7 @@ import {
 import { ReservationService } from './api/reservation.service.ts';
 import type { IReservation } from './domain/interfaces/reservation.interface.ts';
 import { STATUS_LABELS, staysOf } from './domain/reservation.model.ts';
+import { RESERVATIONS_ROUTES } from './domain/routes.util.ts';
 import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { createReservationsPresenter } from './presenter/reservations.presenter.ts';
@@ -31,8 +33,8 @@ async function results(stays: IReservation[], app: IApp): Promise<ISearchResult[
         const room = rooms.find((r) => r.id === stay.room_id)?.number ?? '?';
         return {
             title: t('{guest} · room {room}', { guest, room }),
-            detail: `${formatDate(stay.arrival_date)} · ${STATUS_LABELS[stay.status]}`,
-            run: () => app.workspace.open('reservations.guest', { guest: stay.guest_id }),
+            detail: joinFacts([formatDate(stay.arrival_date), STATUS_LABELS[stay.status]]),
+            run: () => app.workspace.open(RESERVATIONS_ROUTES.guest, { guest: stay.guest_id }),
         };
     });
 }
@@ -71,25 +73,25 @@ const reservations: IAppModule = {
     services: (deps): IReservationsServices => ({ reservations: new ReservationService(deps) }),
     routes: [
         {
-            name: 'reservations.calendar',
+            name: RESERVATIONS_ROUTES.calendar,
             path: 'room-calendar',
             title: t('Room calendar'),
             create: createCalendarPresenter,
         },
         {
-            name: 'reservations.list',
+            name: RESERVATIONS_ROUTES.list,
             path: 'reservations',
             title: t('Reservations'),
             create: createReservationsPresenter,
         },
         {
-            name: 'reservations.guest',
+            name: RESERVATIONS_ROUTES.guest,
             path: 'guests/:guest/reservations',
             title: t('Reservations'),
             create: createReservationsPresenter,
         },
         {
-            name: 'reservations.room',
+            name: RESERVATIONS_ROUTES.room,
             path: 'rooms/:room/reservations',
             title: t('Reservations'),
             create: createReservationsPresenter,
@@ -97,14 +99,14 @@ const reservations: IAppModule = {
     ],
     commands: (app) => [
         {
-            id: 'reservations.calendar',
+            id: RESERVATIONS_ROUTES.calendar,
             title: t('Room calendar'),
-            run: () => app.workspace.open('reservations.calendar'),
+            run: () => app.workspace.open(RESERVATIONS_ROUTES.calendar),
         },
         {
-            id: 'reservations.list',
+            id: RESERVATIONS_ROUTES.list,
             title: t('Reservations'),
-            run: () => app.workspace.open('reservations.list'),
+            run: () => app.workspace.open(RESERVATIONS_ROUTES.list),
         },
     ],
     launcher: [
@@ -113,14 +115,14 @@ const reservations: IAppModule = {
             mark: 'Rc',
             title: t('Room calendar'),
             detail: t('Free nights, moves and longer stays'),
-            command: 'reservations.calendar',
+            command: RESERVATIONS_ROUTES.calendar,
         },
         {
             icon: 'calendar',
             mark: 'Re',
             title: t('Reservations'),
             detail: t('Book, check in, check out'),
-            command: 'reservations.list',
+            command: RESERVATIONS_ROUTES.list,
         },
     ],
     dashboard,

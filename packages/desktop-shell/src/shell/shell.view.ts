@@ -1,9 +1,10 @@
 import { h } from '../core/dom.util.ts';
 import type { IBinding } from '../core/interfaces/binding.interface.ts';
-import { locale } from '../i18n/i18n.util.ts';
+import { locale, LOCALE_TAGS } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
 import { formatDateLong, todayIso } from '../utils/date.util.ts';
+import { prefersReducedMotion } from '../utils/motion.util.ts';
 import { glyph } from '../widgets/glyph.component.ts';
 import type { IShellOptions } from './interfaces/shell-options.interface.ts';
 import type { IShell } from './interfaces/shell.interface.ts';
@@ -150,7 +151,7 @@ export function createShell(
 
     const tick = (): void => {
         const now = new Date();
-        clock.textContent = `${formatDateLong(todayIso(now))} ${now.toLocaleTimeString(locale === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+        clock.textContent = `${formatDateLong(todayIso(now))} ${now.toLocaleTimeString(LOCALE_TAGS[locale], { hour: '2-digit', minute: '2-digit' })}`;
     };
     tick();
     setInterval(tick, 15000);
@@ -193,7 +194,7 @@ export function createShell(
                     : Number(button.dataset['space']);
             },
             slide(direction, update): void {
-                const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const isCalm = prefersReducedMotion();
                 if (!('startViewTransition' in document) || isCalm) {
                     update();
                     return;

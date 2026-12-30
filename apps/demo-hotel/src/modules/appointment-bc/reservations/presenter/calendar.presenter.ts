@@ -1,6 +1,7 @@
 /** The room calendar: who has which room on which night. */
 import {
     daysBetween,
+    joinFacts,
     localized,
     messageOf,
     openMenu,
@@ -13,6 +14,8 @@ import {
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { CALENDAR_ROUTES } from '../../../calendar-bc/calendar/domain/routes.util.ts';
 import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
 import { VIEWS } from '../../../calendar-bc/calendar/domain/view.model.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
@@ -69,7 +72,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                     rowId: stay.room_id,
                     from: stay.arrival_date,
                     to: stay.departure_date,
-                    label: `${guest} · ${STATUS_LABELS[stay.status]}`,
+                    label: joinFacts([guest, STATUS_LABELS[stay.status]]),
                     tone,
                     canMove: stay.status === 'BOOKED',
                     canResize: stay.status === 'BOOKED' || stay.status === 'CHECKED_IN',
@@ -100,7 +103,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     /** The other views are a page of the calendar, which takes this window's place. */
     function showView(next: PageView): void {
         if (next === 'rooms') timeline.focus();
-        else ctx.workspace.replace(ctx.win, 'calendar.main', { view: next });
+        else ctx.workspace.replace(ctx.win, CALENDAR_ROUTES.main, { view: next });
     }
 
     /** The free nights under the cursor, ready to be booked. */
@@ -175,16 +178,16 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: ['Alt+A'], label: t('New reservation'), run: bookSelection },
+            { keys: [KEYS.add], label: t('New reservation'), run: bookSelection },
             {
-                keys: ['Alt+I'],
+                keys: [KEYS.checkIn],
                 label: t('Check in'),
                 run: (): void => {
                     withStay(actions.checkIn);
                 },
             },
             {
-                keys: ['Alt+U'],
+                keys: [KEYS.checkOut],
                 label: t('Check out'),
                 run: (): void => {
                     withStay(actions.checkOut);
@@ -205,7 +208,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                 },
             },
             {
-                keys: ['Alt+E'],
+                keys: [KEYS.edit],
                 label: t('Change nights'),
                 run: (): void => {
                     adjust('resize');

@@ -6,6 +6,8 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/routes.util.ts';
 import { searchGuests, toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
@@ -62,15 +64,15 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
 
     function openReservations(): void {
         const row = view.grid.current;
-        if (row !== null) ctx.workspace.open('reservations.guest', { guest: row.id });
+        if (row !== null) ctx.workspace.open(RESERVATIONS_ROUTES.guest, { guest: row.id });
     }
 
     return {
         el: view.el,
         keymap: [
-            { keys: ['Alt+A', 'Enter'], label: t('New guest'), run: () => edit() },
+            { keys: [KEYS.add, 'Enter'], label: t('New guest'), run: () => edit() },
             { keys: ['Alt+B'], label: t('Reservations of guest'), run: openReservations },
-            { keys: ['Alt+D'], label: t('Delete'), run: remove },
+            { keys: [KEYS.remove], label: t('Delete'), run: remove },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],

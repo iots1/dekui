@@ -28,7 +28,7 @@ const NAME = new RegExp(`^[a-z0-9]+(-[a-z0-9]+)*\\.(${FILE_TYPES.join('|')})\\.t
 export const isFileName = (name: string): boolean => name === 'index.ts' || NAME.test(name);
 
 /** The .ts files under `folders` of `root` that are not named by the rule. */
-export async function badFileNames(root: string, folders: string[]): Promise<string[]> {
+export async function badFileNames(root: string, folders: readonly string[]): Promise<string[]> {
     const found = await Promise.all(
         folders.map(async (folder) => {
             const entries = await readdir(join(root, folder), {

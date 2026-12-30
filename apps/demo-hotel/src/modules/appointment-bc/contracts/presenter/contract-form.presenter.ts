@@ -1,5 +1,5 @@
 /** Asking for the terms of a contract, new or still a draft. */
-import { localized, todayIso, type IPageContext } from '@dekui/desktop-shell';
+import { joinFacts, localized, todayIso, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
 import { checkTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
@@ -28,7 +28,7 @@ export async function editTerms(ctx: IPageContext, contract?: Contract): Promise
             .map((r) => ({
                 value: r.id,
                 code: r.number,
-                label: `${r.number} · ${localized(r.type)}`,
+                label: joinFacts([r.number, localized(r.type)]),
             })),
         check: checkTerms,
     });

@@ -4,7 +4,10 @@ import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
 import { ContractService } from '../src/modules/appointment-bc/contracts/api/contract.service.ts';
-import { bahtText } from '../src/modules/appointment-bc/contracts/domain/baht.util.ts';
+import {
+    bahtText,
+    formatAmount,
+} from '../src/modules/appointment-bc/contracts/domain/baht.util.ts';
 import {
     addMonths,
     checkTerms,
@@ -203,4 +206,9 @@ test('contracts: a draft is saved, signed and read back', async () => {
     assert.equal(read.reservation_id, 's9');
     assert.equal(read.tenant_name, 'ผู้เช่า ตัวอย่าง');
     assert.equal(read.months, 12);
+});
+
+test('an amount is written with its thousands apart', () => {
+    assert.equal(formatAmount(12000), '12,000');
+    assert.equal(formatAmount(0), '0');
 });

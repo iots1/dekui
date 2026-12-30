@@ -1,11 +1,11 @@
 import { h } from '../../../core/dom.util.ts';
-import { locale } from '../../../i18n/i18n.util.ts';
+import { locale, LOCALE_TAGS } from '../../../i18n/i18n.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { renderResult } from '../../../palette/command-palette.component.ts';
 import { glyph } from '../../../widgets/glyph.component.ts';
 import type { ISpot } from '../../domain/interfaces/spot.interface.ts';
 import { directionOf } from '../../domain/layout.model.ts';
-import { dragShortcut } from '../drag.util.ts';
+import { DRAG_SLACK, dragShortcut } from '../drag.util.ts';
 import type { IDrawnPanel } from '../interfaces/drawn-panel.interface.ts';
 import type { IFoundRecord } from '../interfaces/found-record.interface.ts';
 import type { IPanelStat } from '../interfaces/panel-stat.interface.ts';
@@ -15,7 +15,6 @@ import { isMenuKey, menuPoint } from '../menu-key.util.ts';
 import type { PanelData } from '../types/panel-data.type.ts';
 
 const STEP = 24; // pixels per Shift+arrow
-const SLACK = 4; // a press that moves less than this is a click, not a drag
 
 /**
  * Today's numbers and lists. They stack down the right side until dragged by their title to
@@ -39,7 +38,7 @@ export function createWidgets({
             'div',
             {},
             h('dt', {}, s.label),
-            h('dd', {}, s.value.toLocaleString(locale === 'th' ? 'th-TH' : 'en-GB')),
+            h('dd', {}, s.value.toLocaleString(LOCALE_TAGS[locale])),
         );
 
     const row = ({ shortcut, ...item }: IFoundRecord): HTMLElement =>
@@ -107,7 +106,7 @@ export function createWidgets({
         const grab = { x: start.x - box.left, y: start.y - box.top };
         let spot: ISpot | null = null;
         const move = (e: PointerEvent): void => {
-            if (spot === null && Math.hypot(e.clientX - start.x, e.clientY - start.y) < SLACK)
+            if (spot === null && Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_SLACK)
                 return;
             const now = section.getBoundingClientRect();
             spot = moved(section, e.clientX - grab.x - now.left, e.clientY - grab.y - now.top);

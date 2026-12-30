@@ -1,12 +1,9 @@
 /** A rule and a reminder, said in words. */
-import { addDays, formatDateLong, formatWeekday } from '@dekui/desktop-shell';
+import { DAY_MINUTES, formatDateLong, HOUR_MINUTES } from '@dekui/desktop-shell';
 
-import { t } from '../calendar.text.ts';
+import { t, weekdayName } from '../calendar.text.ts';
 import { parseRule } from './recurrence.usecase.ts';
 import type { Frequency } from './types/frequency.type.ts';
-
-/** A Sunday, to name the weekdays by. */
-const A_SUNDAY = '2027-01-03';
 
 function everyOf(freq: Frequency, count: number): string {
     if (freq === 'DAILY') return count === 1 ? t('Every day') : t('Every {count} days', { count });
@@ -25,7 +22,7 @@ export function describeRule(text: string | null): string {
     if (rule === null) return '';
     const parts = [everyOf(rule.freq, rule.interval)];
     if (rule.freq === 'WEEKLY' && rule.byDay.length > 0) {
-        const days = rule.byDay.map((day) => formatWeekday(addDays(A_SUNDAY, day))).join(', ');
+        const days = rule.byDay.map(weekdayName).join(', ');
         parts.push(t('on {days}', { days }));
     }
     if (rule.until !== null) parts.push(t('until {day}', { day: formatDateLong(rule.until) }));
@@ -35,7 +32,7 @@ export function describeRule(text: string | null): string {
 
 export function describeReminder(minutes: number): string {
     if (minutes === 0) return t('At the start');
-    if (minutes === 60) return t('1 hour before');
-    if (minutes === 1440) return t('1 day before');
+    if (minutes === HOUR_MINUTES) return t('1 hour before');
+    if (minutes === DAY_MINUTES) return t('1 day before');
     return t('{count} min before', { count: minutes });
 }

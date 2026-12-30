@@ -7,12 +7,18 @@ import {
     formatMonth,
     formatWeekday,
     todayIso,
+    WEEK_DAYS,
 } from '../utils/date.util.ts';
-import { addMonths, monthWeeks } from './calendar.util.ts';
+import { addMonths, monthOf, monthWeeks } from './calendar.util.ts';
 import type { IMiniMonthOptions } from './interfaces/mini-month-options.interface.ts';
 import type { IMiniMonth } from './interfaces/mini-month.interface.ts';
 
-const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+const STEPS: Record<string, number> = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+    ArrowUp: -WEEK_DAYS,
+    ArrowDown: WEEK_DAYS,
+};
 const MONTH_STEPS: Record<string, number> = { PageUp: -1, PageDown: 1 };
 
 export function createMiniMonth({ label, onPick }: IMiniMonthOptions): IMiniMonth {
@@ -68,9 +74,7 @@ export function createMiniMonth({ label, onPick }: IMiniMonthOptions): IMiniMont
                     week.map((day) => {
                         const classes = [
                             'mini-month__day',
-                            day.slice(0, 7) === cursor.slice(0, 7)
-                                ? ''
-                                : 'mini-month__day--outside',
+                            monthOf(day) === monthOf(cursor) ? '' : 'mini-month__day--outside',
                             day === todayIso() ? 'mini-month__day--today' : '',
                             day === picked ? 'mini-month__day--picked' : '',
                         ];

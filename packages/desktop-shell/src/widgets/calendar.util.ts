@@ -2,21 +2,23 @@
  * The arithmetic of a calendar: weeks of a month, moments of a day, and where entries lie beside
  * one another. A moment is `YYYY-MM-DDTHH:mm`, without a time zone: what a clock on the wall says.
  */
-import { addDays, daysBetween } from '../utils/date.util.ts';
+import { addDays, dayOf, daysBetween, WEEK_DAYS } from '../utils/date.util.ts';
 import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
 import type { IColumnPlace } from './interfaces/column-place.interface.ts';
 import type { ILanePlace } from './interfaces/lane-place.interface.ts';
 
+export const HOUR_MINUTES = 60;
 export const DAY_MINUTES = 1440;
 /** The finest step of time on the grid. */
 export const SLOT_MINUTES = 30;
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-export const dayOf = (at: string): string => at.slice(0, 10);
+/** `2027-02` */
+export const monthOf = (day: string): string => day.slice(0, 7);
 
 export const minutesOf = (at: string): number =>
-    Number(at.slice(11, 13)) * 60 + Number(at.slice(14, 16));
+    Number(at.slice(11, 13)) * HOUR_MINUTES + Number(at.slice(14, 16));
 
 /** `14:30` */
 export const timeOf = (at: string): string => at.slice(11, 16);
@@ -25,7 +27,7 @@ export const timeOf = (at: string): string => at.slice(11, 16);
 export function atOf(day: string, minutes: number = 0): string {
     const days = Math.floor(minutes / DAY_MINUTES);
     const rest = minutes - days * DAY_MINUTES;
-    return `${addDays(day, days)}T${pad(Math.floor(rest / 60))}:${pad(rest % 60)}`;
+    return `${addDays(day, days)}T${pad(Math.floor(rest / HOUR_MINUTES))}:${pad(rest % HOUR_MINUTES)}`;
 }
 
 export const addMinutes = (at: string, minutes: number): string =>
@@ -39,24 +41,22 @@ export const weekdayIndex = (day: string): number => new Date(`${day}T00:00:00Z`
 
 export const weekStart = (day: string): string => addDays(day, -weekdayIndex(day));
 
-export const monthStart = (day: string): string => `${day.slice(0, 7)}-01`;
+export const monthStart = (day: string): string => `${monthOf(day)}-01`;
 
 /** The same day of another month, or its last day when that month is shorter. */
 export function addMonths(day: string, months: number): string {
     const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
     const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
-    return new Date(Date.UTC(year, month - 1 + months, Math.min(date, last)))
-        .toISOString()
-        .slice(0, 10);
+    return dayOf(new Date(Date.UTC(year, month - 1 + months, Math.min(date, last))).toISOString());
 }
 
 /** The whole weeks that hold the month of `day`, four to six of them. */
 export function monthWeeks(day: string): string[][] {
     const first = weekStart(monthStart(day));
     const end = addMonths(monthStart(day), 1);
-    const weeks = Math.ceil(daysBetween(first, end) / 7);
+    const weeks = Math.ceil(daysBetween(first, end) / WEEK_DAYS);
     return Array.from({ length: weeks }, (_, week) =>
-        Array.from({ length: 7 }, (_, column) => addDays(first, week * 7 + column)),
+        Array.from({ length: WEEK_DAYS }, (_, column) => addDays(first, week * WEEK_DAYS + column)),
     );
 }
 

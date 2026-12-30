@@ -9,6 +9,7 @@ import {
     atOf,
     dayOf,
     minutesBetween,
+    WEEK_DAYS,
     weekdayIndex,
 } from '@dekui/desktop-shell';
 
@@ -67,9 +68,14 @@ function periodOf(rule: IRule, first: string, index: number): { from: string; da
     }
     if (rule.freq === 'WEEKLY') {
         // RFC 5545 counts weeks from Monday unless the rule says otherwise.
-        const monday = addDays(first, step * 7 - ((weekdayIndex(first) + 6) % 7));
+        const monday = addDays(
+            first,
+            step * WEEK_DAYS - ((weekdayIndex(first) + WEEK_DAYS - 1) % WEEK_DAYS),
+        );
         const wanted = rule.byDay.length > 0 ? rule.byDay : [weekdayIndex(first)];
-        const offsets = wanted.map((day) => (day + 6) % 7).sort((a, b) => a - b);
+        const offsets = wanted
+            .map((day) => (day + WEEK_DAYS - 1) % WEEK_DAYS)
+            .sort((a, b) => a - b);
         return { from: monday, days: offsets.map((offset) => addDays(monday, offset)) };
     }
     const day = addMonths(first, step * (rule.freq === 'MONTHLY' ? 1 : 12));
@@ -145,4 +151,4 @@ export const countBefore = (rule: IRule, first: string, day: string): number =>
 
 /** The same weekdays, carried along when the series is moved by whole days. */
 export const turnedDays = (byDay: number[], days: number): number[] =>
-    byDay.map((day) => (((day + days) % 7) + 7) % 7);
+    byDay.map((day) => (((day + days) % WEEK_DAYS) + WEEK_DAYS) % WEEK_DAYS);

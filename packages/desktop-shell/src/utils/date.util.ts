@@ -1,4 +1,4 @@
-import { locale } from '../i18n/i18n.util.ts';
+import { locale, LOCALE_TAGS } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import type { Locale } from '../i18n/types/locale.type.ts';
 import { thaiDigitsToArabic } from './digit-input.util.ts';
@@ -37,11 +37,15 @@ const MONTHS: Record<Locale, string[]> = {
 /** Thai screens count years in the Buddhist era; data stays in ISO dates. */
 const BE_OFFSET = 543;
 const shownYear = (year: number, lang: Locale): number => (lang === 'th' ? year + BE_OFFSET : year);
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
+export const WEEK_DAYS = 7;
 const pad = (n: number): string => String(n).padStart(2, '0');
 
+/** The date of a day or of a moment. */
+export const dayOf = (at: string): string => at.slice(0, 10);
+
 function partsOf(iso: string): [year: number, month: number, day: number] {
-    const [year = NaN, month = NaN, day = NaN] = iso.slice(0, 10).split('-').map(Number);
+    const [year = NaN, month = NaN, day = NaN] = dayOf(iso).split('-').map(Number);
     return [year, month, day];
 }
 
@@ -100,7 +104,7 @@ export function formatWeekday(
     lang: Locale = locale,
 ): string {
     const [y, m, d] = partsOf(iso);
-    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', {
+    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(LOCALE_TAGS[lang], {
         weekday: style,
         timeZone: 'UTC',
     });
@@ -108,7 +112,7 @@ export function formatWeekday(
 
 export function addDays(iso: string, days: number): string {
     const [y, m, d] = partsOf(iso);
-    return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+    return dayOf(new Date(Date.UTC(y, m - 1, d + days)).toISOString());
 }
 
 /** Whole days from `from` to `to`, negative when `to` is earlier. */

@@ -2,6 +2,7 @@
 import { messageOf, type IDataGrid, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../shared.text.ts';
+import { KEYS } from '../view/keys.util.ts';
 
 /** True when the user chose to delete. Cancel is the answer that Enter gives. */
 export async function confirmDelete(
@@ -13,8 +14,8 @@ export async function confirmDelete(
         title,
         body,
         actions: [
-            { label: t('Delete'), value: true, key: 'Y' },
-            { label: t('Cancel'), value: null, key: 'B', primary: true },
+            { label: t('Delete'), value: true, key: KEYS.yes },
+            { label: t('Cancel'), value: null, key: KEYS.back, primary: true },
         ],
     });
     return ok === true;

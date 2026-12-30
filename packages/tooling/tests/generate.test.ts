@@ -81,9 +81,15 @@ test('the pages are wired into the module and the registry', async () => {
         join(app, 'src/modules/housekeeping-bc/housekeepers/housekeepers.module.ts'),
         'utf8',
     );
-    for (const part of ['housekeepers.list', 'housekeepers.rounds', 'RoundService']) {
+    for (const part of ['HOUSEKEEPERS_ROUTES.list', 'HOUSEKEEPERS_ROUTES.rounds', 'RoundService']) {
         assert.ok(module.includes(part), part);
     }
+    const routes = await readFile(
+        join(app, 'src/modules/housekeeping-bc/housekeepers/domain/routes.util.ts'),
+        'utf8',
+    );
+    assert.match(routes, /list: 'housekeepers\.list'/);
+    assert.match(routes, /rounds: 'housekeepers\.rounds'/);
     const mock = await readFile(join(app, 'mock/index.ts'), 'utf8');
     assert.match(mock, /type: 'rounds'/);
     const words = await readFile(
@@ -142,6 +148,11 @@ test('a blank page is a view and a presenter, without a table', async () => {
 
 test('a page that is already there is refused', async () => {
     await assert.rejects(planPage(workspace, 'housekeepers'), /already has/);
+    // 'housekeepers.list' is taken by the module's first page, whatever the path of this one.
+    await assert.rejects(
+        planPage(workspace, 'housekeepers', 'list', { blank: true }),
+        /already has the route/,
+    );
     await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'none' }), /no app "none"/);
 });
 

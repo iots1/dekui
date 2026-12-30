@@ -24,6 +24,9 @@ export const isLayer = (name: string | undefined): name is Layer =>
 
 export const isShapeFolder = (name: string): boolean => Object.hasOwn(SHAPES, name);
 
+/** Where the modules of an application stand, from its folder. */
+export const MODULES = 'src/modules';
+
 const HOME = 'modules/<context>-bc/<module>/';
 
 function shapeProblem(folder: string, rest: string[]): string | null {

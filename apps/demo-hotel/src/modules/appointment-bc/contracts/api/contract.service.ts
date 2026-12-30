@@ -6,6 +6,8 @@ import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import type { SignedContract } from '../domain/types/signed-contract.type.ts';
 
+const PATH = '/contracts';
+
 export class ContractService {
     readonly #api: ApiClient;
 
@@ -14,31 +16,31 @@ export class ContractService {
     }
 
     findAll(): Promise<Contract[]> {
-        return this.#api.findAll<Contract>('/contracts', { sort: 'contract_number:desc' });
+        return this.#api.findAll<Contract>(PATH, { sort: 'contract_number:desc' });
     }
 
     findOne(id: string): Promise<Contract> {
-        return this.#api.findOne<Contract>(`/contracts/${encodeURIComponent(id)}`);
+        return this.#api.findOne<Contract>(`${PATH}/${encodeURIComponent(id)}`);
     }
 
     save(draft: ContractDraft, id?: string): Promise<Contract> {
         return id === undefined
-            ? this.#api.create<Contract>('/contracts', draft)
-            : this.#api.update<Contract>(`/contracts/${encodeURIComponent(id)}`, draft);
+            ? this.#api.create<Contract>(PATH, draft)
+            : this.#api.update<Contract>(`${PATH}/${encodeURIComponent(id)}`, draft);
     }
 
     /** Stores what signing froze, and the stay it booked. */
     saveSigned(id: string, signed: SignedContract, reservationId: string): Promise<Contract> {
         const body = { ...signed, reservation_id: reservationId };
-        return this.#api.update<Contract>(`/contracts/${encodeURIComponent(id)}`, body);
+        return this.#api.update<Contract>(`${PATH}/${encodeURIComponent(id)}`, body);
     }
 
     end(id: string, ending: IEnding): Promise<Contract> {
         const body = { ...ending, status: 'ENDED' };
-        return this.#api.update<Contract>(`/contracts/${encodeURIComponent(id)}`, body);
+        return this.#api.update<Contract>(`${PATH}/${encodeURIComponent(id)}`, body);
     }
 
     remove(id: string): Promise<void> {
-        return this.#api.remove(`/contracts/${encodeURIComponent(id)}`);
+        return this.#api.remove(`${PATH}/${encodeURIComponent(id)}`);
     }
 }

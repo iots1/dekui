@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 
-import { isContext } from '../placement.util.ts';
+import { isContext, MODULES } from '../placement.util.ts';
 import * as appTemplates from './app-templates.util.ts';
 import type { IModuleAt } from './interfaces/module-at.interface.ts';
 import type { IPageNames } from './interfaces/page-names.interface.ts';
@@ -129,7 +129,7 @@ async function foldersIn(path: string): Promise<string[]> {
 }
 
 async function modulesIn(root: string, folder: string): Promise<IModuleAt[]> {
-    const modules = join(root, folder, 'src/modules');
+    const modules = join(root, folder, MODULES);
     const found = await Promise.all(
         (await foldersIn(modules)).map(async (context) =>
             (await foldersIn(join(modules, context))).map((module) => ({ context, module })),
@@ -139,7 +139,7 @@ async function modulesIn(root: string, folder: string): Promise<IModuleAt[]> {
 }
 
 const baseOf = (folder: string, { context, module }: IModuleAt): string =>
-    `${folder}/src/modules/${context}/${module}`;
+    `${folder}/${MODULES}/${context}/${module}`;
 
 const manifestOf = (folder: string, at: IModuleAt): string =>
     `${baseOf(folder, at)}/${at.module}.module.ts`;
@@ -206,6 +206,8 @@ export async function planPage(
         Record: pascal(record),
         serviceKey: camel(page),
         route: `${module}.${page === module ? 'list' : page}`,
+        routes: `${module.toUpperCase().replaceAll('-', '_')}_ROUTES`,
+        routeKey: page === module ? 'list' : camel(page),
     };
     await refuseClashes(plan, modules, folder, {
         route: names.route,
@@ -224,11 +226,13 @@ export async function planPage(
     } else {
         await planTable(plan, folder, names);
     }
-    plan.delete(`${folder}/src/modules/${KEEP}`);
+    plan.delete(`${folder}/${MODULES}/${KEEP}`);
     for (const [path, content] of Object.entries(SHARED_FILES)) {
         const shared = `${folder}/src/shared/${path}`;
         if (!plan.exists(shared)) plan.create(shared, content);
     }
+
+    await planRoute(plan, base, names);
 
     const manifest = manifestOf(folder, at);
     if (!modules.includes(at)) {
@@ -255,6 +259,19 @@ export async function planPage(
         }),
     );
     return plan.formatted();
+}
+
+/** Adds the page to the module's routes: the one place its name is written. */
+async function planRoute(plan: Plan, base: string, names: IPageNames): Promise<void> {
+    const { page, routes, routeKey, route } = names;
+    const path = `${base}/domain/routes.util.ts`;
+    if (!plan.exists(path)) plan.create(path, templates.routes(names));
+    await plan.update(path, (code) => {
+        if (keysOfConst(code, routes).includes(routeKey)) {
+            throw new CliError(`The module "${names.module}" already has the route "${page}"`);
+        }
+        return addToConst(code, routes, `${routeKey}: ${quote(route)}`);
+    });
 }
 
 /** The files of a page with a table of its own. */
@@ -322,12 +339,15 @@ function addWords(code: string, words: Record<string, string>): string {
 }
 
 function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boolean }): string {
-    const { module, page, record, Page, Record, serviceKey, route, title } = names;
+    const { module, page, record, Page, Record, serviceKey, routes, routeKey, title } = names;
+    const route = `${routes}.${routeKey}`;
     const Service = `${Record}Service`;
-    const open = `run: () => app.workspace.open('${route}')`;
+    const open = `run: () => app.workspace.open(${route})`;
     const words = `import { t } from './${module}.text.ts';`;
+    const table = `import { ${routes} } from './domain/routes.util.ts';`;
     const steps: ((code: string) => string)[] = [
         (c): string => (c.includes(`./${module}.text.ts`) ? c : addImport(c, words)),
+        (c): string => (c.includes('./domain/routes.util.ts') ? c : addImport(c, table)),
         (c): string =>
             isBlank ? c : addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
         (c): string =>
@@ -348,21 +368,21 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
             addToProperty(
                 c,
                 'routes',
-                `{ name: '${route}', path: '${page}', title: t(${title}), create: create${Page}Presenter }`,
+                `{ name: ${route}, path: '${page}', title: t(${title}), create: create${Page}Presenter }`,
                 (item) => `routes: [${item}]`,
             ),
         (c): string =>
             addToProperty(
                 c,
                 'commands',
-                `{ id: '${route}', title: t(${title}), ${open} }`,
+                `{ id: ${route}, title: t(${title}), ${open} }`,
                 (item) => `commands: (app) => [${item}]`,
             ),
         (c): string =>
             addToProperty(
                 c,
                 'launcher',
-                `{ icon: 'template', mark: '${Page.slice(0, 2)}', title: t(${title}), detail: '', command: '${route}' }`,
+                `{ icon: 'template', mark: '${Page.slice(0, 2)}', title: t(${title}), detail: '', command: ${route} }`,
                 (item) => `launcher: [${item}]`,
             ),
     ];

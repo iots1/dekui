@@ -36,7 +36,13 @@ export type * from './core/types/params.type.ts';
 export type * from './core/interfaces/app-window.interface.ts';
 export type * from './core/interfaces/workspace.interface.ts';
 export type * from './core/interfaces/page-context.interface.ts';
-export { changeLocale, createTranslator, locale, localized } from './i18n/i18n.util.ts';
+export {
+    changeLocale,
+    createTranslator,
+    locale,
+    LOCALE_TAGS,
+    localized,
+} from './i18n/i18n.util.ts';
 export type { Locale } from './i18n/types/locale.type.ts';
 export type { ILocalizedText } from './i18n/interfaces/localized-text.interface.ts';
 export type { Translate } from './i18n/types/translate.type.ts';
@@ -51,6 +57,7 @@ export { startDesktop } from './shell/start-desktop.service.ts';
 export type { IDesktopOptions } from './shell/interfaces/desktop-options.interface.ts';
 export {
     addDays,
+    dayOf,
     daysBetween,
     formatDate,
     formatDateLong,
@@ -59,7 +66,9 @@ export {
     parseDate,
     parseTime,
     todayIso,
+    WEEK_DAYS,
 } from './utils/date.util.ts';
+export { joinFacts } from './utils/text.util.ts';
 export { messageOf } from './utils/error.util.ts';
 export { FILE_TYPES, fileProblem, formatSize, MAX_FILE_BYTES } from './utils/file.util.ts';
 export type { SortValue } from './utils/types/sort-value.type.ts';
@@ -75,7 +84,8 @@ export {
     addMinutes,
     addMonths,
     atOf,
-    dayOf,
+    DAY_MINUTES,
+    HOUR_MINUTES,
     daysOf,
     minutesBetween,
     monthStart,

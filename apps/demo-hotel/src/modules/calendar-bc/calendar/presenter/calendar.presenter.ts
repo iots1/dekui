@@ -5,6 +5,7 @@ import {
     dayOf,
     formatDate,
     formatDateLong,
+    joinFacts,
     localized,
     messageOf,
     todayIso,
@@ -17,11 +18,13 @@ import {
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import {
     nightsOf,
     STATUS_LABELS,
 } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
+import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/routes.util.ts';
 import { t } from '../calendar.text.ts';
 import { STAYS_CODE } from '../domain/event.model.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
@@ -108,7 +111,10 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                 stays.set(id, stay);
                 return {
                     id,
-                    title: `${t('Room {room}', { room: roomNumber(stay.room_id) })} · ${guestName(stay.guest_id)}`,
+                    title: joinFacts([
+                        t('Room {room}', { room: roomNumber(stay.room_id) }),
+                        guestName(stay.guest_id),
+                    ]),
                     detail: STATUS_LABELS[stay.status],
                     color: stayCalendar.color,
                     start: atOf(stay.arrival_date),
@@ -155,7 +161,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     function showView(next: PageView): void {
         if (next === 'rooms') {
-            ctx.workspace.replace(ctx.win, 'reservations.calendar');
+            ctx.workspace.replace(ctx.win, RESERVATIONS_ROUTES.calendar);
             return;
         }
         calendar.setView(next);
@@ -197,9 +203,11 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     function searchOptions(): IOption[] {
         return findEvents(data?.events ?? [], '', todayIso()).map(({ event, starts_at }) => ({
             value: `${event.id}@${starts_at}`,
-            label: [localized(event.title), formatDate(starts_at), event.location]
-                .filter((word) => word !== null && word !== '')
-                .join(' · '),
+            label: joinFacts(
+                [localized(event.title), formatDate(starts_at), event.location].filter(
+                    (word): word is string => word !== null && word !== '',
+                ),
+            ),
         }));
     }
 
@@ -217,7 +225,10 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     async function openStay(stay: IReservation): Promise<void> {
         const chosen = await ctx.dialog<'list' | 'rooms'>({
-            title: `${t('Room {room}', { room: roomNumber(stay.room_id) })} · ${guestName(stay.guest_id)}`,
+            title: joinFacts([
+                t('Room {room}', { room: roomNumber(stay.room_id) }),
+                guestName(stay.guest_id),
+            ]),
             body: detailBody([
                 { label: t('Guest'), value: guestName(stay.guest_id) },
                 {
@@ -237,7 +248,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             ],
         });
         if (chosen === 'list') {
-            ctx.workspace.open('reservations.guest', { guest: stay.guest_id });
+            ctx.workspace.open(RESERVATIONS_ROUTES.guest, { guest: stay.guest_id });
         } else if (chosen === 'rooms') showView('rooms');
     }
 
@@ -275,7 +286,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: ['Alt+A'], label: t('New event'), run: create, hidden: true },
+            { keys: [KEYS.add], label: t('New event'), run: create, hidden: true },
             letter('C', t('New event'), () => {
                 void create();
             }),
@@ -308,13 +319,18 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                 },
             },
             {
-                keys: ['Alt+E'],
+                keys: [KEYS.edit],
                 label: t('Change the end'),
                 run: (): void => {
                     adjust('resize');
                 },
             },
-            { keys: ['Delete', 'Alt+D'], label: t('Delete'), run: remove, enabled: isNotTyping },
+            {
+                keys: ['Delete', KEYS.remove],
+                label: t('Delete'),
+                run: remove,
+                enabled: isNotTyping,
+            },
             closeKey(ctx),
         ],
         focusDefault: calendar.focus,

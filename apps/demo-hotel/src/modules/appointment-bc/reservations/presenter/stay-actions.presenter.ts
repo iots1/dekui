@@ -1,6 +1,14 @@
 /** What the list and the calendar both do to stays. */
-import { addDays, localized, messageOf, todayIso, type IPageContext } from '@dekui/desktop-shell';
+import {
+    addDays,
+    joinFacts,
+    localized,
+    messageOf,
+    todayIso,
+    type IPageContext,
+} from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
@@ -98,8 +106,8 @@ export function createStayActions(
                 title: t('Cancel this reservation?'),
                 body: t('{guest}, room {room}', { guest, room: room.number }),
                 actions: [
-                    { label: t('Cancel reservation'), value: true, key: 'Y' },
-                    { label: t('Keep it'), value: null, key: 'B', primary: true },
+                    { label: t('Cancel reservation'), value: true, key: KEYS.yes },
+                    { label: t('Keep it'), value: null, key: KEYS.back, primary: true },
                 ],
             });
             if (ok !== true) return;
@@ -132,7 +140,7 @@ export function createStayActions(
                     freeRooms(typed).map((room) => ({
                         value: room.id,
                         code: room.number,
-                        label: `${room.number} · ${localized(room.type)} · ${room.rate}`,
+                        label: joinFacts([room.number, localized(room.type), room.rate]),
                     })),
                 check: (typed) => {
                     const { guest_id, room_id, arrival_date, nights } = typed;

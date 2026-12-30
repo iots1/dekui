@@ -5,7 +5,10 @@ import type { FileProblem } from './types/file-problem.type.ts';
 
 export const FILE_TYPES: readonly string[] = ['application/pdf', 'image/jpeg', 'image/png'];
 
-export const MAX_FILE_BYTES: number = 5 * 1024 * 1024;
+const KB = 1024;
+const MB = 1024 * KB;
+
+export const MAX_FILE_BYTES: number = 5 * MB;
 
 export function fileProblem({ type, size }: { type: string; size: number }): FileProblem | null {
     if (!FILE_TYPES.includes(type)) return 'TYPE';
@@ -14,7 +17,7 @@ export function fileProblem({ type, size }: { type: string; size: number }): Fil
 }
 
 export function formatSize(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    if (bytes < KB) return `${bytes} B`;
+    if (bytes < MB) return `${Math.round(bytes / KB)} KB`;
+    return `${(bytes / MB).toFixed(1)} MB`;
 }

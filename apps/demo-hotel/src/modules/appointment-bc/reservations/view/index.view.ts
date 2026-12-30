@@ -1,5 +1,6 @@
 import { createDataGrid, createSelect, formatDate, h, type IColumn } from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { StayView } from '../domain/types/stay-view.type.ts';
 import { t } from '../reservations.text.ts';
@@ -80,7 +81,7 @@ export function createReservationsView({
                     'button',
                     { type: 'button', class: 'btn btn--primary', onclick: onAdd },
                     t('New reservation'),
-                    h('kbd', {}, 'Alt+A'),
+                    h('kbd', {}, KEYS.add),
                 ),
             ),
             grid.el,

@@ -6,6 +6,7 @@
  */
 
 import type { IResource } from '../api/interfaces/resource.interface.ts';
+import { CODE_SPAN } from '../api/status-code.util.ts';
 import type { Fetch } from '../api/types/fetch.type.ts';
 import type { IAnswer } from './interfaces/answer.interface.ts';
 import type { IAsked } from './interfaces/asked.interface.ts';
@@ -65,7 +66,7 @@ function success(
     extra: object = {},
 ): IAnswer {
     return {
-        status: Math.floor(code / 1000),
+        status: Math.floor(code / CODE_SPAN),
         body: {
             status: {
                 code,

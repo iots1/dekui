@@ -1,5 +1,6 @@
-import { createSegmented, createTimeline, h } from '@dekui/desktop-shell';
+import { createSegmented, createTimeline, formatCombo, h } from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
 import { t } from '../reservations.text.ts';
 import type { ICalendarViewOptions } from './interfaces/calendar-view-options.interface.ts';
@@ -51,9 +52,9 @@ export function createCalendarView({
                 'div',
                 { class: 'toolbar' },
                 button(t('Today'), 'T', onToday),
-                button(t('Week before'), 'PgUp', back),
-                button(t('Week after'), 'PgDn', forward),
-                button(t('New reservation'), 'Alt+A', onBook, 'btn--primary'),
+                button(t('Week before'), formatCombo('PageUp'), back),
+                button(t('Week after'), formatCombo('PageDown'), forward),
+                button(t('New reservation'), KEYS.add, onBook, 'btn--primary'),
                 switcher.el,
             ),
             timeline.el,

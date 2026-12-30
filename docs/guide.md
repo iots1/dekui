@@ -18,8 +18,8 @@ dev server as the browser asks for them, and by `tsc` for `pnpm build`.
 const housekeepers: IAppModule = {
     id: 'housekeepers',
     services: (deps): IHousekeepersServices => ({ housekeepers: new HousekeeperService(deps) }),
-    routes: [{ name: 'housekeepers.list', path: 'housekeepers', title: 'Housekeepers', create }],
-    commands: (app) => [{ id: 'housekeepers.list', title: 'Housekeepers', run }],
+    routes: [{ name: HOUSEKEEPERS_ROUTES.list, path: 'housekeepers', title: 'Housekeepers', create }],
+    commands: (app) => [{ id: HOUSEKEEPERS_ROUTES.list, title: 'Housekeepers', run }],
     launcher: [{ icon: 'template', mark: 'Ho', title: 'Housekeepers', detail: '', command }],
 };
 ```

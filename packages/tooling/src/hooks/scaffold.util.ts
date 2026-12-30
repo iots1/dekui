@@ -1,8 +1,7 @@
 /** Which new files the generator makes, so that nobody starts one by hand. */
-import { placementProblem } from '../placement.util.ts';
+import { MODULES, placementProblem } from '../placement.util.ts';
 
 const APP_FILE = /^apps\/([^/]+)\/(.+)$/;
-const MODULES = 'src/modules/';
 
 /**
  * Why the new file `path` may not be written by hand, with the command to run instead; null when it
@@ -14,13 +13,13 @@ export function scaffoldProblem(path: string, exists: (path: string) => boolean)
     if (!exists(`apps/${app}/package.json`)) {
         return `There is no application "${app}". Run: pnpm gen app ${app}`;
     }
-    if (!file.startsWith(MODULES) || !file.endsWith('.ts')) return null;
+    if (!file.startsWith(`${MODULES}/`) || !file.endsWith('.ts')) return null;
 
-    const inModules = file.slice(MODULES.length);
+    const inModules = file.slice(MODULES.length + 1);
     const [context = '', module = ''] = inModules.split('/');
     const misplaced = placementProblem(inModules);
     if (misplaced !== null) return `${path}: ${misplaced}.`;
-    if (!exists(`apps/${app}/${MODULES}${context}/${module}/${module}.module.ts`)) {
+    if (!exists(`apps/${app}/${MODULES}/${context}/${module}/${module}.module.ts`)) {
         return [
             `There is no module "${module}" in ${context}. First decide which bounded context owns the`,
             'data, and whether a module of it already takes the page. Then run one of:',

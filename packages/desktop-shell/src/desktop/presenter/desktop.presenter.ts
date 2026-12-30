@@ -3,6 +3,7 @@ import type { IDashboard } from '../../core/interfaces/dashboard.interface.ts';
 import { localized } from '../../i18n/i18n.util.ts';
 import { t } from '../../i18n/shell.text.ts';
 import { messageOf } from '../../utils/error.util.ts';
+import { joinFacts } from '../../utils/text.util.ts';
 import type { IMenuItem } from '../../widgets/interfaces/menu-item.interface.ts';
 import type { IPoint } from '../../widgets/interfaces/point.interface.ts';
 import { openMenu } from '../../widgets/menu.component.ts';
@@ -355,9 +356,9 @@ export function createDesktop(app: IApp, workspace: IWindowManager): IDesktop {
         void openMenu({
             title: t('Add a shortcut'),
             items: offered.map((shortcut) => ({
-                title: [shortcut.title, shortcut.detail ?? '']
-                    .filter((text) => text !== '')
-                    .join(' · '),
+                title: joinFacts(
+                    [shortcut.title, shortcut.detail ?? ''].filter((text) => text !== ''),
+                ),
                 run: (): void => {
                     add(shortcut, null);
                     view.focusIcon(shortcut.key);

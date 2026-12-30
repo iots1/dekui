@@ -3,6 +3,7 @@ import type { Props } from '../core/types/props.type.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatDate, formatDateLong, parseDate, parseTime } from '../utils/date.util.ts';
 import { attachDigitKeys, onlyDigits, thaiDigitsToArabic } from '../utils/digit-input.util.ts';
+import { joinFacts } from '../utils/text.util.ts';
 import { createCombobox } from './combobox.component.ts';
 import type { IControl } from './interfaces/control.interface.ts';
 import type { IFieldTypes } from './interfaces/field-types.interface.ts';
@@ -160,7 +161,7 @@ const TYPES: {
         const blank = def.required === true ? t('— Select —') : t('— None —');
         const rows: IOption[] = [{ value: null, label: blank }, ...def.options];
         const text = (o: IOption): string =>
-            o.code !== undefined ? `${o.code} · ${o.label}` : o.label;
+            o.code !== undefined ? joinFacts([o.code, o.label]) : o.label;
         let typed = ''; // codes past 9 take two digits
         let timer: ReturnType<typeof setTimeout> | undefined;
         const has = (code: string): boolean => rows.some((o) => o.code === code);

@@ -10,7 +10,9 @@ import {
 
 import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
+import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/routes.util.ts';
 import { checkIn, checkOut } from '../../../appointment-bc/reservations/domain/stay.usecase.ts';
 import type { IRoom } from '../domain/interfaces/room.interface.ts';
 import { ROOM_STATE_LABELS, roomState } from '../domain/room-state.model.ts';
@@ -146,7 +148,7 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
         }
         items.push({
             title: t('Reservations of this room'),
-            run: () => ctx.workspace.open('reservations.room', { room: id }),
+            run: () => ctx.workspace.open(RESERVATIONS_ROUTES.room, { room: id }),
         });
         void openMenu({ title: t('Room {room}', { room: room.number }), items });
     }
@@ -154,8 +156,8 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: ['Alt+I'], label: t('Check in'), run: () => doCheckIn(view.current) },
-            { keys: ['Alt+U'], label: t('Check out'), run: () => doCheckOut(view.current) },
+            { keys: [KEYS.checkIn], label: t('Check in'), run: () => doCheckIn(view.current) },
+            { keys: [KEYS.checkOut], label: t('Check out'), run: () => doCheckOut(view.current) },
             {
                 keys: ['Alt+Y'],
                 label: t('Mark ready'),

@@ -6,6 +6,7 @@ import type { IErrorObject } from './interfaces/error-object.interface.ts';
 import type { IPagination } from './interfaces/pagination.interface.ts';
 import type { IResource } from './interfaces/resource.interface.ts';
 import type { ISuccessBody } from './interfaces/success-body.interface.ts';
+import { CODE_SPAN } from './status-code.util.ts';
 import type { Query } from './types/query.type.ts';
 
 /** Rows per request when a list has to be read page by page. */
@@ -34,7 +35,7 @@ export class ApiError extends Error {
         super(messageFor(first, body?.status?.message ?? `HTTP ${status}`));
         this.name = 'ApiError';
         this.status = status;
-        this.code = body?.status?.code ?? status * 1000;
+        this.code = body?.status?.code ?? status * CODE_SPAN;
         this.errors = body?.errors ?? [];
         this.field = first?.source?.pointer?.replace('/data/attributes/', '') ?? null;
     }

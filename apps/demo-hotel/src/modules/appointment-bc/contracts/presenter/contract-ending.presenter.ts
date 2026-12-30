@@ -1,9 +1,11 @@
 /** Ending a signed contract: ask, show what it comes to, then free the room and keep the facts. */
-import { formatDate, todayIso, type IPageContext } from '@dekui/desktop-shell';
+import { formatDate, joinFacts, todayIso, type IPageContext } from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
 import { t } from '../contracts.text.ts';
+import { formatAmount } from '../domain/baht.util.ts';
 import { departureOf } from '../domain/contract.model.ts';
 import { checkEnding, endContract, ENDED_BY_LABELS, isEndedBy } from '../domain/ending.usecase.ts';
 import type { IEndingInput } from '../domain/interfaces/ending-input.interface.ts';
@@ -11,22 +13,22 @@ import type { ISettlement } from '../domain/interfaces/settlement.interface.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { askEnding } from '../view/components/contract-ending.component.ts';
 
-const baht = (amount: number): string => amount.toLocaleString('th-TH');
-
 function summaryOf(settlement: ISettlement): string {
     const lines = [
         t('Return {amount} of the deposit by {date}', {
-            amount: baht(settlement.deposit_refund),
+            amount: formatAmount(settlement.deposit_refund),
             date: formatDate(settlement.refund_due_date),
         }),
     ];
     if (settlement.tenant_owes > 0) {
-        lines.push(t('The tenant still owes {amount}', { amount: baht(settlement.tenant_owes) }));
+        lines.push(
+            t('The tenant still owes {amount}', { amount: formatAmount(settlement.tenant_owes) }),
+        );
     }
     if (settlement.prepaid_rent > 0) {
         lines.push(
             t('Return {amount} of rent paid ahead by {date}', {
-                amount: baht(settlement.prepaid_rent),
+                amount: formatAmount(settlement.prepaid_rent),
                 date: formatDate(settlement.prepaid_due_date),
             }),
         );
@@ -35,7 +37,7 @@ function summaryOf(settlement: ISettlement): string {
         const why = settlement.breaches.join(', ');
         lines.push(t('The tenant had no right to leave early: {why}', { why }));
     }
-    return lines.join(' · ');
+    return joinFacts(lines);
 }
 
 /** The stay the contract booked now ends on the day the room is handed back. */
@@ -110,8 +112,8 @@ export async function endSigned(
         title: t('End this contract?'),
         body: summaryOf(outcome.result.settlement),
         actions: [
-            { label: t('End the contract'), value: true, key: 'Y' },
-            { label: t('Not yet'), value: null, key: 'B', primary: true },
+            { label: t('End the contract'), value: true, key: KEYS.yes },
+            { label: t('Not yet'), value: null, key: KEYS.back, primary: true },
         ],
     });
     if (ok !== true) return false;

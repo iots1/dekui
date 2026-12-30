@@ -18,12 +18,19 @@ const ${name}: IAppModule = {
 export default ${name};
 `;
 
+export const routes = ({ routes }: IPageNames): string =>
+    `/** The pages of the module, by the name the shell opens each with. */
+export const ${routes} = {} as const;
+`;
+
 export const service = ({ page, record, Record }: IPageNames): string =>
     `/** /${page} */
 import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
+
+const PATH = '/${page}';
 
 export class ${Record}Service {
     readonly #api: ApiClient;
@@ -33,17 +40,17 @@ export class ${Record}Service {
     }
 
     findAll(): Promise<I${Record}[]> {
-        return this.#api.findAll<I${Record}>('/${page}', { sort: 'code:asc' });
+        return this.#api.findAll<I${Record}>(PATH, { sort: 'code:asc' });
     }
 
     save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
         return id === undefined
-            ? this.#api.create<I${Record}>('/${page}', draft)
-            : this.#api.update<I${Record}>(\`/${page}/\${encodeURIComponent(id)}\`, draft);
+            ? this.#api.create<I${Record}>(PATH, draft)
+            : this.#api.update<I${Record}>(\`\${PATH}/\${encodeURIComponent(id)}\`, draft);
     }
 
     remove(id: string): Promise<void> {
-        return this.#api.remove(\`/${page}/\${encodeURIComponent(id)}\`);
+        return this.#api.remove(\`\${PATH}/\${encodeURIComponent(id)}\`);
     }
 }
 `;
@@ -145,6 +152,7 @@ export function search${Page}(rows: I${Record}[], keyword = ''): I${Record}[] {
 export const view = ({ module, page, record, Page, Record, title }: IPageNames): string =>
     `import { createDataGrid, h, localized } from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 import { t } from '../${module}.text.ts';
@@ -192,7 +200,7 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptio
                     'button',
                     { type: 'button', class: 'btn btn--primary', onclick: onAdd },
                     t('Add'),
-                    h('kbd', {}, 'Alt+A'),
+                    h('kbd', {}, KEYS.add),
                 ),
             ),
             grid.el,
@@ -260,6 +268,7 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 import { search${Page}, to${Record}Draft, to${Record}Form } from '../domain/${record}.model.ts';
 import { t } from '../${module}.text.ts';
@@ -312,8 +321,8 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: ['Alt+A', 'Enter'], label: t('Add'), run: () => edit() },
-            { keys: ['Alt+D'], label: t('Delete'), run: remove },
+            { keys: [KEYS.add, 'Enter'], label: t('Add'), run: () => edit() },
+            { keys: [KEYS.remove], label: t('Delete'), run: remove },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],

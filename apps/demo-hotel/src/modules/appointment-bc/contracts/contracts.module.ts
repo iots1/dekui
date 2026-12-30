@@ -4,6 +4,7 @@ import type { IAppModule } from '@dekui/desktop-shell';
 import { ContractFileService } from './api/contract-file.service.ts';
 import { ContractService } from './api/contract.service.ts';
 import { t } from './contracts.text.ts';
+import { CONTRACTS_ROUTES } from './domain/routes.util.ts';
 import type { IContractsServices } from './interfaces/contracts-services.interface.ts';
 import { createContractsPresenter } from './presenter/contracts.presenter.ts';
 import { createLeasePresenter } from './presenter/lease.presenter.ts';
@@ -20,13 +21,13 @@ const contracts: IAppModule = {
     }),
     routes: [
         {
-            name: 'contracts.list',
+            name: CONTRACTS_ROUTES.list,
             path: 'contracts',
             title: t('Rental contracts'),
             create: createContractsPresenter,
         },
         {
-            name: 'contracts.document',
+            name: CONTRACTS_ROUTES.document,
             path: 'contracts/:contract',
             title: t('Rental contract'),
             create: createLeasePresenter,
@@ -34,9 +35,9 @@ const contracts: IAppModule = {
     ],
     commands: (app) => [
         {
-            id: 'contracts.list',
+            id: CONTRACTS_ROUTES.list,
             title: t('Rental contracts'),
-            run: () => app.workspace.open('contracts.list'),
+            run: () => app.workspace.open(CONTRACTS_ROUTES.list),
         },
     ],
     launcher: [
@@ -45,7 +46,7 @@ const contracts: IAppModule = {
             mark: 'Co',
             title: t('Rental contracts'),
             detail: t('Write, print and sign a monthly lease'),
-            command: 'contracts.list',
+            command: CONTRACTS_ROUTES.list,
         },
     ],
 };

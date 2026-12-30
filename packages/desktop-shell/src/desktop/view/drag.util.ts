@@ -16,6 +16,9 @@ function carry(
     dataTransfer.effectAllowed = effect;
 }
 
+/** A press that moves less than this, in pixels, is a click and not a drag. */
+export const DRAG_SLACK = 4;
+
 export const dragShortcut = (event: DragEvent, shortcut: IDesktopShortcut): void =>
     carry(event, SHORTCUT, JSON.stringify(shortcut), 'copy');
 

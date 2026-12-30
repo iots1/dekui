@@ -29,6 +29,9 @@ const filled = (text: string, values: Values = {}): string =>
  * The words of one part of the screen. The English text is the key, so the code reads as it
  * shows, and a text without its Thai does not compile.
  */
+/** The tag `Intl` and `toLocaleString` take for each language. */
+export const LOCALE_TAGS: Record<Locale, string> = { th: 'th-TH', en: 'en-GB' };
+
 export function createTranslator<Key extends string>(
     thai: Record<Key, string>,
     lang: Locale = locale,

@@ -1,4 +1,6 @@
 /** An amount in Thai words, as contracts and receipts write it beside the figures. */
+import { LOCALE_TAGS } from '@dekui/desktop-shell';
+
 const DIGITS = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
 const PLACES = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
 const MILLION = 1_000_000;
@@ -28,3 +30,6 @@ export function bahtText(amount: number): string {
     const whole = baht > 0 ? `${words(baht)}บาท` : left > 0 ? '' : 'ศูนย์บาท';
     return `${whole}${left > 0 ? `${words(left)}สตางค์` : 'ถ้วน'}`;
 }
+
+/** 12000 -> 12,000, as the papers and the questions of a lease write an amount. */
+export const formatAmount = (amount: number): string => amount.toLocaleString(LOCALE_TAGS.th);

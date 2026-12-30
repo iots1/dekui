@@ -9,6 +9,7 @@ import {
 
 import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
 import { nightsOf, STATUS_LABELS, staysOf } from '../domain/reservation.model.ts';
@@ -110,9 +111,17 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: ['Alt+A', 'Enter'], label: t('New reservation'), run: add },
-            { keys: ['Alt+I'], label: t('Check in'), run: () => actions.checkIn(current()?.id) },
-            { keys: ['Alt+U'], label: t('Check out'), run: () => actions.checkOut(current()?.id) },
+            { keys: [KEYS.add, 'Enter'], label: t('New reservation'), run: add },
+            {
+                keys: [KEYS.checkIn],
+                label: t('Check in'),
+                run: () => actions.checkIn(current()?.id),
+            },
+            {
+                keys: [KEYS.checkOut],
+                label: t('Check out'),
+                run: () => actions.checkOut(current()?.id),
+            },
             { keys: ['Alt+X'], label: t('Cancel stay'), run: () => actions.cancel(current()?.id) },
             { keys: ['Alt+V'], label: t('Change view'), run: view.focusFilter },
             ...gridKeys(view.grid),

@@ -23,6 +23,10 @@ import type { Layer } from './types/layer.type.ts';
 const SHELL = '@dekui/desktop-shell';
 
 const PURE = [
+    'DAY_MINUTES',
+    'HOUR_MINUTES',
+    'LOCALE_TAGS',
+    'WEEK_DAYS',
     'addDays',
     'addMinutes',
     'addMonths',
@@ -34,6 +38,7 @@ const PURE = [
     'formatDate',
     'formatDateLong',
     'formatWeekday',
+    'joinFacts',
     'locale',
     'localized',
     'minutesBetween',

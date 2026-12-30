@@ -1,6 +1,7 @@
 /** One entry as it is drawn. The cells and the status line say it; this is the picture. */
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
+import { joinFacts } from '../utils/text.util.ts';
 import { isBanner, timeOf } from './calendar.util.ts';
 import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
 import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
@@ -11,7 +12,11 @@ export const hoursOf = (range: ICalendarRange): string =>
     isBanner(range) ? t('all day') : `${timeOf(range.start)}–${timeOf(range.end)}`;
 
 export const wordsOf = (entry: ICalendarEntry): string =>
-    [entry.title, entry.detail].filter((word) => word !== undefined && word !== '').join(' · ');
+    joinFacts(
+        [entry.title, entry.detail].filter(
+            (word): word is string => word !== undefined && word !== '',
+        ),
+    );
 
 export function entryElement(
     entry: ICalendarEntry,
@@ -34,7 +39,7 @@ export function entryElement(
         {
             class: classes.filter(Boolean).join(' '),
             'aria-hidden': 'true',
-            title: `${hoursOf(entry)} · ${wordsOf(entry)}`,
+            title: joinFacts([hoursOf(entry), wordsOf(entry)]),
             onmousedown: (event) => state.onPress(event, entry, 'move'),
         },
         shape === 'bar' ? null : h('span', { class: 'calendar__time' }, timeOf(entry.start)),

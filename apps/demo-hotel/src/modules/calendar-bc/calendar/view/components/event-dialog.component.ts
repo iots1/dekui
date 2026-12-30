@@ -1,13 +1,9 @@
 /** The form of an event. */
-import { addDays, formatWeekday, openFormDialog } from '@dekui/desktop-shell';
+import { openFormDialog } from '@dekui/desktop-shell';
 
-import { t } from '../../calendar.text.ts';
+import { t, weekdayName, WEEKDAYS } from '../../calendar.text.ts';
 import type { IEventForm } from '../../domain/interfaces/event-form.interface.ts';
 import type { IEventDialogOptions } from '../interfaces/event-dialog-options.interface.ts';
-
-/** A Sunday, to name the weekdays by. */
-const A_SUNDAY = '2027-01-03';
-const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export function askEvent({
     title,
@@ -135,9 +131,9 @@ export function askEvent({
                     // On a row of their own, under what they belong to.
                     {
                         fields: [
-                            ...WEEK.map((day) => ({
+                            ...WEEKDAYS.map((day) => ({
                                 name: `on_${day}` as const,
-                                label: formatWeekday(addDays(A_SUNDAY, day)),
+                                label: weekdayName(day),
                                 type: 'checkbox' as const,
                                 span: 1,
                                 visible: isWeekly,

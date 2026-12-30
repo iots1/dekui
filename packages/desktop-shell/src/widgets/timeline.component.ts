@@ -4,10 +4,12 @@
  * the arrows after adjust(). Paging the days and going to today belong to the page's keymap.
  */
 import { h, uid } from '../core/dom.util.ts';
-import { locale } from '../i18n/i18n.util.ts';
+import { locale, LOCALE_TAGS } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import { addDays, formatDateLong, todayIso } from '../utils/date.util.ts';
+import { addDays, DAY_MS, formatDateLong, todayIso, WEEK_DAYS } from '../utils/date.util.ts';
+import { joinFacts } from '../utils/text.util.ts';
 import { openAdjustBar } from '../windows/view/adjust-bar.view.ts';
+import { ARROWS } from './arrow-keys.util.ts';
 import type { IChange } from './interfaces/change.interface.ts';
 import type { ITimelineBar } from './interfaces/timeline-bar.interface.ts';
 import type { ITimelineOptions } from './interfaces/timeline-options.interface.ts';
@@ -24,16 +26,8 @@ import {
 } from './timeline.util.ts';
 import type { Direction } from './types/direction.type.ts';
 
-const WEEK = 7;
-const ARROWS: Record<string, Direction> = {
-    ArrowLeft: 'left',
-    ArrowRight: 'right',
-    ArrowUp: 'up',
-    ArrowDown: 'down',
-};
-
 const weekdayOf = (day: string): string =>
-    new Date(`${day}T00:00:00Z`).toLocaleDateString(locale === 'th' ? 'th-TH' : 'en-GB', {
+    new Date(`${day}T00:00:00Z`).toLocaleDateString(LOCALE_TAGS[locale], {
         weekday: 'short',
         timeZone: 'UTC',
     });
@@ -88,12 +82,12 @@ export function createTimeline({
         if (span === null || row === undefined) return '';
         const bar = moving?.bar ?? barAt(rowId, day);
         const dates = bar !== null && anchor === null ? (moving?.to ?? bar) : span;
-        const length = (Date.parse(dates.to) - Date.parse(dates.from)) / (24 * 60 * 60 * 1000);
+        const length = (Date.parse(dates.to) - Date.parse(dates.from)) / DAY_MS;
         let what = bar?.label ?? (row.isBlocked === true ? t('closed') : t('free'));
         if (moving !== null && clashes(moving.bar, moving.to))
-            what += ` · ${t('overlaps another')}`;
+            what = joinFacts([what, t('overlaps another')]);
         const range = `${formatDateLong(dates.from)} → ${formatDateLong(dates.to)}`;
-        return `${row.title} · ${range} · ${lengthOf(length)} · ${what}`;
+        return joinFacts([row.title, range, lengthOf(length), what]);
     }
 
     function header(): HTMLElement {
@@ -289,7 +283,7 @@ export function createTimeline({
                     const horizontal = by.x < 0 ? 'left' : 'right';
                     const vertical = by.y < 0 ? 'up' : 'down';
                     const direction: Direction = by.x === 0 ? vertical : horizontal;
-                    const change = { direction, kind, step: isShift ? WEEK : 1 };
+                    const change = { direction, kind, step: isShift ? WEEK_DAYS : 1 };
                     const next = changed(
                         moving.to,
                         change,
@@ -373,8 +367,8 @@ export function createTimeline({
         },
         goTo,
         turn(weeks): void {
-            start = addDays(start, weeks * WEEK);
-            day = addDays(day, weeks * WEEK);
+            start = addDays(start, weeks * WEEK_DAYS);
+            day = addDays(day, weeks * WEEK_DAYS);
             anchor = null;
             render();
         },

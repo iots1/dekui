@@ -1,6 +1,7 @@
 /** The scans of one signed contract: add, open and remove them. */
 import { messageOf, type IPageContext } from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import { t } from '../contracts.text.ts';
 import type { IContractFilesView } from './interfaces/contract-files-view.interface.ts';
 import type { IContractFiles } from './interfaces/contract-files.interface.ts';
@@ -50,8 +51,8 @@ export function createContractFiles(
                     title: t('Remove this file?'),
                     body: t('{name} cannot be brought back.', { name: file.file_name }),
                     actions: [
-                        { label: t('Remove the file'), value: true, key: 'Y' },
-                        { label: t('Keep it'), value: null, key: 'B', primary: true },
+                        { label: t('Remove the file'), value: true, key: KEYS.yes },
+                        { label: t('Keep it'), value: null, key: KEYS.back, primary: true },
                     ],
                 });
                 if (ok !== true) return;

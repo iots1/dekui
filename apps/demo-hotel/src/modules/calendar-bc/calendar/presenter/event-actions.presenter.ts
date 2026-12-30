@@ -2,6 +2,7 @@
 import {
     daysOf,
     formatDateLong,
+    joinFacts,
     localized,
     messageOf,
     openMenu,
@@ -11,6 +12,7 @@ import {
 } from '@dekui/desktop-shell';
 
 import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { describeReminder, describeRule } from '../domain/describe.usecase.ts';
@@ -48,7 +50,7 @@ function whenOf({ event, starts_at, ends_at }: IOccurrence): string {
         first === last
             ? formatDateLong(first)
             : t('{from} to {to}', { from: formatDateLong(first), to: formatDateLong(last) });
-    return event.is_all_day ? days : `${days} · ${timeOf(starts_at)}–${timeOf(ends_at)}`;
+    return event.is_all_day ? days : joinFacts([days, `${timeOf(starts_at)}–${timeOf(ends_at)}`]);
 }
 
 export function createEventActions(
@@ -93,7 +95,7 @@ export function createEventActions(
                     primary: !canBeAlone,
                 },
                 { label: t('All events'), value: 'all', key: 'A' },
-                { label: t('Cancel'), value: null, key: 'B' },
+                { label: t('Cancel'), value: null, key: KEYS.back },
             ],
         });
     }
@@ -114,7 +116,7 @@ export function createEventActions(
                 rooms.map((room) => ({
                     value: room.id,
                     code: room.number,
-                    label: `${room.number} · ${localized(room.type)}`,
+                    label: joinFacts([room.number, localized(room.type)]),
                 })),
             ),
             check: checkForm,
@@ -166,7 +168,7 @@ export function createEventActions(
         await openMenu({
             title: t('Who is answering?'),
             items: attendees.map((a) => ({
-                title: `${a.name} · ${ANSWERS[a.response]}`,
+                title: joinFacts([a.name, ANSWERS[a.response]]),
                 run: (): void => {
                     name = a.name;
                 },

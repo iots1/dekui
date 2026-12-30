@@ -19,6 +19,7 @@ You get, in `src/modules/housekeeping-bc/housekeepers/`:
 | `domain/housekeeper.model.ts` | the fields and the search rule |
 | `api/housekeeper.service.ts` | requests to `/housekeepers` |
 | `domain/interfaces/`, `view/interfaces/` | the shapes of the record and of the view |
+| `domain/routes.util.ts` | the name each page of the module opens by |
 | `view/index.view.ts` | search box and table |
 | `view/components/housekeeper-dialog.component.ts` | the add and edit form |
 | `presenter/housekeepers.presenter.ts` | what happens, and the page's keys |

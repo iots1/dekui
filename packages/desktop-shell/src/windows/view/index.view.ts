@@ -1,5 +1,6 @@
 import { h } from '../../core/dom.util.ts';
 import { t } from '../../i18n/shell.text.ts';
+import { prefersReducedMotion } from '../../utils/motion.util.ts';
 import { flightFrames } from '../domain/geometry.model.ts';
 import type { IPoint } from '../domain/interfaces/point.interface.ts';
 import { trapTab } from './focus-trap.util.ts';
@@ -148,7 +149,7 @@ export function createWindowView(on: IWindowCallbacks): IWindowView {
         fly(slot, { isLeaving }): Promise<void> {
             flight?.cancel();
             const duration = milliseconds(el, '--motion-window');
-            const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const isCalm = prefersReducedMotion();
             if (slot === null || duration === 0 || isCalm) return Promise.resolve();
             el.hidden = false;
             el.style.zIndex = '2147483647';

@@ -1,9 +1,17 @@
 /** The calendar: what the staff plan, shown with the stays of the hotel. */
-import { dayOf, formatDate, localized, todayIso, type IAppModule } from '@dekui/desktop-shell';
+import {
+    dayOf,
+    formatDate,
+    joinFacts,
+    localized,
+    todayIso,
+    type IAppModule,
+} from '@dekui/desktop-shell';
 
 import { CalendarListService } from './api/calendar-list.service.ts';
 import { EventService } from './api/event.service.ts';
 import { t } from './calendar.text.ts';
+import { CALENDAR_ROUTES } from './domain/routes.util.ts';
 import { findEvents } from './domain/search.usecase.ts';
 import type { ICalendarServices } from './interfaces/calendar-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
@@ -28,13 +36,13 @@ const calendar: IAppModule = {
     },
     routes: [
         {
-            name: 'calendar.main',
+            name: CALENDAR_ROUTES.main,
             path: 'calendar',
             title: t('Calendar'),
             create: createCalendarPresenter,
         },
         {
-            name: 'calendar.day',
+            name: CALENDAR_ROUTES.day,
             path: 'calendar/day/:day',
             title: t('Calendar'),
             create: createCalendarPresenter,
@@ -44,7 +52,7 @@ const calendar: IAppModule = {
         {
             id: 'calendar.open',
             title: t('Calendar'),
-            run: () => app.workspace.open('calendar.main'),
+            run: () => app.workspace.open(CALENDAR_ROUTES.main),
         },
     ],
     launcher: [
@@ -62,8 +70,8 @@ const calendar: IAppModule = {
             .slice(0, FOUND)
             .map(({ event, starts_at }) => ({
                 title: localized(event.title),
-                detail: `${t('Calendar')} · ${formatDate(starts_at)}`,
-                run: () => app.workspace.open('calendar.day', { day: dayOf(starts_at) }),
+                detail: joinFacts([t('Calendar'), formatDate(starts_at)]),
+                run: () => app.workspace.open(CALENDAR_ROUTES.day, { day: dayOf(starts_at) }),
             }));
     },
 };

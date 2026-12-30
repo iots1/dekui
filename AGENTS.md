@@ -112,7 +112,10 @@ that only look alike today stay apart.
   `@use 'pkg:@dekui/ui-framework/mixins'`). What only one component repeats stays in its file.
 - One declaration made of a token, such as `color: var(--color-muted)`, is shared already.
 - In TypeScript, a constant that stands for an idea is declared once, in a file of its own. A second
-  inline copy compiles, and then drifts.
+  inline copy compiles, and then drifts. Look for it before writing the value: a route is named in
+  its module's `domain/routes.util.ts`, a key that means the same on every page in
+  `shared/view/keys.util.ts`, and the kit exports its units (`WEEK_DAYS`, `DAY_MINUTES`,
+  `LOCALE_TAGS`) and `joinFacts` for facts on one line.
 
 `pnpm check` reports a literal written in more than two rules of a package's styles.
 

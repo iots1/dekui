@@ -10,10 +10,10 @@ import { styleText } from 'node:util';
 import { misplacedDeclarations } from './declarations.util.ts';
 import { badFileNames } from './file-names.util.ts';
 import { repeatedStyles } from './repeated-styles.util.ts';
+import { LINTED_FOLDERS, SOURCE_FOLDERS } from './source-folders.util.ts';
 
 const BIN = fileURLToPath(new URL('../../../node_modules/.bin', import.meta.url));
-const FOLDERS = ['src', 'mock', 'tests', 'scripts'];
-const FILES = '{src,mock,tests,scripts,.storybook}/**/*.ts';
+const FILES = `{${LINTED_FOLDERS.join(',')}}/**/*.ts`;
 const STEPS: { name: string; command: string; args: string[] }[] = [
     ...['.', 'tests', 'scripts']
         .filter((folder) => existsSync(join(folder, 'tsconfig.json')))
@@ -58,7 +58,7 @@ export async function check(signal?: AbortSignal): Promise<boolean> {
         })),
     );
     if (signal?.aborted === true) return false;
-    const misnamed = await badFileNames(process.cwd(), FOLDERS);
+    const misnamed = await badFileNames(process.cwd(), SOURCE_FOLDERS);
     results.push({
         name: 'file names',
         problem: misnamed.length === 0 ? null : misnamed.join('\n'),

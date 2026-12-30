@@ -1,8 +1,10 @@
 /** Guests: who stays here. */
 import { localized, type IApp, type IAppModule, type ISearchResult } from '@dekui/desktop-shell';
 
+import { RESERVATIONS_ROUTES } from '../../appointment-bc/reservations/domain/routes.util.ts';
 import { GuestService } from './api/guest.service.ts';
 import { searchGuests } from './domain/guest.model.ts';
+import { GUESTS_ROUTES } from './domain/routes.util.ts';
 import { t } from './guests.text.ts';
 import type { IGuestsServices } from './interfaces/guests-services.interface.ts';
 import { createGuestsPresenter } from './presenter/guests.presenter.ts';
@@ -18,7 +20,7 @@ async function search(keyword: string, app: IApp): Promise<ISearchResult[]> {
         .map((guest) => ({
             title: localized(guest.name),
             detail: t('Guest · {phone}', { phone: guest.phone }),
-            run: () => app.workspace.open('reservations.guest', { guest: guest.id }),
+            run: () => app.workspace.open(RESERVATIONS_ROUTES.guest, { guest: guest.id }),
         }));
 }
 
@@ -26,10 +28,19 @@ const guests: IAppModule = {
     id: 'guests',
     services: (deps): IGuestsServices => ({ guests: new GuestService(deps) }),
     routes: [
-        { name: 'guests.list', path: 'guests', title: t('Guests'), create: createGuestsPresenter },
+        {
+            name: GUESTS_ROUTES.list,
+            path: 'guests',
+            title: t('Guests'),
+            create: createGuestsPresenter,
+        },
     ],
     commands: (app) => [
-        { id: 'guests.list', title: t('Guests'), run: () => app.workspace.open('guests.list') },
+        {
+            id: GUESTS_ROUTES.list,
+            title: t('Guests'),
+            run: () => app.workspace.open(GUESTS_ROUTES.list),
+        },
     ],
     launcher: [
         {
@@ -37,7 +48,7 @@ const guests: IAppModule = {
             mark: 'Gu',
             title: t('Guests'),
             detail: t('Find and register guests'),
-            command: 'guests.list',
+            command: GUESTS_ROUTES.list,
         },
     ],
     search,

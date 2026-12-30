@@ -2,6 +2,7 @@
 import {
     formatDate,
     formatDateLong,
+    joinFacts,
     localized,
     messageOf,
     todayIso,
@@ -10,10 +11,11 @@ import {
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { t } from '../contracts.text.ts';
-import { bahtText } from '../domain/baht.util.ts';
+import { bahtText, formatAmount } from '../domain/baht.util.ts';
 import { canHoldScan } from '../domain/contract-file.model.ts';
 import { endDateOf } from '../domain/contract.model.ts';
 import { partiesOf, sign } from '../domain/signing.usecase.ts';
@@ -23,8 +25,7 @@ import { endSigned } from './contract-ending.presenter.ts';
 import { createContractFiles } from './contract-files.presenter.ts';
 import { editTerms } from './contract-form.presenter.ts';
 
-const money = (amount: number): string =>
-    `${amount.toLocaleString('th-TH')} บาท (${bahtText(amount)})`;
+const money = (amount: number): string => `${formatAmount(amount)} บาท (${bahtText(amount)})`;
 
 export function createLeasePresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms, reservations } = ctx.services;
@@ -54,7 +55,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         if (contract.status === 'SIGNED') return t('Signed. It can no longer be changed');
         return t('Ended {date}. Return {amount} of the deposit by {due}', {
             date: formatDate(contract.move_out_date),
-            amount: (contract.deposit_refund ?? 0).toLocaleString('th-TH'),
+            amount: formatAmount(contract.deposit_refund ?? 0),
             due: formatDate(contract.refund_due_date),
         });
     }
@@ -113,7 +114,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
                 return;
             }
             shown = { contract, guest, room };
-            ctx.setTitle(`${contract.contract_number} · ${localized(guest.name)}`);
+            ctx.setTitle(joinFacts([contract.contract_number, localized(guest.name)]));
             render(shown);
             if (canHoldScan(contract)) await scans.load(contract.id);
             // The window held the keyboard while there was nothing to give it to.
@@ -140,8 +141,8 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
                     date: formatDateLong(endDateOf(contract)),
                 }),
                 actions: [
-                    { label: t('Yes, signed'), value: true, key: 'Y' },
-                    { label: t('Not yet'), value: null, key: 'B', primary: true },
+                    { label: t('Yes, signed'), value: true, key: KEYS.yes },
+                    { label: t('Not yet'), value: null, key: KEYS.back, primary: true },
                 ],
             });
             if (ok !== true) return;
@@ -191,7 +192,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         keymap: [
             { keys: ['Mod+P'], label: t('Print'), run: view.print },
             { keys: ['Alt+S'], label: t('Mark as signed'), run: markSigned },
-            { keys: ['Alt+E'], label: t('Edit'), run: edit },
+            { keys: [KEYS.edit], label: t('Edit'), run: edit },
             { keys: ['Alt+X'], label: t('End the contract'), run: end },
             { keys: ['Alt+U'], label: t('Attach a scan'), run: attach },
             closeKey(ctx),

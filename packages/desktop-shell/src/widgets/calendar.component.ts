@@ -8,12 +8,16 @@ import { h, uid } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import {
     addDays,
+    dayOf,
     formatDateLong,
     formatMonth,
     formatWeekday,
     todayIso,
+    WEEK_DAYS,
 } from '../utils/date.util.ts';
+import { joinFacts } from '../utils/text.util.ts';
 import { openAdjustBar } from '../windows/view/adjust-bar.view.ts';
+import { ARROWS } from './arrow-keys.util.ts';
 import { agendaRows, drawAgenda } from './calendar-agenda.component.ts';
 import { hoursOf, wordsOf } from './calendar-entry.component.ts';
 import { drawMonth } from './calendar-month.component.ts';
@@ -23,8 +27,8 @@ import {
     addMonths,
     atOf,
     DAY_MINUTES,
-    dayOf,
     daysOf,
+    HOUR_MINUTES,
     inOrder,
     isBanner,
     lengthened,
@@ -51,21 +55,13 @@ import type { PressKind } from './types/press-kind.type.ts';
 
 /** How far the list looks ahead. */
 const AGENDA_DAYS = 30;
-const WEEK = 7;
 /** Where the cursor starts on the hours, and where they are scrolled to. */
-const MORNING = 9 * 60;
-const FIRST_SHOWN = 7 * 60;
+const MORNING = 9 * HOUR_MINUTES;
+const FIRST_SHOWN = 7 * HOUR_MINUTES;
 /** How many entries the status line names. */
 const NAMED = 3;
 /** How long a new entry is when only one slot is picked. */
-const NEW_MINUTES = 60;
-
-const ARROWS: Record<string, Direction> = {
-    ArrowLeft: 'left',
-    ArrowRight: 'right',
-    ArrowUp: 'up',
-    ArrowDown: 'down',
-};
+const NEW_MINUTES = HOUR_MINUTES;
 
 /** The cell beneath the pointer, however many entries lie over it. */
 function spotAt({ clientX, clientY }: MouseEvent): ISpot | null {
@@ -115,7 +111,8 @@ export function createCalendar({
     function days(): string[] {
         if (view === 'month') return monthWeeks(month).flat();
         if (view === 'day') return [day];
-        const [first, count] = view === 'week' ? [weekStart(day), WEEK] : [listStart, AGENDA_DAYS];
+        const [first, count] =
+            view === 'week' ? [weekStart(day), WEEK_DAYS] : [listStart, AGENDA_DAYS];
         return Array.from({ length: count }, (_, i) => addDays(first, i));
     }
 
@@ -180,11 +177,11 @@ export function createCalendar({
                 first === last
                     ? formatDateLong(first)
                     : `${formatDateLong(first)} → ${formatDateLong(last)}`;
-            return `${range} · ${hoursOf({ ...entry, ...to })} · ${wordsOf(entry)}`;
+            return joinFacts([range, hoursOf({ ...entry, ...to }), wordsOf(entry)]);
         }
         const chosen = picked();
         if (chosen !== null) {
-            return `${formatDateLong(day)} · ${hoursOf(chosen)} · ${wordsOf(chosen)}`;
+            return joinFacts([formatDateLong(day), hoursOf(chosen), wordsOf(chosen)]);
         }
         const span = selection();
         const { first, last } = daysOf(span);
@@ -192,13 +189,13 @@ export function createCalendar({
             first === last
                 ? formatDateLong(first)
                 : `${formatDateLong(first)} → ${formatDateLong(last)}`;
-        const hours = span.isAllDay ? '' : ` · ${hoursOf(span)}`;
+        const when = span.isAllDay ? dates : joinFacts([dates, hoursOf(span)]);
         const own = view === 'month' ? onDayOf(day) : atCursor();
-        if (own.length === 0) return `${dates}${hours}`;
+        if (own.length === 0) return when;
         const count = own.length === 1 ? t('1 event') : t('{count} events', { count: own.length });
         const names = own.slice(0, NAMED).map(wordsOf).join(', ');
         const rest = own.length > NAMED ? ', …' : '';
-        return `${dates}${hours} · ${count}: ${names}${rest} · ${t('Tab for the next event')}`;
+        return joinFacts([when, `${count}: ${names}${rest}`, t('Tab for the next event')]);
     }
 
     function drawState(): IDrawState {
@@ -302,7 +299,7 @@ export function createCalendar({
 
     function turn(step: number): void {
         if (view === 'month') goTo(addMonths(day, step));
-        else if (view === 'week') goTo(addDays(day, step * WEEK));
+        else if (view === 'week') goTo(addDays(day, step * WEEK_DAYS));
         else if (view === 'day') goTo(addDays(day, step));
         else goTo(addDays(listStart, step * AGENDA_DAYS));
     }
@@ -313,7 +310,7 @@ export function createCalendar({
         const sign = direction === 'left' || direction === 'up' ? -1 : 1;
         if (view === 'month') {
             anchor = isSelecting ? (anchor ?? atOf(day)) : null;
-            setDay(addDays(day, sign * (sideways ? 1 : WEEK)));
+            setDay(addDays(day, sign * (sideways ? 1 : WEEK_DAYS)));
         } else if (sideways) {
             // A stretch of hours stays within its day; whole days may be many.
             anchor = isSelecting && isInAllDay ? (anchor ?? atOf(day)) : null;
@@ -384,7 +381,7 @@ export function createCalendar({
         const sign = direction === 'left' || direction === 'up' ? -1 : 1;
         const onHours = isTimed() && !isBanner(entry);
         if (onHours && sideways && kind === 'resize') return to;
-        let by = sign * DAY_MINUTES * (sideways ? 1 : WEEK);
+        let by = sign * DAY_MINUTES * (sideways ? 1 : WEEK_DAYS);
         if (onHours && !sideways) by = sign * SLOT_MINUTES;
         return kind === 'move' ? shifted(to, by) : lengthened(to, by);
     }

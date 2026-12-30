@@ -3,7 +3,7 @@ import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatDateLong, formatWeekday, todayIso } from '../utils/date.util.ts';
 import { entryElement, wordsOf } from './calendar-entry.component.ts';
-import { atOf, isBanner, lanesOf, touches } from './calendar.util.ts';
+import { atOf, isBanner, lanesOf, monthOf, touches } from './calendar.util.ts';
 import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
 import type { IDrawState } from './interfaces/draw-state.interface.ts';
 import type { IDrawing } from './interfaces/drawing.interface.ts';
@@ -18,7 +18,7 @@ function cellOf(state: IDrawState, day: string, id: string): HTMLElement {
     const words = own.map(wordsOf).join(', ');
     const classes = [
         'calendar__cell',
-        day.slice(0, 7) === state.month.slice(0, 7) ? '' : 'calendar__cell--outside',
+        monthOf(day) === monthOf(state.month) ? '' : 'calendar__cell--outside',
         day === todayIso() ? 'calendar__cell--today' : '',
         selected ? 'calendar__cell--selected' : '',
         day === state.day ? 'calendar__cell--cursor' : '',

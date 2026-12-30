@@ -1,5 +1,6 @@
 import { createDataGrid, h, localized } from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
@@ -48,7 +49,7 @@ export function createGuestsView({ onFilter, onOpen, onAdd }: IGuestsViewOptions
                     'button',
                     { type: 'button', class: 'btn btn--primary', onclick: onAdd },
                     t('New guest'),
-                    h('kbd', {}, 'Alt+A'),
+                    h('kbd', {}, KEYS.add),
                 ),
             ),
             grid.el,

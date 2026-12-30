@@ -6,8 +6,10 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import { t } from '../contracts.text.ts';
 import { searchContracts, STATUS_LABELS } from '../domain/contract.model.ts';
+import { CONTRACTS_ROUTES } from '../domain/routes.util.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { createContractsView } from '../view/index.view.ts';
 import type { IContractRow } from '../view/interfaces/contract-row.interface.ts';
@@ -19,7 +21,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
     let rows: IContractRow[] | null = null;
 
     const open = (id: string): void => {
-        ctx.workspace.open('contracts.document', { contract: id });
+        ctx.workspace.open(CONTRACTS_ROUTES.document, { contract: id });
     };
     const view = createContractsView({
         onFilter: () => render({ reset: true }),
@@ -94,9 +96,9 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: ['Alt+A'], label: t('New contract'), run: () => edit() },
-            { keys: ['Alt+E'], label: t('Edit'), run: editCurrent },
-            { keys: ['Alt+D'], label: t('Delete'), run: remove },
+            { keys: [KEYS.add], label: t('New contract'), run: () => edit() },
+            { keys: [KEYS.edit], label: t('Edit'), run: editCurrent },
+            { keys: [KEYS.remove], label: t('Delete'), run: remove },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],

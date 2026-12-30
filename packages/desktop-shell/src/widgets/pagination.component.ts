@@ -1,5 +1,6 @@
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
+import { formatCombo } from '../keymap/keyboard.service.ts';
 import type { IPageInfo } from '../utils/interfaces/page-info.interface.ts';
 import { rangeText } from '../utils/paginate.util.ts';
 import type { IPager } from './interfaces/pager.interface.ts';
@@ -36,8 +37,8 @@ export function createPagination({ onPage, onSize, onDone }: IPaginationOptions)
             label,
             h('kbd', {}, key),
         );
-    const previous = button(t('Previous'), 'PgUp', -1);
-    const next = button(t('Next'), 'PgDn', 1);
+    const previous = button(t('Previous'), formatCombo('PageUp'), -1);
+    const next = button(t('Next'), formatCombo('PageDown'), 1);
     const range = h('span', { class: 'pager__range', role: 'status' });
     const position = h('span', { class: 'num' });
     const size = createSelect({

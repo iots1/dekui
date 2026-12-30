@@ -1,7 +1,7 @@
 /** Between what the dialog asks and what an event is. */
 import { addDays, atOf, dayOf, daysOf, timeOf, weekdayIndex } from '@dekui/desktop-shell';
 
-import { t } from '../calendar.text.ts';
+import { t, WEEKDAYS } from '../calendar.text.ts';
 import { attendeesOf } from './event.model.ts';
 import type { IAttendee } from './interfaces/attendee.interface.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
@@ -10,8 +10,6 @@ import { formatRule, parseRule } from './recurrence.usecase.ts';
 
 /** The reminders the dialog offers, in minutes before the start. */
 export const REMINDERS = [0, 10, 30, 60, 1440] as const;
-
-const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export function formOf(draft: IEventDraft): Partial<IEventForm> {
     const rule = parseRule(draft.recurrence_rule);
@@ -45,7 +43,7 @@ export function formOf(draft: IEventDraft): Partial<IEventForm> {
         attendees: (draft.attendees ?? []).map((a) => a.name).join('\n'),
         description: draft.description ?? '',
     };
-    for (const day of WEEK) form[`on_${day}`] = byDay.includes(day);
+    for (const day of WEEKDAYS) form[`on_${day}`] = byDay.includes(day);
     for (const minutes of REMINDERS) {
         form[`remind_${minutes}`] = (draft.reminder_minutes ?? []).includes(minutes);
     }
@@ -70,7 +68,7 @@ function ruleOf(form: Partial<IEventForm>): string | null {
     return formatRule({
         freq: repeat,
         interval: Math.floor(form.interval ?? 1),
-        byDay: WEEK.filter((day) => form[`on_${day}`] === true),
+        byDay: WEEKDAYS.filter((day) => form[`on_${day}`] === true),
         until: ends === 'ON' ? (form.until ?? null) : null,
         count: ends === 'AFTER' ? Math.floor(form.count ?? 1) : null,
     });
@@ -124,7 +122,7 @@ export function checkForm(
     if (!((form.interval ?? 0) >= 1)) {
         problems.push({ field: 'interval', message: t('Type 1 or more') });
     }
-    if (repeat === 'WEEKLY' && WEEK.every((day) => form[`on_${day}`] !== true)) {
+    if (repeat === 'WEEKLY' && WEEKDAYS.every((day) => form[`on_${day}`] !== true)) {
         problems.push({ field: 'on_1', message: t('Choose at least one day') });
     }
     if (ends === 'ON' && (form.until ?? '') < (start_date ?? '')) {

@@ -1,8 +1,9 @@
 /** A press that moves less than this is a click, not a drag. */
+import { prefersReducedMotion } from '../../../utils/motion.util.ts';
+import { DRAG_SLACK } from '../drag.util.ts';
 import type { IOffset } from '../interfaces/offset.interface.ts';
 import type { IPointerDrag } from '../interfaces/pointer-drag.interface.ts';
 
-const SLACK = 4;
 const GLIDE_MS = 160;
 
 const translate = ({ x, y }: IOffset): string => `translate(${x}px, ${y}px)`;
@@ -13,7 +14,7 @@ export function glide(
     from: IOffset,
     to: IOffset = { x: 0, y: 0 },
 ): Animation {
-    const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCalm = prefersReducedMotion();
     return element.animate([{ transform: translate(from) }, { transform: translate(to) }], {
         duration: isCalm ? 0 : GLIDE_MS,
         easing: 'ease-out',
@@ -57,7 +58,7 @@ export function dragByPointer(
     const move = (event: PointerEvent): void => {
         moved = { x: event.clientX - press.clientX, y: event.clientY - press.clientY };
         if (floating === null) {
-            if (Math.hypot(moved.x, moved.y) < SLACK) return;
+            if (Math.hypot(moved.x, moved.y) < DRAG_SLACK) return;
             floating = picture();
             Object.assign(floating.style, {
                 left: `${start.left}px`,

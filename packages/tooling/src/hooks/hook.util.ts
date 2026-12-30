@@ -1,6 +1,7 @@
 /** What the Claude Code hooks decide, apart from the processes they start. */
 
 /** A rule the project does not switch on, because older code still breaks it. */
+import { LINTED_FOLDERS } from '../source-folders.util.ts';
 import type { IFinding } from './interfaces/finding.interface.ts';
 import type { IHookInput } from './interfaces/hook-input.interface.ts';
 
@@ -9,7 +10,8 @@ export const NEW_LINE_RULE = '@typescript-eslint/no-unsafe-type-assertion';
 /** How many times in a row a failing `verify` sends Claude back to fix it. */
 export const MAX_ROUNDS = 3;
 
-const LINTED = /^(apps|packages)\/[^/]+\/(src|mock|tests|scripts|\.storybook)\/.+\.ts$/;
+const FOLDER = LINTED_FOLDERS.map((name) => name.replace('.', '\\.')).join('|');
+const LINTED = new RegExp(`^(apps|packages)/[^/]+/(${FOLDER})/.+\\.ts$`);
 const VERIFIED =
     /^(apps\/|packages\/|(tsconfig\.base|package|turbo)\.json$|eslint\.config\.mjs$|\.prettierrc\.cjs$|pnpm-(lock|workspace)\.yaml$)/;
 const HUNK = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/;

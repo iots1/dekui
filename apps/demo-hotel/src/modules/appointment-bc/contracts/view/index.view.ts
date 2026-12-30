@@ -1,5 +1,6 @@
 import { createDataGrid, formatDate, h } from '@dekui/desktop-shell';
 
+import { KEYS } from '../../../../shared/view/keys.util.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import { t } from '../contracts.text.ts';
 import type { IContractRow } from './interfaces/contract-row.interface.ts';
@@ -68,7 +69,7 @@ export function createContractsView({
                     'button',
                     { type: 'button', class: 'btn btn--primary', onclick: onAdd },
                     t('New contract'),
-                    h('kbd', {}, 'Alt+A'),
+                    h('kbd', {}, KEYS.add),
                 ),
             ),
             grid.el,

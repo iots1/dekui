@@ -13,4 +13,7 @@ export interface IPageNames {
     Record: string;
     serviceKey: string;
     route: string;
+    /** The module's table of routes, and this page's place in it. */
+    routes: string;
+    routeKey: string;
 }

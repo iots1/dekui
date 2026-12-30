@@ -5,7 +5,9 @@ import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interfa
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
 
-const pathOf = (id: string): string => `/events/${encodeURIComponent(id)}`;
+const PATH = '/events';
+
+const pathOf = (id: string): string => `${PATH}/${encodeURIComponent(id)}`;
 
 export class EventService {
     readonly #api: ApiClient;
@@ -15,11 +17,11 @@ export class EventService {
     }
 
     findAll(): Promise<ICalendarEvent[]> {
-        return this.#api.findAll<ICalendarEvent>('/events');
+        return this.#api.findAll<ICalendarEvent>(PATH);
     }
 
     create(draft: IEventDraft): Promise<ICalendarEvent> {
-        return this.#api.create<ICalendarEvent>('/events', draft);
+        return this.#api.create<ICalendarEvent>(PATH, draft);
     }
 
     /**
