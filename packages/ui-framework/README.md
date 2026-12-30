@@ -27,7 +27,9 @@ In a workspace or from npm the same things have names: `@dekui/ui-framework/fram
 | the application's own styles | what only one application needs |
 
 A component never states a colour (a test checks it) and takes spacing from `--space-*`,
-type from `--text-*` and widths from `--size-*`. The one compile-time setting is the narrow
+type from `--text-*` and widths from `--size-*`.
+What more than two rules write is a token, or a variable or mixin of `_mixins.scss`, which an
+application takes with `@use 'pkg:@dekui/ui-framework/mixins'` (`pnpm check` reports a repeat). The one compile-time setting is the narrow
 breakpoint: `@use 'pkg:@dekui/ui-framework' with ($breakpoint: 48rem);`. `.window__body` is a size container,
 so layouts respond to their window with `@container`, not to the screen.
 

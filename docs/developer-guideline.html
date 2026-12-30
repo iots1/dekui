@@ -80,6 +80,7 @@ svg .frame { fill: var(--wash); stroke: none; }
 svg .presenter { fill: var(--presenter); } svg .view { fill: var(--view); } svg .domain { fill: var(--domain); } svg .api { fill: var(--api); }
 svg .app { fill: var(--tint); } svg .go { fill: var(--go); } svg .dashed { stroke-dasharray: 6 4; }
 svg text { text-anchor: middle; fill: var(--ink); font: 400 14px Sarabun, system-ui, sans-serif; }
+svg text.start { text-anchor: start; } svg text.end { text-anchor: end; }
 svg .t { font-size: 16px; font-weight: 700; } svg .m { font: 13px var(--mono); } svg .k { font-weight: 700; }
 .line { fill: none; stroke: var(--ink); stroke-width: 1.4; } .line.dash { stroke-dasharray: 5 4; } .line.lane { stroke: #c9c2e0; stroke-width: 1; }
 marker path { fill: var(--ink); }
@@ -179,7 +180,7 @@ footer a { margin-left: auto; }
 <p lang="en">One repository holds the applications and the kit. An arrow is a permitted use: applications use the kit, but <strong>the kit knows no application</strong>, so one can be added or deleted without touching it.</p>
 <figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 440" role="img" aria-labelledby="fig-1">
 <rect class="frame" x="8" y="8" width="944" height="130" rx="14"/>
-<text x="28" y="34" class="s" style="text-anchor:start"><tspan class="m">apps/</tspan></text>
+<text x="28" y="34" class="start s"><tspan class="m">apps/</tspan></text>
 <rect class="app" x="40" y="52" width="270" height="62" rx="8"/>
 <text x="175" y="79" class="t">demo-hotel</text>
 <text lang="th" x="175" y="99" class="s">แอปตัวอย่าง</text><text lang="en" x="175" y="99" class="s">the example application</text>
@@ -190,7 +191,7 @@ footer a { margin-left: auto; }
 <text x="785" y="79" class="t">storybook</text>
 <text lang="th" x="785" y="99" class="s">ดู widget ทีละตัว</text><text lang="en" x="785" y="99" class="s">the widgets one by one</text>
 <rect class="frame" x="8" y="186" width="944" height="130" rx="14"/>
-<text x="28" y="212" class="s" style="text-anchor:start"><tspan class="m">packages/</tspan></text>
+<text x="28" y="212" class="start s"><tspan class="m">packages/</tspan></text>
 <rect class="plain" x="40" y="230" width="330" height="62" rx="8"/>
 <text x="205" y="257" class="t">desktop-shell</text>
 <text lang="th" x="205" y="277" class="s">หน้าต่าง ปุ่มลัด widget ApiClient</text><text lang="en" x="205" y="277" class="s">windows, keys, widgets, ApiClient</text>
@@ -212,7 +213,7 @@ footer a { margin-left: auto; }
 <rect class="api" x="380" y="374" width="180" height="52" rx="8"/>
 <text lang="th" x="470" y="396" class="t">server จริง</text><text lang="en" x="470" y="396" class="t">a real server</text>
 <text x="470" y="416" class="s">JSON:API</text>
-<text lang="th" x="585" y="405" class="s" style="text-anchor:start">เปลี่ยนที่ <tspan class="m">main.entry.ts</tspan> จุดเดียว</text><text lang="en" x="585" y="405" class="s" style="text-anchor:start">switched in one place, <tspan class="m">main.entry.ts</tspan></text>
+<text lang="th" x="585" y="405" class="start s">เปลี่ยนที่ <tspan class="m">main.entry.ts</tspan> จุดเดียว</text><text lang="en" x="585" y="405" class="start s">switched in one place, <tspan class="m">main.entry.ts</tspan></text>
 </svg></div><figcaption id="fig-1"><span lang="th">ทุก module ขอข้อมูลผ่าน ApiClient จึงไม่รู้ว่าปลายทางเป็น mock หรือ server จริง</span><span lang="en">Every module asks through ApiClient, so none can tell the mock from a real server.</span></figcaption></figure>
 <p lang="th">ลำดับที่แอปเริ่มทำงาน: <code>main.entry.ts</code> สร้าง <code>ApiClient</code> แล้วเรียก <code>startDesktop()</code> พร้อมรายชื่อ module จาก <code>registry.config.ts</code> จากนั้น shell รวม service, route, คำสั่ง และการค้นหาของทุก module เข้าด้วยกัน</p>
 <p lang="en">At start-up <code>main.entry.ts</code> makes the <code>ApiClient</code> and calls <code>startDesktop()</code> with the modules listed in <code>registry.config.ts</code>. The shell then joins every module’s services, routes, commands and search.</p>
@@ -259,10 +260,10 @@ footer a { margin-left: auto; }
 <path class="line" d="M370 76 L170 76 L170 158" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <path class="line" d="M590 76 L790 76 L790 158" marker-end="url(#arrow)"/>
 <path class="line" d="M280 193 L678 193" marker-end="url(#arrow)"/>
-<text lang="th" x="150" y="118" class="s" style="text-anchor:end">สองทาง</text><text lang="en" x="150" y="118" class="s" style="text-anchor:end">both ways</text>
-<text lang="th" x="480" y="184" class="s" style="text-anchor:middle">ใช้ชื่อผู้เข้าพัก</text><text lang="en" x="480" y="184" class="s" style="text-anchor:middle">needs the guest’s name</text>
+<text lang="th" x="150" y="118" class="end s">สองทาง</text><text lang="en" x="150" y="118" class="end s">both ways</text>
+<text lang="th" x="480" y="184" class="s">ใช้ชื่อผู้เข้าพัก</text><text lang="en" x="480" y="184" class="s">needs the guest’s name</text>
 <path class="line lane" d="M40 268 L920 268"/>
-<text lang="th" x="40" y="292" class="s" style="text-anchor:start">ออกแบบแล้ว ยังไม่สร้าง</text><text lang="en" x="40" y="292" class="s" style="text-anchor:start">designed, not built yet</text>
+<text lang="th" x="40" y="292" class="start s">ออกแบบแล้ว ยังไม่สร้าง</text><text lang="en" x="40" y="292" class="start s">designed, not built yet</text>
 <rect class="dashed" x="60" y="316" width="220" height="66" rx="8"/>
 <text x="170" y="345" class="t">finance</text>
 <text x="170" y="365" class="s">finance-bc</text>
@@ -295,7 +296,7 @@ footer a { margin-left: auto; }
 <p lang="en">Inside a module are four layers, after Model–View–Presenter with a <em>passive view</em>: the view decides nothing. <span class="layer presenter">presenter/</span> stands in the middle, asks for data, asks the rules, and tells the view what to draw.</p>
 <figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 330" role="img" aria-labelledby="fig-3">
 <rect class="frame" x="8" y="8" width="944" height="314" rx="14"/>
-<text x="28" y="34" class="s" style="text-anchor:start"><tspan class="m">modules/rooms/</tspan></text>
+<text x="28" y="34" class="start s"><tspan class="m">modules/rooms/</tspan></text>
 <rect class="presenter" x="350" y="40" width="260" height="70" rx="8"/>
 <text x="480" y="71" class="t">presenter/</text>
 <text lang="th" x="480" y="91" class="s">หนึ่งหน้า</text><text lang="en" x="480" y="91" class="s">the page</text>
@@ -313,8 +314,8 @@ footer a { margin-left: auto; }
 <path class="line" d="M560 110 L560 165 L790 165 L790 218" marker-end="url(#arrow)"/>
 <path class="line dash" d="M290 255 L358 255" marker-end="url(#arrow)"/>
 <path class="line" d="M670 255 L602 255" marker-end="url(#arrow)"/>
-<text lang="th" x="324" y="244" class="s" style="text-anchor:middle">แค่ type</text><text lang="en" x="324" y="244" class="s" style="text-anchor:middle">types</text>
-<text lang="th" x="640" y="244" class="s" style="text-anchor:middle">ใช้</text><text lang="en" x="640" y="244" class="s" style="text-anchor:middle">uses</text>
+<text lang="th" x="324" y="244" class="s">แค่ type</text><text lang="en" x="324" y="244" class="s">types</text>
+<text lang="th" x="640" y="244" class="s">ใช้</text><text lang="en" x="640" y="244" class="s">uses</text>
 </svg></div><figcaption id="fig-3"><span lang="th">ลูกศรคือใคร import ใครได้ ไม่มีลูกศรย้อนขึ้นไปหา presenter: view แจ้งเหตุการณ์กลับด้วย callback ที่ได้รับมา</span><span lang="en">An arrow is a permitted import. None points back up to the presenter: a view reports through the callbacks it was given.</span></figcaption></figure>
 <h3><span lang="th">กดปุ่มเดียว ผ่านอะไรบ้าง</span><span lang="en">What one key press goes through</span></h3>
 <p lang="th">พนักงานเลือกห้องในผังแล้วกด <kbd>Alt+I</kbd> เพื่อเช็กอิน โค้ดด้านล่างตัดมาจาก <code>demo-hotel</code></p>
@@ -450,17 +451,17 @@ pnpm dev</code></pre></figure></li>
 <text x="791" y="99" class="t">verify</text>
 <text lang="th" x="791" y="119" class="s">ก่อนจบงาน</text><text lang="en" x="791" y="119" class="s">before the end</text>
 <circle class="go" cx="918" cy="103" r="24"/>
-<text lang="th" x="918" y="108" class="k" style="text-anchor:middle">เสร็จ</text><text lang="en" x="918" y="108" class="k" style="text-anchor:middle">done</text>
+<text lang="th" x="918" y="108" class="k">เสร็จ</text><text lang="en" x="918" y="108" class="k">done</text>
 <path class="line" d="M210 103 L260 103" marker-end="url(#arrow)"/>
 <path class="line" d="M432 103 L482 103" marker-end="url(#arrow)"/>
 <path class="line" d="M674 103 L724 103" marker-end="url(#arrow)"/>
 <path class="line" d="M856 103 L892 103" marker-end="url(#arrow)"/>
 <path class="line dash" d="M115 70 L115 36 L347 36 L347 68" marker-end="url(#arrow)"/>
-<text lang="th" x="231" y="27" class="s" style="text-anchor:middle">ยังไม่ได้ gen: รัน pnpm gen ก่อน</text><text lang="en" x="231" y="27" class="s" style="text-anchor:middle">not generated: run pnpm gen first</text>
+<text lang="th" x="231" y="27" class="s">ยังไม่ได้ gen: รัน pnpm gen ก่อน</text><text lang="en" x="231" y="27" class="s">not generated: run pnpm gen first</text>
 <path class="line dash" d="M579 136 L579 172 L372 172 L372 138" marker-end="url(#arrow)"/>
-<text lang="th" x="476" y="192" class="s" style="text-anchor:middle">type ไม่ปลอดภัย: แก้ทันที</text><text lang="en" x="476" y="192" class="s" style="text-anchor:middle">unsafe type: fix it now</text>
+<text lang="th" x="476" y="192" class="s">type ไม่ปลอดภัย: แก้ทันที</text><text lang="en" x="476" y="192" class="s">unsafe type: fix it now</text>
 <path class="line dash" d="M791 136 L791 216 L322 216 L322 138" marker-end="url(#arrow)"/>
-<text lang="th" x="556" y="236" class="s" style="text-anchor:middle">ไม่ผ่าน: แก้แล้วตรวจใหม่ สูงสุด 3 รอบ</text><text lang="en" x="556" y="236" class="s" style="text-anchor:middle">failed: fix and verify again, up to 3 rounds</text>
+<text lang="th" x="556" y="236" class="s">ไม่ผ่าน: แก้แล้วตรวจใหม่ สูงสุด 3 รอบ</text><text lang="en" x="556" y="236" class="s">failed: fix and verify again, up to 3 rounds</text>
 </svg></div><figcaption id="fig-4"><span lang="th">เส้นประคือทางย้อนกลับไปแก้ ครบ 3 รอบแล้วยังไม่ผ่าน hook จะปล่อยให้จบและเตือนผู้ใช้ว่ายังไม่เขียว</span><span lang="en">Dashed lines lead back to a fix. After three failed rounds the hook lets the turn end, and warns the user that it is still red.</span></figcaption></figure>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">hook</span><span lang="en">Hook</span></th><th scope="col"><span lang="th">ตรวจอะไร</span><span lang="en">Checks</span></th><th scope="col"><span lang="th">มองไม่เห็นอะไร</span><span lang="en">Cannot see</span></th></tr></thead>
@@ -514,7 +515,7 @@ function firstAmount(rows: Invoice[]): number {
 <tr><td><code>pnpm install</code></td><td><span lang="th">ติดตั้ง และเปิด pre-commit hook</span><span lang="en">installs, and turns on the pre-commit hook</span></td></tr>
 <tr><td><code>pnpm dev</code></td><td><span lang="th">แอปที่ localhost:5180 และ Storybook ที่ localhost:6006</span><span lang="en">the application on localhost:5180 and Storybook on localhost:6006</span></td></tr>
 <tr><td><code>pnpm gen --help</code></td><td><span lang="th">ทุกอย่างที่ generator ทำได้</span><span lang="en">everything the generator can do</span></td></tr>
-<tr><td><code>pnpm check</code></td><td><span lang="th">type, lint, format และชื่อไฟล์ โดยไม่แก้ไฟล์</span><span lang="en">types, lint, format and file names; changes nothing</span></td></tr>
+<tr><td><code>pnpm check</code></td><td><span lang="th">type, lint, format, ชื่อไฟล์ และค่า style ที่ซ้ำ โดยไม่แก้ไฟล์</span><span lang="en">types, lint, format, file names and repeated style values; changes nothing</span></td></tr>
 <tr><td><code>pnpm test</code></td><td><span lang="th">unit test และ test สถาปัตยกรรม</span><span lang="en">unit tests and the architecture tests</span></td></tr>
 <tr><td><code>pnpm lint</code> · <code>pnpm format</code></td><td><span lang="th">แก้ไฟล์ให้ตามกฎ</span><span lang="en">rewrite files to follow the rules</span></td></tr>
 <tr><td><code>pnpm build</code></td><td><span lang="th">ตรวจ แล้วสร้างไฟล์ที่เผยแพร่ได้</span><span lang="en">checks, then builds what is published</span></td></tr>

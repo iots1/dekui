@@ -16,8 +16,7 @@
     }
 
     &__grid:focus-visible {
-        outline: 2px solid var(--color-accent-line);
-        outline-offset: -2px;
+        @include inner-ring;
     }
 
     // The header and every row split the same width the same way, so the days line up.
@@ -25,7 +24,7 @@
         display: grid;
         grid-template-columns: var(--size-cell-width) minmax(0, 1fr);
         min-width: min-content;
-        border-bottom: 1px solid var(--color-line);
+        border-bottom: $line;
     }
 
     &__row--head {
@@ -34,7 +33,7 @@
         z-index: 3;
         grid-template-columns: var(--size-cell-width);
         grid-auto-flow: column;
-        grid-auto-columns: minmax(2.75rem, 1fr);
+        grid-auto-columns: minmax(var(--size-day-cell), 1fr);
         background: var(--glass-solid);
     }
 
@@ -47,12 +46,11 @@
         justify-content: center;
         padding: var(--space-xs) var(--space-sm);
         background: var(--glass-solid);
-        border-right: 1px solid var(--color-line);
+        border-right: $line;
         white-space: nowrap;
 
         small {
-            color: var(--color-muted);
-            font-size: var(--text-xs);
+            @include muted(xs);
         }
     }
 
@@ -63,28 +61,26 @@
         padding-block: var(--space-xxs);
 
         small {
-            color: var(--color-muted);
-            font-size: var(--text-xs);
+            @include muted(xs);
         }
     }
 
     &__day--today strong {
-        min-width: 1.6em;
+        min-width: var(--size-day-mark);
         text-align: center;
-        background: var(--color-primary);
-        color: var(--color-primary-text);
+        @include primary-fill;
         border-radius: var(--radius-pill);
     }
 
     &__cells {
         display: grid;
-        grid-auto-columns: minmax(2.75rem, 1fr);
-        min-height: 2.75rem;
+        grid-auto-columns: minmax(var(--size-day-cell), 1fr);
+        min-height: var(--size-day-cell);
     }
 
     &__cell {
         grid-row: 1;
-        border-right: 1px solid var(--color-line);
+        border-right: $line;
         scroll-margin-left: var(--size-cell-width);
     }
 
@@ -93,7 +89,7 @@
         background: var(--color-hover);
     }
     &__cell--today {
-        box-shadow: inset 2px 0 0 var(--color-primary);
+        box-shadow: inset $stroke 0 0 var(--color-primary);
     }
     &__cell--selected {
         background: color-mix(in srgb, var(--color-accent) 55%, transparent);
@@ -103,32 +99,27 @@
     &__cell--cursor {
         position: relative;
         z-index: 1;
-        outline: 2px solid var(--color-accent-line);
-        outline-offset: -2px;
+        @include inner-ring;
     }
 
     &__bar {
         grid-row: 1;
         align-self: center;
-        margin-inline: 2px;
+        margin-inline: var(--space-hair);
         padding: var(--space-xxs) var(--space-sm);
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+        @include ellipsis;
         font-size: var(--text-sm);
-        border: 1px solid var(--color-accent-line);
+        border: $hairline solid var(--color-accent-line);
         border-radius: var(--radius-control);
         pointer-events: none;
     }
 
     // The words and the hint line say the state too, so colour is not the only sign.
     &__bar--accent {
-        background: var(--color-accent);
-        color: var(--color-accent-text);
+        @include selected;
     }
     &__bar--primary {
-        background: var(--color-primary);
-        color: var(--color-primary-text);
+        @include primary-fill;
     }
     &__bar--muted {
         background: var(--color-control);
@@ -150,14 +141,14 @@
         border-radius: var(--radius-control) 0 0 var(--radius-control);
     }
     &__bar--leaving {
-        opacity: 0.35;
+        opacity: var(--opacity-lifted);
     }
     &__bar--moving {
-        border: 2px dashed var(--color-text);
+        border: $ghost-line;
         box-shadow: var(--shadow-popup);
     }
     &__bar--clash {
-        border: 2px dashed var(--color-danger);
+        border: $stroke dashed var(--color-danger);
         background: var(--color-danger-bg);
         color: var(--color-text);
     }

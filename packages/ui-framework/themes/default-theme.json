@@ -5,7 +5,9 @@
     "font": {
       "family": "Sarabun, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Sukhumvit Set', 'Thonburi', 'Leelawadee UI', sans-serif",
       "size": "15px",
-      "weight": "500"
+      "weight": "500",
+      "weight-strong": "600",
+      "weight-heavy": "700"
     },
     "color": {
       "accent": "#b4bdf7",
@@ -81,6 +83,7 @@
       "peach": "linear-gradient(160deg, #ffe6d5, #ffc4a8)"
     },
     "space": {
+      "hair": "2px",
       "xxs": "0.15rem",
       "xs": "0.3rem",
       "sm": "0.5rem",
@@ -121,7 +124,13 @@
       "dock-windows": "8rem",
       "panel-min": "12rem",
       "gutter": "3.5rem",
-      "slot": "1.4rem"
+      "slot": "1.4rem",
+      "screen-fit": "92vw",
+      "day-mark": "1.6em",
+      "day-cell": "2.75rem"
+    },
+    "opacity": {
+      "lifted": "0.35"
     },
     "filter": {
       "hover": "brightness(0.95)",

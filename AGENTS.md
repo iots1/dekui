@@ -22,8 +22,8 @@ so first if the kit really lacks something. `packages/` never imports from `apps
 
 Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost:5180),
 `pnpm storybook` (http://localhost:6006; `pnpm dev` starts it too), `pnpm check` (types, lint,
-format, file names), `pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files),
-`pnpm gen` (generator).
+format, file names, repeated style values), `pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format`
+(both rewrite files), `pnpm gen` (generator).
 
 ## Adding a page
 
@@ -72,6 +72,22 @@ only through its `domain/`; its services arrive in `ctx.services`. Each app's
 - Files are `kebab-case.type.ts`; the types are listed in `packages/tooling/src/file-names.util.ts`.
 - Data keys are `snake_case`; dates are ISO in data and formatted only on screen.
 - Identifiers, comments, commits and documents are English. A comment says why, not what.
+
+## Shared values
+
+**What is written in more than two places is written once, and used from there.** One or two copies
+stay where they are; the third moves them out. It is about one idea, not a coincidence: two things
+that only look alike today stay apart.
+
+- A style value a theme may change is a token in `themes/default-theme.json`.
+- A structural value, or declarations that belong together, is a variable or a mixin in
+  `packages/ui-framework/styles/_mixins.scss` (an application takes it with
+  `@use 'pkg:@dekui/ui-framework/mixins'`). What only one component repeats stays in its file.
+- One declaration made of a token, such as `color: var(--color-muted)`, is shared already.
+- In TypeScript, a constant that stands for an idea is declared once, in a file of its own. A second
+  inline copy compiles, and then drifts.
+
+`pnpm check` reports a literal written in more than two rules of a package's styles.
 
 ## Data
 

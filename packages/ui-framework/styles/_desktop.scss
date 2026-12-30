@@ -2,6 +2,18 @@
 @use 'config' as c;
 
 // The desktop: search, shortcut icons, widgets and the dock, straight on the wallpaper.
+// Something to pick on the desktop: no box until the pointer or the focus is on it.
+@mixin tile {
+    background: none;
+    border: $line-clear;
+    border-radius: var(--radius-panel);
+}
+
+@mixin marked {
+    background: var(--color-hover-strong);
+    border-color: var(--color-accent-line);
+}
+
 .space {
     position: relative;
     min-height: 0;
@@ -71,8 +83,7 @@ body.has-wallpaper {
         top: calc(100% + 0.4rem);
         width: 100%;
         max-height: var(--size-popup);
-        border-radius: var(--radius-panel);
-        box-shadow: var(--shadow-popup);
+        @include floating;
     }
     &__results:empty { display: none; }
 
@@ -103,7 +114,7 @@ body.has-wallpaper {
         h2 { margin: 0 var(--space-sm) var(--space-sm); }
 
         // The panel is the surface; its numbers do not need a second one.
-        .stats { padding: 0 var(--space-sm); background: none; border: 0; box-shadow: none; }
+        .stats { padding: 0 var(--space-sm); @include bare; box-shadow: none; }
     }
 
     &__panel-head {
@@ -118,8 +129,7 @@ body.has-wallpaper {
         padding: 0 var(--space-sm);
         line-height: 1.5;
         color: var(--color-muted);
-        background: none;
-        border: 0;
+        @include bare;
         border-radius: var(--radius-control);
         opacity: 0;
 
@@ -132,8 +142,7 @@ body.has-wallpaper {
     &__panel-handle {
         flex: 1;
         cursor: grab;
-        user-select: none;
-        touch-action: none;
+        @include drag-handle;
         border-radius: var(--radius-control);
 
         &:active { cursor: grabbing; }
@@ -170,18 +179,16 @@ body.has-wallpaper {
         justify-items: center;
         gap: var(--space-xs);
         padding: var(--space-sm) var(--space-xs);
-        background: none;
-        border: 1px solid transparent;
-        border-radius: var(--radius-panel);
+        @include tile;
 
         &:hover { background: var(--color-hover); }
-        &:focus-visible { background: var(--color-hover-strong); border-color: var(--color-accent-line); }
+        &:focus-visible { @include marked; }
         &[aria-disabled='true'] .tile__mark { background: var(--icon-off); }
 
-        small { font-size: var(--text-xs); color: var(--color-muted); }
+        small { @include muted(xs); }
     }
 
-    &__title { font-size: var(--text-sm); font-weight: 600; text-align: center; }
+    &__title { font-size: var(--text-sm); font-weight: var(--font-weight-strong); text-align: center; }
 }
 
 // On a short screen the cells shrink so that five still fit down it, and icons keep their places.
@@ -217,17 +224,15 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
     align-content: start;
     justify-items: center;
     gap: var(--space-xs);
-    margin: 2px;
+    margin: var(--space-hair);
     padding: var(--space-sm) var(--space-xs);
     overflow: hidden;
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-panel);
+    @include tile;
 
     &:hover { background: var(--glass-panel); border-color: var(--glass-edge); }
 
     // Selected: a mouse click focuses without :focus-visible, and Delete acts on it.
-    &:focus { background: var(--color-hover-strong); border-color: var(--color-accent-line); }
+    &:focus { @include marked; }
 
     &__title {
         display: -webkit-box;
@@ -237,18 +242,18 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
         padding: 0 var(--space-sm);
         overflow: hidden;
         font-size: var(--text-sm);
-        font-weight: 600;
+        font-weight: var(--font-weight-strong);
         line-height: 1.3;
         text-align: center;
         border-radius: var(--radius-control);
     }
 
-    &:focus &__title { color: var(--color-accent-text); background: var(--color-accent); }
+    &:focus &__title { @include selected; }
 }
 
 // Dragged by pointer: the icon stays behind, faded, while its picture follows.
-.icon { touch-action: none; user-select: none; }
-.icon.is-lifted { opacity: 0.35; }
+.icon { @include drag-handle; }
+.icon.is-lifted { opacity: var(--opacity-lifted); }
 .icon.is-arriving { visibility: hidden; }
 
 .icon--ghost {
@@ -262,10 +267,10 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
 }
 
 .icons__slot {
-    margin: 2px;
+    margin: var(--space-hair);
     pointer-events: none;
     background: var(--color-hover);
-    border: 1px dashed var(--color-accent-line);
+    border: $hairline dashed var(--color-accent-line);
     border-radius: var(--radius-panel);
 }
 
@@ -277,7 +282,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
     height: var(--size-icon);
     color: var(--icon-text);
     font-size: var(--text-lg);
-    font-weight: 700;
+    font-weight: var(--font-weight-heavy);
     background: var(--icon-blue);
     border-radius: var(--radius-icon);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 70%, transparent), var(--shadow-control);
@@ -337,8 +342,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
     min-width: 0;
     max-width: 100%;
     padding: var(--space-dock-pad);
-    border: 1px solid var(--glass-edge);
-    border-radius: var(--radius-window);
+    @include framed;
     box-shadow: var(--shadow-dock);
     transition:
         opacity var(--motion-fast),
@@ -355,9 +359,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
         gap: var(--space-xxs);
         min-width: 0;
         padding: var(--space-xs) var(--space-xs);
-        background: none;
-        border: 1px solid transparent;
-        border-radius: var(--radius-panel);
+        @include tile;
 
         .tile__mark {
             width: var(--size-dock-icon);
@@ -387,10 +389,8 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
 
     &__label {
         max-width: 100%;
-        overflow: hidden;
+        @include ellipsis;
         font-size: var(--text-xs);
-        white-space: nowrap;
-        text-overflow: ellipsis;
     }
 
     // Many windows scroll here, so magnified icons are free to rise out of the dock.
@@ -403,7 +403,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
         min-width: var(--size-dock-windows);
         overflow-x: auto;
         padding-inline: var(--space-sm);
-        border-inline: 1px solid var(--color-line);
+        border-inline: $line;
     }
     &__windows:empty { display: none; }
 
@@ -420,14 +420,13 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
         gap: var(--space-sm);
         padding: var(--space-xs) var(--space-sm);
         white-space: nowrap;
-        background: var(--color-control);
-        border: 1px solid var(--glass-edge);
+        @include raised;
+        border: $line-edge;
         border-radius: var(--radius-control);
-        box-shadow: var(--shadow-control);
 
         &:hover { filter: var(--filter-hover); }
 
-        &[aria-current='true'] { border-color: var(--color-accent-line); font-weight: 600; }
+        &[aria-current='true'] { border-color: var(--color-accent-line); font-weight: var(--font-weight-strong); }
 
         small { color: var(--color-muted); }
 
@@ -435,7 +434,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
         &--minimized {
             color: var(--color-muted);
             background: none;
-            border: 1px dashed var(--color-line);
+            border: $hairline dashed var(--color-line);
             box-shadow: none;
 
             &::before { content: '▁'; }
@@ -444,7 +443,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
 
     // The bin lights up while something is held over it.
     &__bin:hover { background: var(--color-hover); }
-    &__bin.is-over { background: var(--color-hover-strong); border-color: var(--color-accent-line); }
+    &__bin.is-over { @include marked; }
 }
 
 @media (max-width: c.$breakpoint) {

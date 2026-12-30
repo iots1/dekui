@@ -10,6 +10,9 @@
     "./config": {
       "sass": "./styles/_config.scss"
     },
+    "./mixins": {
+      "sass": "./styles/_mixins.scss"
+    },
     "./framework.css": "./dist/framework.css",
     "./theme": {
       "types": "./dist/theme.service.d.ts",

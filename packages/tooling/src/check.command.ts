@@ -1,5 +1,5 @@
-// The rules of the project, without fixing anything: types, lint, format and file names of the
-// package it is started in. What breaks one is printed and the command fails, so `pnpm build` and `git commit`
+// The rules of the project, without fixing anything: types, lint, format, file names and repeated
+// style values of the package it is started in. What breaks one is printed and the command fails, so `pnpm build` and `git commit`
 // stop there.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { styleText } from 'node:util';
 
 import { badFileNames } from './file-names.util.ts';
+import { repeatedStyles } from './repeated-styles.util.ts';
 
 const BIN = fileURLToPath(new URL('../../../node_modules/.bin', import.meta.url));
 const FOLDERS = ['src', 'mock', 'tests', 'scripts'];
@@ -61,13 +62,18 @@ export async function check(signal?: AbortSignal): Promise<boolean> {
         name: 'file names',
         problem: misnamed.length === 0 ? null : misnamed.join('\n'),
     });
+    const repeated = await repeatedStyles(process.cwd());
+    results.push({
+        name: 'style values',
+        problem: repeated.length === 0 ? null : repeated.join('\n'),
+    });
     const failed = results.filter(({ problem }) => problem !== null);
     for (const { name, problem } of failed) {
         console.error(`${styleText(['red', 'bold'], `✖ ${name}`)}\n${problem ?? ''}`);
     }
     console.log(
         failed.length === 0
-            ? styleText('green', '✔ types, lint, format and file names')
+            ? styleText('green', '✔ types, lint, format, file names and style values')
             : styleText('red', `✖ ${failed.map(({ name }) => name).join(', ')}`),
     );
     return failed.length === 0;

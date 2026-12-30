@@ -2,11 +2,10 @@
 
 .dialog {
     @include glass(popup);
-    width: min(var(--size-dialog), 92vw);
+    width: min(var(--size-dialog), var(--size-screen-fit));
     padding: var(--space-lg);
     color: var(--color-text);
-    border: 1px solid var(--glass-edge);
-    border-radius: var(--radius-window);
+    @include framed;
     box-shadow: var(--shadow-popup);
 
     &::backdrop { background: var(--color-backdrop); }
@@ -22,7 +21,7 @@
 
     // Spotlight
     &--palette {
-        width: min(var(--size-palette), 92vw);
+        width: min(var(--size-palette), var(--size-screen-fit));
         margin-top: 12vh;
         padding: var(--space-sm);
 
@@ -45,12 +44,12 @@
     margin: 2.4rem auto auto var(--space-md);
     padding: var(--space-sm);
 
-    h2 { margin: var(--space-xxs) var(--space-sm) var(--space-sm); font-size: var(--text-md); color: var(--color-muted); }
+    h2 { margin: var(--space-xxs) var(--space-sm) var(--space-sm); @include muted(md); }
 }
 
 .menu {
     display: grid;
-    gap: 2px;
+    gap: var(--space-hair);
 
     &__item {
         display: flex;
@@ -58,12 +57,11 @@
         gap: var(--space-sm);
         padding: var(--space-xs) var(--space-sm);
         text-align: left;
-        background: none;
-        border: 0;
+        @include bare;
         border-radius: var(--radius-control);
 
         &:hover { background: var(--color-hover); }
-        &:focus-visible { color: var(--color-accent-text); background: var(--color-accent); }
+        &:focus-visible { @include selected; }
     }
 }
 
@@ -71,7 +69,7 @@
     width: 100%;
     border-collapse: collapse;
 
-    th, td { padding: var(--space-xxs) var(--space-sm); text-align: left; border-bottom: 1px solid var(--color-line); }
+    th, td { padding: var(--space-xxs) var(--space-sm); text-align: left; border-bottom: $line; }
 }
 
 .dialog--form {
@@ -94,8 +92,7 @@
     transform: translateX(-50%);
     background: var(--glass-solid);
     color: var(--color-text);
-    border: 2px solid var(--color-accent-line);
-    border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-popup);
+    border: $stroke solid var(--color-accent-line);
+    @include floating;
     white-space: nowrap;
 }

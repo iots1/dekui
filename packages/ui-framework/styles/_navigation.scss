@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 .steps {
     display: flex;
     gap: var(--space-xs);
@@ -6,7 +8,7 @@
     list-style: none;
     counter-reset: step;
     font-size: var(--text-sm);
-    border-bottom: 1px solid var(--color-line);
+    border-bottom: $line;
 
     li {
         flex: 1;
@@ -19,15 +21,15 @@
 
         &::before { content: counter(step) '. '; }
         &.done { color: var(--color-success); }
-        &[aria-current='step'] { color: var(--color-accent-text); font-weight: 600; background: var(--color-accent); }
+        &[aria-current='step'] { @include selected; font-weight: var(--font-weight-strong); }
     }
 }
 
 .segmented {
     display: flex;
-    gap: 2px;
+    gap: var(--space-hair);
     margin-left: auto;
-    padding: 2px;
+    padding: var(--space-hair);
     background: var(--color-hover);
     border-radius: var(--radius-control);
 
@@ -36,12 +38,11 @@
         gap: var(--space-sm);
         padding: var(--space-xxs) var(--space-md);
         white-space: nowrap;
-        background: none;
-        border: 0;
+        @include bare;
         border-radius: var(--radius-control);
 
         &:hover { background: var(--color-hover); }
 
-        &[aria-pressed='true'] { background: var(--color-control); box-shadow: var(--shadow-control); }
+        &[aria-pressed='true'] { @include raised; }
     }
 }

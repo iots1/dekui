@@ -28,7 +28,7 @@
     font-size: var(--text-xs);
     border-radius: var(--radius-pill);
 
-    &--warn { color: var(--color-text); background: var(--color-warning-bg); border: 1px solid var(--color-warning); }
+    &--warn { color: var(--color-text); background: var(--color-warning-bg); border: $hairline solid var(--color-warning); }
 }
 
 .notice {
@@ -39,7 +39,7 @@
     margin: var(--space-sm) var(--space-md) 0;
     padding: var(--space-sm) var(--space-md);
     background: var(--color-warning-bg);
-    border: 1px solid var(--color-warning);
+    border: $hairline solid var(--color-warning);
     border-radius: var(--radius-panel);
 }
 
@@ -60,9 +60,8 @@
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-md) var(--space-lg);
-    border: 1px solid var(--glass-edge);
-    border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-popup);
+    border: $line-edge;
+    @include floating;
 
     &::before {
         content: '';
@@ -83,25 +82,24 @@
 .alert {
     padding: var(--space-xxs) var(--space-sm);
     font-size: var(--text-sm);
-    font-weight: 600;
-    border: 1px solid currentColor;
+    font-weight: var(--font-weight-strong);
+    border: $hairline solid currentColor;
     border-radius: var(--radius-control);
 
-    &--danger { color: var(--color-danger); background: var(--color-danger-bg); border: 2px solid var(--color-danger); }
+    &--danger { color: var(--color-danger); background: var(--color-danger-bg); border: $stroke solid var(--color-danger); }
     &--warn { color: var(--color-warning); background: var(--color-warning-bg); }
 }
 
-.abnormal { color: var(--color-danger); font-weight: 600; }
+.abnormal { color: var(--color-danger); font-weight: var(--font-weight-strong); }
 
 .tag {
     padding: 0 var(--space-sm);
-    font-size: var(--text-xs);
+    @include muted(xs);
     font-style: normal;
-    color: var(--color-muted);
-    border: 1px solid currentColor;
+    border: $hairline solid currentColor;
     border-radius: var(--radius-pill);
 
-    &--primary { color: var(--color-success); font-weight: 600; }
+    &--primary { color: var(--color-success); font-weight: var(--font-weight-strong); }
 }
 
-.badge--ok { margin-left: 0; color: var(--color-success); border: 1px solid var(--color-success); }
+.badge--ok { margin-left: 0; color: var(--color-success); border: $hairline solid var(--color-success); }
