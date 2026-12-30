@@ -39,6 +39,11 @@ CREATE TABLE reservations (
     starts_at              timestamptz    NOT NULL,
     ends_at                timestamptz    NOT NULL,
     hold_expires_at        timestamptz,
+    -- Cancelled because nobody paid in time. A payment that still arrives confirms it again only
+    -- if the room can be taken; otherwise finance-bc returns the money.
+    is_hold_expired        boolean        NOT NULL DEFAULT false,
+    -- The stay this one carries on from, such as a daily stay turned monthly.
+    previous_reservation_id uuid,
     checked_in_at          timestamptz,
     checked_out_at         timestamptz,
     guest_id               uuid           NOT NULL, -- guest-bc
@@ -56,6 +61,10 @@ CREATE TABLE reservations (
     cancel_reason          varchar,
     version                integer        NOT NULL DEFAULT 1, -- optimistic lock
     CONSTRAINT pk_reservations PRIMARY KEY (id),
+    CONSTRAINT fk_reservations_previous_reservation_id
+        FOREIGN KEY (previous_reservation_id) REFERENCES reservations (id),
+    CONSTRAINT chk_reservations_previous CHECK (previous_reservation_id <> id),
+    CONSTRAINT chk_reservations_hold_expired CHECK (NOT is_hold_expired OR status = 'CANCELLED'),
     CONSTRAINT fk_reservations_cancellation_policy_id
         FOREIGN KEY (cancellation_policy_id) REFERENCES cancellation_policies (id),
     CONSTRAINT uq_reservations_reservation_number UNIQUE (reservation_number),
@@ -70,6 +79,19 @@ CREATE TABLE reservations (
 CREATE UNIQUE INDEX uq_reservations_source_external_reference
     ON reservations (source, external_reference)
     WHERE external_reference IS NOT NULL AND NOT is_deleted;
+-- One stay is carried on once.
+CREATE UNIQUE INDEX uq_reservations_previous_reservation_id ON reservations (previous_reservation_id)
+    WHERE previous_reservation_id IS NOT NULL AND status <> 'CANCELLED' AND NOT is_deleted;
+
+-- Tax, deposit and billing rules differ by kind of stay, so a reservation never changes kind.
+CREATE FUNCTION keep_stay_type() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'stay_type cannot change; make a new reservation' USING ERRCODE = 'check_violation';
+END $$;
+CREATE TRIGGER trg_reservations_keep_stay_type BEFORE UPDATE OF stay_type ON reservations
+    FOR EACH ROW WHEN (OLD.stay_type IS DISTINCT FROM NEW.stay_type)
+    EXECUTE FUNCTION keep_stay_type();
+
 CREATE INDEX idx_reservations_status_starts_at ON reservations (status, starts_at);
 CREATE INDEX idx_reservations_guest_id ON reservations (guest_id);
 CREATE INDEX idx_reservations_hold_expires_at ON reservations (hold_expires_at)
@@ -133,7 +155,8 @@ CREATE TABLE room_type_inventories (
     )
 );
 
--- MONTHLY reservations only.
+-- MONTHLY reservations only. Every contract is billed on the 1st; a first or last cycle that is
+-- not whole is prorated (see the design notes).
 CREATE TABLE contract_terms (
     LIKE base_columns INCLUDING DEFAULTS,
     reservation_id      uuid           NOT NULL,
@@ -141,15 +164,15 @@ CREATE TABLE contract_terms (
     deposit_amount      numeric(18, 4) NOT NULL,
     advance_rent_months smallint       NOT NULL DEFAULT 1,
     min_term_months     smallint       NOT NULL,
-    billing_day         smallint       NOT NULL,
     notice_days         smallint       NOT NULL DEFAULT 30,
+    notice_given_at     timestamptz,
+    move_out_at         timestamptz,
     file_key            varchar,
     CONSTRAINT pk_contract_terms PRIMARY KEY (id),
     CONSTRAINT fk_contract_terms_reservation_id
         FOREIGN KEY (reservation_id) REFERENCES reservations (id),
     CONSTRAINT uq_contract_terms_reservation_id UNIQUE (reservation_id),
-    -- Every month has a 28th.
-    CONSTRAINT chk_contract_terms_billing_day CHECK (billing_day BETWEEN 1 AND 28)
+    CONSTRAINT chk_contract_terms_move_out CHECK (notice_given_at IS NULL OR move_out_at IS NOT NULL)
 );
 
 CREATE TABLE contract_renewals (

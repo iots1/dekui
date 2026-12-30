@@ -65,8 +65,8 @@ erDiagram
     payments ||--o{ refunds : returns
 ```
 
-A deposit is money owed back, so it lives in its own ledger and never counts as revenue. The
-database refuses to deduct and refund more than was held, to bill one month twice, to charge one
+A deposit is money owed back, so it lives in its own ledger and never counts as revenue, until
+it is forfeited. The database refuses to deduct and refund more than was held, to bill one month twice, to charge one
 meter reading or damage twice, and to take one payment request twice (`idempotency_key`).
 
 ## Events
@@ -78,7 +78,8 @@ handled in `processed_events`, so a second delivery does nothing.
 |---|---|---|---|
 | `ReservationCreated` | appointment | finance | issue the `INITIAL` invoice |
 | `InvoicePaid` | finance | appointment | `PENDING_PAYMENT` → `CONFIRMED` |
-| `ReservationCancelled` | appointment | finance | penalty and refund |
+| `ReservationCancelled` | appointment | finance | penalty and refund; void the unpaid invoice |
+| `LatePaymentRejected` | appointment | finance | mark the payment `PAYMENT_LATE_REFUND_REQUIRED`, raise a full refund |
 | `GuestCheckedIn` | appointment | utility, guest | initial reading; stay history, TM.30 |
 | `GuestCheckedOut` | appointment | housekeeping, utility, finance, guest | clean and inspect; final reading; open the settlement |
 | `RoomInspected` | housekeeping | finance | damage to deduct |
@@ -115,17 +116,66 @@ sequenceDiagram
 | `payment_allocations` | one transfer can settle several invoices, or part of one |
 | `RoomInspected` and the other events after `GuestCheckedOut` | the flow needs a way back to finance |
 
-## To decide before the API
+## Decisions
 
-1. **Money that arrives after the 30-minute hold has ended**, when the room is sold again: refund
-   automatically, or offer another room?
-2. **VAT**: is room rent taxed, are deposits and utilities treated differently? Only a total
-   `vat_amount` is kept so far.
-3. **Prorating** a monthly stay that starts or ends between billing days.
-4. **Early check-out** of a monthly contract before its minimum term: is the deposit forfeited?
-5. **Retention** of identity documents under the PDPA: how long, and who may read them?
-6. A daily stay longer than a month, or a change from daily to monthly: a new reservation, or a
-   change of `stay_type`?
+### A payment after the hold has ended
+
+A hold ends after 30 minutes: the reservation is `CANCELLED` with `is_hold_expired`, and the room is
+free again. If money then arrives:
+
+- the room can still be taken: confirm the reservation (the only way out of `CANCELLED`);
+- it cannot: the payment becomes `PAYMENT_LATE_REFUND_REQUIRED` and a full refund is raised
+  (`is_automatic`). Another room is never given automatically; staff make a new booking.
+
+A gateway payment goes back by itself. A bank transfer needs the account, so its refund waits for
+staff.
+
+### VAT
+
+7%, held in `tax_rates`; whether a charge is taxed is held in `charge_types`, and each invoice line
+copies both.
+
+| Charge | VAT |
+|---|---|
+| daily room charge, water, electricity, extra services (cleaning and such) | 7% |
+| monthly rent for living in | exempt |
+| security deposit | none, and the database refuses otherwise |
+
+### Prorating
+
+Every contract is billed on the 1st, so one job bills everyone. A whole cycle costs the monthly
+rent. A first cycle (moved in mid-month) or a last one (notice given as the contract asks) costs
+`rent × days ÷ 30`, and never more than the rent. Days are nights, as a stay is
+`[starts_at, ends_at)`. With rent 9,000: in on 16 June is 15 days, 4,500; out on 10 June is 9 days,
+2,700.
+
+### Leaving before the minimum term
+
+The whole deposit is forfeited by default. A manager may give back part or all of it: the ledger
+records `override_reason`, who and when, and a `FORFEIT_REVERSAL` line with its reason.
+
+### Identity documents (PDPA)
+
+Kept for one year after the guest's last check-out, then the number and the picture are erased;
+reservations and accounts stay. `FRONT_DESK` may look only during an active reservation,
+`ADMIN` and `MANAGER` at any time. Each look is written to `identification_access_logs`, which
+cannot be changed. Events and logs must never carry the number itself.
+
+### A daily guest who stays for months
+
+A new `MONTHLY` reservation with `previous_reservation_id`, in the same room if it is free. The
+kind of a reservation never changes (a trigger refuses it): tax, deposit and billing all differ.
+
+## Still to decide
+
+1. **Are the prices with VAT in them, or is it added?** `invoices` holds `sub_total`, `vat_amount`
+   and `total` either way.
+2. **VAT on a damage fee, a cancellation fee and a forfeited deposit** (all untaxed for now). Ask an
+   accountant about these, and about the exemption of monthly rent when the stay comes with hotel
+   services.
+3. **The month of rent paid in advance**: which cycle does it settle when the first is prorated?
+4. **A forfeited deposit and an unpaid bill or damage**: take those from the deposit first and
+   forfeit the rest, or forfeit it all and bill them as well?
 
 ## UI still to build
 

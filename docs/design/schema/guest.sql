@@ -36,27 +36,70 @@ CREATE TABLE guests (
 CREATE INDEX idx_guests_phone ON guests (phone);
 
 -- Personal data: the number is encrypted by the application, and found again by its keyed hash.
+-- One year after the guest's last check-out the number and the picture are erased.
 CREATE TABLE guest_identifications (
     LIKE base_columns INCLUDING DEFAULTS,
     guest_id             uuid       NOT NULL,
     type                 varchar    NOT NULL,
-    number_encrypted     bytea      NOT NULL,
-    number_hash          varchar    NOT NULL,
-    number_last4         varchar(4) NOT NULL,
+    number_encrypted     bytea,
+    number_hash          varchar,
+    number_last4         varchar(4),
     issuing_country_code varchar(3) NOT NULL,
     expired_at           timestamptz,
     file_key             varchar,
     is_verified          boolean    NOT NULL DEFAULT false,
     verified_at          timestamptz,
     verified_by          uuid,
+    purge_after_at       timestamptz, -- moved on by every check-out
+    purged_at            timestamptz,
     CONSTRAINT pk_guest_identifications PRIMARY KEY (id),
     CONSTRAINT fk_guest_identifications_guest_id FOREIGN KEY (guest_id) REFERENCES guests (id),
     CONSTRAINT chk_guest_identifications_type
-        CHECK (type IN ('NATIONAL_ID', 'PASSPORT', 'OTHER'))
+        CHECK (type IN ('NATIONAL_ID', 'PASSPORT', 'OTHER')),
+    -- Either it is all there, or it is all gone.
+    CONSTRAINT chk_guest_identifications_purged CHECK (
+        (purged_at IS NULL AND number_encrypted IS NOT NULL AND number_hash IS NOT NULL)
+        OR (purged_at IS NOT NULL AND num_nonnulls(
+            number_encrypted, number_hash, number_last4, file_key
+        ) = 0)
+    )
 );
 CREATE UNIQUE INDEX uq_guest_identifications_type_country_hash
     ON guest_identifications (type, issuing_country_code, number_hash) WHERE NOT is_deleted;
 CREATE INDEX idx_guest_identifications_guest_id ON guest_identifications (guest_id);
+-- The purge takes soft-deleted rows too.
+CREATE INDEX idx_guest_identifications_purge_after_at ON guest_identifications (purge_after_at)
+    WHERE purged_at IS NULL;
+
+-- Every look at a number or a picture, refused ones included. Front desk may look only while the
+-- guest's reservation is active; managers and administrators at any time.
+CREATE TABLE identification_access_logs (
+    LIKE base_columns INCLUDING DEFAULTS,
+    guest_identification_id uuid        NOT NULL,
+    action                  varchar     NOT NULL,
+    actor_id                uuid        NOT NULL, -- iam
+    actor_role              varchar     NOT NULL,
+    reservation_id          uuid,                 -- appointment-bc
+    is_allowed              boolean     NOT NULL,
+    accessed_at             timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT pk_identification_access_logs PRIMARY KEY (id),
+    CONSTRAINT fk_identification_access_logs_guest_identification_id
+        FOREIGN KEY (guest_identification_id) REFERENCES guest_identifications (id),
+    CONSTRAINT chk_identification_access_logs_action
+        CHECK (action IN ('VIEW_NUMBER', 'VIEW_FILE', 'DOWNLOAD_FILE')),
+    CONSTRAINT chk_identification_access_logs_front_desk
+        CHECK (NOT is_allowed OR actor_role <> 'FRONT_DESK' OR reservation_id IS NOT NULL)
+);
+CREATE INDEX idx_identification_access_logs_guest_identification_id
+    ON identification_access_logs (guest_identification_id, accessed_at);
+
+CREATE FUNCTION refuse_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION '% is append only', TG_TABLE_NAME USING ERRCODE = 'restrict_violation';
+END $$;
+CREATE TRIGGER trg_identification_access_logs_append_only
+    BEFORE UPDATE OR DELETE ON identification_access_logs
+    FOR EACH ROW EXECUTE FUNCTION refuse_change();
 
 -- One report for each foreign guest of each stay.
 CREATE TABLE tm30_reports (
