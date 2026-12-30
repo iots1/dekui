@@ -40,6 +40,7 @@ before(async () => {
     // A second page of the same module, and a part of its screen.
     const second = { title: "Today's rounds" };
     await (await planPage(workspace, 'housekeepers', 'rounds', second)).write();
+    await (await planPage(workspace, 'housekeepers', 'board', { blank: true })).write();
     await (await planComponent(workspace, 'housekeepers', 'round-card')).write();
     // What `pnpm install` does for a new application.
     await mkdir(join(app, 'node_modules/@dekui'), { recursive: true });
@@ -90,6 +91,17 @@ test('the pages are wired into the module and the registry', async () => {
     assert.match(words, /Housekeepers: 'แม่บ้าน'/);
     const registry = await readFile(join(app, 'src/registry.config.ts'), 'utf8');
     assert.match(registry, /modules: AppModule\[\] = \[housekeepers\]/);
+});
+
+test('a blank page is a view and a presenter, without a table', async () => {
+    const plan = await planPage(workspace, 'housekeepers', 'wall', { blank: true });
+    assert.deepEqual(
+        [...plan.files].filter(([, { action }]) => action === 'create').map(([path]) => path),
+        [
+            'apps/sample/src/modules/housekeepers/view/wall.view.ts',
+            'apps/sample/src/modules/housekeepers/presenter/wall.presenter.ts',
+        ],
+    );
 });
 
 test('a page that is already there is refused', async () => {

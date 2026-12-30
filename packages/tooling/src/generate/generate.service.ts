@@ -124,6 +124,8 @@ interface PageOptions {
     record?: string | undefined;
     /** The title in Thai; the English one stands in until it is given. */
     titleTh?: string | undefined;
+    /** Only a view and a presenter: the page shows data the application already has. */
+    blank?: boolean | undefined;
 }
 
 async function modulesIn(root: string, folder: string): Promise<string[]> {
@@ -140,12 +142,12 @@ async function refuseClashes(
     plan: Plan,
     modules: string[],
     folder: string,
-    { route, path, key }: { route: string; path: string; key: string },
+    { route, path, key }: { route: string; path: string; key: string | null },
 ): Promise<void> {
     for (const module of modules) {
         const manifest = describeManifest(await plan.read(manifestOf(folder, module)));
         // Services of every module share one object, so a second one would replace the first.
-        if (manifest.services.includes(key)) {
+        if (key !== null && manifest.services.includes(key)) {
             throw new CliError(`The module "${module}" already has a service "${key}"`);
         }
         if (manifest.routes.some((r) => r.name === route || r.path === path)) {
@@ -165,6 +167,7 @@ export async function planPage(
     const record = assertKebab(options.record ?? singular(page), 'The record name');
     const folder = await appFolder(root, options.app);
     const title = options.title ?? sentence(page);
+    const isBlank = options.blank === true;
     const modules = await modulesIn(root, folder);
     const names: templates.PageNames = {
         module,
@@ -180,23 +183,16 @@ export async function planPage(
     await refuseClashes(plan, modules, folder, {
         route: names.route,
         path: page,
-        key: names.serviceKey,
+        key: isBlank ? null : names.serviceKey,
     });
 
     const base = `${folder}/src/modules/${module}`;
-    plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
-    plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
-    plan.create(`${base}/view/${page}.view.ts`, templates.view(names));
-    plan.create(`${base}/view/${record}-dialog.component.ts`, templates.dialog(names));
-    plan.create(`${base}/presenter/${page}.presenter.ts`, templates.presenter(names));
-    // An application on a real backend has no mock/ to keep a table in.
-    const mock = `${folder}/mock/index.ts`;
-    const hasMock = plan.exists(mock);
-    if (hasMock) {
-        plan.create(`${folder}/data/${page}.json`, templates.seed());
-        await plan.update(mock, (code) => addResource(code, names));
+    if (isBlank) {
+        plan.create(`${base}/view/${page}.view.ts`, templates.blankView(names));
+        plan.create(`${base}/presenter/${page}.presenter.ts`, templates.blankPresenter(names));
+    } else {
+        await planTable(plan, folder, names);
     }
-    plan.create(`${folder}/tests/${page}.test.ts`, templates.test(names, { hasMock }));
     plan.delete(`${folder}/src/modules/${KEEP}`);
 
     const manifest = manifestOf(folder, module);
@@ -213,13 +209,35 @@ export async function planPage(
             ),
         );
     }
-    await plan.update(manifest, (code) => wirePage(code, names));
+    await plan.update(manifest, (code) => wirePage(code, names, { isBlank }));
     const words = `${base}/${module}.text.ts`;
     if (!plan.exists(words)) plan.create(words, templates.text(module));
     await plan.update(words, (code) =>
-        addWords(code, { ...templates.WORDS, [title]: options.titleTh ?? title }),
+        addWords(code, {
+            ...(isBlank ? templates.BLANK_WORDS : templates.WORDS),
+            [title]: options.titleTh ?? title,
+        }),
     );
     return plan.formatted();
+}
+
+/** The files of a page with a table of its own. */
+async function planTable(plan: Plan, folder: string, names: templates.PageNames): Promise<void> {
+    const { module, page, record } = names;
+    const base = `${folder}/src/modules/${module}`;
+    plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
+    plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
+    plan.create(`${base}/view/${page}.view.ts`, templates.view(names));
+    plan.create(`${base}/view/${record}-dialog.component.ts`, templates.dialog(names));
+    plan.create(`${base}/presenter/${page}.presenter.ts`, templates.presenter(names));
+    // An application on a real backend has no mock/ to keep a table in.
+    const mock = `${folder}/mock/index.ts`;
+    const hasMock = plan.exists(mock);
+    if (hasMock) {
+        plan.create(`${folder}/data/${page}.json`, templates.seed());
+        await plan.update(mock, (code) => addResource(code, names));
+    }
+    plan.create(`${folder}/tests/${page}.test.ts`, templates.test(names, { hasMock }));
 }
 
 function addResource(code: string, names: templates.PageNames): string {
@@ -241,20 +259,26 @@ function addWords(code: string, words: Record<string, string>): string {
         );
 }
 
-function wirePage(code: string, names: templates.PageNames): string {
+function wirePage(
+    code: string,
+    names: templates.PageNames,
+    { isBlank }: { isBlank: boolean },
+): string {
     const { module, page, record, Page, Record, serviceKey, route, title } = names;
     const Service = `${Record}Service`;
     const open = `run: () => app.workspace.open('${route}')`;
     const words = `import { t } from './${module}.text.ts';`;
     const steps: ((code: string) => string)[] = [
         (c): string => (c.includes(`./${module}.text.ts`) ? c : addImport(c, words)),
-        (c): string => addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
+        (c): string =>
+            isBlank ? c : addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
         (c): string =>
             addImport(
                 c,
                 `import { create${Page}Presenter } from './presenter/${page}.presenter.ts';`,
             ),
-        (c): string => addService(c, { key: serviceKey, Service, Module: pascal(module) }),
+        (c): string =>
+            isBlank ? c : addService(c, { key: serviceKey, Service, Module: pascal(module) }),
         (c): string =>
             addToProperty(
                 c,

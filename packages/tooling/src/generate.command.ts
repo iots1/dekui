@@ -18,13 +18,15 @@ Options
   --title <text>   Title on screen (default: from the name)
   --title-th <text> The same title in Thai (default: the English one)
   --record <name>  One row of the page, when it is not the singular of its name
+  --blank          A page without a table of its own: only its view and presenter
   --dry-run        Show what would be written without writing it
   --help           Show this help
 
 Examples
   pnpm gen app front-desk
   pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
-  pnpm gen page housekeeping/staff --record staff-member`;
+  pnpm gen page housekeeping/staff --record staff-member
+  pnpm gen page rooms/floor-plan --blank`;
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -33,6 +35,7 @@ interface PlanOptions {
     title?: string | undefined;
     record?: string | undefined;
     'title-th'?: string | undefined;
+    blank?: boolean | undefined;
 }
 
 function plan(what: string, name: string, options: PlanOptions): Promise<Plan> {
@@ -60,6 +63,7 @@ async function main(): Promise<void> {
             title: { type: 'string' },
             'title-th': { type: 'string' },
             record: { type: 'string' },
+            blank: { type: 'boolean' },
             'dry-run': { type: 'boolean' },
             help: { type: 'boolean', short: 'h' },
         },

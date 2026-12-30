@@ -7,8 +7,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 
+import { isLayer, placementProblem, TEXT_FILE, type Layer } from './placement.util.ts';
+
 const SHELL = '@dekui/desktop-shell';
-type Layer = 'api' | 'domain' | 'view' | 'presenter';
 
 interface Imported {
     from: string;
@@ -43,8 +44,6 @@ const PURE = [
 /** What fetches or stands in for the server. The entry point hands a client to the modules. */
 const WIRING = ['ApiClient', 'createMockFetch', 'seedFrom', 'startDesktop'];
 const CONTEXT = ['App', 'PageContext', 'Services'];
-/** The words of a module, beside its layers: any layer may read them. */
-const TEXT_FILE = /^[a-z0-9-]+\.text\.ts$/;
 
 const RULES: Record<Layer, Rule> = {
     api: {
@@ -72,9 +71,6 @@ const RULES: Record<Layer, Rule> = {
         hidden: [],
     },
 };
-
-const isLayer = (name: string | undefined): name is Layer =>
-    name !== undefined && Object.hasOwn(RULES, name);
 
 function filesIn(folder: string): string[] {
     return readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -136,11 +132,13 @@ function importsOf(file: string): Imported[] {
     return found;
 }
 
-/** Each entry says which file imports what it may not. */
+/** Each entry says which file imports what it may not, or stands where it does not belong. */
 export function layerViolations(appRoot: string): string[] {
     const modules = join(resolve(appRoot), 'src', 'modules');
     const problems: string[] = [];
     for (const file of filesIn(modules)) {
+        const misplaced = placementProblem(relative(modules, file).split(sep).join('/'));
+        if (misplaced !== null) problems.push(`${relative(appRoot, file)}: ${misplaced}`);
         const [module, layer] = relative(modules, file).split(sep);
         if (!isLayer(layer)) continue;
         const rule = RULES[layer];

@@ -81,6 +81,7 @@ pnpm gen <what> <name> [options]
 | `--title <text>` | the title on screen; from the name if left out |
 | `--title-th <text>` | the title in Thai; the English one if left out |
 | `--record <name>` | one row of the page, when it is not the singular of its name |
+| `--blank` | a page without a table of its own: only its view and presenter |
 | `--dry-run` | show what would be written, and write nothing |
 | `--help` | the help text |
 
