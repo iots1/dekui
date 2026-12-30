@@ -1,6 +1,8 @@
 /** The words of the reservations module. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
+import { COMMON_THAI } from '../../../shared/shared.text.ts';
+
 const THAI = {
     '1 night': '1 คืน',
     '{count} nights': '{count} คืน',
@@ -36,12 +38,9 @@ const THAI = {
     'Search by guest or room': 'ค้นด้วยชื่อผู้เข้าพักหรือห้อง',
     'Which reservations': 'แสดงการจองแบบใด',
     'No reservation in this view': 'ไม่มีการจองในมุมมองนี้',
-    Guest: 'ผู้เข้าพัก',
-    Room: 'ห้อง',
     Arrival: 'วันเข้าพัก',
     Departure: 'วันออก',
     Nights: 'คืน',
-    Status: 'สถานะ',
     'New reservation': 'จองห้อง',
     Book: 'จอง',
     'Only a booked stay can be checked in': 'เช็กอินได้เฉพาะรายการที่จองไว้',
@@ -67,10 +66,6 @@ const THAI = {
     'Reservation made': 'จองห้องแล้ว',
     'Cancel stay': 'ยกเลิกการจอง',
     'Change view': 'เปลี่ยนมุมมอง',
-    Sort: 'เรียงลำดับ',
-    'Next page': 'หน้าถัดไป',
-    'Previous page': 'หน้าก่อน',
-    Close: 'ปิด',
     '{guest} · room {room}': '{guest} · ห้อง {room}',
     Arrivals: 'เข้าพัก',
     Departures: 'ออก',
@@ -79,4 +74,7 @@ const THAI = {
     'Nobody else is due': 'ไม่มีใครรอเข้าพัก',
 } as const;
 
-export const t: Translate<keyof typeof THAI> = createTranslator(THAI);
+export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = createTranslator({
+    ...COMMON_THAI,
+    ...THAI,
+});

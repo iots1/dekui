@@ -8,6 +8,8 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
+import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts';
+import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import type { Reservation } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
 import { checkIn, checkOut } from '../../../appointment-bc/reservations/domain/stay.usecase.ts';
 import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
@@ -64,17 +66,6 @@ export function createRoomsPresenter(ctx: PageContext): Page {
         }
     }
 
-    /** Writes, then reads the plan again. */
-    async function change(write: () => Promise<unknown>, done: string): Promise<void> {
-        try {
-            await write();
-            ctx.toast(done, 'success');
-            await load();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-        }
-    }
-
     function find(id: string | null): { room: Room; stay: Reservation | undefined } | null {
         const room = data?.rooms.find((r) => r.id === id);
         if (room === undefined || data === null) return null;
@@ -93,7 +84,12 @@ export function createRoomsPresenter(ctx: PageContext): Page {
             return;
         }
         const { id: stayId } = found.stay;
-        await change(() => reservations.setStatus(stayId, outcome.result.status), t('Checked in'));
+        await writeThenReload(
+            ctx,
+            () => reservations.setStatus(stayId, outcome.result.status),
+            t('Checked in'),
+            load,
+        );
     }
 
     async function doCheckOut(id: string | null): Promise<void> {
@@ -108,12 +104,14 @@ export function createRoomsPresenter(ctx: PageContext): Page {
             return;
         }
         const { result } = outcome;
-        await change(
+        await writeThenReload(
+            ctx,
             async () => {
                 await reservations.setStatus(result.stay.id, result.stay.status);
                 await rooms.setStatus(result.room.id, result.room.status);
             },
             t('Checked out. Room {room} needs cleaning', { room: found.room.number }),
+            load,
         );
     }
 
@@ -121,9 +119,11 @@ export function createRoomsPresenter(ctx: PageContext): Page {
         const found = find(id);
         if (found === null) return;
         const { room } = found;
-        await change(
+        await writeThenReload(
+            ctx,
             () => rooms.setStatus(room.id, status),
             t('Room {room} updated', { room: room.number }),
+            load,
         );
     }
 
@@ -165,7 +165,7 @@ export function createRoomsPresenter(ctx: PageContext): Page {
                 label: t('Mark ready'),
                 run: () => setStatus(view.current, 'READY'),
             },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            closeKey(ctx),
         ],
         focusDefault: view.focus,
         onActivate: load,

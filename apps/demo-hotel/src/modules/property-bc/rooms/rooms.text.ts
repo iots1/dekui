@@ -1,6 +1,8 @@
 /** The words of the rooms module. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
+import { COMMON_THAI } from '../../../shared/shared.text.ts';
+
 const THAI = {
     'Room plan': 'ผังห้อง',
     'Which room is free': 'ห้องไหนว่าง',
@@ -22,7 +24,9 @@ const THAI = {
     'Close for maintenance': 'ปิดซ่อม',
     'Reservations of this room': 'การจองของห้องนี้',
     'Room {room}': 'ห้อง {room}',
-    Close: 'ปิด',
 } as const;
 
-export const t: Translate<keyof typeof THAI> = createTranslator(THAI);
+export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = createTranslator({
+    ...COMMON_THAI,
+    ...THAI,
+});

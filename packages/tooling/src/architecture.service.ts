@@ -3,11 +3,17 @@
  *
  *     presenter -> api (storage) -> domain (rules) -> view (screen)
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 
-import { isLayer, placementProblem, TEXT_FILE, type Layer } from './placement.util.ts';
+import {
+    isLayer,
+    placementProblem,
+    sharedPlacementProblem,
+    TEXT_FILE,
+    type Layer,
+} from './placement.util.ts';
 
 const SHELL = '@dekui/desktop-shell';
 
@@ -143,44 +149,77 @@ function importsOf(file: string): Imported[] {
     return found;
 }
 
+/** Where a file below src/ stands: in a module or in shared/, and in which folder of it. */
+interface Place {
+    /** 'shared', or '<context>-bc/<module>'; empty elsewhere. */
+    unit: string;
+    /** The layer, or the file itself when it stands beside the layers. */
+    folder: string | undefined;
+}
+
+const SHARED = 'shared';
+
+function placeOf(source: string, file: string): Place {
+    const [top = '', ...rest] = relative(source, file).split(sep);
+    if (top === SHARED) return { unit: SHARED, folder: rest[0] };
+    if (top !== 'modules') return { unit: '', folder: undefined };
+    const [context = '', module = '', folder] = rest;
+    return { unit: `${context}/${module}`, folder };
+}
+
+/** Why a file may not import a relative path, or null. */
+function relativeProblem(own: Place, other: Place, layer: Layer, values: string[]): string | null {
+    if (own.unit === SHARED && other.unit !== SHARED) return 'shared/ knows no module';
+    const { folder: target } = other;
+    if (target !== undefined && TEXT_FILE.test(target)) return null;
+    if (!isLayer(target)) return 'a layer imports only from the layers of a module or of shared/';
+    const rule = RULES[layer];
+    if (target === 'domain') {
+        return !rule.takesDomainValues && values.length > 0
+            ? 'a view takes only types from domain/ (import type)'
+            : null;
+    }
+    if (other.unit !== own.unit && other.unit !== SHARED) {
+        return 'another module is used through its domain/ only';
+    }
+    return rule.own.includes(target) ? null : `${layer}/ may not import from ${target}/`;
+}
+
 /** Each entry says which file imports what it may not, or stands where it does not belong. */
 export function layerViolations(appRoot: string): string[] {
-    const modules = join(resolve(appRoot), 'src', 'modules');
+    const source = join(resolve(appRoot), 'src');
+    const roots = [
+        { root: join(source, 'modules'), problemWith: placementProblem },
+        { root: join(source, SHARED), problemWith: sharedPlacementProblem },
+    ];
     const problems: string[] = [];
-    for (const file of filesIn(modules)) {
-        const misplaced = placementProblem(relative(modules, file).split(sep).join('/'));
-        if (misplaced !== null) problems.push(`${relative(appRoot, file)}: ${misplaced}`);
-        const [context, module, layer] = relative(modules, file).split(sep);
-        if (!isLayer(layer)) continue;
-        const rule = RULES[layer];
-        for (const { from, values, names } of importsOf(file)) {
-            const say = (why: string): void => {
-                problems.push(`${relative(appRoot, file)} imports '${from}': ${why}`);
-            };
-            if (names.some((name) => rule.hidden.includes(name))) {
-                say(`${layer}/ does not see the application`);
-            }
-            if (from === SHELL) {
-                const refused = values.filter((name) => !rule.isAllowed(name));
-                if (refused.length > 0) say(`${layer}/ may not use ${refused.join(', ')}`);
-                continue;
-            }
-            if (!from.startsWith('.')) {
-                say(`only ${SHELL} is used by a layer`);
-                continue;
-            }
-            const [otherContext, other, target] = relative(
-                modules,
-                resolve(dirname(file), from),
-            ).split(sep);
-            if (target !== undefined && TEXT_FILE.test(target)) continue;
-            if (!isLayer(target)) say('a layer imports only from the layers of a module');
-            else if ((otherContext !== context || other !== module) && target !== 'domain') {
-                say('another module is used through its domain/ only');
-            } else if (target !== 'domain' && !rule.own.includes(target)) {
-                say(`${layer}/ may not import from ${target}/`);
-            } else if (target === 'domain' && !rule.takesDomainValues && values.length > 0) {
-                say('a view takes only types from domain/ (import type)');
+    for (const { root, problemWith } of roots) {
+        for (const file of existsSync(root) ? filesIn(root) : []) {
+            const misplaced = problemWith(relative(root, file).split(sep).join('/'));
+            if (misplaced !== null) problems.push(`${relative(appRoot, file)}: ${misplaced}`);
+            const own = placeOf(source, file);
+            const layer = own.folder;
+            if (!isLayer(layer)) continue;
+            const rule = RULES[layer];
+            for (const { from, values, names } of importsOf(file)) {
+                const say = (why: string): void => {
+                    problems.push(`${relative(appRoot, file)} imports '${from}': ${why}`);
+                };
+                if (names.some((name) => rule.hidden.includes(name))) {
+                    say(`${layer}/ does not see the application`);
+                }
+                if (from === SHELL) {
+                    const refused = values.filter((name) => !rule.isAllowed(name));
+                    if (refused.length > 0) say(`${layer}/ may not use ${refused.join(', ')}`);
+                    continue;
+                }
+                if (!from.startsWith('.')) {
+                    say(`only ${SHELL} is used by a layer`);
+                    continue;
+                }
+                const target = placeOf(source, resolve(dirname(file), from));
+                const why = relativeProblem(own, target, layer, values);
+                if (why !== null) say(why);
             }
         }
     }

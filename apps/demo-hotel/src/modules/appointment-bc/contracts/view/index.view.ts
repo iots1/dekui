@@ -1,5 +1,6 @@
 import { createDataGrid, formatDate, h, type DataGrid } from '@dekui/desktop-shell';
 
+import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import { t } from '../contracts.text.ts';
 
 /** A contract with the names a person reads, made by the presenter. */
@@ -75,18 +76,7 @@ export function createContractsView({
             text(t('Status'), (row) => row.status),
         ],
     });
-    input.setAttribute('aria-controls', grid.id);
-    input.addEventListener('input', () => {
-        onFilter();
-    });
-    input.addEventListener('keydown', (event) => {
-        if (grid.handleKey(event)) return;
-        if (event.key === 'Escape' && input.value !== '') {
-            event.preventDefault();
-            input.value = '';
-            onFilter();
-        }
-    });
+    connectSearch(input, grid, onFilter);
 
     return {
         el: h(

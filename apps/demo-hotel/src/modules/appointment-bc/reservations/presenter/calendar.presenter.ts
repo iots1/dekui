@@ -12,6 +12,7 @@ import {
     type TimelineSpan,
 } from '@dekui/desktop-shell';
 
+import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { VIEWS, type PageView } from '../../../calendar-bc/calendar/domain/view.model.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { STATUS_LABELS, type ReservationStatus } from '../domain/reservation.model.ts';
@@ -218,7 +219,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
             })),
             { keys: ['PageDown'], label: t('Week after'), run: (): void => timeline.turn(1) },
             { keys: ['PageUp'], label: t('Week before'), run: (): void => timeline.turn(-1) },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            closeKey(ctx),
         ],
         focusDefault: timeline.focus,
         onActivate: load,

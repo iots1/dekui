@@ -30,16 +30,15 @@ function partProblem(type: string, isAmongParts: boolean): string | null {
     return null;
 }
 
-/** `path` starts at `src/modules/`. Null when the file is where it belongs. */
-export function placementProblem(path: string): string | null {
-    const [context = '', module, folder, ...rest] = path.split('/');
-    if (module === undefined) return `a file belongs to a module: ${HOME}<layer>/`;
-    if (!isContext(context)) return `${context}/ is not a bounded context: use ${HOME}`;
-    if (folder === undefined) return `a file belongs to a module: ${HOME}<layer>/`;
-    if (rest.length === 0) {
-        if (folder === `${module}.module.ts` || TEXT_FILE.test(folder)) return null;
-        return `only ${module}.module.ts and *.text.ts stand beside the layers`;
-    }
+/** `path` starts at `src/shared/`: what modules share, in the same layers. */
+export function sharedPlacementProblem(path: string): string | null {
+    const [folder = '', ...rest] = path.split('/');
+    if (rest.length > 0) return layerProblem(folder, rest);
+    return TEXT_FILE.test(folder) ? null : 'only *.text.ts stands beside the layers of shared/';
+}
+
+/** A file below a layer, in a module or in shared/. */
+function layerProblem(folder: string, rest: string[]): string | null {
     if (!isLayer(folder))
         return `${folder}/ is not a layer: use domain/, api/, view/ or presenter/`;
     const type = rest.at(-1)?.split('.').at(-2) ?? '';
@@ -50,4 +49,17 @@ export function placementProblem(path: string): string | null {
     return home === undefined
         ? `*.${type}.ts is not a file of a module's layer`
         : `*.${type}.ts belongs in ${home[0]}/, not in ${folder}/`;
+}
+
+/** `path` starts at `src/modules/`. Null when the file is where it belongs. */
+export function placementProblem(path: string): string | null {
+    const [context = '', module, folder, ...rest] = path.split('/');
+    if (module === undefined) return `a file belongs to a module: ${HOME}<layer>/`;
+    if (!isContext(context)) return `${context}/ is not a bounded context: use ${HOME}`;
+    if (folder === undefined) return `a file belongs to a module: ${HOME}<layer>/`;
+    if (rest.length === 0) {
+        if (folder === `${module}.module.ts` || TEXT_FILE.test(folder)) return null;
+        return `only ${module}.module.ts and *.text.ts stand beside the layers`;
+    }
+    return layerProblem(folder, rest);
 }

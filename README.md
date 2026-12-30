@@ -112,7 +112,8 @@ dekui/
 │   │   ├── src/
 │   │   │   ├── main.entry.ts       starts the desktop
 │   │   │   ├── registry.config.ts  the list of modules
-│   │   │   └── modules/            a folder for each bounded context, its modules inside
+│   │   │   ├── modules/            a folder for each bounded context, its modules inside
+│   │   │   └── shared/             what more than two places use
 │   │   ├── mock/               the pretend backend
 │   │   ├── data/               its sample rows
 │   │   ├── styles/             styles only this application needs

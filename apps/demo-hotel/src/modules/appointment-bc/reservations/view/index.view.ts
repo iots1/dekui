@@ -7,6 +7,7 @@ import {
     type DataGrid,
 } from '@dekui/desktop-shell';
 
+import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { StayView } from '../domain/reservation.model.ts';
 import { t } from '../reservations.text.ts';
 
@@ -95,18 +96,7 @@ export function createReservationsView({
             { title: t('Status'), render: (row): string => row.status },
         ],
     });
-    input.setAttribute('aria-controls', grid.id);
-    input.addEventListener('input', () => {
-        onFilter();
-    });
-    input.addEventListener('keydown', (event) => {
-        if (grid.handleKey(event)) return;
-        if (event.key === 'Escape' && input.value !== '') {
-            event.preventDefault();
-            input.value = '';
-            onFilter();
-        }
-    });
+    connectSearch(input, grid, onFilter);
 
     return {
         el: h(

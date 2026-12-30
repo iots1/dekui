@@ -1,5 +1,11 @@
 import { localized, messageOf, type Page, type PageContext } from '@dekui/desktop-shell';
 
+import {
+    confirmDelete,
+    showLoadError,
+    writeThenReload,
+} from '../../../../shared/presenter/page-data.util.ts';
+import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { t } from '../contracts.text.ts';
 import { searchContracts, STATUS_LABELS, type Contract } from '../domain/contract.model.ts';
 import { createContractsView, type ContractRow } from '../view/index.view.ts';
@@ -44,8 +50,7 @@ export function createContractsPresenter(ctx: PageContext): Page {
             }));
             render();
         } catch (error) {
-            const message = messageOf(error);
-            if (!view.grid.showLoadError(message, () => void load())) ctx.toast(message, 'error');
+            showLoadError(ctx, view.grid, error, load);
         }
     }
 
@@ -79,22 +84,9 @@ export function createContractsPresenter(ctx: PageContext): Page {
     async function remove(): Promise<void> {
         const contract = draftAt(view.grid.current);
         if (contract === null) return;
-        const ok = await ctx.dialog({
-            title: t('Delete this draft?'),
-            body: contract.contract_number,
-            actions: [
-                { label: t('Delete'), value: true, key: 'Y' },
-                { label: t('Cancel'), value: null, key: 'B', primary: true },
-            ],
-        });
-        if (ok !== true) return;
-        try {
-            await contracts.remove(contract.id);
-            ctx.toast(t('Deleted'), 'success');
-            await load();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-        }
+        const title = t('Delete this draft?');
+        if (!(await confirmDelete(ctx, title, contract.contract_number))) return;
+        await writeThenReload(ctx, () => contracts.remove(contract.id), t('Deleted'), load);
     }
 
     return {
@@ -103,10 +95,8 @@ export function createContractsPresenter(ctx: PageContext): Page {
             { keys: ['Alt+A'], label: t('New contract'), run: () => edit() },
             { keys: ['Alt+E'], label: t('Edit'), run: editCurrent },
             { keys: ['Alt+D'], label: t('Delete'), run: remove },
-            { keys: ['Alt+R'], label: t('Sort'), run: view.grid.openSortMenu },
-            { keys: ['PageDown'], label: t('Next page'), run: (): void => view.grid.turn(1) },
-            { keys: ['PageUp'], label: t('Previous page'), run: (): void => view.grid.turn(-1) },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            ...gridKeys(view.grid),
+            closeKey(ctx),
         ],
         focusDefault: view.focus,
         onActivate: load,

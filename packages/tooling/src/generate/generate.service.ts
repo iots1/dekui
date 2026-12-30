@@ -17,6 +17,7 @@ import {
 } from './manifest.util.ts';
 import { assertKebab, camel, CliError, pascal, sentence, singular } from './names.util.ts';
 import * as templates from './page-templates.util.ts';
+import { COMMON_WORDS, SHARED_FILES } from './shared-templates.util.ts';
 
 /** The workspace these templates belong to; its Prettier settings format what is generated. */
 const CONFIG = fileURLToPath(new URL('../../../../.prettierrc.cjs', import.meta.url));
@@ -235,6 +236,10 @@ export async function planPage(
         await planTable(plan, folder, names);
     }
     plan.delete(`${folder}/src/modules/${KEEP}`);
+    for (const [path, content] of Object.entries(SHARED_FILES)) {
+        const shared = `${folder}/src/shared/${path}`;
+        if (!plan.exists(shared)) plan.create(shared, content);
+    }
 
     const manifest = manifestOf(folder, at);
     if (!modules.includes(at)) {
@@ -255,7 +260,7 @@ export async function planPage(
     if (!plan.exists(words)) plan.create(words, templates.text(module));
     await plan.update(words, (code) =>
         addWords(code, {
-            ...(isBlank ? templates.BLANK_WORDS : templates.WORDS),
+            ...(isBlank ? {} : templates.WORDS),
             [title]: options.titleTh ?? title,
         }),
     );
@@ -288,9 +293,10 @@ function addResource(code: string, names: templates.PageNames): string {
     return addToConst(seeded, 'mockResources', templates.resource(names));
 }
 
-/** Adds what the module's words do not have yet. */
+/** Adds what the module's words do not have yet, its own and those it spreads in. */
 function addWords(code: string, words: Record<string, string>): string {
-    const known = keysOfConst(code, 'THAI');
+    const spread = code.includes('...COMMON_THAI') ? COMMON_WORDS : [];
+    const known = [...keysOfConst(code, 'THAI'), ...spread];
     return Object.entries(words)
         .filter(([english]) => !known.includes(english))
         .reduce(

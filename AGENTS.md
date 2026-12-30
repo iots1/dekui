@@ -61,6 +61,10 @@ Beside the layers, `<module>.text.ts` holds the module's words; any layer may re
 (`lease-document.view.ts`). The parts a page is made of, dialogs included, are
 `view/components/*.component.ts`.
 
+`src/shared/` holds what more than two places of an application use, in the same layers
+(`shared/presenter/`, `shared/view/`, …). The same import rules hold, and `shared/` knows no
+module. A list page takes its keys, delete question, load error and search box from there.
+
 So a presenter never calls `h()`, and a view never sees `ctx` or `services`. Another module is used
 only through its `domain/`; its services arrive in `ctx.services`. Each app's
 `tests/architecture.test.ts` enforces this.
@@ -113,6 +117,7 @@ Every word on screen is in Thai and English.
 
 - Write `t('New guest')`: the English text is the key, its Thai goes in `<module>.text.ts`. A text
   without Thai does not compile.
+- A word that more than two modules show is in `shared/shared.text.ts`; a module spreads it in.
 - A bilingual value is stored as `name_th` and `name_en` and arrives as `name: { th, en }`. Show it
   with `localized(row.name)`; send the flat columns. Never copy Thai into `_en`.
 - Dates go through `formatDate`, which shows the Buddhist year in Thai. Data stays ISO.

@@ -16,6 +16,7 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
+import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import {
     nightsOf,
     STATUS_LABELS,
@@ -317,7 +318,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
                 },
             },
             { keys: ['Delete', 'Alt+D'], label: t('Delete'), run: remove, enabled: isNotTyping },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            closeKey(ctx),
         ],
         focusDefault: calendar.focus,
         onActivate: load,

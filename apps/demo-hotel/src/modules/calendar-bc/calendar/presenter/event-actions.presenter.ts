@@ -11,6 +11,7 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
+import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
 import { byFloor, type Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { describeReminder, describeRule } from '../domain/describe.usecase.ts';
@@ -167,15 +168,9 @@ export function createEventActions(
         if (known === null) return;
         let scope: Scope | null;
         if (occurrence.series === null) {
-            const ok = await ctx.dialog({
-                title: t('Delete this event?'),
-                body: localized(occurrence.event.title),
-                actions: [
-                    { label: t('Delete'), value: true, key: 'Y' },
-                    { label: t('Cancel'), value: null, key: 'B', primary: true },
-                ],
-            });
-            scope = ok === true ? 'this' : null;
+            const title = localized(occurrence.event.title);
+            const ok = await confirmDelete(ctx, t('Delete this event?'), title);
+            scope = ok ? 'this' : null;
         } else scope = await askScope(occurrence, t('Delete which events?'));
         if (scope === null) return;
         await change(removeOccurrence(known.events, occurrence, scope), t('Deleted'));

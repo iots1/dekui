@@ -1,5 +1,11 @@
-import { localized, messageOf, type Page, type PageContext } from '@dekui/desktop-shell';
+import { localized, type Page, type PageContext } from '@dekui/desktop-shell';
 
+import {
+    confirmDelete,
+    showLoadError,
+    writeThenReload,
+} from '../../../../shared/presenter/page-data.util.ts';
+import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { searchGuests, toGuestDraft, toGuestForm, type Guest } from '../domain/guest.model.ts';
 import { t } from '../guests.text.ts';
 import { editGuest } from '../view/components/guest-dialog.component.ts';
@@ -25,26 +31,19 @@ export function createGuestsPresenter(ctx: PageContext): Page {
             rows = await guests.findAll();
             render();
         } catch (error) {
-            const message = messageOf(error);
-            if (!view.grid.showLoadError(message, () => void load())) ctx.toast(message, 'error');
-        }
-    }
-
-    /** Writes, then reads the list again. */
-    async function change(write: () => Promise<unknown>, done: string): Promise<void> {
-        try {
-            await write();
-            ctx.toast(done, 'success');
-            await load();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
+            showLoadError(ctx, view.grid, error, load);
         }
     }
 
     async function edit(row?: Guest): Promise<void> {
         const values = await editGuest(row === undefined ? undefined : toGuestForm(row));
         if (values === null) return;
-        await change(() => guests.save(toGuestDraft(values), row?.id), t('Guest saved'));
+        await writeThenReload(
+            ctx,
+            () => guests.save(toGuestDraft(values), row?.id),
+            t('Guest saved'),
+            load,
+        );
     }
 
     async function remove(): Promise<void> {
@@ -56,15 +55,8 @@ export function createGuestsPresenter(ctx: PageContext): Page {
             ctx.toast(t('{name} has reservations and cannot be deleted', { name }), 'error');
             return;
         }
-        const ok = await ctx.dialog({
-            title: t('Delete this guest?'),
-            body: localized(row.name),
-            actions: [
-                { label: t('Delete'), value: true, key: 'Y' },
-                { label: t('Cancel'), value: null, key: 'B', primary: true },
-            ],
-        });
-        if (ok === true) await change(() => guests.remove(row.id), t('Guest deleted'));
+        const ok = await confirmDelete(ctx, t('Delete this guest?'), localized(row.name));
+        if (ok) await writeThenReload(ctx, () => guests.remove(row.id), t('Guest deleted'), load);
     }
 
     function openReservations(): void {
@@ -78,10 +70,8 @@ export function createGuestsPresenter(ctx: PageContext): Page {
             { keys: ['Alt+A', 'Enter'], label: t('New guest'), run: () => edit() },
             { keys: ['Alt+B'], label: t('Reservations of guest'), run: openReservations },
             { keys: ['Alt+D'], label: t('Delete'), run: remove },
-            { keys: ['Alt+R'], label: t('Sort'), run: view.grid.openSortMenu },
-            { keys: ['PageDown'], label: t('Next page'), run: (): void => view.grid.turn(1) },
-            { keys: ['PageUp'], label: t('Previous page'), run: (): void => view.grid.turn(-1) },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            ...gridKeys(view.grid),
+            closeKey(ctx),
         ],
         focusDefault: view.focus,
         onActivate: load,

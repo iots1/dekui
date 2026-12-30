@@ -105,6 +105,7 @@ export function search${Page}(rows: ${Record}[], keyword = ''): ${Record}[] {
 export const view = ({ module, page, record, Page, Record, title }: PageNames): string =>
     `import { createDataGrid, h, localized, type DataGrid } from '@dekui/desktop-shell';
 
+import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { ${Record} } from '../domain/${record}.model.ts';
 import { t } from '../${module}.text.ts';
 
@@ -148,18 +149,7 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: ${Page}ViewOption
             },
         ],
     });
-    input.setAttribute('aria-controls', grid.id);
-    input.addEventListener('input', () => {
-        onFilter();
-    });
-    input.addEventListener('keydown', (event) => {
-        if (grid.handleKey(event)) return;
-        if (event.key === 'Escape' && input.value !== '') {
-            event.preventDefault();
-            input.value = '';
-            onFilter();
-        }
-    });
+    connectSearch(input, grid, onFilter);
 
     return {
         el: h(
@@ -234,8 +224,14 @@ export const presenter = ({
     Record,
     serviceKey,
 }: PageNames): string =>
-    `import { localized, messageOf, type Page, type PageContext } from '@dekui/desktop-shell';
+    `import { localized, type Page, type PageContext } from '@dekui/desktop-shell';
 
+import {
+    confirmDelete,
+    showLoadError,
+    writeThenReload,
+} from '../../../../shared/presenter/page-data.util.ts';
+import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import {
     search${Page},
     to${Record}Draft,
@@ -266,40 +262,27 @@ export function create${Page}Presenter(ctx: PageContext): Page {
             rows = await ${serviceKey}.findAll();
             render();
         } catch (error) {
-            const message = messageOf(error);
-            if (!view.grid.showLoadError(message, () => void load())) ctx.toast(message, 'error');
-        }
-    }
-
-    /** Writes, then reads the list again. */
-    async function change(write: () => Promise<unknown>, done: string): Promise<void> {
-        try {
-            await write();
-            ctx.toast(done, 'success');
-            await load();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
+            showLoadError(ctx, view.grid, error, load);
         }
     }
 
     async function edit(row?: ${Record}): Promise<void> {
         const values = await edit${Record}(row === undefined ? undefined : to${Record}Form(row));
         if (values === null) return;
-        await change(() => ${serviceKey}.save(to${Record}Draft(values), row?.id), t('Saved'));
+        await writeThenReload(
+            ctx,
+            () => ${serviceKey}.save(to${Record}Draft(values), row?.id),
+            t('Saved'),
+            load,
+        );
     }
 
     async function remove(): Promise<void> {
         const row = view.grid.current;
         if (row === null) return;
-        const ok = await ctx.dialog({
-            title: t('Delete this record?'),
-            body: \`\${row.code} \${localized(row.name)}\`,
-            actions: [
-                { label: t('Delete'), value: true, key: 'Y' },
-                { label: t('Cancel'), value: null, key: 'B', primary: true },
-            ],
-        });
-        if (ok === true) await change(() => ${serviceKey}.remove(row.id), t('Deleted'));
+        const name = \`\${row.code} \${localized(row.name)}\`;
+        if (!(await confirmDelete(ctx, t('Delete this record?'), name))) return;
+        await writeThenReload(ctx, () => ${serviceKey}.remove(row.id), t('Deleted'), load);
     }
 
     return {
@@ -307,10 +290,8 @@ export function create${Page}Presenter(ctx: PageContext): Page {
         keymap: [
             { keys: ['Alt+A', 'Enter'], label: t('Add'), run: () => edit() },
             { keys: ['Alt+D'], label: t('Delete'), run: remove },
-            { keys: ['Alt+R'], label: t('Sort'), run: view.grid.openSortMenu },
-            { keys: ['PageDown'], label: t('Next page'), run: (): void => view.grid.turn(1) },
-            { keys: ['PageUp'], label: t('Previous page'), run: (): void => view.grid.turn(-1) },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            ...gridKeys(view.grid),
+            closeKey(ctx),
         ],
         focusDefault: view.focus,
         onActivate: load,
@@ -340,10 +321,10 @@ export function create${Page}View(): ${Page}View {
 }
 `;
 
-export const blankPresenter = ({ module, viewName, Page }: PageNames): string =>
+export const blankPresenter = ({ viewName, Page }: PageNames): string =>
     `import type { Page, PageContext } from '@dekui/desktop-shell';
 
-import { t } from '../${module}.text.ts';
+import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { create${Page}View } from '../view/${viewName}.view.ts';
 
 export function create${Page}Presenter(ctx: PageContext): Page {
@@ -351,18 +332,13 @@ export function create${Page}Presenter(ctx: PageContext): Page {
 
     return {
         el: view.el,
-        keymap: [
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
-        ],
+        keymap: [closeKey(ctx)],
         focusDefault: view.focus,
     };
 }
 `;
 
-/** The words of a page without a table. */
-export const BLANK_WORDS: Record<string, string> = { Close: 'ปิด' };
-
-/** The words every generated page shows, with their Thai. */
+/** The words every generated list page shows, with their Thai. */
 export const WORDS: Record<string, string> = {
     Code: 'รหัส',
     Name: 'ชื่อ',
@@ -376,21 +352,21 @@ export const WORDS: Record<string, string> = {
     Saved: 'บันทึกแล้ว',
     'Delete this record?': 'ลบรายการนี้?',
     Delete: 'ลบ',
-    Cancel: 'ยกเลิก',
     Deleted: 'ลบแล้ว',
-    Sort: 'เรียงลำดับ',
-    'Next page': 'หน้าถัดไป',
-    'Previous page': 'หน้าก่อน',
-    Close: 'ปิด',
 };
 
 export const text = (module: string): string =>
     `/** The words of the ${module} module: the English text on screen, and its Thai. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
+import { COMMON_THAI } from '../../../shared/shared.text.ts';
+
 const THAI = {} as const;
 
-export const t: Translate<keyof typeof THAI> = createTranslator(THAI);
+export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = createTranslator({
+    ...COMMON_THAI,
+    ...THAI,
+});
 `;
 
 export const seed = (): string =>

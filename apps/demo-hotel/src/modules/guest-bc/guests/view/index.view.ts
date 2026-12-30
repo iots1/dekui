@@ -1,5 +1,6 @@
 import { createDataGrid, h, localized, type DataGrid } from '@dekui/desktop-shell';
 
+import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { Guest } from '../domain/guest.model.ts';
 import { t } from '../guests.text.ts';
 
@@ -44,18 +45,7 @@ export function createGuestsView({ onFilter, onOpen, onAdd }: GuestsViewOptions)
             },
         ],
     });
-    input.setAttribute('aria-controls', grid.id);
-    input.addEventListener('input', () => {
-        onFilter();
-    });
-    input.addEventListener('keydown', (event) => {
-        if (grid.handleKey(event)) return;
-        if (event.key === 'Escape' && input.value !== '') {
-            event.preventDefault();
-            input.value = '';
-            onFilter();
-        }
-    });
+    connectSearch(input, grid, onFilter);
 
     return {
         el: h(

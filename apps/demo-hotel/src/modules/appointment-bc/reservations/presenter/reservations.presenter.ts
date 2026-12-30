@@ -1,6 +1,5 @@
 import {
     localized,
-    messageOf,
     openMenu,
     todayIso,
     type MenuItem,
@@ -8,6 +7,8 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
+import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
+import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import {
     nightsOf,
     STATUS_LABELS,
@@ -73,8 +74,7 @@ export function createReservationsPresenter(ctx: PageContext): Page {
             }
             render();
         } catch (error) {
-            const message = messageOf(error);
-            if (!view.grid.showLoadError(message, () => void load())) ctx.toast(message, 'error');
+            showLoadError(ctx, view.grid, error, load);
         }
     }
 
@@ -117,10 +117,8 @@ export function createReservationsPresenter(ctx: PageContext): Page {
             { keys: ['Alt+U'], label: t('Check out'), run: () => actions.checkOut(current()?.id) },
             { keys: ['Alt+X'], label: t('Cancel stay'), run: () => actions.cancel(current()?.id) },
             { keys: ['Alt+V'], label: t('Change view'), run: view.focusFilter },
-            { keys: ['Alt+R'], label: t('Sort'), run: view.grid.openSortMenu },
-            { keys: ['PageDown'], label: t('Next page'), run: (): void => view.grid.turn(1) },
-            { keys: ['PageUp'], label: t('Previous page'), run: (): void => view.grid.turn(-1) },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            ...gridKeys(view.grid),
+            closeKey(ctx),
         ],
         focusDefault: view.focus,
         onActivate: load,

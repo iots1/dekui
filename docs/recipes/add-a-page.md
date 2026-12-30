@@ -24,5 +24,8 @@ You get, in `src/modules/housekeeping-bc/housekeepers/`:
 | `housekeepers.module.ts` | the wiring |
 | `housekeepers.text.ts` | the words, with their Thai |
 
-plus its table in `mock/index.ts`, `data/housekeepers.json` and `tests/housekeepers.test.ts`. The page already works: `Alt+A`
+The first page of an application also writes `src/shared/`: the keys, the delete question, the load
+error and the search box that list pages share.
+
+You also get its table in `mock/index.ts`, `data/housekeepers.json` and `tests/housekeepers.test.ts`. The page already works: `Alt+A`
 adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.

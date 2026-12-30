@@ -9,6 +9,7 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
+import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
 import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../contracts.text.ts';
@@ -192,7 +193,7 @@ export function createLeasePresenter(ctx: PageContext): Page {
             { keys: ['Alt+E'], label: t('Edit'), run: edit },
             { keys: ['Alt+X'], label: t('End the contract'), run: end },
             { keys: ['Alt+U'], label: t('Attach a scan'), run: attach },
-            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+            closeKey(ctx),
         ],
         focusDefault: view.focus,
         onActivate: load,

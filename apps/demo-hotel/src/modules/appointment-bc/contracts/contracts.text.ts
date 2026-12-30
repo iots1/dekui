@@ -1,6 +1,8 @@
 /** The words of the contracts module: the English text on screen, and its Thai. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
+import { COMMON_THAI } from '../../../shared/shared.text.ts';
+
 const THAI = {
     'File attached': 'แนบไฟล์แล้ว',
     'The browser did not open a new tab': 'เบราว์เซอร์ไม่เปิดแท็บใหม่',
@@ -51,11 +53,9 @@ const THAI = {
     Signed: 'ลงนามแล้ว',
     Number: 'เลขที่',
     Tenant: 'ผู้เช่า',
-    Room: 'ห้อง',
     Starts: 'วันเริ่มเช่า',
     Months: 'จำนวนเดือน',
     Rent: 'ค่าเช่า',
-    Status: 'สถานะ',
     'Rent per month': 'ค่าเช่าต่อเดือน',
     'Due day of the month': 'ชำระภายในวันที่',
     Deposit: 'เงินประกัน',
@@ -66,13 +66,7 @@ const THAI = {
     Edit: 'แก้ไข',
     Saved: 'บันทึกแล้ว',
     'Delete this draft?': 'ลบฉบับร่างนี้?',
-    Delete: 'ลบ',
-    Cancel: 'ยกเลิก',
     Deleted: 'ลบแล้ว',
-    Sort: 'เรียงลำดับ',
-    'Next page': 'หน้าถัดไป',
-    'Previous page': 'หน้าก่อน',
-    Close: 'ปิด',
     'A signed contract cannot be changed': 'สัญญาที่ลงนามแล้วแก้ไขไม่ได้',
     'A contract is at least one month': 'สัญญาต้องมีอย่างน้อยหนึ่งเดือน',
     'A lease over 3 years must be registered': 'สัญญาเช่าเกิน 3 ปีต้องจดทะเบียน',
@@ -100,4 +94,7 @@ const THAI = {
     'Contract signed. Room {room} is booked': 'ลงนามแล้ว จองห้อง {room} ให้แล้ว',
 } as const;
 
-export const t: Translate<keyof typeof THAI> = createTranslator(THAI);
+export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = createTranslator({
+    ...COMMON_THAI,
+    ...THAI,
+});

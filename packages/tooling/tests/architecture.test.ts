@@ -51,6 +51,32 @@ test('a file outside the layers is named', async () => {
     assert.ok(layerViolations(app).some((line) => line.startsWith(path)));
 });
 
+test('shared/ has the layers of a module, and knows no module', async () => {
+    const shared = 'src/shared';
+    await write(`${shared}/shared.text.ts`, '');
+    await write(`${shared}/presenter/keys.util.ts`, "import { t } from '../shared.text.ts';\n");
+    await write(
+        'src/modules/x-bc/d/presenter/uses.presenter.ts',
+        "import { keys } from '../../../../shared/presenter/keys.util.ts';\n",
+    );
+    const before = layerViolations(app).length;
+
+    await write(
+        'src/modules/x-bc/d/view/reaches.view.ts',
+        "import { keys } from '../../../../shared/presenter/keys.util.ts';\n",
+    );
+    await write(
+        `${shared}/domain/knows.util.ts`,
+        "import { rule } from '../../modules/x-bc/d/domain/d.model.ts';\n",
+    );
+    await write(`${shared}/loose.util.ts`, '');
+    const added = layerViolations(app).slice();
+    assert.equal(added.length, before + 3, added.join('\n'));
+    assert.match(added.join('\n'), /view\/ may not import from presenter\//);
+    assert.match(added.join('\n'), /shared\/ knows no module/);
+    assert.match(added.join('\n'), /beside the layers of shared\//);
+});
+
 test('no package imports from an application', () => {
     assert.deepEqual(packageViolations(fileURLToPath(new URL('../../../', import.meta.url))), []);
 });

@@ -1,6 +1,8 @@
 /** The words of the calendar module: the English text on screen, and its Thai. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
+import { COMMON_THAI } from '../../../shared/shared.text.ts';
+
 const THAI = {
     Calendar: 'ปฏิทิน',
     'Stays and events': 'การเข้าพักและกิจกรรม',
@@ -19,8 +21,6 @@ const THAI = {
     'My calendars': 'ปฏิทิน',
     Move: 'ย้าย',
     'Change the end': 'เปลี่ยนเวลาสิ้นสุด',
-    Delete: 'ลบ',
-    Close: 'ปิด',
     'Put the cursor on an event first': 'เลือกกิจกรรมก่อน (กด Tab)',
     'This event cannot be changed that way': 'เปลี่ยนกิจกรรมนี้แบบนั้นไม่ได้',
     'Stays are changed in the Rooms view': 'การเข้าพักแก้ได้ที่มุมมองห้อง',
@@ -52,7 +52,6 @@ const THAI = {
     Until: 'ถึงวันที่',
     Times: 'จำนวนครั้ง',
     Location: 'สถานที่',
-    Room: 'ห้อง',
     'People invited': 'ผู้เข้าร่วม',
     'One name on each line': 'บรรทัดละหนึ่งชื่อ',
     'Remind at the start': 'เตือนเมื่อถึงเวลา',
@@ -97,15 +96,12 @@ const THAI = {
     'This event': 'ครั้งนี้',
     'This and following': 'ครั้งนี้และหลังจากนี้',
     'All events': 'ทั้งหมด',
-    Cancel: 'ยกเลิก',
     'Delete this event?': 'ลบกิจกรรมนี้?',
     Saved: 'บันทึกแล้ว',
     Deleted: 'ลบแล้ว',
 
     // A stay, drawn on the calendar
     'Room {room}': 'ห้อง {room}',
-    Guest: 'ผู้เข้าพัก',
-    Status: 'สถานะ',
     Nights: 'จำนวนคืน',
     '{from} to {to}': '{from} ถึง {to}',
     Reservations: 'การจอง',
@@ -113,4 +109,7 @@ const THAI = {
     '{title} starts at {time}': '{title} เริ่มเวลา {time}',
 };
 
-export const t: Translate<keyof typeof THAI> = createTranslator(THAI);
+export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = createTranslator({
+    ...COMMON_THAI,
+    ...THAI,
+});
