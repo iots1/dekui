@@ -180,11 +180,12 @@ kind of a reservation never changes (a trigger refuses it): tax, deposit and bil
 ## UI still to build
 
 The desktop already has: data grid, record list, forms (text, number, digits, date, time, select,
-combobox, lookup, checkbox), dialog, menu, toast and command palette. The screens above also need:
+combobox, lookup, checkbox), dialog, menu, toast, command palette and the timeline behind the
+room calendar (rooms × nights: availability, moving and extending stays). The screens above also
+need:
 
 | Component | For |
 |---|---|
-| Room calendar (rooms × nights) | availability, moving and extending stays |
 | Date range picker | booking, rate periods, billing cycles |
 | Status badge | reservation, invoice, payment, task |
 | Money field | prices, deposits, deductions |

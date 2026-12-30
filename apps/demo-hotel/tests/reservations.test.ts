@@ -12,6 +12,7 @@ import {
     cancel,
     checkIn,
     checkOut,
+    reschedule,
 } from '../src/modules/reservations/domain/stay.usecase.ts';
 import { roomState } from '../src/modules/rooms/domain/room-state.model.ts';
 import type { Room } from '../src/modules/rooms/domain/room.model.ts';
@@ -95,4 +96,31 @@ test('the room plan puts who is inside before how the room is', () => {
 test('sample stays move with today', () => {
     const [row] = onToday([{ id: 'x', arrival_offset: -1, nights: 3 }], TODAY);
     assert.deepEqual(row, { id: 'x', arrival_date: '2027-03-09', departure_date: '2027-03-12' });
+});
+
+test('a booked stay moves to free nights or another room', () => {
+    const other: Reservation = { ...stay, id: 's2', room_id: 'r2' };
+    const context = { stays: [stay, other], room, today: TODAY };
+    const later = { room_id: 'r1', arrival_date: '2027-03-11', departure_date: '2027-03-13' };
+    // Its own nights are not in its way.
+    assert.equal(reschedule(stay, later, context).result?.arrival_date, '2027-03-11');
+    assert.match(reschedule(stay, { ...later, room_id: 'r2' }, context).error ?? '', /taken/);
+    const past = { ...later, arrival_date: '2027-03-09' };
+    assert.match(reschedule(stay, past, context).error ?? '', /passed/);
+    const closed = { ...context, room: { ...room, status: 'MAINTENANCE' as const } };
+    assert.match(reschedule(stay, { ...later, room_id: 'r3' }, closed).error ?? '', /maintenance/);
+});
+
+test('a guest who is in may only leave sooner or later', () => {
+    const inside: Reservation = { ...stay, status: 'CHECKED_IN' };
+    const context = { stays: [inside], room, today: TODAY };
+    const longer = { room_id: 'r1', arrival_date: TODAY, departure_date: '2027-03-15' };
+    assert.equal(reschedule(inside, longer, context).result?.departure_date, '2027-03-15');
+    assert.match(reschedule(inside, { ...longer, room_id: 'r2' }, context).error ?? '', /keeps/);
+    assert.match(
+        reschedule(inside, { ...longer, departure_date: TODAY }, context).error ?? '',
+        /one night/,
+    );
+    const done: Reservation = { ...stay, status: 'CHECKED_OUT' };
+    assert.match(reschedule(done, longer, context).error ?? '', /booked or checked-in/);
 });

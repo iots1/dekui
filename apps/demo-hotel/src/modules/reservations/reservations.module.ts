@@ -11,6 +11,7 @@ import {
 
 import { ReservationService } from './api/reservation.service.ts';
 import { STATUS_LABELS, staysOf, type Reservation } from './domain/reservation.model.ts';
+import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { createReservationsPresenter } from './presenter/reservations.presenter.ts';
 import { t } from './reservations.text.ts';
 
@@ -72,6 +73,12 @@ const reservations: AppModule = {
     services: (deps): ReservationsServices => ({ reservations: new ReservationService(deps) }),
     routes: [
         {
+            name: 'reservations.calendar',
+            path: 'calendar',
+            title: t('Room calendar'),
+            create: createCalendarPresenter,
+        },
+        {
             name: 'reservations.list',
             path: 'reservations',
             title: t('Reservations'),
@@ -92,12 +99,24 @@ const reservations: AppModule = {
     ],
     commands: (app) => [
         {
+            id: 'reservations.calendar',
+            title: t('Room calendar'),
+            run: () => app.workspace.open('reservations.calendar'),
+        },
+        {
             id: 'reservations.list',
             title: t('Reservations'),
             run: () => app.workspace.open('reservations.list'),
         },
     ],
     launcher: [
+        {
+            icon: 'template',
+            mark: 'Ca',
+            title: t('Room calendar'),
+            detail: t('Free nights, moves and longer stays'),
+            command: 'reservations.calendar',
+        },
         {
             icon: 'calendar',
             mark: 'Re',

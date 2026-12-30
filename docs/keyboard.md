@@ -17,6 +17,24 @@
 After **Move** or **Resize** in the window menu the arrows act on the window (`Shift` for small
 steps), `Enter` keeps the result and `Esc` puts it back.
 
+## The room calendar
+
+The cursor is one night of one room.
+
+| Key | Does |
+|---|---|
+| arrows | move the cursor |
+| `Shift+←` / `Shift+→` | select more nights; `Esc` lets them go |
+| `Enter` | on a stay: what can be done with it; on free nights: book them |
+| `Alt+A` | new reservation, filled in with the nights selected |
+| `Alt+I` / `Alt+U` / `Alt+X` | check in, check out, cancel the stay |
+| `Alt+M` | move the stay to other nights or another room |
+| `Alt+E` | change the departure day |
+| `PageUp` / `PageDown` / `Home` | a week before, a week after, today |
+
+While a stay is being moved or lengthened, the arrows act on it (`Shift` for a week), `Enter` keeps
+the result and `Esc` or a click elsewhere drops it.
+
 ## Limits
 
 - Keys are read by their **position** (`event.code`). A Thai, Russian or Greek layout works; on

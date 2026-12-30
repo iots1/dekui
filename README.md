@@ -7,8 +7,8 @@ Thai and English, with a mock backend that answers like a JSON:API server.
 Plain HTML, SCSS and TypeScript: no framework, no runtime dependency, no bundler. Storybook, a tool
 for working on the kit, brings its own.
 
-**Demo:** <https://iots1.github.io/dekui/> — a small hotel front desk with made-up data, kept in
-your browser.
+**Demo:** <https://iots1.github.io/dekui/> — a small hotel front desk with a room calendar and
+made-up data, kept in your browser.
 
 **Storybook:** <https://iots1.github.io/dekui/storybook/> — the widgets one by one.
 

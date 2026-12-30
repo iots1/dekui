@@ -1,0 +1,209 @@
+/** The room calendar: who has which room on which night. */
+import {
+    daysBetween,
+    localized,
+    messageOf,
+    openMenu,
+    todayIso,
+    type MenuItem,
+    type Page,
+    type PageContext,
+    type TimelineBar,
+    type TimelineSpan,
+} from '@dekui/desktop-shell';
+
+import { byFloor } from '../../rooms/domain/room.model.ts';
+import { STATUS_LABELS, type ReservationStatus } from '../domain/reservation.model.ts';
+import type { BookingRequest } from '../domain/stay.usecase.ts';
+import { t } from '../reservations.text.ts';
+import { createCalendarView } from '../view/calendar.view.ts';
+import { createStayActions, readStayData, type StayData } from './stay-actions.presenter.ts';
+
+/** A cancelled stay holds no room, so it is not drawn. */
+const TONES: Record<ReservationStatus, TimelineBar['tone'] | null> = {
+    BOOKED: 'accent',
+    CHECKED_IN: 'primary',
+    CHECKED_OUT: 'muted',
+    CANCELLED: null,
+};
+
+export function createCalendarPresenter(ctx: PageContext): Page {
+    let data: StayData | null = null;
+
+    const view = createCalendarView({
+        onOpen: (span, bar) => open(span, bar),
+        onChange: (bar, next) =>
+            void actions.reschedule(bar.id, {
+                room_id: next.rowId,
+                arrival_date: next.from,
+                departure_date: next.to,
+            }),
+        onBook: () => void bookSelection(),
+        onToday: () => today(),
+    });
+    const { timeline } = view;
+
+    function render({ stays, guests, rooms }: StayData): void {
+        const rows = byFloor([...rooms.values()]).flatMap(({ rooms: own }) =>
+            own.map((room) => ({
+                id: room.id,
+                title: room.number,
+                detail: localized(room.type),
+                isBlocked: room.status === 'MAINTENANCE',
+            })),
+        );
+        const bars = stays.flatMap((stay) => {
+            const tone = TONES[stay.status];
+            if (tone === null) return [];
+            const guest = localized(guests.get(stay.guest_id)?.name);
+            return [
+                {
+                    id: stay.id,
+                    rowId: stay.room_id,
+                    from: stay.arrival_date,
+                    to: stay.departure_date,
+                    label: `${guest} · ${STATUS_LABELS[stay.status]}`,
+                    tone,
+                    canMove: stay.status === 'BOOKED',
+                    canResize: stay.status === 'BOOKED' || stay.status === 'CHECKED_IN',
+                },
+            ];
+        });
+        timeline.show(rows, bars);
+    }
+
+    async function load(): Promise<void> {
+        try {
+            data = await readStayData(ctx);
+            render(data);
+            // The window held the keyboard while there was nothing to give it to.
+            if (document.activeElement === view.el.closest('.window')) timeline.focus();
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+        }
+    }
+
+    const actions = createStayActions(ctx, { data: () => data, reload: load });
+
+    function today(): void {
+        timeline.goTo(todayIso());
+        timeline.focus();
+    }
+
+    /** The free nights under the cursor, ready to be booked. */
+    function bookSelection(): Promise<void> {
+        const span = timeline.selection;
+        const request: Partial<BookingRequest> = {};
+        if (span !== null && timeline.bar === null && span.from >= todayIso()) {
+            request.room_id = span.rowId;
+            request.arrival_date = span.from;
+            request.nights = daysBetween(span.from, span.to);
+        }
+        return actions.book(request);
+    }
+
+    function adjust(kind: 'move' | 'resize'): void {
+        if (timeline.adjust(kind)) return;
+        const message =
+            timeline.bar === null
+                ? t('Put the cursor on a stay first')
+                : t('This stay cannot be changed that way');
+        ctx.toast(message);
+    }
+
+    function withStay(run: (id: string) => Promise<void>): void {
+        const id = timeline.bar?.id;
+        if (id === undefined) ctx.toast(t('Put the cursor on a stay first'));
+        else void run(id);
+    }
+
+    function open(span: TimelineSpan, bar: TimelineBar | null): void {
+        if (bar === null) {
+            if (span.from < todayIso()) ctx.toast(t('The arrival day has passed'), 'error');
+            else void bookSelection();
+            return;
+        }
+        const stay = data?.stays.find((s) => s.id === bar.id);
+        if (stay === undefined) return;
+        const items: MenuItem[] = [];
+        if (stay.status === 'BOOKED') {
+            items.push({ title: t('Check in'), run: () => actions.checkIn(bar.id) });
+            items.push({
+                title: t('Move to other nights or room'),
+                run: (): void => {
+                    adjust('move');
+                },
+            });
+            items.push({
+                title: t('Change the departure day'),
+                run: (): void => {
+                    adjust('resize');
+                },
+            });
+            items.push({ title: t('Cancel reservation'), run: () => actions.cancel(bar.id) });
+        }
+        if (stay.status === 'CHECKED_IN') {
+            items.push({ title: t('Check out'), run: () => actions.checkOut(bar.id) });
+            items.push({
+                title: t('Change the departure day'),
+                run: (): void => {
+                    adjust('resize');
+                },
+            });
+        }
+        if (items.length === 0) {
+            const status = STATUS_LABELS[stay.status].toLowerCase();
+            ctx.toast(t('This stay is {status}', { status }));
+            return;
+        }
+        void openMenu({ title: bar.label, items });
+    }
+
+    return {
+        el: view.el,
+        keymap: [
+            { keys: ['Alt+A'], label: t('New reservation'), run: bookSelection },
+            {
+                keys: ['Alt+I'],
+                label: t('Check in'),
+                run: (): void => {
+                    withStay(actions.checkIn);
+                },
+            },
+            {
+                keys: ['Alt+U'],
+                label: t('Check out'),
+                run: (): void => {
+                    withStay(actions.checkOut);
+                },
+            },
+            {
+                keys: ['Alt+X'],
+                label: t('Cancel stay'),
+                run: (): void => {
+                    withStay(actions.cancel);
+                },
+            },
+            {
+                keys: ['Alt+M'],
+                label: t('Move'),
+                run: (): void => {
+                    adjust('move');
+                },
+            },
+            {
+                keys: ['Alt+E'],
+                label: t('Change nights'),
+                run: (): void => {
+                    adjust('resize');
+                },
+            },
+            { keys: ['Home'], label: t('Today'), run: today },
+            { keys: ['PageDown'], label: t('Week after'), run: (): void => timeline.turn(1) },
+            { keys: ['PageUp'], label: t('Week before'), run: (): void => timeline.turn(-1) },
+            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+        ],
+        focusDefault: timeline.focus,
+        onActivate: load,
+    };
+}
