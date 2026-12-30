@@ -3,6 +3,7 @@ import { localized, type IApp, type IAppModule, type ISearchResult } from '@deku
 
 import { RESERVATIONS_ROUTES } from '../../appointment-bc/reservations/domain/constants/routes.constants.ts';
 import { GuestService } from './api/guest.service.ts';
+import { GUEST_SEARCH_LIMIT } from './constants/search.constants.ts';
 import { GUESTS_ROUTES } from './domain/constants/routes.constants.ts';
 import { searchGuests } from './domain/guest.model.ts';
 import { t } from './guests.text.ts';
@@ -16,7 +17,7 @@ declare module '@dekui/desktop-shell' {
 async function search(keyword: string, app: IApp): Promise<ISearchResult[]> {
     const rows = await app.services.guests.findAll();
     return searchGuests(rows, keyword)
-        .slice(0, 8)
+        .slice(0, GUEST_SEARCH_LIMIT)
         .map((guest) => ({
             title: localized(guest.name),
             detail: t('Guest · {phone}', { phone: guest.phone }),

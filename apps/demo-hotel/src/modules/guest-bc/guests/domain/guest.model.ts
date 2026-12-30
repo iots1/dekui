@@ -1,3 +1,4 @@
+import { PHONE_KEYWORD_PATTERN } from './constants/phone-search.constants.ts';
 import type { IGuestDraft } from './interfaces/guest-draft.interface.ts';
 import type { IGuest } from './interfaces/guest.interface.ts';
 
@@ -29,7 +30,7 @@ const digits = (text: string): string => text.replace(/\D/g, '');
 export function searchGuests(rows: IGuest[], keyword = ''): IGuest[] {
     const needle = keyword.trim().toLowerCase();
     if (needle === '') return rows;
-    const number = /^[\d\s+()-]+$/.test(needle) ? digits(needle) : '';
+    const number = PHONE_KEYWORD_PATTERN.test(needle) ? digits(needle) : '';
     return rows.filter(
         ({ name, email, phone }) =>
             [name.th, name.en, email].some(
