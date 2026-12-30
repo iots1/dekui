@@ -138,6 +138,13 @@
     @page {
         size: A4;
         margin: 18mm;
+
+        @bottom-center {
+            content: 'หน้า ' counter(page) ' / ' counter(pages);
+            font:
+                10pt Sarabun,
+                sans-serif;
+        }
     }
 
     html,
@@ -162,6 +169,12 @@
         color: CanvasText;
         font-size: 12pt;
         color-scheme: light;
+
+        h2,
+        h3 {
+            color: inherit;
+            break-after: avoid;
+        }
 
         th,
         td {

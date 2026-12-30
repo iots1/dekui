@@ -7,8 +7,9 @@ const signature = ({ role, name }: { role: string; name: string }): HTMLElement 
     h(
         'div',
         { class: 'lease__signer' },
-        h('p', {}, `ลงชื่อ ................................................ ${role}`),
+        h('p', {}, 'ลงชื่อ ................................................'),
         h('p', {}, `(${name === '' ? '................................................' : name})`),
+        h('p', {}, role),
     );
 
 function paper(data: LeaseData): HTMLElement {
