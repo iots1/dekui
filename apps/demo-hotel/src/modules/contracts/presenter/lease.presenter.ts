@@ -13,10 +13,12 @@ import type { Guest } from '../../guests/domain/guest.model.ts';
 import type { Room } from '../../rooms/domain/room.model.ts';
 import { t } from '../contracts.text.ts';
 import { bahtText } from '../domain/baht.util.ts';
+import { canHoldScan } from '../domain/contract-file.model.ts';
 import { endDateOf, type Contract } from '../domain/contract.model.ts';
 import { partiesOf, sign } from '../domain/signing.usecase.ts';
 import { createLeaseDocumentView } from '../view/lease-document.view.ts';
 import { endSigned } from './contract-ending.presenter.ts';
+import { createContractFiles } from './contract-files.presenter.ts';
 import { editTerms } from './contract-form.presenter.ts';
 
 const money = (amount: number): string =>
@@ -27,11 +29,21 @@ export function createLeasePresenter(ctx: PageContext): Page {
     const id = ctx.params['contract'] ?? '';
     let shown: { contract: Contract; guest: Guest; room: Room } | null = null;
 
+    const scans = createContractFiles(ctx, () => view);
     const view = createLeaseDocumentView({
         onPrint: () => view.print(),
         onSign: () => void markSigned(),
         onEnd: () => void end(),
+        onAddFile: (file) => void scans.add(file),
+        onOpenFile: (file) => void scans.open(file),
+        onRemoveFile: (file) => void scans.remove(file),
     });
+
+    function attach(): void {
+        if (shown === null) return;
+        if (canHoldScan(shown.contract)) view.pickFile();
+        else ctx.toast(t('Sign the contract before attaching a scan'), 'error');
+    }
 
     function standingOf(contract: Contract): string {
         if (contract.status === 'DRAFT') {
@@ -83,6 +95,7 @@ export function createLeasePresenter(ctx: PageContext): Page {
                 message: standingOf(contract),
                 canSign: contract.status === 'DRAFT',
                 canEnd: contract.status === 'SIGNED',
+                hasFiles: canHoldScan(contract),
             },
         );
     }
@@ -100,6 +113,7 @@ export function createLeasePresenter(ctx: PageContext): Page {
             shown = { contract, guest, room };
             ctx.setTitle(`${contract.contract_number} · ${localized(guest.name)}`);
             render(shown);
+            if (canHoldScan(contract)) await scans.load(contract.id);
             // The window held the keyboard while there was nothing to give it to.
             if (document.activeElement === view.el.closest('.window')) view.focus();
         } catch (error) {
@@ -177,6 +191,7 @@ export function createLeasePresenter(ctx: PageContext): Page {
             { keys: ['Alt+S'], label: t('Mark as signed'), run: markSigned },
             { keys: ['Alt+E'], label: t('Edit'), run: edit },
             { keys: ['Alt+X'], label: t('End the contract'), run: end },
+            { keys: ['Alt+U'], label: t('Attach a scan'), run: attach },
             { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
         ],
         focusDefault: view.focus,

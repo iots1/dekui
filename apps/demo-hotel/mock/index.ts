@@ -63,4 +63,10 @@ export const mockResources: MockResource[] = [
         unique: ['contract_number'],
         seed: async () => startingFrom((await contracts()) as SeedContract[], todayIso()),
     },
+    {
+        type: 'contract-attachments',
+        columns: ['contract_id', 'object_key', 'file_name', 'content_type', 'size'],
+        required: ['contract_id', 'object_key', 'file_name'],
+        holdsFiles: true,
+    },
 ];

@@ -2,6 +2,16 @@
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
 const THAI = {
+    'File attached': 'แนบไฟล์แล้ว',
+    'The browser did not open a new tab': 'เบราว์เซอร์ไม่เปิดแท็บใหม่',
+    'Remove this file?': 'ลบไฟล์นี้ใช่ไหม',
+    '{name} cannot be brought back.': '{name} จะกู้คืนไม่ได้',
+    'Remove the file': 'ลบไฟล์',
+    'Keep it': 'เก็บไว้',
+    'File removed': 'ลบไฟล์แล้ว',
+    'Scans of the signed contract': 'ไฟล์สแกนสัญญาที่ลงนาม',
+    'Attach a scan': 'แนบไฟล์สแกน',
+    'Sign the contract before attaching a scan': 'ต้องลงนามสัญญาก่อนแนบไฟล์สแกน',
     'The term is not over by then': 'วันนั้นสัญญายังไม่ครบกำหนด',
     'Handing back the room': 'การคืนห้อง',
     Ended: 'จบสัญญาแล้ว',

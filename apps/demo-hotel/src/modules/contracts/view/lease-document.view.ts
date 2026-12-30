@@ -1,6 +1,7 @@
-import { h } from '@dekui/desktop-shell';
+import { createAttachmentList, h } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
+import type { ContractFile } from '../domain/contract-file.model.ts';
 import { buildLease, type LeaseData } from '../lease.text.ts';
 
 const signature = ({ role, name }: { role: string; name: string }): HTMLElement =>
@@ -77,10 +78,24 @@ function paper(data: LeaseData): HTMLElement {
     );
 }
 
+interface LeaseState {
+    message: string;
+    canSign: boolean;
+    canEnd: boolean;
+    /** Whether scans of the signed paper are kept here. */
+    hasFiles: boolean;
+}
+
 export interface LeaseDocumentView {
     el: HTMLElement;
     /** `message` says where the contract stands; the buttons follow what may be done. */
-    show: (data: LeaseData, state: { message: string; canSign: boolean; canEnd: boolean }) => void;
+    show: (data: LeaseData, state: LeaseState) => void;
+    showFiles: (files: ContractFile[]) => void;
+    /** Asks for a scan. Only from a key press or a click. */
+    pickFile: () => void;
+    setUploading: (isUploading: boolean) => void;
+    /** Opens a file in a new tab. False when the browser would not. */
+    openLink: (url: string) => boolean;
     focus: () => void;
     /** Prints the paper alone, without the desktop around it. */
     print: () => void;
@@ -90,12 +105,18 @@ interface LeaseDocumentViewOptions {
     onPrint: () => void;
     onSign: () => void;
     onEnd: () => void;
+    onAddFile: (file: File) => void;
+    onOpenFile: (file: ContractFile) => void;
+    onRemoveFile: (file: ContractFile) => void;
 }
 
 export function createLeaseDocumentView({
     onPrint,
     onSign,
     onEnd,
+    onAddFile,
+    onOpenFile,
+    onRemoveFile,
 }: LeaseDocumentViewOptions): LeaseDocumentView {
     const scroller = h('div', {
         class: 'lease-page__scroll',
@@ -115,6 +136,15 @@ export function createLeaseDocumentView({
         t('End the contract'),
         h('kbd', {}, 'Alt+X'),
     );
+    const files = createAttachmentList<ContractFile>({
+        label: t('Scans of the signed contract'),
+        button: t('Attach a scan'),
+        keys: 'Alt+U',
+        onAdd: onAddFile,
+        onOpen: onOpenFile,
+        onRemove: onRemoveFile,
+    });
+    files.el.classList.add('lease-page__files');
 
     return {
         el: h(
@@ -134,15 +164,25 @@ export function createLeaseDocumentView({
                 signButton,
                 endButton,
             ),
-            scroller,
+            // One cell of the page's grid: the toolbar is the other.
+            h('div', { class: 'lease-page__body' }, files.el, scroller),
         ),
-        show(data, { message, canSign, canEnd }): void {
+        show(data, { message, canSign, canEnd, hasFiles }): void {
+            files.el.hidden = !hasFiles;
             scroller.replaceChildren(paper(data));
             state.textContent = message;
             signButton.hidden = !canSign;
             endButton.hidden = !canEnd;
         },
         focus: () => scroller.focus(),
+        showFiles: files.set,
+        pickFile: files.pick,
+        setUploading: files.setBusy,
+        openLink(url): boolean {
+            const tab = window.open(url, '_blank');
+            if (tab !== null) tab.opener = null;
+            return tab !== null;
+        },
         print(): void {
             const page = scroller.firstElementChild;
             if (page === null) return;

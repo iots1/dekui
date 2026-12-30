@@ -47,6 +47,8 @@ delete a draft. On the paper:
 | `Alt+S` | mark as signed: it freezes, and the room is booked |
 | `Alt+E` | change a draft |
 | `Alt+X` | end a signed contract: the deposit is worked out and the room freed |
+| `Alt+U` | attach a scan of the signed contract (PDF, JPEG or PNG up to 5 MB) |
+| `Enter` / `Delete` | on an attached file: open it in a new tab / remove it |
 
 ## Limits
 

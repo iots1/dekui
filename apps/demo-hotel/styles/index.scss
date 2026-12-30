@@ -77,6 +77,22 @@
     color: var(--color-muted);
 }
 
+.lease-page__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-height: 0;
+}
+
+.lease-page__files {
+    max-height: 30%;
+    overflow: auto;
+}
+
+.lease-page__files[hidden] {
+    display: none;
+}
+
 .lease-page__scroll {
     flex: 1;
     min-height: 0;

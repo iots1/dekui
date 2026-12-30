@@ -1,4 +1,10 @@
-import { ApiClient, createMockFetch, locale, startDesktop } from '@dekui/desktop-shell';
+import {
+    ApiClient,
+    createIdbFiles,
+    createMockFetch,
+    locale,
+    startDesktop,
+} from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
 import { modules } from './registry.config.ts';
@@ -13,6 +19,7 @@ const api = new ApiClient({
     fetch: createMockFetch({
         resources: mockResources,
         storage: window.localStorage,
+        files: createIdbFiles('demo-hotel.files'),
         prefix: 'demo-hotel.mock.',
         basePath: '/api',
     }),
