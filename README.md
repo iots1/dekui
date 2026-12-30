@@ -12,6 +12,9 @@ made-up data, kept in your browser.
 
 **Storybook:** <https://iots1.github.io/dekui/storybook/> — the widgets one by one.
 
+**Developer guideline:** <https://iots1.github.io/dekui/docs/developer-guideline.html> — the ideas
+behind the structure, how to start a feature and how to scale up, in Thai and English.
+
 ## Start
 
 Needs Node 22.18 or later and pnpm 12.
@@ -146,6 +149,7 @@ Applications use the packages; a package never imports from an application.
 
 ## Documents
 
+- [Developer guideline](docs/developer-guideline.html): the concepts, for people; open it in a browser
 - [Developer guide](docs/guide.md): how the parts fit, data, themes and publishing
 - [Keyboard](docs/keyboard.md)
 - Recipes: [add a page](docs/recipes/add-a-page.md), [a field](docs/recipes/add-a-field.md),

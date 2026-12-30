@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="th" data-lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dekui: คู่มือนักพัฒนา / Developer guideline</title>
+<meta name="description" content="How dekui is structured with MVP and bounded contexts, how to start a feature, and how to scale up. In Thai and English.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23b4bdf7'/%3E%3Cpath d='M14 18h36v28H14zM14 26h36' fill='none' stroke='%231e1b4b' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+/* The kit's own font: the same path works in the repository and on the published site. */
+@font-face { font-family: Sarabun; font-weight: 400; src: url(../packages/ui-framework/assets/fonts/sarabun-thai-400-normal.woff2) format('woff2'); unicode-range: U+E01-E5B; }
+@font-face { font-family: Sarabun; font-weight: 400; src: url(../packages/ui-framework/assets/fonts/sarabun-latin-400-normal.woff2) format('woff2'); unicode-range: U+20-FF, U+2013-2026; }
+@font-face { font-family: Sarabun; font-weight: 700; src: url(../packages/ui-framework/assets/fonts/sarabun-thai-700-normal.woff2) format('woff2'); unicode-range: U+E01-E5B; }
+@font-face { font-family: Sarabun; font-weight: 700; src: url(../packages/ui-framework/assets/fonts/sarabun-latin-700-normal.woff2) format('woff2'); unicode-range: U+20-FF, U+2013-2026; }
+
+/* One colour per layer, everywhere. Green is kept for "it passes". */
+:root {
+    color-scheme: light;
+    --ink: #0b0914; --soft: #4a4560; --rule: #d9d4ea; --wash: #f6f4fd; --tint: #ebe7f9; --link: #4149a8; --line: #6f79d6;
+    --presenter: #b4bdf7; --view: #ffc9db; --domain: #ffdf9e; --api: #aee0f0; --go: #8fdcae; --stop: #d9547a;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body { margin: 0; padding-bottom: 3.5rem; color: var(--ink); background: #fff; font: 400 1.0625rem/1.75 Sarabun, 'Sukhumvit Set', Thonburi, 'Leelawadee UI', system-ui, sans-serif; }
+html[data-lang='th'] body [lang='en'], html[data-lang='en'] body [lang='th'] { display: none; }
+
+nav { position: fixed; inset: 0 auto 3rem 0; width: 15rem; padding: 2rem 1.25rem; overflow-y: auto; background: var(--wash); }
+nav .brand { display: block; margin-bottom: 1.25rem; color: inherit; font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+nav ol { margin: 0; padding: 0; list-style: none; }
+nav li { margin: 0; }
+nav li a { display: block; padding: 0.3rem 0.6rem; border-radius: 6px; color: var(--soft); text-decoration: none; }
+nav li a:hover { color: var(--ink); background: var(--tint); }
+nav li a[aria-current] { color: var(--ink); background: var(--presenter); font-weight: 700; }
+
+main { max-width: 66rem; margin-left: 15rem; padding: 3.5rem 3rem 5rem; }
+main p, main section > ul, main section > ol:not(.steps), main h2, main h3 { max-width: 44rem; }
+h1 { max-width: 17em; margin: 0 0 1rem; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.25; text-wrap: balance; }
+h1 .keep { display: inline-block; }
+h2 { margin: 5rem 0 1rem; font-size: 2.1rem; line-height: 1.3; }
+h3 { margin: 2.75rem 0 0.6rem; font-size: 1.35rem; line-height: 1.4; }
+p { margin: 0 0 1rem; }
+li { margin-bottom: 0.35rem; }
+a { color: var(--link); text-underline-offset: 0.2em; }
+.lead { font-size: 1.25rem; }
+.small, figcaption { color: var(--soft); font-size: 0.95rem; line-height: 1.6; }
+:focus-visible { outline: 3px solid var(--line); outline-offset: 2px; border-radius: 3px; }
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 3; padding: 0.5rem 1rem; background: #fff; }
+
+code { font: 0.875em/1.6 var(--mono); }
+p code, li code, td code { padding: 0.08em 0.3em; border-radius: 4px; background: var(--wash); overflow-wrap: anywhere; }
+kbd { display: inline-block; padding: 0.02em 0.5em; border: 1px solid #bdb5d8; border-bottom-width: 3px; border-radius: 6px; background: #fff; font: 700 0.82em/1.6 Sarabun, system-ui, sans-serif; white-space: nowrap; }
+.layer { padding: 0.05em 0.45em; border-radius: 4px; font: 700 0.875em/1.6 var(--mono); white-space: nowrap; }
+.layer.presenter, code.presenter { background: var(--presenter); } .layer.view, code.view { background: var(--view); }
+.layer.domain, code.domain { background: var(--domain); } .layer.api, code.api { background: var(--api); } code.go { background: var(--go); }
+
+.path { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin: 2.5rem 0 1.25rem; padding: 0; list-style: none; }
+.path li { display: flex; flex-direction: column; align-items: flex-start; margin: 0; padding-top: 1rem; border-top: 3px solid var(--ink); }
+.path strong { font-size: 1.25rem; line-height: 1.35; }
+.path li > span { color: var(--soft); }
+.path code { margin-top: 0.75rem; padding: 0.3em 0.6em; font-size: 0.95rem; }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; margin: 0.5rem 0 1.5rem; border-collapse: collapse; line-height: 1.6; }
+th { padding: 0.5rem 1.25rem 0.5rem 0; border-bottom: 2px solid var(--ink); text-align: left; vertical-align: bottom; }
+td { padding: 0.65rem 1.25rem 0.65rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td:first-child { min-width: 9rem; }
+
+.tree { max-width: none; margin: 1.25rem 0; padding: 0; list-style: none; line-height: 1.5; }
+.tree li { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 1rem; align-items: baseline; margin: 0; padding: 0.25rem 0; border-bottom: 1px solid var(--tint); }
+.tree li > code { justify-self: start; margin-left: calc(var(--d) * 1.35rem); padding: 0.08em 0.35em; }
+.tree .note { color: var(--soft); }
+
+figure { margin: 1.5rem 0; }
+.diagram svg { display: block; width: 100%; min-width: 46rem; height: auto; }
+.diagram figcaption { margin-top: 0.75rem; max-width: 44rem; }
+svg rect, svg circle { stroke: var(--ink); stroke-width: 1.25; fill: #fff; }
+svg .frame { fill: var(--wash); stroke: none; }
+svg .presenter { fill: var(--presenter); } svg .view { fill: var(--view); } svg .domain { fill: var(--domain); } svg .api { fill: var(--api); }
+svg .app { fill: var(--tint); } svg .go { fill: var(--go); } svg .dashed { stroke-dasharray: 6 4; }
+svg text { text-anchor: middle; fill: var(--ink); font: 400 14px Sarabun, system-ui, sans-serif; }
+svg .t { font-size: 16px; font-weight: 700; } svg .m { font: 13px var(--mono); } svg .k { font-weight: 700; }
+.line { fill: none; stroke: var(--ink); stroke-width: 1.4; } .line.dash { stroke-dasharray: 5 4; } .line.lane { stroke: #c9c2e0; stroke-width: 1; }
+marker path { fill: var(--ink); }
+
+pre { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; background: var(--wash); line-height: 1.55; tab-size: 4; }
+pre > code, li pre > code { padding: 0; background: none; font-size: 0.875rem; overflow-wrap: normal; }
+.code { max-width: 54rem; }
+.code figcaption { padding: 0.45rem 1.15rem; color: var(--ink); background: var(--tint); }
+.code.presenter figcaption { background: var(--presenter); } .code.view figcaption { background: var(--view); }
+.code.domain figcaption { background: var(--domain); } .code.api figcaption { background: var(--api); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 60rem; margin: 0 0 2rem; }
+.pair > div { min-width: 0; border-top: 4px solid var(--go); } .pair > .dont { border-color: var(--stop); }
+.pair p { margin: 0; padding: 0.4rem 0; font-weight: 700; }
+
+.steps { margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps > li { position: relative; margin: 0 0 2rem; padding-left: 4rem; counter-increment: step; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid #bdb5d8; border-bottom-width: 5px; border-radius: 9px; font-size: 1.2rem; font-weight: 700; }
+.steps h3 { margin: 0 0 0.4rem; padding-top: 0.25rem; }
+.steps figure { margin: 0.75rem 0 0; }
+.done { max-width: 50rem; margin-bottom: 1.5rem; padding: 1rem 1.25rem; background: #e6f7ed; }
+.done ul { margin: 0; padding-left: 1.2rem; } .done code { background: #fff; }
+
+footer { position: fixed; inset: auto 0 0; z-index: 2; display: flex; gap: 1.5rem; align-items: center; height: 3rem; padding: 0 1.25rem; border-top: 1px solid var(--rule); background: #fff; font-size: 0.95rem; }
+footer button { padding: 0.25rem 0.6rem; border: 0; border-radius: 6px; color: inherit; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+footer button:hover { background: var(--tint); }
+footer a { margin-left: auto; }
+
+@media (max-width: 60rem) {
+    nav { position: static; width: auto; padding: 1.25rem 1.25rem 0.75rem; }
+    nav ol { display: flex; flex-wrap: wrap; } nav .brand { margin-bottom: 0.5rem; }
+    main { margin-left: 0; padding: 2rem 1.25rem 4rem; }
+    h2 { margin-top: 3.5rem; }
+    .path { grid-template-columns: 1fr 1fr; row-gap: 1.75rem; }
+    .tree li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .tree li > code { margin-left: calc(var(--d) * 0.8rem); } .tree .note { margin-left: calc(var(--d) * 0.8rem + 0.35em); }
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    table { min-width: 38rem; }
+    .steps > li { padding-left: 0; } .steps h3 { padding-left: 3.5rem; min-height: 2.8rem; }
+    footer > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { nav, footer { display: none; } main { max-width: none; margin: 0; padding: 0; } figure, .pair, tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs></svg>
+<a class="skip" href="#idea"><span lang="th">ข้ามไปเนื้อหา</span><span lang="en">Skip to content</span></a>
+<nav aria-label="สารบัญ / Contents">
+<a class="brand" href="#top">dekui</a>
+<ol>
+<li><a href="#idea"><span lang="th">แนวคิด</span><span lang="en">The idea</span></a></li>
+<li><a href="#system"><span lang="th">ภาพรวมระบบ</span><span lang="en">The whole system</span></a></li>
+<li><a href="#folders"><span lang="th">โครงสร้างโฟลเดอร์</span><span lang="en">Folder structure</span></a></li>
+<li><a href="#contexts"><span lang="th">แบ่งด้วย bounded context</span><span lang="en">Split by bounded context</span></a></li>
+<li><a href="#layers"><span lang="th">สี่ layer แบบ MVP</span><span lang="en">Four layers, MVP</span></a></li>
+<li><a href="#scale"><span lang="th">ขยายเมื่อ feature เยอะ</span><span lang="en">Scaling up</span></a></li>
+<li><a href="#feature"><span lang="th">เริ่ม feature ใหม่</span><span lang="en">Start a feature</span></a></li>
+<li><a href="#loop"><span lang="th">วงจรตรวจอัตโนมัติ</span><span lang="en">The verify loop</span></a></li>
+<li><a href="#conventions"><span lang="th">Convention</span><span lang="en">Conventions</span></a></li>
+<li><a href="#commands"><span lang="th">คำสั่งที่ใช้บ่อย</span><span lang="en">Commands</span></a></li>
+<li><a href="#done"><span lang="th">ก่อนบอกว่าเสร็จ</span><span lang="en">Before you call it done</span></a></li>
+</ol>
+</nav>
+<main>
+<header id="top">
+<h1><span lang="th"><span class="keep">feature เยอะแค่ไหน</span> <span class="keep">ก็รู้ว่าโค้ดอยู่ตรงไหน</span></span><span lang="en">However many features, you still know where the code goes</span></h1>
+<p lang="th" class="lead">คู่มือนักพัฒนาของ dekui: แนวคิดของโครงสร้าง วิธีเริ่ม feature และวิธีขยายเมื่อระบบโต สำหรับคนที่เพิ่ง fork มาจนถึงคนที่ดูแลโครงสร้าง</p>
+<p lang="en" class="lead">The developer guideline of dekui: the ideas behind the structure, how to start a feature, and how to grow. For those who have just forked it, and those who look after it.</p>
+<ol class="path">
+<li><strong><span lang="th">เลือก context</span><span lang="en">Choose a context</span></strong><span><span lang="th">ใครเป็นเจ้าของข้อมูล</span><span lang="en">who owns the data</span></span><code>finance</code></li>
+<li><strong><span lang="th">สร้างด้วย CLI</span><span lang="en">Generate</span></strong><span><span lang="th">ได้ครบสี่ layer</span><span lang="en">all four layers</span></span><code>pnpm gen page</code></li>
+<li><strong><span lang="th">เขียนกติกา</span><span lang="en">Write the rules</span></strong><span><span lang="th">พร้อม test</span><span lang="en">with their tests</span></span><code class="domain">domain/</code></li>
+<li><strong><span lang="th">ตรวจจนเขียว</span><span lang="en">Verify until green</span></strong><span><span lang="th">type, lint, test</span><span lang="en">types, lint, tests</span></span><code class="go">check · test</code></li>
+</ol>
+<p lang="th" class="small">ทุก feature เดินทางนี้ ไม่ว่าคนหรือ AI agent เป็นคนเขียน <a href="https://iots1.github.io/dekui/">ลองแอปตัวอย่าง</a> หรือ <a href="https://iots1.github.io/dekui/storybook/">ดู widget ใน Storybook</a></p>
+<p lang="en" class="small">Every feature takes this path, whether a person or an AI agent writes it. <a href="https://iots1.github.io/dekui/">Try the demo</a> or <a href="https://iots1.github.io/dekui/storybook/">see the widgets in Storybook</a>.</p>
+</header>
+<section aria-labelledby="idea">
+<h2 id="idea"><span lang="th">แนวคิด</span><span lang="en">The idea</span></h2>
+<p lang="th">dekui เป็นชุดสร้างแอปบนเว็บที่ทำงานเหมือน desktop: มีหน้าต่าง พื้นที่ทำงาน และ command palette โดย<strong>ทุกงานต้องทำจบได้ด้วยคีย์บอร์ด</strong> คุณ fork ไปแล้วเขียนแอปของตัวเองใน <code>apps/</code></p>
+<p lang="en">dekui is a kit for web applications that work like a desktop, with windows, workspaces and a command palette. <strong>Every task can be finished from the keyboard.</strong> You fork it and write your own application in <code>apps/</code>.</p>
+<p lang="th">โครงสร้างโค้ดมาจากคำถามเดียว: เมื่อมี feature เพิ่มเป็นสิบเท่า คนใหม่หรือ AI agent ยังรู้ไหมว่าโค้ดต้องอยู่ตรงไหน คำตอบคือหลัก 5 ข้อนี้</p>
+<p lang="en">The structure answers one question: with ten times the features, does a newcomer or an AI agent still know where code goes? These five principles are the answer.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">หลัก</span><span lang="en">Principle</span></th><th scope="col"><span lang="th">แปลว่าอะไร</span><span lang="en">What it means</span></th><th scope="col"><span lang="th">อะไรบังคับ</span><span lang="en">What enforces it</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">แบ่งตามงาน ไม่ใช่ตามชนิดไฟล์</span><span lang="en">Split by business, not by file type</span></td><td><span lang="th">1 module คือ 1 bounded context ของธุรกิจ</span><span lang="en">One module is one bounded context of the business</span></td><td><span lang="th">คนหรือ agent ที่เลือก context</span><span lang="en">Whoever chooses the context</span></td></tr>
+<tr><td><span lang="th">กติกาไม่รู้จักหน้าจอ</span><span lang="en">Rules know nothing of the screen</span></td><td><span lang="th"><span class="layer domain">domain/</span> ไม่มี DOM และไม่มี storage จึง test ได้ตรงๆ</span><span lang="en"><span class="layer domain">domain/</span> has no DOM and no storage, so it is tested directly</span></td><td><span lang="th"><code>tests/architecture.test.ts</code> ตรวจจาก import</span><span lang="en"><code>tests/architecture.test.ts</code>, by the imports</span></td></tr>
+<tr><td><span lang="th">เริ่มจาก generator</span><span lang="en">Start from the generator</span></td><td><span lang="th">ทุกหน้ามีโครงเดียวกันตั้งแต่บรรทัดแรก</span><span lang="en">Every page has the same shape from its first line</span></td><td><code>scaffold-guard</code></td></tr>
+<tr><td><span lang="th">type บอกความจริง</span><span lang="en">Types tell the truth</span></td><td><span lang="th">ไม่มี <code>any</code> ไม่มี <code>x!</code> และทุกฟังก์ชันที่มีชื่อเขียน return type</span><span lang="en">No <code>any</code>, no <code>x!</code>, and every named function states its return type</span></td><td><span lang="th">TypeScript, ESLint และ <code>type-guard</code></span><span lang="en">TypeScript, ESLint and <code>type-guard</code></span></td></tr>
+<tr><td><span lang="th">ใช้ของที่เบราว์เซอร์มี</span><span lang="en">The browser is the framework</span></td><td><span lang="th">ไม่มี library ตอนใช้งานจริง และไม่มี bundler ในแอป</span><span lang="en">No library at run time, and no bundler in an application</span></td><td><span lang="th"><code>package.json</code> ของแอปไม่มี dependency ภายนอก</span><span lang="en">An application’s <code>package.json</code> has no outside dependency</span></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="system">
+<h2 id="system"><span lang="th">ภาพรวมระบบ</span><span lang="en">The whole system</span></h2>
+<p lang="th">repo เดียวเก็บทั้งแอปและ kit ลูกศรคือทิศที่ใช้กันได้: แอปใช้ kit แต่ <strong>kit ไม่รู้จักแอปใดเลย</strong> จึงเพิ่มหรือลบแอปได้โดย kit ไม่เปลี่ยน</p>
+<p lang="en">One repository holds the applications and the kit. An arrow is a permitted use: applications use the kit, but <strong>the kit knows no application</strong>, so one can be added or deleted without touching it.</p>
+<figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 440" role="img" aria-labelledby="fig-1">
+<rect class="frame" x="8" y="8" width="944" height="130" rx="14"/>
+<text x="28" y="34" class="s" style="text-anchor:start"><tspan class="m">apps/</tspan></text>
+<rect class="app" x="40" y="52" width="270" height="62" rx="8"/>
+<text x="175" y="79" class="t">demo-hotel</text>
+<text lang="th" x="175" y="99" class="s">แอปตัวอย่าง</text><text lang="en" x="175" y="99" class="s">the example application</text>
+<rect class="app dashed" x="345" y="52" width="270" height="62" rx="8"/>
+<text lang="th" x="480" y="79" class="t">แอปของคุณ</text><text lang="en" x="480" y="79" class="t">your application</text>
+<text x="480" y="99" class="s">pnpm gen app</text>
+<rect class="app" x="650" y="52" width="270" height="62" rx="8"/>
+<text x="785" y="79" class="t">storybook</text>
+<text lang="th" x="785" y="99" class="s">ดู widget ทีละตัว</text><text lang="en" x="785" y="99" class="s">the widgets one by one</text>
+<rect class="frame" x="8" y="186" width="944" height="130" rx="14"/>
+<text x="28" y="212" class="s" style="text-anchor:start"><tspan class="m">packages/</tspan></text>
+<rect class="plain" x="40" y="230" width="330" height="62" rx="8"/>
+<text x="205" y="257" class="t">desktop-shell</text>
+<text lang="th" x="205" y="277" class="s">หน้าต่าง ปุ่มลัด widget ApiClient</text><text lang="en" x="205" y="277" class="s">windows, keys, widgets, ApiClient</text>
+<rect class="plain" x="400" y="230" width="250" height="62" rx="8"/>
+<text x="525" y="257" class="t">ui-framework</text>
+<text lang="th" x="525" y="277" class="s">CSS ธีม ไอคอน</text><text lang="en" x="525" y="277" class="s">CSS, themes, icons</text>
+<rect class="plain" x="680" y="230" width="240" height="62" rx="8"/>
+<text x="800" y="257" class="t">tooling</text>
+<text lang="th" x="800" y="277" class="s">check generator hook</text><text lang="en" x="800" y="277" class="s">check, generator, hooks</text>
+<path class="line" d="M175 114 L175 228" marker-end="url(#arrow)"/>
+<path class="line" d="M480 114 L480 160 L240 160 L240 228" marker-end="url(#arrow)"/>
+<path class="line" d="M785 114 L785 172 L300 172 L300 228" marker-end="url(#arrow)"/>
+<path class="line" d="M370 261 L398 261" marker-end="url(#arrow)"/>
+<path class="line" d="M130 292 L130 372" marker-end="url(#arrow)"/>
+<path class="line" d="M290 292 L290 340 L470 340 L470 372" marker-end="url(#arrow)"/>
+<rect class="api" x="40" y="374" width="180" height="52" rx="8"/>
+<text x="130" y="396" class="t">mock/</text>
+<text lang="th" x="130" y="416" class="s">ใน demo</text><text lang="en" x="130" y="416" class="s">in the demo</text>
+<rect class="api" x="380" y="374" width="180" height="52" rx="8"/>
+<text lang="th" x="470" y="396" class="t">server จริง</text><text lang="en" x="470" y="396" class="t">a real server</text>
+<text x="470" y="416" class="s">JSON:API</text>
+<text lang="th" x="585" y="405" class="s" style="text-anchor:start">เปลี่ยนที่ <tspan class="m">main.entry.ts</tspan> จุดเดียว</text><text lang="en" x="585" y="405" class="s" style="text-anchor:start">switched in one place, <tspan class="m">main.entry.ts</tspan></text>
+</svg></div><figcaption id="fig-1"><span lang="th">ทุก module ขอข้อมูลผ่าน ApiClient จึงไม่รู้ว่าปลายทางเป็น mock หรือ server จริง</span><span lang="en">Every module asks through ApiClient, so none can tell the mock from a real server.</span></figcaption></figure>
+<p lang="th">ลำดับที่แอปเริ่มทำงาน: <code>main.entry.ts</code> สร้าง <code>ApiClient</code> แล้วเรียก <code>startDesktop()</code> พร้อมรายชื่อ module จาก <code>registry.config.ts</code> จากนั้น shell รวม service, route, คำสั่ง และการค้นหาของทุก module เข้าด้วยกัน</p>
+<p lang="en">At start-up <code>main.entry.ts</code> makes the <code>ApiClient</code> and calls <code>startDesktop()</code> with the modules listed in <code>registry.config.ts</code>. The shell then joins every module’s services, routes, commands and search.</p>
+</section>
+<section aria-labelledby="folders">
+<h2 id="folders"><span lang="th">โครงสร้างโฟลเดอร์</span><span lang="en">Folder structure</span></h2>
+<p lang="th">งานเกือบทั้งหมดเกิดใน <code>apps/&lt;app&gt;/src/modules/</code> ถ้าต้องแก้ <code>packages/</code> เพื่อทำ feature ให้หยุดถามก่อนว่า kit ขาดอะไรจริงหรือไม่</p>
+<p lang="en">Almost all work happens in <code>apps/&lt;app&gt;/src/modules/</code>. If a feature seems to need a change in <code>packages/</code>, stop and ask whether the kit really lacks something.</p>
+<ul class="tree">
+<li><code class="" style="--d:0">apps/demo-hotel/</code><span class="note"><span lang="th">แอปหนึ่งตัว</span><span lang="en">one application</span></span></li>
+<li><code class="" style="--d:1">src/main.entry.ts</code><span class="note"><span lang="th">จุดเริ่ม เลือก mock หรือ server</span><span lang="en">the start: mock or server</span></span></li>
+<li><code class="" style="--d:1">src/registry.config.ts</code><span class="note"><span lang="th">รายชื่อ module, generator เติมให้</span><span lang="en">the list of modules; the generator adds to it</span></span></li>
+<li><code class="" style="--d:1">src/modules/reservations/</code><span class="note"><span lang="th">1 bounded context</span><span lang="en">one bounded context</span></span></li>
+<li><code class="domain" style="--d:2">domain/</code><span class="note"><span lang="th">กติกาและ use case</span><span lang="en">rules and use cases</span></span></li>
+<li><code class="api" style="--d:2">api/</code><span class="note"><span lang="th">ที่เดียวที่คุยกับ server</span><span lang="en">the only code that asks the server</span></span></li>
+<li><code class="view" style="--d:2">view/</code><span class="note"><span lang="th">สร้าง DOM จากข้อมูลที่ได้รับ</span><span lang="en">builds DOM from what it is given</span></span></li>
+<li><code class="presenter" style="--d:2">presenter/</code><span class="note"><span lang="th">หนึ่งหน้า: ถาม แล้วส่งผลให้ view</span><span lang="en">the page: asks, then hands results to a view</span></span></li>
+<li><code class="" style="--d:2">reservations.module.ts</code><span class="note"><span lang="th">แนะนำตัวกับ shell: service, route, คำสั่ง</span><span lang="en">introduces itself to the shell: services, routes, commands</span></span></li>
+<li><code class="" style="--d:2">reservations.text.ts</code><span class="note"><span lang="th">ทุกคำบนจอ พร้อมคำแปลไทย</span><span lang="en">every word on screen, with its Thai</span></span></li>
+<li><code class="" style="--d:1">mock/ &nbsp;data/</code><span class="note"><span lang="th">server จำลองกับข้อมูลตัวอย่าง</span><span lang="en">the pretend server and its rows</span></span></li>
+<li><code class="" style="--d:1">tests/</code><span class="note"><span lang="th">test กติกา และ test สถาปัตยกรรม</span><span lang="en">tests of the rules and of the architecture</span></span></li>
+<li><code class="" style="--d:0">apps/storybook/</code><span class="note"><span lang="th">ตัวอย่าง widget ของ kit</span><span lang="en">the kit’s widgets, one story each</span></span></li>
+<li><code class="" style="--d:0">packages/</code><span class="note"><span lang="th">kit ที่ทุกแอปใช้</span><span lang="en">the kit every application uses</span></span></li>
+<li><code class="" style="--d:0">.claude/</code><span class="note"><span lang="th">hook และ rule ของ Claude Code</span><span lang="en">hooks and rules for Claude Code</span></span></li>
+<li><code class="" style="--d:0">AGENTS.md</code><span class="note"><span lang="th">กฎของ AI agent ทุกตัว</span><span lang="en">the rules for every AI agent</span></span></li>
+</ul>
+<p lang="th">ชื่อไฟล์บอกหน้าที่เสมอ: <code>kebab-case.type.ts</code> เช่น <code>stay.usecase.ts</code> หรือ <code>rooms.view.ts</code> และชนิดในชื่อเป็นตัวกำหนดว่าไฟล์ต้องอยู่ layer ไหน</p>
+<p lang="en">A file name always says its job: <code>kebab-case.type.ts</code>, such as <code>stay.usecase.ts</code> or <code>rooms.view.ts</code>. The type in the name also decides the layer it must stand in.</p>
+</section>
+<section aria-labelledby="contexts">
+<h2 id="contexts"><span lang="th">แบ่งด้วย bounded context</span><span lang="en">Split by bounded context</span></h2>
+<p lang="th">คำเดียวกันมีความหมายต่างกันในแต่ละงาน “ห้อง” ของฝ่ายอาคารคือชั้น ประเภท และราคา แต่ของแม่บ้านคือสะอาดหรือยัง DDD จึงแบ่งระบบตามขอบเขตที่คำหนึ่งมีความหมายเดียว ขอบเขตนั้นคือ bounded context และใน dekui <strong>1 context คือ 1 module</strong></p>
+<p lang="en">One word means different things in different work. To property, a room is a floor, a type and a price; to housekeeping it is clean or not. DDD splits a system where a word keeps one meaning. That boundary is a bounded context, and in dekui <strong>one context is one module</strong>.</p>
+<figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 420" role="img" aria-labelledby="fig-2">
+<rect class="app" x="370" y="30" width="220" height="66" rx="8"/>
+<text x="480" y="59" class="t">reservations</text>
+<text x="480" y="79" class="s">appointment-bc</text>
+<rect class="app" x="60" y="160" width="220" height="66" rx="8"/>
+<text x="170" y="189" class="t">rooms</text>
+<text x="170" y="209" class="s">property-bc</text>
+<rect class="app" x="680" y="160" width="220" height="66" rx="8"/>
+<text x="790" y="189" class="t">guests</text>
+<text x="790" y="209" class="s">guest-bc</text>
+<path class="line" d="M370 76 L170 76 L170 158" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path class="line" d="M590 76 L790 76 L790 158" marker-end="url(#arrow)"/>
+<path class="line" d="M280 193 L678 193" marker-end="url(#arrow)"/>
+<text lang="th" x="150" y="118" class="s" style="text-anchor:end">สองทาง</text><text lang="en" x="150" y="118" class="s" style="text-anchor:end">both ways</text>
+<text lang="th" x="480" y="184" class="s" style="text-anchor:middle">ใช้ชื่อผู้เข้าพัก</text><text lang="en" x="480" y="184" class="s" style="text-anchor:middle">needs the guest’s name</text>
+<path class="line lane" d="M40 268 L920 268"/>
+<text lang="th" x="40" y="292" class="s" style="text-anchor:start">ออกแบบแล้ว ยังไม่สร้าง</text><text lang="en" x="40" y="292" class="s" style="text-anchor:start">designed, not built yet</text>
+<rect class="dashed" x="60" y="316" width="220" height="66" rx="8"/>
+<text x="170" y="345" class="t">finance</text>
+<text x="170" y="365" class="s">finance-bc</text>
+<rect class="dashed" x="370" y="316" width="220" height="66" rx="8"/>
+<text x="480" y="345" class="t">housekeeping</text>
+<text x="480" y="365" class="s">housekeeping-bc</text>
+<rect class="dashed" x="680" y="316" width="220" height="66" rx="8"/>
+<text x="790" y="345" class="t">utility</text>
+<text x="790" y="365" class="s">utility-bc</text>
+</svg></div><figcaption id="fig-2"><span lang="th">ลูกศรคือการ import domain ของกันจริงในโค้ดวันนี้ ส่วนฐานข้อมูลของทั้ง 6 context ออกแบบไว้ใน docs/design/hotel-schema.md</span><span lang="en">Arrows are real imports of another context’s domain in today’s code. The databases of all six are designed in docs/design/hotel-schema.md.</span></figcaption></figure>
+<h3><span lang="th">หน้าใหม่ควรอยู่ context ไหน</span><span lang="en">Which context does a new page belong to?</span></h3>
+<ol>
+<li><span lang="th">ดูว่าใคร<strong>เป็นเจ้าของข้อมูล</strong> หน้าใบแจ้งหนี้เป็นของการเงิน จึงเป็น <code>finance/invoices</code> ไม่ใช่ module ชื่อ <code>invoices</code></span><span lang="en">Ask who <strong>owns the data</strong>. Invoices belong to finance, so the page is <code>finance/invoices</code>, not a module called <code>invoices</code>.</span></li>
+<li><span lang="th">ถ้าหน้านั้นแสดงข้อมูลหลาย context ให้อยู่กับ context ของ<strong>งานที่ผู้ใช้กำลังทำ</strong> ปฏิทินห้องจึงอยู่ใน <code>reservations</code></span><span lang="en">If it shows data of several contexts, it goes with the <strong>task the user is doing</strong>. That is why the room calendar lives in <code>reservations</code>.</span></li>
+<li><span lang="th">ถ้าไม่เข้ากับอันไหน หรือเข้าได้สองอัน ให้คุยกับคนที่รู้งานก่อน อย่าตั้ง context ใหม่เอง</span><span lang="en">If none fits, or two do, talk to someone who knows the work. Do not invent a context.</span></li>
+</ol>
+<h3><span lang="th">context คุยกันอย่างไร</span><span lang="en">How contexts talk</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ต้องการ</span><span lang="en">You need</span></th><th scope="col"><span lang="th">ทำแบบนี้</span><span lang="en">Do this</span></th><th scope="col"><span lang="th">ไม่ทำแบบนี้</span><span lang="en">Not this</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">กติกาหรือ type ของอีก context</span><span lang="en">Another context’s rule or type</span></td><td><span lang="th">import จาก <code>domain/</code> ของเขา</span><span lang="en">Import from its <code>domain/</code></span></td><td><span lang="th">import จาก <code>api/</code> หรือ <code>view/</code> ของเขา</span><span lang="en">Import from its <code>api/</code> or <code>view/</code></span></td></tr>
+<tr><td><span lang="th">ข้อมูลของอีก context</span><span lang="en">Another context’s data</span></td><td><span lang="th">เรียกผ่าน <code>ctx.services</code> ใน presenter</span><span lang="en">Ask <code>ctx.services</code> in a presenter</span></td><td><span lang="th">เรียก URL ของเขาจาก service ของเรา</span><span lang="en">Call its URL from your own service</span></td></tr>
+<tr><td><span lang="th">เปิดหน้าของอีก context</span><span lang="en">To open its page</span></td><td><code>ctx.workspace.open('reservations.room', { room: id })</code></td><td><span lang="th">import presenter ของเขา</span><span lang="en">Import its presenter</span></td></tr>
+<tr><td><span lang="th">เก็บความสัมพันธ์</span><span lang="en">To store a relation</span></td><td><span lang="th">เก็บแค่ id เช่น <code>room_id</code></span><span lang="en">Keep only the id, such as <code>room_id</code></span></td><td><span lang="th">ฝัง object ของเขาไว้ในของเรา</span><span lang="en">Embed its object in yours</span></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="layers">
+<h2 id="layers"><span lang="th">สี่ layer แบบ MVP</span><span lang="en">Four layers, MVP</span></h2>
+<p lang="th">ข้างใน module แบ่งเป็นสี่ layer ตาม Model–View–Presenter แบบ <em>passive view</em>: view ไม่ตัดสินใจอะไรเลย <span class="layer presenter">presenter/</span> เป็นตัวกลางที่ถามข้อมูล ถามกติกา แล้วสั่ง view ให้วาด</p>
+<p lang="en">Inside a module are four layers, after Model–View–Presenter with a <em>passive view</em>: the view decides nothing. <span class="layer presenter">presenter/</span> stands in the middle, asks for data, asks the rules, and tells the view what to draw.</p>
+<figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 330" role="img" aria-labelledby="fig-3">
+<rect class="frame" x="8" y="8" width="944" height="314" rx="14"/>
+<text x="28" y="34" class="s" style="text-anchor:start"><tspan class="m">modules/rooms/</tspan></text>
+<rect class="presenter" x="350" y="40" width="260" height="70" rx="8"/>
+<text x="480" y="71" class="t">presenter/</text>
+<text lang="th" x="480" y="91" class="s">หนึ่งหน้า</text><text lang="en" x="480" y="91" class="s">the page</text>
+<rect class="view" x="50" y="220" width="240" height="70" rx="8"/>
+<text x="170" y="251" class="t">view/</text>
+<text lang="th" x="170" y="271" class="s">จอ: DOM กับ callback</text><text lang="en" x="170" y="271" class="s">the screen: DOM and callbacks</text>
+<rect class="domain" x="360" y="220" width="240" height="70" rx="8"/>
+<text x="480" y="251" class="t">domain/</text>
+<text lang="th" x="480" y="271" class="s">กติกา: ฟังก์ชันล้วน</text><text lang="en" x="480" y="271" class="s">the rules: plain functions</text>
+<rect class="api" x="670" y="220" width="240" height="70" rx="8"/>
+<text x="790" y="251" class="t">api/</text>
+<text lang="th" x="790" y="271" class="s">คุยกับ server</text><text lang="en" x="790" y="271" class="s">asks the server</text>
+<path class="line" d="M400 110 L400 165 L170 165 L170 218" marker-end="url(#arrow)"/>
+<path class="line" d="M480 110 L480 218" marker-end="url(#arrow)"/>
+<path class="line" d="M560 110 L560 165 L790 165 L790 218" marker-end="url(#arrow)"/>
+<path class="line dash" d="M290 255 L358 255" marker-end="url(#arrow)"/>
+<path class="line" d="M670 255 L602 255" marker-end="url(#arrow)"/>
+<text lang="th" x="324" y="244" class="s" style="text-anchor:middle">แค่ type</text><text lang="en" x="324" y="244" class="s" style="text-anchor:middle">types</text>
+<text lang="th" x="640" y="244" class="s" style="text-anchor:middle">ใช้</text><text lang="en" x="640" y="244" class="s" style="text-anchor:middle">uses</text>
+</svg></div><figcaption id="fig-3"><span lang="th">ลูกศรคือใคร import ใครได้ ไม่มีลูกศรย้อนขึ้นไปหา presenter: view แจ้งเหตุการณ์กลับด้วย callback ที่ได้รับมา</span><span lang="en">An arrow is a permitted import. None points back up to the presenter: a view reports through the callbacks it was given.</span></figcaption></figure>
+<h3><span lang="th">กดปุ่มเดียว ผ่านอะไรบ้าง</span><span lang="en">What one key press goes through</span></h3>
+<p lang="th">พนักงานเลือกห้องในผังแล้วกด <kbd>Alt+I</kbd> เพื่อเช็กอิน โค้ดด้านล่างตัดมาจาก <code>demo-hotel</code></p>
+<p lang="en">A clerk picks a room on the plan and presses <kbd>Alt+I</kbd> to check in. The code below is cut from <code>demo-hotel</code>.</p>
+<figure class="code presenter"><figcaption><span lang="th">1. presenter ผูกปุ่ม แถบล่างกับหน้าช่วยเหลือ F1 สร้างจากรายการนี้</span><span lang="en">1. The presenter binds the key. The status bar and F1 help are made from this list.</span></figcaption><pre tabindex="0"><code>keymap: [
+    { keys: ['Alt+I'], label: t('Check in'), run: () =&gt; doCheckIn(view.current) },
+],</code></pre></figure>
+<figure class="code domain"><figcaption><span lang="th">2. domain ตัดสินว่าทำได้ไหม วันนี้คือค่าที่ส่งเข้ามา จึง test ได้ทุกวัน (ตัดเงื่อนไขวันที่ออก)</span><span lang="en">2. The domain decides. Today is passed in, so it can be tested for any day. (Date checks left out here.)</span></figcaption><pre tabindex="0"><code>export function checkIn(stay: Reservation, room: Room, today: string): Outcome&lt;Reservation&gt; {
+    if (stay.status !== 'BOOKED') return { error: t('Only a booked stay can be checked in') };
+    if (room.status !== 'READY')
+        return { error: t('Room {room} is not ready', { room: room.number }) };
+    return { result: { ...stay, status: 'CHECKED_IN' } };
+}</code></pre></figure>
+<figure class="code presenter"><figcaption><span lang="th">3. presenter แจ้งเหตุผลถ้าไม่ได้ หรือสั่งบันทึกแล้วอ่านผังใหม่</span><span lang="en">3. The presenter gives the reason if refused; otherwise it saves and reads the plan again.</span></figcaption><pre tabindex="0"><code>const outcome = checkIn(found.stay, found.room, todayIso());
+if (outcome.error !== undefined) {
+    ctx.toast(outcome.error, 'error');
+    return;
+}
+await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('Checked in'));</code></pre></figure>
+<figure class="code api"><figcaption><span lang="th">4. api รู้จัก URL อยู่ที่เดียว นี่คือตัวอย่างจาก RoomService</span><span lang="en">4. Only api knows the URL. This one is from RoomService.</span></figcaption><pre tabindex="0"><code>setStatus(id: string, status: RoomStatus): Promise&lt;Room&gt; {
+    return this.#api.update&lt;Room&gt;(`/rooms/${encodeURIComponent(id)}`, { status });
+}</code></pre></figure>
+<figure class="code view"><figcaption><span lang="th">5. view ได้ข้อมูลพร้อมวาดผ่าน show() โดยไม่รู้ว่าเกิดอะไรขึ้น</span><span lang="en">5. The view gets data ready to draw through show(), and does not know what happened.</span></figcaption><pre tabindex="0"><code>export interface RoomsView {
+    el: HTMLElement;
+    readonly current: string | null;
+    focus: () =&gt; void;
+    show: (floors: FloorRow[]) =&gt; void;
+}</code></pre></figure>
+<h3><span lang="th">ใครใช้อะไรได้</span><span lang="en">Who may use what</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">layer</span><span lang="en">Layer</span></th><th scope="col"><span lang="th">มีอะไร</span><span lang="en">Holds</span></th><th scope="col"><span lang="th">ห้าม</span><span lang="en">Never</span></th></tr></thead>
+<tbody>
+<tr><td><span class="layer domain">domain/</span></td><td><span lang="th">type, กติกา, use case</span><span lang="en">types, rules, use cases</span></td><td><span lang="th">DOM, storage, <code>ctx</code>, เวลาปัจจุบันที่อ่านเอง</span><span lang="en">DOM, storage, <code>ctx</code>, reading the clock itself</span></td></tr>
+<tr><td><span class="layer api">api/</span></td><td><span lang="th">service ที่เรียก <code>ApiClient</code></span><span lang="en">services that call <code>ApiClient</code></span></td><td><span lang="th">กติกาธุรกิจ, DOM</span><span lang="en">business rules, DOM</span></td></tr>
+<tr><td><span class="layer view">view/</span></td><td><span lang="th"><code>h()</code>, widget ของ kit</span><span lang="en"><code>h()</code>, widgets of the kit</span></td><td><span lang="th"><code>ctx</code>, service, เรียกฟังก์ชันจาก domain</span><span lang="en"><code>ctx</code>, services, calling domain functions</span></td></tr>
+<tr><td><span class="layer presenter">presenter/</span></td><td><span lang="th">ลำดับงานของหน้า และปุ่มลัด</span><span lang="en">the page’s flow and its keys</span></td><td><span lang="th"><code>h()</code> หรือแตะ DOM</span><span lang="en"><code>h()</code>, or building DOM</span></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="scale">
+<h2 id="scale"><span lang="th">ขยายเมื่อ feature เยอะ</span><span lang="en">Scaling up</span></h2>
+<p lang="th">โครงนี้โตด้วยการ<strong>เพิ่มของข้างๆ</strong> ไม่ใช่ทำของเดิมให้ใหญ่ขึ้น หน้าใหม่แตะไฟล์เดิมแค่จุดต่อสาย ซึ่ง generator เติมให้ หาอาการที่ตรงกับคุณในตาราง แล้วขยับทีละขั้น อย่าเตรียมขั้นถัดไปล่วงหน้า</p>
+<p lang="en">This structure grows by <strong>adding beside</strong>, not by making what exists bigger. A new page touches old files only where it is wired in, and the generator does that. Find your symptom, take one step, and do not prepare for the next one early.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">อาการ</span><span lang="en">Symptom</span></th><th scope="col"><span lang="th">ขยับแบบนี้</span><span lang="en">The step</span></th><th scope="col"><span lang="th">คำสั่งหรือที่อยู่</span><span lang="en">Command or place</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">context เดิมต้องมีหน้าเพิ่ม</span><span lang="en">A context needs another page</span></td><td><span lang="th">เพิ่มหน้าใน module เดิม</span><span lang="en">Add the page to the same module</span></td><td><code>pnpm gen page reservations/calendar --blank</code></td></tr>
+<tr><td><span lang="th">สองหน้าทำงานเดียวกัน</span><span lang="en">Two pages do the same thing</span></td><td><span lang="th">ย้ายกติกาไป <span class="layer domain">domain/</span> และย้ายลำดับงานไป presenter ที่ใช้ร่วมกัน</span><span lang="en">Move the rule to <span class="layer domain">domain/</span> and the flow to a shared presenter</span></td><td><code>presenter/stay-actions.presenter.ts</code></td></tr>
+<tr><td><span lang="th">หน้าจอหนึ่งยาวเกินอ่าน</span><span lang="en">One screen is too long to read</span></td><td><span lang="th">แยกส่วนของจอเป็น component</span><span lang="en">Take parts of it out as components</span></td><td><code>pnpm gen component rooms/room-card</code></td></tr>
+<tr><td><span lang="th">layer หนึ่งมีไฟล์เยอะจนหาไม่เจอ</span><span lang="en">A layer has too many files to scan</span></td><td><span lang="th">ทำโฟลเดอร์ย่อย<em>ข้างใน</em> layer ตามงาน</span><span lang="en">Make subfolders <em>inside</em> the layer, by task</span></td><td><code>view/calendar/</code></td></tr>
+<tr><td><span lang="th">มีงานใหม่ที่ใช้ภาษาคนละชุด</span><span lang="en">New work that speaks another language</span></td><td><span lang="th">เปิด context ใหม่ หลังคุยกับคนที่รู้งาน</span><span lang="en">Open a new context, after asking someone who knows the work</span></td><td><code>pnpm gen page finance/invoices</code></td></tr>
+<tr><td><span lang="th">ผู้ใช้คนละกลุ่ม หรือต้อง deploy แยก</span><span lang="en">Different users, or a separate release</span></td><td><span lang="th">เปิดแอปใหม่ ใช้ kit ร่วมกัน</span><span lang="en">Start another application on the same kit</span></td><td><code>pnpm gen app housekeeping-desk</code></td></tr>
+<tr><td><span lang="th">หลายแอปต้องใช้ widget เดียวกัน</span><span lang="en">Several applications need one widget</span></td><td><span lang="th">ย้ายเข้า kit พร้อม story</span><span lang="en">Move it to the kit, with a story</span></td><td><code>packages/desktop-shell/src/widgets/</code></td></tr>
+</tbody></table></div>
+<h3><span lang="th">แยก module เมื่อไร</span><span lang="en">When to split a module</span></h3>
+<p lang="th">จำนวนบรรทัดไม่ใช่เหตุผลที่ดี <code>reservations</code> มีราว 1,400 บรรทัด ซึ่งเกือบสามเท่าของ <code>guests</code> และยังเป็นเรื่องเดียวกัน ให้แยกเมื่อเจออย่างน้อยหนึ่งข้อนี้</p>
+<p lang="en">Line count is a poor reason. <code>reservations</code> has about 1,400 lines, some three times <code>guests</code>, and is still one subject. Split when at least one of these is true.</p>
+<ul>
+<li><span lang="th">คำเดียวกันเริ่มมีสองความหมายใน module เดียว</span><span lang="en">One word has begun to mean two things in the module.</span></li>
+<li><span lang="th">คนละทีมหรือคนละฝ่ายเป็นคนขอให้แก้</span><span lang="en">Different teams or departments ask for its changes.</span></li>
+<li><span lang="th">แก้ส่วนหนึ่งแล้วอีกส่วนไม่เคยต้องแก้ตาม</span><span lang="en">One part changes and the other never has to follow.</span></li>
+</ul>
+<h3><span lang="th">กันไม่ให้พันกัน</span><span lang="en">Keeping it untangled</span></h3>
+<p lang="th">ยิ่ง context เยอะ ทิศของลูกศรยิ่งสำคัญ วันนี้ <code>rooms</code> กับ <code>reservations</code> import <code>domain/</code> ของกันทั้งสองทาง ยังอยู่ได้เพราะเป็นแค่ type กับฟังก์ชันล้วน แต่แยกสองตัวนี้ออกจากกันไม่ได้แล้ว <strong>context ใหม่ควรมีลูกศรทางเดียว</strong> ถ้าต้องใช้กลับทาง ให้ presenter เป็นคนรวมข้อมูลจากทั้งสองฝั่ง</p>
+<p lang="en">The more contexts there are, the more the direction of the arrows matters. Today <code>rooms</code> and <code>reservations</code> import each other’s <code>domain/</code>. It works because these are types and plain functions, but the two can no longer be taken apart. <strong>Give a new context arrows in one direction only.</strong> When you need the way back, let a presenter join the data of both.</p>
+<h3><span lang="th">อะไรช่วยคุมตอนโต</span><span lang="en">What holds as it grows</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">เสี่ยงเรื่อง</span><span lang="en">Risk</span></th><th scope="col"><span lang="th">ใครจับ</span><span lang="en">What catches it</span></th><th scope="col"><span lang="th">เมื่อไร</span><span lang="en">When</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ไฟล์อยู่ผิด layer หรือ import ข้าม layer</span><span lang="en">A file in the wrong layer, or an import across layers</span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
+<tr><td><span lang="th">ใช้ของข้างใน context อื่น</span><span lang="en">Reaching inside another context</span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
+<tr><td><span lang="th">kit ไปรู้จักแอป</span><span lang="en">The kit learns of an application</span></td><td><code>packages/tooling/tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
+<tr><td><span lang="th">ชื่อ service หรือ route ชนกัน</span><span lang="en">Two services or routes with one name</span></td><td><span lang="th">generator ไม่ยอมสร้าง</span><span lang="en">The generator refuses</span></td><td><code>pnpm gen</code></td></tr>
+<tr><td><span lang="th">ใช้ service ที่ไม่มีใครให้</span><span lang="en">Using a service nobody provides</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>
+<tr><td><span lang="th">คำที่ลืมแปลไทย</span><span lang="en">A word without its Thai</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>
+<tr><td><span lang="th">check ช้าลงตามจำนวน package</span><span lang="en">Checks slow down as packages are added</span></td><td><span lang="th">Turborepo ข้าม package ที่ไม่เปลี่ยน</span><span lang="en">Turborepo skips packages that did not change</span></td><td><span lang="th">ทุกคำสั่ง</span><span lang="en">every command</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เพดานที่ควรรู้ตั้งแต่วันนี้</span><span lang="en">Ceilings to know about today</span></h3>
+<p lang="th">เรื่องเหล่านี้ไม่เป็นปัญหากับแอปขนาด demo แต่จะเจอเมื่อโต และควรแก้ที่ kit หรือที่การแบ่งแอป ไม่ใช่หลบใน module</p>
+<p lang="en">None of these hurts an application the size of the demo. You will meet them as you grow, and each is answered in the kit or in how applications are split, not by a workaround in a module.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">วันนี้เป็นแบบนี้</span><span lang="en">How it is today</span></th><th scope="col"><span lang="th">จะรู้สึกเมื่อ</span><span lang="en">You will feel it when</span></th><th scope="col"><span lang="th">ทางไปต่อ</span><span lang="en">The way on</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th"><code>findAll</code> อ่านทุกแถวที่ตรงเงื่อนไข แล้วค้นกับเรียงในเบราว์เซอร์</span><span lang="en"><code>findAll</code> reads every matching row; search and sort happen in the browser</span></td><td><span lang="th">ตารางโตถึงหลักหมื่นแถว</span><span lang="en">A table reaches tens of thousands of rows</span></td><td><span lang="th">ส่ง <code>filter</code> ให้แคบลงก่อน แล้วค่อยเพิ่มการอ่านทีละหน้าใน <code>ApiClient</code></span><span lang="en">Narrow it with <code>filter</code> first; then add reading page by page to <code>ApiClient</code></span></td></tr>
+<tr><td><span lang="th">ทุก module โหลดตอนเปิดแอป</span><span lang="en">Every module loads at start-up</span></td><td><span lang="th">module เยอะจนเปิดแอปช้า</span><span lang="en">There are enough modules to slow the start</span></td><td><span lang="th">แยกแอปตามกลุ่มผู้ใช้ หรือให้ route โหลดหน้าเมื่อเปิด</span><span lang="en">Split applications by user group, or let a route load its page when opened</span></td></tr>
+<tr><td><span lang="th">ช่องค้นหาถามทุก module ที่มี <code>search</code></span><span lang="en">The search box asks every module that has <code>search</code></span></td><td><span lang="th">ผลมาช้าตาม module ที่ช้าที่สุด</span><span lang="en">Results wait for the slowest module</span></td><td><span lang="th">ให้ server ค้น และเปิด <code>search</code> เฉพาะข้อมูลที่คนค้นจริง</span><span lang="en">Search on the server, and offer <code>search</code> only for what people look up</span></td></tr>
+<tr><td><span lang="th">CI เผยแพร่แอปเดียว ตามค่า <code>APP</code></span><span lang="en">CI publishes one application, named by <code>APP</code></span></td><td><span lang="th">มีแอปที่สองต้อง deploy</span><span lang="en">A second application has to go live</span></td><td><span lang="th">แก้ <code>.github/workflows/ci.yml</code> ให้วนทุกแอป</span><span lang="en">Make <code>.github/workflows/ci.yml</code> go through them all</span></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="feature">
+<h2 id="feature"><span lang="th">เริ่ม feature ใหม่</span><span lang="en">Start a feature</span></h2>
+<p lang="th">ลำดับนี้เหมือนกันทั้งคนและ AI agent และต้องรัน CLI ก่อนเขียนโค้ดเสมอ ตัวอย่างคือหน้าใบแจ้งหนี้</p>
+<p lang="en">The order is the same for people and AI agents, and the CLI always comes before the code. The example is a page of invoices.</p>
+<ol class="steps">
+<li><h3><span lang="th">เลือก context</span><span lang="en">Choose the context</span></h3><p lang="th">ใบแจ้งหนี้เป็นข้อมูลของการเงิน จึงเป็น <code>finance</code></p>
+<p lang="en">Invoices are finance’s data, so it is <code>finance</code>.</p></li>
+<li><h3><span lang="th">ดูแผน แล้วสร้าง</span><span lang="en">Look at the plan, then generate</span></h3>
+<figure class="code "><figcaption><span lang="th">ได้หน้ารายการที่ใช้งานได้ทันที: ค้น เรียง เพิ่ม แก้ ลบ สองภาษา พร้อม test</span><span lang="en">A list page that works at once: search, sort, add, edit and delete, in both languages, with a test</span></figcaption><pre tabindex="0"><code>pnpm gen page finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" --dry-run
+pnpm gen page finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" </code></pre></figure></li>
+<li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ</p>
+<p lang="en">Change the fields in <span class="layer domain">domain/</span>, add the rules with their tests, and run just that test while you work.</p>
+<figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>cd apps/demo-hotel
+node --test tests/invoices.test.ts</code></pre></figure></li>
+<li><h3><span lang="th">ต่อ api, view และ presenter</span><span lang="en">Then api, view and presenter</span></h3><p lang="th">แก้ตารางใน <code>mock/index.ts</code> ให้ตรงกับ field ใหม่ ปรับคอลัมน์กับฟอร์ม และเติมคำไทยใน <code>finance.text.ts</code></p>
+<p lang="en">Match the table in <code>mock/index.ts</code> to the new fields, adjust the columns and the form, and add the Thai words to <code>finance.text.ts</code>.</p></li>
+<li><h3><span lang="th">ตรวจ แล้วลองด้วยคีย์บอร์ด</span><span lang="en">Verify, then try it from the keyboard</span></h3>
+<figure class="code "><figcaption><span lang="th">แล้วทำงานนั้นให้จบโดยไม่จับเมาส์ ทั้งสองภาษา</span><span lang="en">then finish the task without the mouse, in both languages</span></figcaption><pre tabindex="0"><code>pnpm check &amp;&amp; pnpm test
+pnpm dev</code></pre></figure></li>
+</ol>
+<h3><span lang="th">เลือกคำสั่งไหน</span><span lang="en">Which command?</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ต้องการ</span><span lang="en">You need</span></th><th scope="col"><span lang="th">คำสั่ง</span><span lang="en">Command</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">หน้ารายการที่มีตารางของตัวเอง</span><span lang="en">a list page with a table of its own</span></td><td><code>pnpm gen page &lt;module&gt;/&lt;page&gt;</code></td></tr>
+<tr><td><span lang="th">หน้าที่ใช้ข้อมูลที่มีอยู่แล้ว เช่น ปฏิทิน บอร์ด รายงาน</span><span lang="en">a page over data that exists: a calendar, a board, a report</span></td><td><code>pnpm gen page &lt;module&gt;/&lt;page&gt; --blank</code></td></tr>
+<tr><td><span lang="th">ส่วนหนึ่งของจอ รวมถึง dialog</span><span lang="en">a part of a screen, dialogs included</span></td><td><code>pnpm gen component &lt;module&gt;/&lt;name&gt;</code></td></tr>
+<tr><td><span lang="th">แอปใหม่</span><span lang="en">a new application</span></td><td><code>pnpm gen app &lt;name&gt;</code></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="loop">
+<h2 id="loop"><span lang="th">วงจรตรวจอัตโนมัติ</span><span lang="en">The verify loop</span></h2>
+<p lang="th">โค้ดที่เขียนด้วย Claude Code ผ่าน hook สามตัวใน <code>.claude/settings.json</code> hook เป็นคำสั่งที่ระบบรันให้ทุกครั้ง จึงไม่ขึ้นกับว่า agent จำกฎได้หรือไม่</p>
+<p lang="en">Code written with Claude Code passes three hooks from <code>.claude/settings.json</code>. A hook is a command the harness always runs, so nothing depends on the agent remembering a rule.</p>
+<figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 250" role="img" aria-labelledby="fig-4">
+<rect class="plain" x="20" y="70" width="190" height="66" rx="8"/>
+<text x="115" y="99" class="t">scaffold-guard</text>
+<text lang="th" x="115" y="119" class="s">ก่อนสร้างไฟล์</text><text lang="en" x="115" y="119" class="s">before a new file</text>
+<rect class="app" x="262" y="70" width="170" height="66" rx="8"/>
+<text lang="th" x="347" y="108" class="t">เขียนโค้ด</text><text lang="en" x="347" y="108" class="t">write code</text>
+<rect class="plain" x="484" y="70" width="190" height="66" rx="8"/>
+<text x="579" y="99" class="t">type-guard</text>
+<text lang="th" x="579" y="119" class="s">หลังเขียนทุกไฟล์</text><text lang="en" x="579" y="119" class="s">after every write</text>
+<rect class="plain" x="726" y="70" width="130" height="66" rx="8"/>
+<text x="791" y="99" class="t">verify</text>
+<text lang="th" x="791" y="119" class="s">ก่อนจบงาน</text><text lang="en" x="791" y="119" class="s">before the end</text>
+<circle class="go" cx="918" cy="103" r="24"/>
+<text lang="th" x="918" y="108" class="k" style="text-anchor:middle">เสร็จ</text><text lang="en" x="918" y="108" class="k" style="text-anchor:middle">done</text>
+<path class="line" d="M210 103 L260 103" marker-end="url(#arrow)"/>
+<path class="line" d="M432 103 L482 103" marker-end="url(#arrow)"/>
+<path class="line" d="M674 103 L724 103" marker-end="url(#arrow)"/>
+<path class="line" d="M856 103 L892 103" marker-end="url(#arrow)"/>
+<path class="line dash" d="M115 70 L115 36 L347 36 L347 68" marker-end="url(#arrow)"/>
+<text lang="th" x="231" y="27" class="s" style="text-anchor:middle">ยังไม่ได้ gen: รัน pnpm gen ก่อน</text><text lang="en" x="231" y="27" class="s" style="text-anchor:middle">not generated: run pnpm gen first</text>
+<path class="line dash" d="M579 136 L579 172 L372 172 L372 138" marker-end="url(#arrow)"/>
+<text lang="th" x="476" y="192" class="s" style="text-anchor:middle">type ไม่ปลอดภัย: แก้ทันที</text><text lang="en" x="476" y="192" class="s" style="text-anchor:middle">unsafe type: fix it now</text>
+<path class="line dash" d="M791 136 L791 216 L322 216 L322 138" marker-end="url(#arrow)"/>
+<text lang="th" x="556" y="236" class="s" style="text-anchor:middle">ไม่ผ่าน: แก้แล้วตรวจใหม่ สูงสุด 3 รอบ</text><text lang="en" x="556" y="236" class="s" style="text-anchor:middle">failed: fix and verify again, up to 3 rounds</text>
+</svg></div><figcaption id="fig-4"><span lang="th">เส้นประคือทางย้อนกลับไปแก้ ครบ 3 รอบแล้วยังไม่ผ่าน hook จะปล่อยให้จบและเตือนผู้ใช้ว่ายังไม่เขียว</span><span lang="en">Dashed lines lead back to a fix. After three failed rounds the hook lets the turn end, and warns the user that it is still red.</span></figcaption></figure>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">hook</span><span lang="en">Hook</span></th><th scope="col"><span lang="th">ตรวจอะไร</span><span lang="en">Checks</span></th><th scope="col"><span lang="th">มองไม่เห็นอะไร</span><span lang="en">Cannot see</span></th></tr></thead>
+<tbody>
+<tr><td><code>scaffold-guard</code></td><td><span lang="th">หน้า, component, module และแอปใหม่ต้องมาจาก <code>pnpm gen</code></span><span lang="en">new pages, components, modules and applications come from <code>pnpm gen</code></span></td><td><span lang="th">เลือก context ถูกไหม</span><span lang="en">whether the context is the right one</span></td></tr>
+<tr><td><code>type-guard</code></td><td><span lang="th">ESLint ของไฟล์นั้น และ <code>as</code> ใหม่ที่ไม่ปลอดภัย</span><span lang="en">ESLint on that file, and new unsafe uses of <code>as</code></span></td><td><span lang="th">ไฟล์ที่เขียนผ่าน shell</span><span lang="en">files written through a shell</span></td></tr>
+<tr><td><code>verify</code></td><td><span lang="th"><code>check</code> และ <code>test</code> ของทุก package</span><span lang="en"><code>check</code> and <code>test</code> of every package</span></td><td><span lang="th">test ที่ยังไม่มีใครเขียน</span><span lang="en">a test nobody has written</span></td></tr>
+</tbody></table></div>
+<p lang="th">ถ้าไม่ได้ใช้ Claude Code ยังมี pre-commit และ CI ที่รัน <code>pnpm check</code> กับ <code>pnpm test</code> ชุดเดียวกัน ส่วนที่ขาดไปคือการเตือนระหว่างเขียน และการห้าม <code>as</code></p>
+<p lang="en">Without Claude Code, the pre-commit hook and CI still run the same <code>pnpm check</code> and <code>pnpm test</code>. What you lose is the feedback while writing, and the ban on <code>as</code>.</p>
+</section>
+<section aria-labelledby="conventions">
+<h2 id="conventions"><span lang="th">Convention</span><span lang="en">Conventions</span></h2>
+<h3><span lang="th">type</span><span lang="en">Types</span></h3>
+<p lang="th">ข้อมูลที่มาจากนอกโค้ดเป็น <code>unknown</code> จนกว่าจะตรวจ การเขียน <code>as</code> ไม่ได้ตรวจอะไร แค่สั่งให้ compiler เชื่อ</p>
+<p lang="en">Data from outside is <code>unknown</code> until it is checked. Writing <code>as</code> checks nothing; it only tells the compiler to believe you.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code>const saved = JSON.parse(raw) as Spot;
+
+function firstAmount(rows) {
+    return rows[0]!.amount;
+}</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code>const saved: unknown = JSON.parse(raw);
+if (!isSpot(saved)) return null;
+
+function firstAmount(rows: Invoice[]): number {
+    return rows[0]?.amount ?? 0;
+}</code></pre></div>
+</div>
+<h3><span lang="th">โค้ด</span><span lang="en">Code</span></h3>
+<ul>
+<li><span lang="th">สร้าง DOM ด้วย <code>h()</code> เท่านั้น ไม่ใช้ <code>innerHTML</code> ข้อมูลจึงเป็นข้อความเสมอ</span><span lang="en">Build DOM with <code>h()</code> only, never <code>innerHTML</code>, so data always stays text.</span></li>
+<li><span lang="th">เทียบค่าตรงๆ ด้วย <code>===</code> เช่น <code>!== null</code> ไม่ใช้ <code>!!x</code></span><span lang="en">Compare explicitly with <code>===</code>, such as <code>!== null</code>; never <code>!!x</code>.</span></li>
+<li><span lang="th">key ของข้อมูลเป็น <code>snake_case</code>, boolean ขึ้นต้นด้วย <code>is_</code> <code>has_</code> <code>can_</code> <code>should_</code> และสถานะเป็น <code>UPPER_SNAKE_CASE</code></span><span lang="en">Data keys are <code>snake_case</code>, booleans start with <code>is_</code>, <code>has_</code>, <code>can_</code> or <code>should_</code>, and statuses are <code>UPPER_SNAKE_CASE</code>.</span></li>
+<li><span lang="th">กฎ lint เตือนเมื่อไร ให้แก้โค้ด ไม่ใช่ปิดกฎ</span><span lang="en">When a lint rule fires, change the code, never the rule.</span></li>
+</ul>
+<h3><span lang="th">สองภาษา</span><span lang="en">Two languages</span></h3>
+<p lang="th">ทุกคำบนจอเขียนเป็น <code>t('New guest')</code> ข้อความอังกฤษคือ key และคำไทยอยู่ใน <code>*.text.ts</code> คำที่ไม่มีไทยจะ compile ไม่ผ่าน ข้อมูลสองภาษาเก็บเป็น <code>name_th</code> กับ <code>name_en</code> แล้วแสดงด้วย <code>localized(row.name)</code></p>
+<p lang="en">Every word on screen is <code>t('New guest')</code>: the English is the key, and its Thai goes in <code>*.text.ts</code>. A word without Thai does not compile. Bilingual data is stored as <code>name_th</code> and <code>name_en</code>, and shown with <code>localized(row.name)</code>.</p>
+<h3><span lang="th">คีย์บอร์ด</span><span lang="en">Keyboard</span></h3>
+<p lang="th">ปุ่มลัดของหน้าเป็นข้อมูลใน <code>keymap</code> ไม่ใช่ <code>addEventListener</code> บน document ทุกหน้ามี <code>focusDefault</code> และอะไรที่เมาส์ทำได้ คีย์บอร์ดต้องทำได้ <kbd>Ctrl+N</kbd> <kbd>Ctrl+T</kbd> <kbd>Ctrl+W</kbd> เป็นของเบราว์เซอร์</p>
+<p lang="en">A page’s shortcuts are data in <code>keymap</code>, not listeners on the document. Every page has a <code>focusDefault</code>, and whatever the mouse can do the keyboard can do. <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd> and <kbd>Ctrl+W</kbd> belong to the browser.</p>
+</section>
+<section aria-labelledby="commands">
+<h2 id="commands"><span lang="th">คำสั่งที่ใช้บ่อย</span><span lang="en">Commands</span></h2>
+<p lang="th">ต้องมี Node 22.18 ขึ้นไป และ pnpm 12 รันทุกคำสั่งที่ root ของ repo</p>
+<p lang="en">You need Node 22.18 or later and pnpm 12. Run everything at the root of the repository.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">คำสั่ง</span><span lang="en">Command</span></th><th scope="col"><span lang="th">ทำอะไร</span><span lang="en">Does</span></th></tr></thead>
+<tbody>
+<tr><td><code>pnpm install</code></td><td><span lang="th">ติดตั้ง และเปิด pre-commit hook</span><span lang="en">installs, and turns on the pre-commit hook</span></td></tr>
+<tr><td><code>pnpm dev</code></td><td><span lang="th">แอปที่ localhost:5180 และ Storybook ที่ localhost:6006</span><span lang="en">the application on localhost:5180 and Storybook on localhost:6006</span></td></tr>
+<tr><td><code>pnpm gen --help</code></td><td><span lang="th">ทุกอย่างที่ generator ทำได้</span><span lang="en">everything the generator can do</span></td></tr>
+<tr><td><code>pnpm check</code></td><td><span lang="th">type, lint, format และชื่อไฟล์ โดยไม่แก้ไฟล์</span><span lang="en">types, lint, format and file names; changes nothing</span></td></tr>
+<tr><td><code>pnpm test</code></td><td><span lang="th">unit test และ test สถาปัตยกรรม</span><span lang="en">unit tests and the architecture tests</span></td></tr>
+<tr><td><code>pnpm lint</code> · <code>pnpm format</code></td><td><span lang="th">แก้ไฟล์ให้ตามกฎ</span><span lang="en">rewrite files to follow the rules</span></td></tr>
+<tr><td><code>pnpm build</code></td><td><span lang="th">ตรวจ แล้วสร้างไฟล์ที่เผยแพร่ได้</span><span lang="en">checks, then builds what is published</span></td></tr>
+<tr><td><code>pnpm turbo run test --filter=demo-hotel</code></td><td><span lang="th">เฉพาะ package เดียว</span><span lang="en">one package only</span></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="done">
+<h2 id="done"><span lang="th">ก่อนบอกว่าเสร็จ</span><span lang="en">Before you call it done</span></h2>
+<div class="done"><ul>
+<li><span lang="th">หน้าใหม่อยู่ใน context ที่เป็นเจ้าของข้อมูล และเริ่มจาก <code>pnpm gen</code></span><span lang="en">The page is in the context that owns its data, and began with <code>pnpm gen</code>.</span></li>
+<li><span lang="th">กติกาใหม่อยู่ใน <span class="layer domain">domain/</span> และมี test ถ้าแก้บั๊ก test นั้นเคยไม่ผ่านมาก่อน</span><span lang="en">New rules are in <span class="layer domain">domain/</span> with tests. For a bug fix, that test failed first.</span></li>
+<li><span lang="th"><code>pnpm check</code> และ <code>pnpm test</code> ผ่าน โดยไม่ได้แก้ assertion หรือปิดกฎ</span><span lang="en"><code>pnpm check</code> and <code>pnpm test</code> pass, with no assertion edited and no rule switched off.</span></li>
+<li><span lang="th">ทำงานนั้นจบในเบราว์เซอร์ด้วยคีย์บอร์ดอย่างเดียว ทั้งไทยและอังกฤษ และ console ไม่มี error</span><span lang="en">The task was finished in a browser with the keyboard alone, in Thai and English, with a clean console.</span></li>
+<li><span lang="th">ถ้าอะไรยังไม่ผ่าน บอกไว้ตรงๆ</span><span lang="en">Anything still failing is said plainly.</span></li>
+</ul></div>
+<p lang="th">อ่านต่อ: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> คือกฎฉบับเต็ม, <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> คือวิธีทำทีละเรื่อง และ <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> คือฐานข้อมูลของทั้ง 6 context</p>
+<p lang="en">Read on: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> has the full rules, the <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> take one job at a time, and the <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> is the database of all six contexts.</p>
+</section>
+</main>
+<footer>
+<button type="button" id="lang"><kbd>L</kbd> <span lang="th">English</span><span lang="en">ภาษาไทย</span></button>
+<span><kbd>J</kbd> <kbd>K</kbd> <span lang="th">หัวข้อถัดไป / ก่อนหน้า</span><span lang="en">next / previous section</span></span>
+<a href="https://github.com/iots1/dekui">GitHub</a>
+</footer>
+<script>
+const root = document.documentElement;
+const KEY = 'dekui.docs.lang';
+const links = [...document.querySelectorAll('nav li a')];
+const sections = links.map((a) => document.querySelector(a.hash));
+
+function setLang(lang) {
+    // Keep the reader's place: the two languages differ in length.
+    const anchor = sections.findLast((s) => s.getBoundingClientRect().top < 120);
+    const before = anchor?.getBoundingClientRect().top;
+    root.lang = lang;
+    root.dataset.lang = lang;
+    if (anchor !== undefined) {
+        const top = scrollY + anchor.getBoundingClientRect().top - before;
+        scrollTo({ top, behavior: 'instant' });
+    }
+    try {
+        localStorage.setItem(KEY, lang);
+    } catch {
+        // Storage may be blocked for file://; the choice then lasts until the page closes.
+    }
+}
+const toggle = () => setLang(root.lang === 'th' ? 'en' : 'th');
+
+function current() {
+    // The last section is too short to reach the top of the window.
+    if (innerHeight + scrollY >= root.scrollHeight - 2) return sections.length - 1;
+    return sections.findLastIndex((s) => s.getBoundingClientRect().top < 120);
+}
+function mark() {
+    const index = current();
+    links.forEach((a, i) => (i === index ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+}
+const go = (step) => sections[Math.min(sections.length - 1, Math.max(0, current() + step))].scrollIntoView();
+
+document.getElementById('lang').addEventListener('click', toggle);
+addEventListener('scroll', mark, { passive: true });
+addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    // The physical key, so these work with the Thai layout on.
+    const action = { KeyL: toggle, KeyJ: () => go(1), KeyK: () => go(-1) }[event.code];
+    if (action === undefined) return;
+    event.preventDefault();
+    action();
+});
+
+try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'en' || saved === 'th') setLang(saved);
+    else if (!navigator.language.startsWith('th')) root.lang = root.dataset.lang = 'en';
+} catch {
+    // As above.
+}
+mark();
+</script>
+</body>
+</html>

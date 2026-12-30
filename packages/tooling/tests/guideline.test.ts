@@ -1,0 +1,39 @@
+/** docs/developer-guideline.html is written by hand: this keeps it whole, and true to the repository. */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const page = readFileSync(join(root, 'docs/developer-guideline.html'), 'utf8');
+const body = page.slice(page.indexOf('<body>'));
+
+const all = (pattern: RegExp, text: string = body): string[] =>
+    [...text.matchAll(pattern)].map(([, found = '']) => found);
+
+test('every text is there in Thai and in English, side by side', () => {
+    const languages = all(/<\w+ lang="(th|en)"/g);
+    assert.ok(languages.length > 0);
+    for (let index = 0; index < languages.length; index += 2) {
+        const pair = languages.slice(index, index + 2);
+        assert.deepEqual(pair, ['th', 'en'], `text ${index / 2 + 1} lacks a language`);
+    }
+});
+
+test('every link within the page leads somewhere, and every section is in the contents', () => {
+    const ids = all(/ id="([^"]+)"/g);
+    for (const target of all(/href="#([^"]+)"/g)) assert.ok(ids.includes(target), `#${target}`);
+    const contents = all(/<li><a href="#([^"]+)"/g);
+    assert.deepEqual(contents, all(/<h2 id="([^"]+)"/g));
+});
+
+test('the files it names exist', () => {
+    const named = [
+        ...all(/<code[^>]*>((?:apps|packages|docs|\.claude|\.github)\/[\w./-]*)<\/code>/g),
+        ...all(/url\(\.\.\/([^)]+)\)/g, page),
+        ...all(/github\.com\/iots1\/dekui\/(?:blob|tree)\/main\/([^"]+)"/g),
+    ];
+    assert.ok(named.length > 0);
+    for (const path of named) assert.ok(existsSync(join(root, path)), path);
+});
