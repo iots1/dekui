@@ -150,7 +150,7 @@ export function layerViolations(appRoot: string): string[] {
     for (const file of filesIn(modules)) {
         const misplaced = placementProblem(relative(modules, file).split(sep).join('/'));
         if (misplaced !== null) problems.push(`${relative(appRoot, file)}: ${misplaced}`);
-        const [module, layer] = relative(modules, file).split(sep);
+        const [context, module, layer] = relative(modules, file).split(sep);
         if (!isLayer(layer)) continue;
         const rule = RULES[layer];
         for (const { from, values, names } of importsOf(file)) {
@@ -169,10 +169,13 @@ export function layerViolations(appRoot: string): string[] {
                 say(`only ${SHELL} is used by a layer`);
                 continue;
             }
-            const [other, target] = relative(modules, resolve(dirname(file), from)).split(sep);
+            const [otherContext, other, target] = relative(
+                modules,
+                resolve(dirname(file), from),
+            ).split(sep);
             if (target !== undefined && TEXT_FILE.test(target)) continue;
             if (!isLayer(target)) say('a layer imports only from the layers of a module');
-            else if (other !== module && target !== 'domain') {
+            else if ((otherContext !== context || other !== module) && target !== 'domain') {
                 say('another module is used through its domain/ only');
             } else if (target !== 'domain' && !rule.own.includes(target)) {
                 say(`${layer}/ may not import from ${target}/`);

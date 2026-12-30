@@ -4,13 +4,15 @@ import { parseArgs } from 'node:util';
 
 import { planApp, planComponent, planPage, type Plan } from './generate/generate.service.ts';
 import { CliError } from './generate/names.util.ts';
+import { isContext } from './placement.util.ts';
 
 const HELP = `Usage: pnpm gen <what> <name> [options]
 
   app <name>                 A new, empty application in apps/<name>
   page <module>[/<page>]     A working list page with a dialog that adds and edits, its service,
                              sample data and test, wired into the application
-                             (<page> is named after the module unless given)
+                             (<page> is named after the module unless given).
+                             A new module says its bounded context: <context>-bc/<module>[/<page>]
   component <module>/<name>  A part of a module's screen, in view/
 
 Options
@@ -24,8 +26,8 @@ Options
 
 Examples
   pnpm gen app front-desk
-  pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
-  pnpm gen page housekeeping/staff --record staff-member
+  pnpm gen page housekeeping-bc/housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
+  pnpm gen page housekeepers/staff --record staff-member
   pnpm gen page rooms/floor-plan --blank`;
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -39,17 +41,24 @@ interface PlanOptions {
 }
 
 function plan(what: string, name: string, options: PlanOptions): Promise<Plan> {
-    const [first = '', second, ...rest] = name.split('/');
+    const parts = name.split('/');
+    const context = parts.length > 1 && isContext(parts[0] ?? '') ? parts.shift() : undefined;
+    const [first = '', second, ...rest] = parts;
     if (rest.length > 0) throw new CliError(`Too many parts in "${name}"`);
     if (what === 'app') {
-        if (second === undefined) return planApp(root, first, options.title);
+        if (second === undefined && context === undefined) {
+            return planApp(root, first, options.title);
+        }
         throw new CliError('Write the name as <name>');
     }
     if (what === 'page') {
-        return planPage(root, first, second, { ...options, titleTh: options['title-th'] });
+        const titleTh = options['title-th'];
+        return planPage(root, first, second, { ...options, titleTh, context });
     }
     if (what === 'component') {
-        if (second !== undefined) return planComponent(root, first, second, options.app);
+        if (second !== undefined && context === undefined) {
+            return planComponent(root, first, second, options.app);
+        }
         throw new CliError('Write the name as <module>/<name>');
     }
     throw new CliError(`Unknown "${what}": use app, page or component`);

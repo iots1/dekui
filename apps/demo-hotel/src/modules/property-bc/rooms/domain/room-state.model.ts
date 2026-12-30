@@ -1,5 +1,5 @@
 /** What the room plan says about a room today. */
-import type { Reservation } from '../../reservations/domain/reservation.model.ts';
+import type { Reservation } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
 import { t } from '../rooms.text.ts';
 import type { Room } from './room.model.ts';
 

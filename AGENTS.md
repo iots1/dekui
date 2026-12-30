@@ -30,11 +30,12 @@ format, file names, repeated style values), `pnpm test`, `pnpm build`, `pnpm lin
 Generate it, never copy one by hand:
 
 ```sh
-pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"   # --app <name> if several
+pnpm gen page housekeeping-bc/housekeepers --title "Housekeepers" --title-th "แม่บ้าน"   # --app <name>
 ```
 
 It writes a working list page in both languages with search, sorting, paging, add, edit and
-delete, its service, mock table, sample data and test, and wires them in. Then:
+delete, its service, mock table, sample data and test, and wires them in. A new module says its
+bounded context; a page of a module that exists is `<module>/<page>`. Then:
 
 1. Replace the sample fields `code` and `name`, in the module and in `mock/index.ts`. See [docs/recipes/add-a-field.md](docs/recipes/add-a-field.md).
 2. Put rules in `domain/` and test them.
@@ -43,8 +44,9 @@ delete, its service, mock table, sample data and test, and wires them in. Then:
 
 ## A module
 
-`apps/<app>/src/modules/<module>/` has four layers (MVP with a passive view) and one manifest,
-`<module>.module.ts`, which declares services, routes, commands and dock entries.
+A module stands in the folder of its bounded context: `apps/<app>/src/modules/<context>-bc/<module>/`.
+It has four layers (MVP with a passive view) and one manifest, `<module>.module.ts`, which declares
+services, routes, commands and dock entries.
 
 | Layer | Holds | May import |
 |---|---|---|

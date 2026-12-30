@@ -36,7 +36,8 @@ before(async () => {
     app = join(workspace, 'apps/sample');
     await cp(join(repository, 'tsconfig.base.json'), join(workspace, 'tsconfig.base.json'));
     await (await planApp(workspace, 'sample')).write();
-    await (await planPage(workspace, 'housekeepers', undefined, { titleTh: 'แม่บ้าน' })).write();
+    const first = { context: 'housekeeping-bc', titleTh: 'แม่บ้าน' };
+    await (await planPage(workspace, 'housekeepers', undefined, first)).write();
     // A second page of the same module, and a part of its screen.
     const second = { title: "Today's rounds" };
     await (await planPage(workspace, 'housekeepers', 'rounds', second)).write();
@@ -76,7 +77,7 @@ test('its tests pass as written', async () => {
 
 test('the pages are wired into the module and the registry', async () => {
     const module = await readFile(
-        join(app, 'src/modules/housekeepers/housekeepers.module.ts'),
+        join(app, 'src/modules/housekeeping-bc/housekeepers/housekeepers.module.ts'),
         'utf8',
     );
     for (const part of ['housekeepers.list', 'housekeepers.rounds', 'RoundService']) {
@@ -85,7 +86,7 @@ test('the pages are wired into the module and the registry', async () => {
     const mock = await readFile(join(app, 'mock/index.ts'), 'utf8');
     assert.match(mock, /type: 'rounds'/);
     const words = await readFile(
-        join(app, 'src/modules/housekeepers/housekeepers.text.ts'),
+        join(app, 'src/modules/housekeeping-bc/housekeepers/housekeepers.text.ts'),
         'utf8',
     );
     assert.match(words, /Housekeepers: 'แม่บ้าน'/);
@@ -98,8 +99,8 @@ test('a blank page is a view and a presenter, without a table', async () => {
     assert.deepEqual(
         [...plan.files].filter(([, { action }]) => action === 'create').map(([path]) => path),
         [
-            'apps/sample/src/modules/housekeepers/view/wall.view.ts',
-            'apps/sample/src/modules/housekeepers/presenter/wall.presenter.ts',
+            'apps/sample/src/modules/housekeeping-bc/housekeepers/view/wall.view.ts',
+            'apps/sample/src/modules/housekeeping-bc/housekeepers/presenter/wall.presenter.ts',
         ],
     );
 });
@@ -109,10 +110,19 @@ test('a page that is already there is refused', async () => {
     await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'none' }), /no app "none"/);
 });
 
+test('a new module says its context, and a module stands in one context only', async () => {
+    await assert.rejects(planPage(workspace, 'staff'), /new module.*<context>-bc\/staff/);
+    await assert.rejects(planPage(workspace, 'staff', 'staff', { context: 'staff' }), /-bc/);
+    await assert.rejects(
+        planPage(workspace, 'housekeepers', 'linen', { context: 'finance-bc' }),
+        /is in housekeeping-bc/,
+    );
+});
+
 test('a folder of apps/ without a registry is not an application', async () => {
     await mkdir(join(workspace, 'apps/storybook'));
     // Still one application, so --app may be left out.
-    await planPage(workspace, 'staff');
+    await planPage(workspace, 'staff', 'staff', { context: 'housekeeping-bc' });
     await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'storybook' }), /no app/);
     await assert.rejects(planApp(workspace, 'storybook'), /already exists/);
 });

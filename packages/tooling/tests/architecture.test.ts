@@ -19,7 +19,7 @@ async function write(path: string, code: string): Promise<void> {
 }
 
 test('a layer that reaches where it may not is named', async () => {
-    const base = 'src/modules/a';
+    const base = 'src/modules/x-bc/a';
     await write(`${base}/domain/bad.model.ts`, "import { h } from '@dekui/desktop-shell';\n");
     await write(`${base}/view/bad.view.ts`, "import { rule } from '../domain/a.model.ts';\n");
     await write(`${base}/api/bad.service.ts`, "import { x } from '../view/a.view.ts';\n");
@@ -35,13 +35,18 @@ test('a layer that reaches where it may not is named', async () => {
         `${base}/view/fine.view.ts`,
         "import { h } from '@dekui/desktop-shell';\nimport type { A } from '../domain/a.model.ts';\n",
     );
+    // The same module name in another context is another module.
+    await write(
+        `${base}/presenter/far.presenter.ts`,
+        "import { x } from '../../../y-bc/a/api/a.service.ts';\n",
+    );
     const found = layerViolations(app);
-    assert.equal(found.length, 5, found.join('\n'));
+    assert.equal(found.length, 6, found.join('\n'));
     assert.ok(!found.some((line) => line.includes('fine.view.ts')));
 });
 
 test('a file outside the layers is named', async () => {
-    const path = 'src/modules/c/components/card.component.ts';
+    const path = 'src/modules/x-bc/c/components/card.component.ts';
     await write(path, '');
     assert.ok(layerViolations(app).some((line) => line.startsWith(path)));
 });

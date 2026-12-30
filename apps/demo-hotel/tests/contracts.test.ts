@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { ContractService } from '../src/modules/contracts/api/contract.service.ts';
-import { bahtText } from '../src/modules/contracts/domain/baht.util.ts';
+import { ContractService } from '../src/modules/appointment-bc/contracts/api/contract.service.ts';
+import { bahtText } from '../src/modules/appointment-bc/contracts/domain/baht.util.ts';
 import {
     addMonths,
     checkTerms,
@@ -13,12 +13,12 @@ import {
     searchContracts,
     termsOf,
     type Contract,
-} from '../src/modules/contracts/domain/contract.model.ts';
-import { partiesOf, sign } from '../src/modules/contracts/domain/signing.usecase.ts';
-import { buildLease } from '../src/modules/contracts/lease.text.ts';
-import type { Guest } from '../src/modules/guests/domain/guest.model.ts';
-import type { Reservation } from '../src/modules/reservations/domain/reservation.model.ts';
-import type { Room } from '../src/modules/rooms/domain/room.model.ts';
+} from '../src/modules/appointment-bc/contracts/domain/contract.model.ts';
+import { partiesOf, sign } from '../src/modules/appointment-bc/contracts/domain/signing.usecase.ts';
+import { buildLease } from '../src/modules/appointment-bc/contracts/lease.text.ts';
+import type { Reservation } from '../src/modules/appointment-bc/reservations/domain/reservation.model.ts';
+import type { Guest } from '../src/modules/guest-bc/guests/domain/guest.model.ts';
+import type { Room } from '../src/modules/property-bc/rooms/domain/room.model.ts';
 
 const TODAY = '2027-03-10';
 

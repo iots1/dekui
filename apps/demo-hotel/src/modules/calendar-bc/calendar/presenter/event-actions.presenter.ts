@@ -11,7 +11,7 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
-import { byFloor, type Room } from '../../rooms/domain/room.model.ts';
+import { byFloor, type Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { describeReminder, describeRule } from '../domain/describe.usecase.ts';
 import { checkForm, draftFromForm, formOf } from '../domain/event-form.usecase.ts';

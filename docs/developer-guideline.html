@@ -167,7 +167,7 @@ footer a { margin-left: auto; }
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">หลัก</span><span lang="en">Principle</span></th><th scope="col"><span lang="th">แปลว่าอะไร</span><span lang="en">What it means</span></th><th scope="col"><span lang="th">อะไรบังคับ</span><span lang="en">What enforces it</span></th></tr></thead>
 <tbody>
-<tr><td><span lang="th">แบ่งตามงาน ไม่ใช่ตามชนิดไฟล์</span><span lang="en">Split by business, not by file type</span></td><td><span lang="th">1 module คือ 1 bounded context ของธุรกิจ</span><span lang="en">One module is one bounded context of the business</span></td><td><span lang="th">คนหรือ agent ที่เลือก context</span><span lang="en">Whoever chooses the context</span></td></tr>
+<tr><td><span lang="th">แบ่งตามงาน ไม่ใช่ตามชนิดไฟล์</span><span lang="en">Split by business, not by file type</span></td><td><span lang="th">1 bounded context ของธุรกิจคือ 1 โฟลเดอร์ ที่เก็บ module ของมัน</span><span lang="en">One folder for each bounded context of the business, its modules inside</span></td><td><span lang="th">คนหรือ agent ที่เลือก context</span><span lang="en">Whoever chooses the context</span></td></tr>
 <tr><td><span lang="th">กติกาไม่รู้จักหน้าจอ</span><span lang="en">Rules know nothing of the screen</span></td><td><span lang="th"><span class="layer domain">domain/</span> ไม่มี DOM และไม่มี storage จึง test ได้ตรงๆ</span><span lang="en"><span class="layer domain">domain/</span> has no DOM and no storage, so it is tested directly</span></td><td><span lang="th"><code>tests/architecture.test.ts</code> ตรวจจาก import</span><span lang="en"><code>tests/architecture.test.ts</code>, by the imports</span></td></tr>
 <tr><td><span lang="th">เริ่มจาก generator</span><span lang="en">Start from the generator</span></td><td><span lang="th">ทุกหน้ามีโครงเดียวกันตั้งแต่บรรทัดแรก</span><span lang="en">Every page has the same shape from its first line</span></td><td><code>scaffold-guard</code></td></tr>
 <tr><td><span lang="th">type บอกความจริง</span><span lang="en">Types tell the truth</span></td><td><span lang="th">ไม่มี <code>any</code> ไม่มี <code>x!</code> และทุกฟังก์ชันที่มีชื่อเขียน return type</span><span lang="en">No <code>any</code>, no <code>x!</code>, and every named function states its return type</span></td><td><span lang="th">TypeScript, ESLint และ <code>type-guard</code></span><span lang="en">TypeScript, ESLint and <code>type-guard</code></span></td></tr>
@@ -226,13 +226,14 @@ footer a { margin-left: auto; }
 <li><code class="" style="--d:0">apps/demo-hotel/</code><span class="note"><span lang="th">แอปหนึ่งตัว</span><span lang="en">one application</span></span></li>
 <li><code class="" style="--d:1">src/main.entry.ts</code><span class="note"><span lang="th">จุดเริ่ม เลือก mock หรือ server</span><span lang="en">the start: mock or server</span></span></li>
 <li><code class="" style="--d:1">src/registry.config.ts</code><span class="note"><span lang="th">รายชื่อ module, generator เติมให้</span><span lang="en">the list of modules; the generator adds to it</span></span></li>
-<li><code class="" style="--d:1">src/modules/reservations/</code><span class="note"><span lang="th">1 bounded context</span><span lang="en">one bounded context</span></span></li>
-<li><code class="domain" style="--d:2">domain/</code><span class="note"><span lang="th">กติกาและ use case</span><span lang="en">rules and use cases</span></span></li>
-<li><code class="api" style="--d:2">api/</code><span class="note"><span lang="th">ที่เดียวที่คุยกับ server</span><span lang="en">the only code that asks the server</span></span></li>
-<li><code class="view" style="--d:2">view/</code><span class="note"><span lang="th">สร้าง DOM จากข้อมูลที่ได้รับ</span><span lang="en">builds DOM from what it is given</span></span></li>
-<li><code class="presenter" style="--d:2">presenter/</code><span class="note"><span lang="th">หนึ่งหน้า: ถาม แล้วส่งผลให้ view</span><span lang="en">the page: asks, then hands results to a view</span></span></li>
-<li><code class="" style="--d:2">reservations.module.ts</code><span class="note"><span lang="th">แนะนำตัวกับ shell: service, route, คำสั่ง</span><span lang="en">introduces itself to the shell: services, routes, commands</span></span></li>
-<li><code class="" style="--d:2">reservations.text.ts</code><span class="note"><span lang="th">ทุกคำบนจอ พร้อมคำแปลไทย</span><span lang="en">every word on screen, with its Thai</span></span></li>
+<li><code class="" style="--d:1">src/modules/appointment-bc/</code><span class="note"><span lang="th">โฟลเดอร์ละ 1 bounded context</span><span lang="en">a folder for each bounded context</span></span></li>
+<li><code class="" style="--d:2">reservations/</code><span class="note"><span lang="th">module หนึ่งใน context นั้น</span><span lang="en">one module of that context</span></span></li>
+<li><code class="domain" style="--d:3">domain/</code><span class="note"><span lang="th">กติกาและ use case</span><span lang="en">rules and use cases</span></span></li>
+<li><code class="api" style="--d:3">api/</code><span class="note"><span lang="th">ที่เดียวที่คุยกับ server</span><span lang="en">the only code that asks the server</span></span></li>
+<li><code class="view" style="--d:3">view/</code><span class="note"><span lang="th">สร้าง DOM จากข้อมูลที่ได้รับ</span><span lang="en">builds DOM from what it is given</span></span></li>
+<li><code class="presenter" style="--d:3">presenter/</code><span class="note"><span lang="th">หนึ่งหน้า: ถาม แล้วส่งผลให้ view</span><span lang="en">the page: asks, then hands results to a view</span></span></li>
+<li><code class="" style="--d:3">reservations.module.ts</code><span class="note"><span lang="th">แนะนำตัวกับ shell: service, route, คำสั่ง</span><span lang="en">introduces itself to the shell: services, routes, commands</span></span></li>
+<li><code class="" style="--d:3">reservations.text.ts</code><span class="note"><span lang="th">ทุกคำบนจอ พร้อมคำแปลไทย</span><span lang="en">every word on screen, with its Thai</span></span></li>
 <li><code class="" style="--d:1">mock/ &nbsp;data/</code><span class="note"><span lang="th">server จำลองกับข้อมูลตัวอย่าง</span><span lang="en">the pretend server and its rows</span></span></li>
 <li><code class="" style="--d:1">tests/</code><span class="note"><span lang="th">test กติกา และ test สถาปัตยกรรม</span><span lang="en">tests of the rules and of the architecture</span></span></li>
 <li><code class="" style="--d:0">apps/storybook/</code><span class="note"><span lang="th">ตัวอย่าง widget ของ kit</span><span lang="en">the kit’s widgets, one story each</span></span></li>
@@ -245,8 +246,8 @@ footer a { margin-left: auto; }
 </section>
 <section aria-labelledby="contexts">
 <h2 id="contexts"><span lang="th">แบ่งด้วย bounded context</span><span lang="en">Split by bounded context</span></h2>
-<p lang="th">คำเดียวกันมีความหมายต่างกันในแต่ละงาน “ห้อง” ของฝ่ายอาคารคือชั้น ประเภท และราคา แต่ของแม่บ้านคือสะอาดหรือยัง DDD จึงแบ่งระบบตามขอบเขตที่คำหนึ่งมีความหมายเดียว ขอบเขตนั้นคือ bounded context และใน dekui <strong>1 context คือ 1 module</strong></p>
-<p lang="en">One word means different things in different work. To property, a room is a floor, a type and a price; to housekeeping it is clean or not. DDD splits a system where a word keeps one meaning. That boundary is a bounded context, and in dekui <strong>one context is one module</strong>.</p>
+<p lang="th">คำเดียวกันมีความหมายต่างกันในแต่ละงาน “ห้อง” ของฝ่ายอาคารคือชั้น ประเภท และราคา แต่ของแม่บ้านคือสะอาดหรือยัง DDD จึงแบ่งระบบตามขอบเขตที่คำหนึ่งมีความหมายเดียว ขอบเขตนั้นคือ bounded context และใน dekui <strong>1 context คือ 1 โฟลเดอร์ <code>&lt;context&gt;-bc/</code></strong> ที่เก็บ module ของ context นั้น</p>
+<p lang="en">One word means different things in different work. To property, a room is a floor, a type and a price; to housekeeping it is clean or not. DDD splits a system where a word keeps one meaning. That boundary is a bounded context, and in dekui <strong>one context is one folder, <code>&lt;context&gt;-bc/</code></strong>, holding the modules of that context.</p>
 <figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 -100 960 520" role="img" aria-labelledby="fig-2">
 <rect class="app" x="370" y="-90" width="220" height="66" rx="8"/>
 <text x="480" y="-61" class="t">calendar</text>
@@ -282,7 +283,7 @@ footer a { margin-left: auto; }
 </svg></div><figcaption id="fig-2"><span lang="th">ลูกศรคือการ import domain ของกันจริงในโค้ดวันนี้ ส่วนฐานข้อมูลของทั้ง 7 context ออกแบบไว้ใน docs/design/hotel-schema.md</span><span lang="en">Arrows are real imports of another context’s domain in today’s code. The databases of all seven are designed in docs/design/hotel-schema.md.</span></figcaption></figure>
 <h3><span lang="th">หน้าใหม่ควรอยู่ context ไหน</span><span lang="en">Which context does a new page belong to?</span></h3>
 <ol>
-<li><span lang="th">ดูว่าใคร<strong>เป็นเจ้าของข้อมูล</strong> หน้าใบแจ้งหนี้เป็นของการเงิน จึงเป็น <code>finance/invoices</code> ไม่ใช่ module ชื่อ <code>invoices</code></span><span lang="en">Ask who <strong>owns the data</strong>. Invoices belong to finance, so the page is <code>finance/invoices</code>, not a module called <code>invoices</code>.</span></li>
+<li><span lang="th">ดูว่าใคร<strong>เป็นเจ้าของข้อมูล</strong> หน้าใบแจ้งหนี้เป็นของการเงิน จึงเป็น <code>finance-bc/finance/invoices</code> ไม่ใช่ module ชื่อ <code>invoices</code> ของ context อื่น</span><span lang="en">Ask who <strong>owns the data</strong>. Invoices belong to finance, so the page is <code>finance-bc/finance/invoices</code>, not an <code>invoices</code> module of another context.</span></li>
 <li><span lang="th">ถ้าหน้านั้นแสดงข้อมูลหลาย context ให้อยู่กับ context ของ<strong>งานที่ผู้ใช้กำลังทำ</strong> ปฏิทินห้องจึงอยู่ใน <code>reservations</code> ส่วนปฏิทินกิจกรรมของพนักงานอยู่ใน <code>calendar</code></span><span lang="en">If it shows data of several contexts, it goes with the <strong>task the user is doing</strong>. That is why the room calendar lives in <code>reservations</code>, and the calendar of the staff’s own events in <code>calendar</code>.</span></li>
 <li><span lang="th">ถ้าไม่เข้ากับอันไหน หรือเข้าได้สองอัน ให้คุยกับคนที่รู้งานก่อน อย่าตั้ง context ใหม่เอง</span><span lang="en">If none fits, or two do, talk to someone who knows the work. Do not invent a context.</span></li>
 </ol>
@@ -302,7 +303,7 @@ footer a { margin-left: auto; }
 <p lang="en">Inside a module are four layers, after Model–View–Presenter with a <em>passive view</em>: the view decides nothing. <span class="layer presenter">presenter/</span> stands in the middle, asks for data, asks the rules, and tells the view what to draw.</p>
 <figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 330" role="img" aria-labelledby="fig-3">
 <rect class="frame" x="8" y="8" width="944" height="314" rx="14"/>
-<text x="28" y="34" class="start s"><tspan class="m">modules/rooms/</tspan></text>
+<text x="28" y="34" class="start s"><tspan class="m">modules/property-bc/rooms/</tspan></text>
 <rect class="presenter" x="350" y="40" width="260" height="70" rx="8"/>
 <text x="480" y="71" class="t">presenter/</text>
 <text lang="th" x="480" y="91" class="s">หนึ่งหน้า</text><text lang="en" x="480" y="91" class="s">the page</text>
@@ -371,7 +372,7 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <tr><td><span lang="th">สองหน้าทำงานเดียวกัน</span><span lang="en">Two pages do the same thing</span></td><td><span lang="th">ย้ายกติกาไป <span class="layer domain">domain/</span> และย้ายลำดับงานไป presenter ที่ใช้ร่วมกัน</span><span lang="en">Move the rule to <span class="layer domain">domain/</span> and the flow to a shared presenter</span></td><td><code>presenter/stay-actions.presenter.ts</code></td></tr>
 <tr><td><span lang="th">หน้าจอหนึ่งยาวเกินอ่าน</span><span lang="en">One screen is too long to read</span></td><td><span lang="th">แยกส่วนของจอเป็น component</span><span lang="en">Take parts of it out as components</span></td><td><code>pnpm gen component rooms/room-card</code></td></tr>
 <tr><td><span lang="th">layer หนึ่งมีไฟล์เยอะจนหาไม่เจอ</span><span lang="en">A layer has too many files to scan</span></td><td><span lang="th">ทำโฟลเดอร์ย่อย<em>ข้างใน</em> layer ตามงาน</span><span lang="en">Make subfolders <em>inside</em> the layer, by task</span></td><td><code>view/calendar/</code></td></tr>
-<tr><td><span lang="th">มีงานใหม่ที่ใช้ภาษาคนละชุด</span><span lang="en">New work that speaks another language</span></td><td><span lang="th">เปิด context ใหม่ หลังคุยกับคนที่รู้งาน</span><span lang="en">Open a new context, after asking someone who knows the work</span></td><td><code>pnpm gen page finance/invoices</code></td></tr>
+<tr><td><span lang="th">มีงานใหม่ที่ใช้ภาษาคนละชุด</span><span lang="en">New work that speaks another language</span></td><td><span lang="th">เปิด context ใหม่ หลังคุยกับคนที่รู้งาน</span><span lang="en">Open a new context, after asking someone who knows the work</span></td><td><code>pnpm gen page finance-bc/finance/invoices</code></td></tr>
 <tr><td><span lang="th">ผู้ใช้คนละกลุ่ม หรือต้อง deploy แยก</span><span lang="en">Different users, or a separate release</span></td><td><span lang="th">เปิดแอปใหม่ ใช้ kit ร่วมกัน</span><span lang="en">Start another application on the same kit</span></td><td><code>pnpm gen app housekeeping-desk</code></td></tr>
 <tr><td><span lang="th">หลายแอปต้องใช้ widget เดียวกัน</span><span lang="en">Several applications need one widget</span></td><td><span lang="th">ย้ายเข้า kit พร้อม story</span><span lang="en">Move it to the kit, with a story</span></td><td><code>packages/desktop-shell/src/widgets/</code></td></tr>
 </tbody></table></div>
@@ -418,8 +419,8 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <li><h3><span lang="th">เลือก context</span><span lang="en">Choose the context</span></h3><p lang="th">ใบแจ้งหนี้เป็นข้อมูลของการเงิน จึงเป็น <code>finance</code></p>
 <p lang="en">Invoices are finance’s data, so it is <code>finance</code>.</p></li>
 <li><h3><span lang="th">ดูแผน แล้วสร้าง</span><span lang="en">Look at the plan, then generate</span></h3>
-<figure class="code "><figcaption><span lang="th">ได้หน้ารายการที่ใช้งานได้ทันที: ค้น เรียง เพิ่ม แก้ ลบ สองภาษา พร้อม test</span><span lang="en">A list page that works at once: search, sort, add, edit and delete, in both languages, with a test</span></figcaption><pre tabindex="0"><code>pnpm gen page finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" --dry-run
-pnpm gen page finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" </code></pre></figure></li>
+<figure class="code "><figcaption><span lang="th">ได้หน้ารายการที่ใช้งานได้ทันที: ค้น เรียง เพิ่ม แก้ ลบ สองภาษา พร้อม test</span><span lang="en">A list page that works at once: search, sort, add, edit and delete, in both languages, with a test</span></figcaption><pre tabindex="0"><code>pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" --dry-run
+pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" </code></pre></figure></li>
 <li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ</p>
 <p lang="en">Change the fields in <span class="layer domain">domain/</span>, add the rules with their tests, and run just that test while you work.</p>
 <figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>cd apps/demo-hotel
@@ -435,6 +436,7 @@ pnpm dev</code></pre></figure></li>
 <thead><tr><th scope="col"><span lang="th">ต้องการ</span><span lang="en">You need</span></th><th scope="col"><span lang="th">คำสั่ง</span><span lang="en">Command</span></th></tr></thead>
 <tbody>
 <tr><td><span lang="th">หน้ารายการที่มีตารางของตัวเอง</span><span lang="en">a list page with a table of its own</span></td><td><code>pnpm gen page &lt;module&gt;/&lt;page&gt;</code></td></tr>
+<tr><td><span lang="th">หน้าแรกของ module ใหม่</span><span lang="en">the first page of a new module</span></td><td><code>pnpm gen page &lt;context&gt;-bc/&lt;module&gt;/&lt;page&gt;</code></td></tr>
 <tr><td><span lang="th">หน้าที่ใช้ข้อมูลที่มีอยู่แล้ว เช่น ปฏิทิน บอร์ด รายงาน</span><span lang="en">a page over data that exists: a calendar, a board, a report</span></td><td><code>pnpm gen page &lt;module&gt;/&lt;page&gt; --blank</code></td></tr>
 <tr><td><span lang="th">ส่วนหนึ่งของจอ รวมถึง dialog</span><span lang="en">a part of a screen, dialogs included</span></td><td><code>pnpm gen component &lt;module&gt;/&lt;name&gt;</code></td></tr>
 <tr><td><span lang="th">แอปใหม่</span><span lang="en">a new application</span></td><td><code>pnpm gen app &lt;name&gt;</code></td></tr>

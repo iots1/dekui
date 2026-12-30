@@ -8,9 +8,9 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
-import type { Guest } from '../../guests/domain/guest.model.ts';
-import type { Reservation } from '../../reservations/domain/reservation.model.ts';
-import { checkIn, checkOut } from '../../reservations/domain/stay.usecase.ts';
+import type { Reservation } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
+import { checkIn, checkOut } from '../../../appointment-bc/reservations/domain/stay.usecase.ts';
+import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
 import { ROOM_STATE_LABELS, roomState } from '../domain/room-state.model.ts';
 import { byFloor, type Room, type RoomStatus } from '../domain/room.model.ts';
 import { t } from '../rooms.text.ts';

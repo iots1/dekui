@@ -6,6 +6,8 @@
 
 /** Every spelling of the page's name that the templates use. */
 export interface PageNames {
+    /** The folder of the bounded context, such as 'guest-bc'. */
+    context: string;
     module: string;
     page: string;
     record: string;
@@ -400,7 +402,7 @@ export const resource = ({ page }: PageNames): string =>
 }`;
 
 export const test = (
-    { module, page, record, Page, Record }: PageNames,
+    { context, module, page, record, Page, Record }: PageNames,
     { hasMock }: { hasMock: boolean },
 ): string => {
     const imports = `import assert from 'node:assert/strict';
@@ -409,7 +411,7 @@ import { test } from 'node:test';
     const rules = `import {
     search${Page},
     to${Record}Draft,
-} from '../src/modules/${module}/domain/${record}.model.ts';
+} from '../src/modules/${context}/${module}/domain/${record}.model.ts';
 
 test('${page}: a search matches the code or the name in either language', () => {
     const rows = [
@@ -434,7 +436,7 @@ test('${page}: typed text is trimmed, and an empty optional field is null', () =
     return `${imports}import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { ${Record}Service } from '../src/modules/${module}/api/${record}.service.ts';
+import { ${Record}Service } from '../src/modules/${context}/${module}/api/${record}.service.ts';
 ${rules}
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map<string, string>();

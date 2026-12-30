@@ -16,12 +16,12 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
-import type { Guest } from '../../guests/domain/guest.model.ts';
 import {
     nightsOf,
     STATUS_LABELS,
     type Reservation,
-} from '../../reservations/domain/reservation.model.ts';
+} from '../../../appointment-bc/reservations/domain/reservation.model.ts';
+import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
 import { t } from '../calendar.text.ts';
 import { STAYS_CODE } from '../domain/event.model.ts';
 import { occurrencesOf, type Occurrence } from '../domain/recurrence.usecase.ts';

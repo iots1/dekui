@@ -1,11 +1,11 @@
 /** Marking a contract as signed on paper: it freezes, and the room is booked for its months. */
-import type { Guest } from '../../guests/domain/guest.model.ts';
+import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
+import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import {
     isRoomFree,
     type Reservation,
     type ReservationDraft,
 } from '../../reservations/domain/reservation.model.ts';
-import type { Room } from '../../rooms/domain/room.model.ts';
 import { t } from '../contracts.text.ts';
 import {
     checkTerms,

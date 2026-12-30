@@ -1,8 +1,8 @@
 /** What the list and the calendar both do to stays. */
 import { addDays, localized, messageOf, todayIso, type PageContext } from '@dekui/desktop-shell';
 
-import type { Guest } from '../../guests/domain/guest.model.ts';
-import type { Room } from '../../rooms/domain/room.model.ts';
+import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
+import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import { isRoomFree, type Reservation } from '../domain/reservation.model.ts';
 import {
     book,

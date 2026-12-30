@@ -3,12 +3,12 @@ import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { GuestService } from '../src/modules/guests/api/guest.service.ts';
+import { GuestService } from '../src/modules/guest-bc/guests/api/guest.service.ts';
 import {
     searchGuests,
     toGuestDraft,
     type Guest,
-} from '../src/modules/guests/domain/guest.model.ts';
+} from '../src/modules/guest-bc/guests/domain/guest.model.ts';
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map<string, string>();

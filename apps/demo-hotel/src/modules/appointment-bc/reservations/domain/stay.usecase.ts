@@ -1,7 +1,7 @@
 /** What can happen to a reservation, and what that does to its room. */
 import { addDays } from '@dekui/desktop-shell';
 
-import type { Room } from '../../rooms/domain/room.model.ts';
+import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../reservations.text.ts';
 import { isRoomFree, type Reservation, type ReservationDraft } from './reservation.model.ts';
 

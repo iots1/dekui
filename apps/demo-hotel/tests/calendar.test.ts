@@ -3,13 +3,16 @@ import { test } from 'node:test';
 import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { EventService } from '../src/modules/calendar/api/event.service.ts';
+import { EventService } from '../src/modules/calendar-bc/calendar/api/event.service.ts';
 import {
     checkForm,
     draftFromForm,
     formOf,
-} from '../src/modules/calendar/domain/event-form.usecase.ts';
-import { draftOf, type CalendarEvent } from '../src/modules/calendar/domain/event.model.ts';
+} from '../src/modules/calendar-bc/calendar/domain/event-form.usecase.ts';
+import {
+    draftOf,
+    type CalendarEvent,
+} from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
 import {
     formatRule,
     occurrencesOf,
@@ -17,13 +20,13 @@ import {
     startsOf,
     type Occurrence,
     type Rule,
-} from '../src/modules/calendar/domain/recurrence.usecase.ts';
-import { dueReminders } from '../src/modules/calendar/domain/reminder.usecase.ts';
-import { findEvents } from '../src/modules/calendar/domain/search.usecase.ts';
+} from '../src/modules/calendar-bc/calendar/domain/recurrence.usecase.ts';
+import { dueReminders } from '../src/modules/calendar-bc/calendar/domain/reminder.usecase.ts';
+import { findEvents } from '../src/modules/calendar-bc/calendar/domain/search.usecase.ts';
 import {
     changeOccurrence,
     removeOccurrence,
-} from '../src/modules/calendar/domain/series.usecase.ts';
+} from '../src/modules/calendar-bc/calendar/domain/series.usecase.ts';
 
 const rule = (text: string): Rule => {
     const parsed = parseRule(text);

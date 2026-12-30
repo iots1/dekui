@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 
+import { isContext } from '../placement.util.ts';
 import * as appTemplates from './app-templates.util.ts';
 import {
     addImport,
@@ -126,26 +127,63 @@ interface PageOptions {
     titleTh?: string | undefined;
     /** Only a view and a presenter: the page shows data the application already has. */
     blank?: boolean | undefined;
+    /** The bounded context of a module that is not there yet. */
+    context?: string | undefined;
 }
 
-async function modulesIn(root: string, folder: string): Promise<string[]> {
-    const entries = await readdir(join(root, folder, 'src/modules'), { withFileTypes: true }).catch(
-        () => [],
-    );
+/** A module and the folder of its bounded context. */
+interface ModuleAt {
+    context: string;
+    module: string;
+}
+
+async function foldersIn(path: string): Promise<string[]> {
+    const entries = await readdir(path, { withFileTypes: true }).catch(() => []);
     return entries.filter((e) => e.isDirectory()).map((e) => e.name);
 }
 
-const manifestOf = (folder: string, module: string): string =>
-    `${folder}/src/modules/${module}/${module}.module.ts`;
+async function modulesIn(root: string, folder: string): Promise<ModuleAt[]> {
+    const modules = join(root, folder, 'src/modules');
+    const found = await Promise.all(
+        (await foldersIn(modules)).map(async (context) =>
+            (await foldersIn(join(modules, context))).map((module) => ({ context, module })),
+        ),
+    );
+    return found.flat();
+}
+
+const baseOf = (folder: string, { context, module }: ModuleAt): string =>
+    `${folder}/src/modules/${context}/${module}`;
+
+const manifestOf = (folder: string, at: ModuleAt): string =>
+    `${baseOf(folder, at)}/${at.module}.module.ts`;
+
+/** Where a module is, or where a new one goes: a module name stands in one context only. */
+function placeOf(modules: ModuleAt[], module: string, context: string | undefined): ModuleAt {
+    const known = modules.find((at) => at.module === module);
+    if (known !== undefined) {
+        if (context === undefined || context === known.context) return known;
+        throw new CliError(`The module "${module}" is in ${known.context}, not in ${context}`);
+    }
+    if (context === undefined) {
+        throw new CliError(
+            `"${module}" is a new module, so say which bounded context owns it: <context>-bc/${module}`,
+        );
+    }
+    assertKebab(context, 'The context name');
+    if (!isContext(context)) throw new CliError(`A context is named <name>-bc, got "${context}"`);
+    return { context, module };
+}
 
 async function refuseClashes(
     plan: Plan,
-    modules: string[],
+    modules: ModuleAt[],
     folder: string,
     { route, path, key }: { route: string; path: string; key: string | null },
 ): Promise<void> {
-    for (const module of modules) {
-        const manifest = describeManifest(await plan.read(manifestOf(folder, module)));
+    for (const at of modules) {
+        const { module } = at;
+        const manifest = describeManifest(await plan.read(manifestOf(folder, at)));
         // Services of every module share one object, so a second one would replace the first.
         if (key !== null && manifest.services.includes(key)) {
             throw new CliError(`The module "${module}" already has a service "${key}"`);
@@ -169,7 +207,9 @@ export async function planPage(
     const title = options.title ?? sentence(page);
     const isBlank = options.blank === true;
     const modules = await modulesIn(root, folder);
+    const at = placeOf(modules, module, options.context);
     const names: templates.PageNames = {
+        context: at.context,
         module,
         page,
         record,
@@ -186,7 +226,7 @@ export async function planPage(
         key: isBlank ? null : names.serviceKey,
     });
 
-    const base = `${folder}/src/modules/${module}`;
+    const base = baseOf(folder, at);
     if (isBlank) {
         plan.create(`${base}/view/${page}.view.ts`, templates.blankView(names));
         plan.create(`${base}/presenter/${page}.presenter.ts`, templates.blankPresenter(names));
@@ -195,14 +235,14 @@ export async function planPage(
     }
     plan.delete(`${folder}/src/modules/${KEEP}`);
 
-    const manifest = manifestOf(folder, module);
-    if (!modules.includes(module)) {
+    const manifest = manifestOf(folder, at);
+    if (!modules.includes(at)) {
         plan.create(manifest, templates.manifest({ module, name: camel(module) }));
         await plan.update(`${folder}/${REGISTRY}`, (code) =>
             addToConst(
                 addImport(
                     code,
-                    `import ${camel(module)} from './modules/${module}/${module}.module.ts';`,
+                    `import ${camel(module)} from './modules/${at.context}/${module}/${module}.module.ts';`,
                 ),
                 'modules',
                 camel(module),
@@ -223,8 +263,8 @@ export async function planPage(
 
 /** The files of a page with a table of its own. */
 async function planTable(plan: Plan, folder: string, names: templates.PageNames): Promise<void> {
-    const { module, page, record } = names;
-    const base = `${folder}/src/modules/${module}`;
+    const { page, record } = names;
+    const base = baseOf(folder, names);
     plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
     plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
     plan.create(`${base}/view/${page}.view.ts`, templates.view(names));
@@ -315,10 +355,13 @@ export async function planComponent(
     assertKebab(name, 'The component name');
     const folder = await appFolder(root, app);
     const plan = new Plan(root);
-    const base = `${folder}/src/modules/${module}`;
-    if (!plan.exists(base)) {
-        throw new CliError(`There is no ${base}. Create it with: pnpm gen page ${module}`);
+    const at = (await modulesIn(root, folder)).find((known) => known.module === module);
+    if (at === undefined) {
+        throw new CliError(
+            `There is no module "${module}". Create it with: pnpm gen page <context>-bc/${module}`,
+        );
     }
+    const base = baseOf(folder, at);
     plan.create(`${base}/view/${name}.component.ts`, templates.component(pascal(name)));
     return plan.formatted();
 }

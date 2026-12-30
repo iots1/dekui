@@ -12,8 +12,8 @@ import {
     type TimelineSpan,
 } from '@dekui/desktop-shell';
 
-import { VIEWS, type PageView } from '../../calendar/domain/view.model.ts';
-import { byFloor } from '../../rooms/domain/room.model.ts';
+import { VIEWS, type PageView } from '../../../calendar-bc/calendar/domain/view.model.ts';
+import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { STATUS_LABELS, type ReservationStatus } from '../domain/reservation.model.ts';
 import type { BookingRequest } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';

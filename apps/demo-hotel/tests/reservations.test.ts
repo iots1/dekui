@@ -6,16 +6,16 @@ import {
     isRoomFree,
     staysOf,
     type Reservation,
-} from '../src/modules/reservations/domain/reservation.model.ts';
+} from '../src/modules/appointment-bc/reservations/domain/reservation.model.ts';
 import {
     book,
     cancel,
     checkIn,
     checkOut,
     reschedule,
-} from '../src/modules/reservations/domain/stay.usecase.ts';
-import { roomState } from '../src/modules/rooms/domain/room-state.model.ts';
-import type { Room } from '../src/modules/rooms/domain/room.model.ts';
+} from '../src/modules/appointment-bc/reservations/domain/stay.usecase.ts';
+import { roomState } from '../src/modules/property-bc/rooms/domain/room-state.model.ts';
+import type { Room } from '../src/modules/property-bc/rooms/domain/room.model.ts';
 
 const TODAY = '2027-03-10';
 const room: Room = {

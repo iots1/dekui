@@ -17,15 +17,15 @@ export function scaffoldProblem(path: string, exists: (path: string) => boolean)
     if (!file.startsWith(MODULES) || !file.endsWith('.ts')) return null;
 
     const inModules = file.slice(MODULES.length);
-    const [module = ''] = inModules.split('/');
+    const [context = '', module = ''] = inModules.split('/');
     const misplaced = placementProblem(inModules);
     if (misplaced !== null) return `${path}: ${misplaced}.`;
-    if (!exists(`apps/${app}/${MODULES}${module}/${module}.module.ts`)) {
+    if (!exists(`apps/${app}/${MODULES}${context}/${module}/${module}.module.ts`)) {
         return [
-            `There is no module "${module}". A module is one bounded context, so first decide whether`,
-            'the page belongs to a context that already has one. Then run one of:',
+            `There is no module "${module}" in ${context}. First decide which bounded context owns the`,
+            'data, and whether a module of it already takes the page. Then run one of:',
             `  pnpm gen page <existing module>/<page> --app ${app} --title "…" --title-th "…"`,
-            `  pnpm gen page ${module}/<page> --app ${app} --title "…" --title-th "…"`,
+            `  pnpm gen page ${context}/${module}/<page> --app ${app} --title "…" --title-th "…"`,
         ].join('\n');
     }
     const [name = '', type] = (inModules.split('/').at(-1) ?? '').split('.');

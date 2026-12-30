@@ -1,7 +1,7 @@
 # Add a page
 
 ```sh
-pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
+pnpm gen page housekeeping-bc/housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
 ```
 
 `--app <name>` picks the app when there is more than one. `pnpm gen page rooms/minibar` puts a
@@ -9,7 +9,10 @@ second page into the `rooms` module. `--record <name>` names one row when it is 
 the page. `--blank` makes only the view and the presenter, for a page that shows data the application
 already has. `--dry-run` shows what would be written.
 
-You get, in `src/modules/housekeepers/`:
+A module stands in the folder of its bounded context, so the first page of a new module names it:
+`<context>-bc/<module>`.
+
+You get, in `src/modules/housekeeping-bc/housekeepers/`:
 
 | File | Holds |
 |---|---|

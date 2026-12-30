@@ -9,8 +9,8 @@ import {
     type PageContext,
 } from '@dekui/desktop-shell';
 
-import type { Guest } from '../../guests/domain/guest.model.ts';
-import type { Room } from '../../rooms/domain/room.model.ts';
+import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
+import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../contracts.text.ts';
 import { bahtText } from '../domain/baht.util.ts';
 import { canHoldScan } from '../domain/contract-file.model.ts';

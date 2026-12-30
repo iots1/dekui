@@ -1,8 +1,8 @@
 /** Ending a signed contract: ask, show what it comes to, then free the room and keep the facts. */
 import { formatDate, todayIso, type PageContext } from '@dekui/desktop-shell';
 
+import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
 import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
-import type { Room } from '../../rooms/domain/room.model.ts';
 import { t } from '../contracts.text.ts';
 import { departureOf, type Contract } from '../domain/contract.model.ts';
 import {

@@ -75,7 +75,7 @@ pnpm gen <what> <name> [options]
 | What | Makes |
 |---|---|
 | `app <name>` | a new, empty application in `apps/<name>` |
-| `page <module>[/<page>]` | a working list page with add and edit, its service, sample data and test, wired in |
+| `page <module>[/<page>]` | a working list page with add and edit, its service, sample data and test, wired in; a new module is `<context>-bc/<module>` |
 | `component <module>/<name>` | a part of a module's screen, in `view/` |
 
 | Option | Means |
@@ -89,8 +89,8 @@ pnpm gen <what> <name> [options]
 | `--help` | the help text |
 
 ```sh
-pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
-pnpm gen page housekeeping/staff --record staff-member   # a page inside a module
+pnpm gen page housekeeping-bc/housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
+pnpm gen page housekeepers/staff --record staff-member   # a page inside a module
 pnpm gen component guests/guest-card
 pnpm gen app front-desk                                  # then: pnpm install
 ```
@@ -112,7 +112,7 @@ dekui/
 │   │   ├── src/
 │   │   │   ├── main.entry.ts       starts the desktop
 │   │   │   ├── registry.config.ts  the list of modules
-│   │   │   └── modules/            guests, reservations, rooms
+│   │   │   └── modules/            a folder for each bounded context, its modules inside
 │   │   ├── mock/               the pretend backend
 │   │   ├── data/               its sample rows
 │   │   ├── styles/             styles only this application needs
@@ -136,7 +136,7 @@ dekui/
 A module of an application has four layers (MVP with a passive view) and one manifest:
 
 ```text
-modules/<module>/
+modules/<context>-bc/<module>/
 ├── domain/              rules and use cases; no DOM, no storage
 ├── api/                 the only code that asks the server
 ├── view/                builds DOM from what it is given

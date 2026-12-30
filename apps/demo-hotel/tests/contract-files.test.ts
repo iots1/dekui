@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { ContractFileService } from '../src/modules/contracts/api/contract-file.service.ts';
-import { canHoldScan } from '../src/modules/contracts/domain/contract-file.model.ts';
+import { ContractFileService } from '../src/modules/appointment-bc/contracts/api/contract-file.service.ts';
+import { canHoldScan } from '../src/modules/appointment-bc/contracts/domain/contract-file.model.ts';
 
 function service(): ContractFileService {
     const map = new Map<string, string>();

@@ -6,7 +6,7 @@ import {
     type Timeline,
 } from '@dekui/desktop-shell';
 
-import type { PageView } from '../../calendar/domain/view.model.ts';
+import type { PageView } from '../../../calendar-bc/calendar/domain/view.model.ts';
 import { t } from '../reservations.text.ts';
 
 export interface CalendarView {
