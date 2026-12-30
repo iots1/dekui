@@ -21,6 +21,11 @@ CREATE TABLE buildings (
     code    varchar NOT NULL,
     name_th varchar NOT NULL,
     name_en varchar,
+    -- Who lets the rooms, as written in a rental contract.
+    lessor_name      varchar,
+    lessor_address   varchar,
+    lessor_phone     varchar,
+    lessor_signatory varchar,
     CONSTRAINT pk_buildings PRIMARY KEY (id)
 );
 CREATE UNIQUE INDEX uq_buildings_code ON buildings (code) WHERE NOT is_deleted;

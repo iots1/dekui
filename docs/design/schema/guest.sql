@@ -25,6 +25,7 @@ CREATE TABLE guests (
     last_name_en     varchar,
     phone            varchar,
     email            varchar,
+    address          varchar, -- needed for a rental contract
     nationality_code varchar(3) NOT NULL,
     nationality_th   varchar,
     nationality_en   varchar,

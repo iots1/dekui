@@ -160,20 +160,63 @@ CREATE TABLE room_type_inventories (
 CREATE TABLE contract_terms (
     LIKE base_columns INCLUDING DEFAULTS,
     reservation_id      uuid           NOT NULL,
+    contract_number     varchar        NOT NULL,
+    signed_at           timestamptz,   -- null while it is a draft
     monthly_rent        numeric(18, 4) NOT NULL,
     deposit_amount      numeric(18, 4) NOT NULL,
     advance_rent_months smallint       NOT NULL DEFAULT 1,
-    min_term_months     smallint       NOT NULL,
+    payment_due_day     smallint       NOT NULL DEFAULT 5, -- of the month
     notice_days         smallint       NOT NULL DEFAULT 30,
     notice_given_at     timestamptz,
     move_out_at         timestamptz,
-    file_key            varchar,
+    -- The parties as they were when signing; a signed paper does not follow later edits.
+    lessor_name         varchar,
+    lessor_address      varchar,
+    lessor_phone        varchar,
+    tenant_name         varchar,
+    tenant_address      varchar,
+    tenant_phone        varchar,
+    file_key            varchar,       -- the scan of the signed paper
     CONSTRAINT pk_contract_terms PRIMARY KEY (id),
     CONSTRAINT fk_contract_terms_reservation_id
         FOREIGN KEY (reservation_id) REFERENCES reservations (id),
     CONSTRAINT uq_contract_terms_reservation_id UNIQUE (reservation_id),
+    CONSTRAINT uq_contract_terms_contract_number UNIQUE (contract_number),
+    CONSTRAINT chk_contract_terms_amounts
+        CHECK (monthly_rent > 0 AND deposit_amount >= 0 AND advance_rent_months >= 0),
+    -- The standard contract: deposit and rent in advance are at most three months of rent.
+    CONSTRAINT chk_contract_terms_money_up_front
+        CHECK (deposit_amount + advance_rent_months * monthly_rent <= 3 * monthly_rent),
+    -- A bill goes out on the 1st, at least three days before it is due.
+    CONSTRAINT chk_contract_terms_due_day CHECK (payment_due_day BETWEEN 4 AND 28),
+    CONSTRAINT chk_contract_terms_notice CHECK (notice_days BETWEEN 0 AND 30),
+    CONSTRAINT chk_contract_terms_signed CHECK (
+        signed_at IS NULL OR num_nulls(
+            lessor_name, lessor_address, tenant_name, tenant_address
+        ) = 0
+    ),
     CONSTRAINT chk_contract_terms_move_out CHECK (notice_given_at IS NULL OR move_out_at IS NOT NULL)
 );
+
+-- The room as handed over, attached to the contract: one line per thing in it.
+CREATE TABLE contract_inspection_items (
+    LIKE base_columns INCLUDING DEFAULTS,
+    contract_terms_id uuid     NOT NULL,
+    position          smallint NOT NULL,
+    name_th           varchar  NOT NULL,
+    name_en           varchar,
+    quantity          smallint NOT NULL,
+    is_normal         boolean, -- null until looked at
+    note              varchar,
+    CONSTRAINT pk_contract_inspection_items PRIMARY KEY (id),
+    CONSTRAINT fk_contract_inspection_items_contract_terms_id
+        FOREIGN KEY (contract_terms_id) REFERENCES contract_terms (id),
+    CONSTRAINT chk_contract_inspection_items_quantity CHECK (quantity >= 0),
+    CONSTRAINT chk_contract_inspection_items_note
+        CHECK (is_normal IS NOT FALSE OR btrim(coalesce(note, '')) <> '')
+);
+CREATE UNIQUE INDEX uq_contract_inspection_items_contract_terms_id_position
+    ON contract_inspection_items (contract_terms_id, position) WHERE NOT is_deleted;
 
 CREATE TABLE contract_renewals (
     LIKE base_columns INCLUDING DEFAULTS,

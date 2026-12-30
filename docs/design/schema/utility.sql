@@ -30,14 +30,19 @@ CREATE TABLE meters (
 CREATE UNIQUE INDEX uq_meters_room_id_type ON meters (room_id, type)
     WHERE is_active AND NOT is_deleted;
 
+-- A tenant pays what the supplier charges: the whole bill (VAT included) over its units. The
+-- price is derived and rounded down, so it can never be above cost, and there is no minimum.
 CREATE TABLE utility_rates (
     LIKE base_columns INCLUDING DEFAULTS,
     type           varchar        NOT NULL,
-    unit_price     numeric(18, 4) NOT NULL,
-    minimum_charge numeric(18, 4) NOT NULL DEFAULT 0,
+    bill_amount    numeric(18, 4) NOT NULL,
+    bill_units     numeric(18, 4) NOT NULL,
+    unit_price     numeric(18, 4) NOT NULL
+        GENERATED ALWAYS AS (trunc(bill_amount / bill_units, 4)) STORED,
     valid_from     timestamptz    NOT NULL,
     valid_until    timestamptz,
     CONSTRAINT pk_utility_rates PRIMARY KEY (id),
+    CONSTRAINT chk_utility_rates_bill CHECK (bill_amount >= 0 AND bill_units > 0),
     CONSTRAINT chk_utility_rates_type CHECK (type IN ('WATER', 'ELECTRIC')),
     CONSTRAINT excl_utility_rates_period EXCLUDE USING gist (
         type WITH =,

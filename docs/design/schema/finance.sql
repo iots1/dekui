@@ -83,7 +83,12 @@ CREATE TABLE invoices (
     -- Overdue is not stored: it is due_at in the past and not yet PAID.
     CONSTRAINT chk_invoices_status
         CHECK (status IN ('DRAFT', 'ISSUED', 'PARTIALLY_PAID', 'PAID', 'VOID')),
-    CONSTRAINT chk_invoices_amounts CHECK (paid_amount >= 0 AND paid_amount <= total)
+    CONSTRAINT chk_invoices_amounts CHECK (paid_amount >= 0 AND paid_amount <= total),
+    -- A monthly bill reaches the tenant at least three days before it is due.
+    CONSTRAINT chk_invoices_recurring_notice CHECK (
+        kind <> 'RECURRING' OR status NOT IN ('ISSUED', 'PARTIALLY_PAID', 'PAID')
+        OR coalesce(due_at >= issued_at + interval '3 days', false)
+    )
 );
 -- The monthly job may run twice; a cycle is billed once.
 CREATE UNIQUE INDEX uq_invoices_reservation_id_cycle_starts_at
@@ -179,28 +184,15 @@ CREATE TABLE deposit_ledgers (
     held_amount     numeric(18, 4) NOT NULL,
     deducted_amount numeric(18, 4) NOT NULL DEFAULT 0,
     refunded_amount numeric(18, 4) NOT NULL DEFAULT 0,
-    forfeited_amount numeric(18, 4) NOT NULL DEFAULT 0,
-    -- A manager gave back what the rules would have kept.
-    is_overridden   boolean        NOT NULL DEFAULT false,
-    override_reason varchar,
-    overridden_by   uuid,
-    overridden_at   timestamptz,
     version         integer        NOT NULL DEFAULT 1,
     CONSTRAINT pk_deposit_ledgers PRIMARY KEY (id),
     CONSTRAINT uq_deposit_ledgers_reservation_id UNIQUE (reservation_id),
     CONSTRAINT chk_deposit_ledgers_status
-        CHECK (status IN ('HELD', 'PARTIALLY_REFUNDED', 'FULLY_REFUNDED', 'FORFEITED')),
-    -- Never give back or keep more than was taken.
+        CHECK (status IN ('HELD', 'PARTIALLY_REFUNDED', 'FULLY_REFUNDED')),
+    -- Never give back or keep more than was taken. Only damage and money owed may be kept.
     CONSTRAINT chk_deposit_ledgers_amounts CHECK (
         held_amount > 0 AND deducted_amount >= 0 AND refunded_amount >= 0
-        AND forfeited_amount >= 0
-        AND deducted_amount + refunded_amount + forfeited_amount <= held_amount
-    ),
-    CONSTRAINT chk_deposit_ledgers_override CHECK (
-        NOT is_overridden OR (
-            btrim(coalesce(override_reason, '')) <> ''
-            AND overridden_by IS NOT NULL AND overridden_at IS NOT NULL
-        )
+        AND deducted_amount + refunded_amount <= held_amount
     )
 );
 
@@ -259,11 +251,8 @@ CREATE TABLE deposit_transactions (
     CONSTRAINT fk_deposit_transactions_refund_id
         FOREIGN KEY (refund_id) REFERENCES refunds (id),
     CONSTRAINT chk_deposit_transactions_type CHECK (type IN (
-        'RECEIVE', 'DEDUCT_DAMAGE', 'DEDUCT_UNPAID_INVOICE', 'FORFEIT', 'FORFEIT_REVERSAL',
-        'REFUND'
+        'RECEIVE', 'DEDUCT_DAMAGE', 'DEDUCT_UNPAID_INVOICE', 'REFUND'
     )),
-    CONSTRAINT chk_deposit_transactions_reversal_reason
-        CHECK (type <> 'FORFEIT_REVERSAL' OR btrim(coalesce(reason, '')) <> ''),
     CONSTRAINT chk_deposit_transactions_amount CHECK (amount > 0)
 );
 CREATE INDEX idx_deposit_transactions_deposit_ledger_id
@@ -275,13 +264,17 @@ CREATE TABLE deposit_settlements (
     LIKE base_columns INCLUDING DEFAULTS,
     reservation_id           uuid        NOT NULL, -- appointment-bc
     is_reading_required      boolean     NOT NULL,
-    -- Left before the contract's minimum term: the deposit is forfeited unless overridden.
-    is_early_termination     boolean     NOT NULL DEFAULT false,
+    -- The deposit is due back within 7 days of this, or 14 when damage is taken from it.
+    handed_back_at           timestamptz NOT NULL,
+    return_due_at            timestamptz NOT NULL,
     inspection_received_at   timestamptz,
     final_reading_received_at timestamptz,
     settled_at               timestamptz,
     CONSTRAINT pk_deposit_settlements PRIMARY KEY (id),
     CONSTRAINT uq_deposit_settlements_reservation_id UNIQUE (reservation_id),
+    CONSTRAINT chk_deposit_settlements_due CHECK (
+        return_due_at BETWEEN handed_back_at AND handed_back_at + interval '14 days'
+    ),
     CONSTRAINT chk_deposit_settlements_ready CHECK (
         settled_at IS NULL OR (
             inspection_received_at IS NOT NULL

@@ -65,8 +65,8 @@ erDiagram
     payments ||--o{ refunds : returns
 ```
 
-A deposit is money owed back, so it lives in its own ledger and never counts as revenue, until
-it is forfeited. The database refuses to deduct and refund more than was held, to bill one month twice, to charge one
+A deposit is money owed back, so it lives in its own ledger and never counts as revenue; only
+damage and money owed are taken from it. The database refuses to deduct and refund more than was held, to bill one month twice, to charge one
 meter reading or damage twice, and to take one payment request twice (`idempotency_key`).
 
 ## Events
@@ -133,7 +133,8 @@ staff.
 ### VAT
 
 7%, held in `tax_rates`; whether a charge is taxed is held in `charge_types`, and each invoice line
-copies both.
+copies both. A price that must not exceed cost, as water and electricity, already has VAT in it:
+the 7% is taken out of the price, never added on top.
 
 | Charge | VAT |
 |---|---|
@@ -149,10 +150,26 @@ rent. A first cycle (moved in mid-month) or a last one (notice given as the cont
 `[starts_at, ends_at)`. With rent 9,000: in on 16 June is 15 days, 4,500; out on 10 June is 9 days,
 2,700.
 
-### Leaving before the minimum term
+### Rental contracts
 
-The whole deposit is forfeited by default. A manager may give back part or all of it: the ledger
-records `override_reason`, who and when, and a `FORFEIT_REVERSAL` line with its reason.
+A monthly stay for living in has a written contract that follows the standard residential lease of
+the Office of the Consumer Protection Board (Contract Committee notification B.E. 2568). What the
+database holds to:
+
+| Rule | Where |
+|---|---|
+| deposit and rent in advance are at most 3 months of rent | `contract_terms` |
+| a bill goes out on the 1st and is due on the 4th or later | `contract_terms`, `invoices` |
+| water and electricity are charged at cost: the whole bill over its units | `utility_rates` |
+| the deposit is returned within 7 days, or 14 when damage is taken from it | `deposit_settlements` |
+| the room's condition is recorded and attached | `contract_inspection_items` |
+
+The tenant may leave early after half the term, with 30 days' written notice and nothing owed;
+rent paid for later is returned within 7 days. **The deposit is never forfeited**: only damage and
+money owed come out of it. (This replaces the earlier rule of keeping all of it.)
+
+This was written from the Board's sample form and summary, not from the full text of the
+notification: have a lawyer check it before real use.
 
 ### Identity documents (PDPA)
 
@@ -170,12 +187,10 @@ kind of a reservation never changes (a trigger refuses it): tax, deposit and bil
 
 1. **Are the prices with VAT in them, or is it added?** `invoices` holds `sub_total`, `vat_amount`
    and `total` either way.
-2. **VAT on a damage fee, a cancellation fee and a forfeited deposit** (all untaxed for now). Ask an
-   accountant about these, and about the exemption of monthly rent when the stay comes with hotel
-   services.
+2. **VAT on a damage fee and a cancellation fee** (both untaxed for now). Ask an accountant about
+   these, and about the exemption of monthly rent when the stay comes with hotel services.
 3. **The month of rent paid in advance**: which cycle does it settle when the first is prorated?
-4. **A forfeited deposit and an unpaid bill or damage**: take those from the deposit first and
-   forfeit the rest, or forfeit it all and bill them as well?
+4. **Does the standard contract bind a licensed hotel** that lets rooms by the month?
 
 ## UI still to build
 
