@@ -2,40 +2,58 @@
 
 .listbox {
     overflow: auto;
+
     padding: var(--space-xs);
 
     li {
         display: flex;
         align-items: baseline;
         gap: var(--space-md);
+
         padding: var(--space-xs) var(--space-sm);
         border-radius: var(--radius-control);
 
-        &:hover { background: var(--color-hover); }
+        &:hover {
+            background: var(--color-hover);
+        }
 
         // Solid accent selection, like macOS menus: unmissable when driven by arrows.
         &[aria-selected='true'] {
             @include selected;
 
-            b, .result__detail { color: inherit; }
+            b,
+            .result__detail {
+                color: inherit;
+            }
         }
     }
 
-    b { min-width: 1.5rem; color: var(--color-muted); font-weight: var(--font-weight-strong); }
-    kbd { margin-left: auto; }
+    b {
+        min-width: 1.5rem;
+
+        color: var(--color-muted);
+        font-weight: var(--font-weight-strong);
+    }
+    kbd {
+        margin-left: auto;
+    }
 
     &--popup {
         @include glass(popup);
+        @include floating;
         position: absolute;
-        z-index: 20;
         top: calc(100% + 4px);
         left: 0;
+        z-index: 20;
+
         min-width: 100%;
         max-height: var(--size-popup);
-        white-space: nowrap;
         border: $line;
-        @include floating;
+
+        white-space: nowrap;
     }
 }
 
-.result__detail { @include muted(sm); }
+.result__detail {
+    @include muted(sm);
+}

@@ -3,15 +3,18 @@
 // Rows against days: a sticky first column and header, bars laid over the day cells.
 .timeline {
     display: flex;
-    flex-direction: column;
-    min-height: 0;
     flex: 1;
+    flex-direction: column;
+
+    min-height: 0;
 
     &__grid {
         @include panel;
         flex: 1;
-        min-height: 0;
         overflow: auto;
+
+        min-height: 0;
+
         user-select: none;
     }
 
@@ -23,6 +26,7 @@
     &__row {
         display: grid;
         grid-template-columns: var(--size-cell-width) minmax(0, 1fr);
+
         min-width: min-content;
         border-bottom: $line;
     }
@@ -34,6 +38,7 @@
         grid-template-columns: var(--size-cell-width);
         grid-auto-flow: column;
         grid-auto-columns: minmax(var(--size-day-cell), 1fr);
+
         background: var(--glass-solid);
     }
 
@@ -44,9 +49,11 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
+
         padding: var(--space-xs) var(--space-sm);
-        background: var(--glass-solid);
         border-right: $line;
+
+        background: var(--glass-solid);
         white-space: nowrap;
 
         small {
@@ -58,6 +65,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
+
         padding-block: var(--space-xxs);
 
         small {
@@ -66,22 +74,25 @@
     }
 
     &__day--today strong {
-        min-width: var(--size-day-mark);
-        text-align: center;
         @include primary-fill;
+        min-width: var(--size-day-mark);
         border-radius: var(--radius-pill);
+
+        text-align: center;
     }
 
     &__cells {
         display: grid;
         grid-auto-columns: minmax(var(--size-day-cell), 1fr);
+
         min-height: var(--size-day-cell);
     }
 
     &__cell {
         grid-row: 1;
-        border-right: $line;
         scroll-margin-left: var(--size-cell-width);
+
+        border-right: $line;
     }
 
     &__day--weekend,
@@ -97,20 +108,22 @@
 
     // Above the bars, so the cursor is seen on a taken day too.
     &__cell--cursor {
+        @include inner-ring;
         position: relative;
         z-index: 1;
-        @include inner-ring;
     }
 
     &__bar {
-        grid-row: 1;
+        @include ellipsis;
         align-self: center;
+        grid-row: 1;
+
         margin-inline: var(--space-hair);
         padding: var(--space-xxs) var(--space-sm);
-        @include ellipsis;
-        font-size: var(--text-sm);
         border: $hairline solid var(--color-accent-line);
         border-radius: var(--radius-control);
+
+        font-size: var(--text-sm);
         pointer-events: none;
     }
 
@@ -122,13 +135,15 @@
         @include primary-fill;
     }
     &__bar--muted {
+        border-color: var(--color-line);
+
         background: var(--color-control);
         color: var(--color-muted);
-        border-color: var(--color-line);
     }
     &__bar--warning {
-        background: var(--color-warning-bg);
         border-color: var(--color-warning);
+
+        background: var(--color-warning-bg);
     }
     &__bar--from-before {
         margin-left: 0;
@@ -145,10 +160,12 @@
     }
     &__bar--moving {
         border: $ghost-line;
+
         box-shadow: var(--shadow-popup);
     }
     &__bar--clash {
         border: $stroke dashed var(--color-danger);
+
         background: var(--color-danger-bg);
         color: var(--color-text);
     }
@@ -163,10 +180,12 @@
     &__status {
         min-height: 1.5em;
         padding: var(--space-xs) var(--space-sm);
+
         color: var(--color-muted);
     }
     &__empty {
         padding: var(--space-lg);
+
         color: var(--color-muted);
     }
 }

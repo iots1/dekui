@@ -2,34 +2,66 @@
 
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+    box-sizing: border-box;
+}
 
-[hidden] { display: none !important; }
+[hidden] {
+    display: none !important;
+}
 
 html,
 body,
-.shell { height: 100%; margin: 0; }
+.shell {
+    height: 100%;
+    margin: 0;
+}
 
 body {
     overflow: hidden;
-    color: var(--color-text);
-    font: var(--font-weight) var(--font-size)/1.45 var(--font-family);
+
     background-color: var(--wallpaper-color);
     background-image: var(--wallpaper-image);
+    color: var(--color-text);
+    font: var(--font-weight) var(--font-size)/1.45 var(--font-family);
     -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+    margin: 0;
+    padding: 0;
+}
 
-h1 { font-size: var(--text-xxl); letter-spacing: -0.01em; }
+h1 {
+    font-size: var(--text-xxl);
+    letter-spacing: -0.01em;
+}
 
-h2 { font-size: var(--text-lg); }
+h2 {
+    font-size: var(--text-lg);
+}
 
-h3 { @include muted(md); }
+h3 {
+    @include muted(md);
+}
 
-ul { list-style: none; }
+ul {
+    list-style: none;
+}
 
-button, input, select, textarea { font: inherit; color: inherit; }
+button,
+input,
+select,
+textarea {
+    color: inherit;
+    font: inherit;
+}
 
 // Anything that can be clicked says so.
 button,
@@ -42,11 +74,15 @@ input[type='checkbox'],
 input[type='radio'],
 input[type='file'],
 .field__check label,
-.grid tbody tr { cursor: pointer; }
+.grid tbody tr {
+    cursor: pointer;
+}
 
 button:disabled,
 select:disabled,
-[aria-disabled='true'] { cursor: default; }
+[aria-disabled='true'] {
+    cursor: default;
+}
 
 button,
 select,
@@ -58,27 +94,42 @@ select,
         filter var(--motion-fast);
 }
 
-:focus-visible { @include focus-ring; }
-
-::-webkit-scrollbar { width: 10px; height: 10px; }
-
-::-webkit-scrollbar-thumb {
-    background: var(--color-line);
-    background-clip: content-box;
-    border: 3px solid transparent;
-    border-radius: var(--radius-pill);
+:focus-visible {
+    @include focus-ring;
 }
 
-.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--radius-pill);
+
+    background: var(--color-line);
+    background-clip: content-box;
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
 
 .sr-only {
     position: absolute;
+    overflow: hidden;
+
     width: 1px;
     height: 1px;
-    overflow: hidden;
+
     clip-path: inset(50%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * { scroll-behavior: auto !important; transition: none !important; }
+    * {
+        scroll-behavior: auto !important;
+
+        transition: none !important;
+    }
 }

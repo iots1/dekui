@@ -3,46 +3,65 @@
 .steps {
     display: flex;
     gap: var(--space-xs);
+
     margin: 0;
     padding: var(--space-xs) var(--space-lg);
+    border-bottom: $line;
+
+    font-size: var(--text-sm);
     list-style: none;
     counter-reset: step;
-    font-size: var(--text-sm);
-    border-bottom: $line;
 
     li {
         flex: 1;
+
         padding: var(--space-xxs) var(--space-sm);
-        text-align: center;
-        color: var(--color-muted);
-        background: var(--color-hover);
         border-radius: var(--radius-control);
+
+        background: var(--color-hover);
+        color: var(--color-muted);
+        text-align: center;
         counter-increment: step;
 
-        &::before { content: counter(step) '. '; }
-        &.done { color: var(--color-success); }
-        &[aria-current='step'] { @include selected; font-weight: var(--font-weight-strong); }
+        &::before {
+            content: counter(step) '. ';
+        }
+        &.done {
+            color: var(--color-success);
+        }
+        &[aria-current='step'] {
+            @include selected;
+            font-weight: var(--font-weight-strong);
+        }
     }
 }
 
 .segmented {
     display: flex;
     gap: var(--space-hair);
+
     margin-left: auto;
     padding: var(--space-hair);
-    background: var(--color-hover);
     border-radius: var(--radius-control);
 
+    background: var(--color-hover);
+
     button {
+        @include bare;
         display: flex;
         gap: var(--space-sm);
+
         padding: var(--space-xxs) var(--space-md);
-        white-space: nowrap;
-        @include bare;
         border-radius: var(--radius-control);
 
-        &:hover { background: var(--color-hover); }
+        white-space: nowrap;
 
-        &[aria-pressed='true'] { @include raised; }
+        &:hover {
+            background: var(--color-hover);
+        }
+
+        &[aria-pressed='true'] {
+            @include raised;
+        }
     }
 }

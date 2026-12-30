@@ -15,9 +15,10 @@ $ghost-line: $stroke dashed var(--color-text);
 }
 
 @mixin panel {
-    background: var(--glass-panel);
     border: $line-edge;
     border-radius: var(--radius-panel);
+
+    background: var(--glass-panel);
     box-shadow: var(--shadow-control);
 }
 
@@ -28,18 +29,19 @@ $ghost-line: $stroke dashed var(--color-text);
 
 // A button that is only its words or icon.
 @mixin bare {
-    background: none;
     border: 0;
+
+    background: none;
 }
 
 @mixin selected {
-    color: var(--color-accent-text);
     background: var(--color-accent);
+    color: var(--color-accent-text);
 }
 
 @mixin primary-fill {
-    color: var(--color-primary-text);
     background: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 // What supports the main text. $size is a step of --text-*.
@@ -50,9 +52,10 @@ $ghost-line: $stroke dashed var(--color-text);
 
 // The box of anything that holds a value.
 @mixin field-box {
-    background: var(--color-field);
     border: $line;
     border-radius: var(--radius-control);
+
+    background: var(--color-field);
 }
 
 // A control that stands above its surface.
@@ -63,6 +66,7 @@ $ghost-line: $stroke dashed var(--color-text);
 
 @mixin floating {
     border-radius: var(--radius-panel);
+
     box-shadow: var(--shadow-popup);
 }
 
@@ -79,6 +83,7 @@ $ghost-line: $stroke dashed var(--color-text);
 
 @mixin ellipsis {
     overflow: hidden;
+
     text-overflow: ellipsis;
     white-space: nowrap;
 }

@@ -7,8 +7,9 @@
 }
 
 .room-plan {
-    height: 100%;
     overflow: auto;
+
+    height: 100%;
     padding: var(--space-md);
 
     h2 {
@@ -18,18 +19,20 @@
 
     &__rooms {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(var(--size-cell-width), 1fr));
         gap: var(--space-sm);
+        grid-template-columns: repeat(auto-fill, minmax(var(--size-cell-width), 1fr));
     }
 }
 
 .room {
+    @include field-box;
     display: grid;
     gap: var(--space-xxs);
+
     min-height: var(--size-cell-height);
     padding: var(--space-sm);
+
     text-align: left;
-    @include field-box;
     cursor: pointer;
 
     &:hover {
@@ -45,8 +48,8 @@
     }
 
     &__guest {
-        color: var(--color-muted);
         @include ellipsis;
+        color: var(--color-muted);
     }
 
     // The label says the state too, so colour is not the only sign.
@@ -76,6 +79,7 @@
 // The rental contract: a sheet of paper on screen, and alone on paper when printed.
 .lease-page__state {
     margin-right: auto;
+
     color: var(--color-muted);
 }
 
@@ -83,12 +87,14 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
+
     min-height: 0;
 }
 
 .lease-page__files {
-    max-height: 30%;
     overflow: auto;
+
+    max-height: 30%;
 }
 
 .lease-page__files[hidden] {
@@ -97,8 +103,9 @@
 
 .lease-page__scroll {
     flex: 1;
-    min-height: 0;
     overflow: auto;
+
+    min-height: 0;
     padding: var(--space-md);
 }
 
@@ -106,14 +113,16 @@
     max-width: 210mm;
     margin-inline: auto;
     padding: var(--space-xl);
-    background: var(--color-paper);
     border: $line;
+
+    background: var(--color-paper);
     line-height: 1.7;
 
     h2,
     h3 {
-        font-size: 1.1em;
         margin-block: var(--space-md) var(--space-xs);
+
+        font-size: 1.1em;
     }
     &__title {
         text-align: center;
@@ -126,15 +135,18 @@
     }
     &__signers {
         display: grid;
-        grid-template-columns: 1fr 1fr;
         gap: var(--space-xl) var(--space-md);
-        margin-top: var(--space-xl);
-        text-align: center;
+        grid-template-columns: 1fr 1fr;
         break-inside: avoid;
+
+        margin-top: var(--space-xl);
+
+        text-align: center;
     }
     &__attachment {
-        margin-top: var(--space-xl);
         break-before: page;
+
+        margin-top: var(--space-xl);
     }
 
     table {
@@ -154,21 +166,23 @@
 
 @media print {
     @page {
-        size: A4;
         margin: 18mm;
+        size: A4;
 
         @bottom-center {
-            content: 'หน้า ' counter(page) ' / ' counter(pages);
             font:
                 10pt Sarabun,
                 sans-serif;
+            content: 'หน้า ' counter(page) ' / ' counter(pages);
         }
     }
 
     html,
     body {
-        height: auto !important;
         overflow: visible !important;
+
+        height: auto !important;
+
         background: none !important;
     }
     body:has(> .print-sheet) > :not(.print-sheet) {
@@ -180,17 +194,19 @@
 
     // Paper is black on white whatever the theme on screen.
     .print-sheet .lease {
+        @include bare;
         max-width: none;
         padding: 0;
-        @include bare;
+
+        color-scheme: light;
         color: CanvasText;
         font-size: 12pt;
-        color-scheme: light;
 
         h2,
         h3 {
-            color: inherit;
             break-after: avoid;
+
+            color: inherit;
         }
 
         th,
@@ -203,21 +219,24 @@
 // The calendar: the small month and the list of calendars beside the grid.
 .calendar-page {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
     gap: var(--space-sm);
+    grid-template-rows: auto minmax(0, 1fr);
+
     height: 100%;
     padding: var(--space-md);
 
     &__title {
         margin: 0;
         margin-right: auto;
+
         font-size: var(--text-lg);
     }
 
     &__body {
         display: grid;
-        grid-template-columns: var(--size-popup) minmax(0, 1fr);
         gap: var(--space-md);
+        grid-template-columns: var(--size-popup) minmax(0, 1fr);
+
         min-height: 0;
     }
 
@@ -225,13 +244,15 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-md);
-        min-height: 0;
         overflow: auto;
+
+        min-height: 0;
 
         h3 {
             margin: 0;
-            font-size: var(--text-sm);
+
             color: var(--color-muted);
+            font-size: var(--text-sm);
         }
     }
 
@@ -243,13 +264,16 @@
         label {
             display: flex;
             justify-content: space-between;
+
             font-size: var(--text-sm);
         }
 
         // The side column would cut a list wider than itself.
         .listbox--popup {
             right: 0;
+
             min-width: 0;
+
             white-space: normal;
         }
     }
@@ -278,14 +302,15 @@
 
 .event-detail {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--space-xxs) var(--space-md);
+    grid-template-columns: auto minmax(0, 1fr);
 
     dt {
         color: var(--color-muted);
     }
     dd {
         margin: 0;
+
         white-space: pre-line;
     }
 }
