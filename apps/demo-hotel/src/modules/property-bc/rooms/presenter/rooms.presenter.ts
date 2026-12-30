@@ -15,11 +15,12 @@ import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import { checkIn, checkOut } from '../../../appointment-bc/reservations/domain/stay.usecase.ts';
 import type { IRoom } from '../domain/interfaces/room.interface.ts';
-import { ROOM_STATE_LABELS, roomState } from '../domain/room-state.model.ts';
+import { roomState } from '../domain/room-state.model.ts';
 import { byFloor } from '../domain/room.model.ts';
 import type { RoomStatus } from '../domain/types/room-status.type.ts';
 import { t } from '../rooms.text.ts';
 import { createRoomsView } from '../view/index.view.ts';
+import { ROOM_STATE_LABELS } from './constants/room-state.constants.ts';
 import type { IRoomPlanData } from './interfaces/room-plan-data.interface.ts';
 
 export function createRoomsPresenter(ctx: IPageContext): IPage {

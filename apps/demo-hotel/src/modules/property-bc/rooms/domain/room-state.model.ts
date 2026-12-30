@@ -1,17 +1,8 @@
 /** What the room plan says about a room today. */
 
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import { t } from '../rooms.text.ts';
 import type { IRoom } from './interfaces/room.interface.ts';
 import type { RoomState } from './types/room-state.type.ts';
-
-export const ROOM_STATE_LABELS: Record<RoomState, string> = {
-    ready: t('Ready'),
-    arriving: t('Arriving'),
-    occupied: t('Occupied'),
-    cleaning: t('Cleaning'),
-    maintenance: t('Maintenance'),
-};
 
 /** `stay` is the one the state comes from: who is in the room, or who is due today. */
 export function roomState(

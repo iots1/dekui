@@ -1,15 +1,9 @@
 import { h } from '@dekui/desktop-shell';
 
 import { t } from '../rooms.text.ts';
+import { ROOM_PLAN_ARROW_STEPS } from './constants/room-plan.constants.ts';
 import type { IRoomTile } from './interfaces/room-tile.interface.ts';
 import type { IRoomsView } from './interfaces/rooms-view.interface.ts';
-
-const STEPS: Record<string, [floors: number, rooms: number]> = {
-    ArrowUp: [-1, 0],
-    ArrowDown: [1, 0],
-    ArrowLeft: [0, -1],
-    ArrowRight: [0, 1],
-};
 
 export function createRoomsView({ onOpen }: { onOpen: (id: string) => void }): IRoomsView {
     const el = h('div', { class: 'room-plan', role: 'group', 'aria-label': t('Room plan') });
@@ -42,7 +36,7 @@ export function createRoomsView({ onOpen }: { onOpen: (id: string) => void }): I
                 },
                 onkeydown: (event) => {
                     if (event.ctrlKey || event.metaKey || event.altKey) return;
-                    const step = STEPS[event.key];
+                    const step = ROOM_PLAN_ARROW_STEPS[event.key];
                     if (step === undefined) return;
                     event.preventDefault();
                     move(button, step);
