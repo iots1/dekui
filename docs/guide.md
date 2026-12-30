@@ -73,7 +73,8 @@ same variables. See the [framework's README](../packages/ui-framework/README.md)
 
 `pnpm build` writes `apps/<app>/dist/site`: plain files with relative paths, so it also works under
 a sub-folder such as GitHub Pages. `.github/workflows/ci.yml` checks, tests and publishes it from
-`main`, with Storybook (`apps/storybook/dist`) under `storybook/`. In a fork, set **Settings → Pages → Source** to *GitHub Actions*.
+`main`, with Storybook (`apps/storybook/dist`) under `storybook/` and
+[developer-guideline.html](developer-guideline.html) under `docs/`. In a fork, set **Settings → Pages → Source** to *GitHub Actions*.
 
 The pages carry a Content-Security-Policy. A web server of your own should also send the headers in
 `packages/tooling/src/site/security.util.ts`.
