@@ -19,6 +19,9 @@ export const camel = (name: string): string => {
     return joined.slice(0, 1).toLowerCase() + joined.slice(1);
 };
 
+/** 'room-types' -> 'ROOM_TYPES' */
+export const screaming = (name: string): string => name.toUpperCase().replaceAll('-', '_');
+
 /** 'room-types' -> 'Room types', for a title nobody gave. */
 export const sentence = (name: string): string => {
     const words = name.replaceAll('-', ' ');

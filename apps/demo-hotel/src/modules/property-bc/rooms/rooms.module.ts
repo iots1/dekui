@@ -2,7 +2,7 @@
 import type { IAppModule } from '@dekui/desktop-shell';
 
 import { RoomService } from './api/room.service.ts';
-import { ROOMS_ROUTES } from './domain/routes.util.ts';
+import { ROOMS_ROUTES } from './domain/constants/routes.constants.ts';
 import type { IRoomsServices } from './interfaces/rooms-services.interface.ts';
 import { createRoomsPresenter } from './presenter/rooms.presenter.ts';
 import { t } from './rooms.text.ts';

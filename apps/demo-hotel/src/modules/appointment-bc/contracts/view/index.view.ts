@@ -1,6 +1,6 @@
 import { createDataGrid, formatDate, h } from '@dekui/desktop-shell';
 
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import { t } from '../contracts.text.ts';
 import type { IContractRow } from './interfaces/contract-row.interface.ts';

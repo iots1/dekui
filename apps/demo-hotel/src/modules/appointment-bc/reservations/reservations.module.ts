@@ -11,9 +11,9 @@ import {
 } from '@dekui/desktop-shell';
 
 import { ReservationService } from './api/reservation.service.ts';
+import { RESERVATIONS_ROUTES } from './domain/constants/routes.constants.ts';
 import type { IReservation } from './domain/interfaces/reservation.interface.ts';
 import { STATUS_LABELS, staysOf } from './domain/reservation.model.ts';
-import { RESERVATIONS_ROUTES } from './domain/routes.util.ts';
 import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { createReservationsPresenter } from './presenter/reservations.presenter.ts';

@@ -5,7 +5,7 @@
  */
 
 import type { IPageNames } from './interfaces/page-names.interface.ts';
-import { pascal } from './names.util.ts';
+import { pascal, screaming } from './names.util.ts';
 
 export const manifest = ({ module, name }: { module: string; name: string }): string =>
     `/** The \`${module}\` module. */
@@ -23,14 +23,18 @@ export const routes = ({ routes }: IPageNames): string =>
 export const ${routes} = {} as const;
 `;
 
+/** Where the API keeps the records of a page. */
+export const path = ({ page }: IPageNames): string =>
+    `export const ${screaming(page)}_PATH = '/${page}';
+`;
+
 export const service = ({ page, record, Record }: IPageNames): string =>
     `/** /${page} */
 import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
-
-const PATH = '/${page}';
+import { ${screaming(page)}_PATH } from './constants/${page}-path.constants.ts';
 
 export class ${Record}Service {
     readonly #api: ApiClient;
@@ -40,17 +44,17 @@ export class ${Record}Service {
     }
 
     findAll(): Promise<I${Record}[]> {
-        return this.#api.findAll<I${Record}>(PATH, { sort: 'code:asc' });
+        return this.#api.findAll<I${Record}>(${screaming(page)}_PATH, { sort: 'code:asc' });
     }
 
     save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
         return id === undefined
-            ? this.#api.create<I${Record}>(PATH, draft)
-            : this.#api.update<I${Record}>(\`\${PATH}/\${encodeURIComponent(id)}\`, draft);
+            ? this.#api.create<I${Record}>(${screaming(page)}_PATH, draft)
+            : this.#api.update<I${Record}>(\`\${${screaming(page)}_PATH}/\${encodeURIComponent(id)}\`, draft);
     }
 
     remove(id: string): Promise<void> {
-        return this.#api.remove(\`\${PATH}/\${encodeURIComponent(id)}\`);
+        return this.#api.remove(\`\${${screaming(page)}_PATH}/\${encodeURIComponent(id)}\`);
     }
 }
 `;
@@ -152,7 +156,7 @@ export function search${Page}(rows: I${Record}[], keyword = ''): I${Record}[] {
 export const view = ({ module, page, record, Page, Record, title }: IPageNames): string =>
     `import { createDataGrid, h, localized } from '@dekui/desktop-shell';
 
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 import { t } from '../${module}.text.ts';
@@ -215,13 +219,14 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptio
 }
 `;
 
-export const dialog = ({ module, page, record, Record, title }: IPageNames): string =>
-    `import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
+/** The fields of a record, as its dialog asks for them. */
+export const form = ({ module, page, record, Record, title }: IPageNames): string =>
+    `import type { IFormSection } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
 import { t } from '../../${module}.text.ts';
 
-const SCHEMA: IFormSection<I${Record}Draft>[] = [
+export const ${screaming(record)}_FORM: IFormSection<I${Record}Draft>[] = [
     {
         id: '${page}',
         title: t(${title}),
@@ -242,12 +247,20 @@ const SCHEMA: IFormSection<I${Record}Draft>[] = [
         ],
     },
 ];
+`;
+
+export const dialog = ({ module, record, Record }: IPageNames): string =>
+    `import { openFormDialog } from '@dekui/desktop-shell';
+
+import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
+import { t } from '../../${module}.text.ts';
+import { ${screaming(record)}_FORM } from '../constants/${record}-form.constants.ts';
 
 /** Takes what is being edited -> the form values, or null when cancelled. */
 export const edit${Record} = (values?: I${Record}Draft): Promise<Partial<I${Record}Draft> | null> =>
     openFormDialog({
         title: values === undefined ? t('Add') : t('Edit'),
-        schema: SCHEMA,
+        schema: ${screaming(record)}_FORM,
         values,
     });
 `;
@@ -268,7 +281,7 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 import { search${Page}, to${Record}Draft, to${Record}Form } from '../domain/${record}.model.ts';
 import { t } from '../${module}.text.ts';

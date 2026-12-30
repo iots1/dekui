@@ -12,7 +12,7 @@ import {
 } from '@dekui/desktop-shell';
 
 import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { describeReminder, describeRule } from '../domain/describe.usecase.ts';

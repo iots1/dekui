@@ -85,7 +85,7 @@ test('the pages are wired into the module and the registry', async () => {
         assert.ok(module.includes(part), part);
     }
     const routes = await readFile(
-        join(app, 'src/modules/housekeeping-bc/housekeepers/domain/routes.util.ts'),
+        join(app, 'src/modules/housekeeping-bc/housekeepers/domain/constants/routes.constants.ts'),
         'utf8',
     );
     assert.match(routes, /list: 'housekeepers\.list'/);
@@ -132,6 +132,18 @@ test('each interface the generator writes stands in interfaces/, the services on
     assert.match(services, /rounds: RoundService;/);
     const manifest = await readFile(join(module, 'housekeepers.module.ts'), 'utf8');
     assert.equal(manifest.match(/interface Services extends IHousekeepersServices/g)?.length, 1);
+});
+
+test('each constant the generator writes stands in constants/', async () => {
+    const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
+    const path = await readFile(join(module, 'api/constants/rounds-path.constants.ts'), 'utf8');
+    assert.match(path, /export const ROUNDS_PATH = '\/rounds';/);
+    const form = await readFile(
+        join(module, 'view/constants/housekeeper-form.constants.ts'),
+        'utf8',
+    );
+    assert.match(form, /export const HOUSEKEEPER_FORM: IFormSection<IHousekeeperDraft>\[\]/);
+    assert.ok(existsSync(join(app, 'src/shared/view/constants/keys.constants.ts')));
 });
 
 test('a blank page is a view and a presenter, without a table', async () => {

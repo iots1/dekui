@@ -4,7 +4,7 @@ import type { IAppModule } from '@dekui/desktop-shell';
 import { ContractFileService } from './api/contract-file.service.ts';
 import { ContractService } from './api/contract.service.ts';
 import { t } from './contracts.text.ts';
-import { CONTRACTS_ROUTES } from './domain/routes.util.ts';
+import { CONTRACTS_ROUTES } from './domain/constants/routes.constants.ts';
 import type { IContractsServices } from './interfaces/contracts-services.interface.ts';
 import { createContractsPresenter } from './presenter/contracts.presenter.ts';
 import { createLeasePresenter } from './presenter/lease.presenter.ts';

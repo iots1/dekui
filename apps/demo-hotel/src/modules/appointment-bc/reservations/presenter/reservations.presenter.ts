@@ -9,7 +9,7 @@ import {
 
 import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
 import { nightsOf, STATUS_LABELS, staysOf } from '../domain/reservation.model.ts';

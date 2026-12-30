@@ -11,7 +11,7 @@ import {
 import { CalendarListService } from './api/calendar-list.service.ts';
 import { EventService } from './api/event.service.ts';
 import { t } from './calendar.text.ts';
-import { CALENDAR_ROUTES } from './domain/routes.util.ts';
+import { CALENDAR_ROUTES } from './domain/constants/routes.constants.ts';
 import { findEvents } from './domain/search.usecase.ts';
 import type { ICalendarServices } from './interfaces/calendar-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';

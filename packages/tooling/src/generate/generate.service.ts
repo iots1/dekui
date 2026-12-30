@@ -19,7 +19,15 @@ import {
     describeManifest,
     keysOfConst,
 } from './manifest.util.ts';
-import { assertKebab, camel, CliError, pascal, sentence, singular } from './names.util.ts';
+import {
+    assertKebab,
+    camel,
+    CliError,
+    pascal,
+    screaming,
+    sentence,
+    singular,
+} from './names.util.ts';
 import * as templates from './page-templates.util.ts';
 import { COMMON_WORDS, SHARED_FILES } from './shared-templates.util.ts';
 import type { PlannedFile } from './types/planned-file.type.ts';
@@ -206,7 +214,7 @@ export async function planPage(
         Record: pascal(record),
         serviceKey: camel(page),
         route: `${module}.${page === module ? 'list' : page}`,
-        routes: `${module.toUpperCase().replaceAll('-', '_')}_ROUTES`,
+        routes: `${screaming(module)}_ROUTES`,
         routeKey: page === module ? 'list' : camel(page),
     };
     await refuseClashes(plan, modules, folder, {
@@ -264,7 +272,7 @@ export async function planPage(
 /** Adds the page to the module's routes: the one place its name is written. */
 async function planRoute(plan: Plan, base: string, names: IPageNames): Promise<void> {
     const { page, routes, routeKey, route } = names;
-    const path = `${base}/domain/routes.util.ts`;
+    const path = `${base}/domain/constants/routes.constants.ts`;
     if (!plan.exists(path)) plan.create(path, templates.routes(names));
     await plan.update(path, (code) => {
         if (keysOfConst(code, routes).includes(routeKey)) {
@@ -278,13 +286,16 @@ async function planRoute(plan: Plan, base: string, names: IPageNames): Promise<v
 async function planTable(plan: Plan, folder: string, names: IPageNames): Promise<void> {
     const { page, viewName, record } = names;
     const base = baseOf(folder, names);
-    const shapes = {
+    const declarations = {
         [`domain/interfaces/${record}.interface.ts`]: templates.recordShape(names),
         [`domain/interfaces/${record}-draft.interface.ts`]: templates.draftShape(names),
+        [`api/constants/${page}-path.constants.ts`]: templates.path(names),
+        [`view/constants/${record}-form.constants.ts`]: templates.form(names),
         [`view/interfaces/${page}-view.interface.ts`]: templates.viewShape(names),
         [`view/interfaces/${page}-view-options.interface.ts`]: templates.viewOptionsShape(names),
     };
-    for (const [path, content] of Object.entries(shapes)) plan.create(`${base}/${path}`, content);
+    for (const [path, content] of Object.entries(declarations))
+        plan.create(`${base}/${path}`, content);
     plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
     plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
     plan.create(`${base}/view/${viewName}.view.ts`, templates.view(names));
@@ -344,10 +355,11 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
     const Service = `${Record}Service`;
     const open = `run: () => app.workspace.open(${route})`;
     const words = `import { t } from './${module}.text.ts';`;
-    const table = `import { ${routes} } from './domain/routes.util.ts';`;
+    const table = `import { ${routes} } from './domain/constants/routes.constants.ts';`;
     const steps: ((code: string) => string)[] = [
         (c): string => (c.includes(`./${module}.text.ts`) ? c : addImport(c, words)),
-        (c): string => (c.includes('./domain/routes.util.ts') ? c : addImport(c, table)),
+        (c): string =>
+            c.includes('./domain/constants/routes.constants.ts') ? c : addImport(c, table),
         (c): string =>
             isBlank ? c : addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
         (c): string =>

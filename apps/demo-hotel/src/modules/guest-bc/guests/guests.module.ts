@@ -1,10 +1,10 @@
 /** Guests: who stays here. */
 import { localized, type IApp, type IAppModule, type ISearchResult } from '@dekui/desktop-shell';
 
-import { RESERVATIONS_ROUTES } from '../../appointment-bc/reservations/domain/routes.util.ts';
+import { RESERVATIONS_ROUTES } from '../../appointment-bc/reservations/domain/constants/routes.constants.ts';
 import { GuestService } from './api/guest.service.ts';
+import { GUESTS_ROUTES } from './domain/constants/routes.constants.ts';
 import { searchGuests } from './domain/guest.model.ts';
-import { GUESTS_ROUTES } from './domain/routes.util.ts';
 import { t } from './guests.text.ts';
 import type { IGuestsServices } from './interfaces/guests-services.interface.ts';
 import { createGuestsPresenter } from './presenter/guests.presenter.ts';

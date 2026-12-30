@@ -40,8 +40,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | First page of a module | `view/index.view.ts` | `rooms/view/index.view.ts` | `you` |
 | Test | named for what it tests, not for a file | `contract-ending.test.ts` | type: `check` |
 
-`check` refuses a type that is not in the list, such as `helper` or `constants`: a small helper is a
-`*.util.ts`, and §5 says where constants stand.
+`check` refuses a type that is not in the list, such as `helper`: a small helper is a `*.util.ts`.
 
 ### Code
 
@@ -57,7 +56,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | What a view reports | `on` and what happened | `onOpen`, `onAddFile` | `you` |
 | Interface | `I` + PascalCase | `IReservation`, `IGuestsView` | `check` |
 | Type alias | PascalCase, no prefix | `RoomStatus`, `StayPlace` | `check` |
-| Constant that stands for an idea | UPPER_SNAKE_CASE; a unit goes in the name | `MAX_MONTHS`, `NOTICE_DAYS` | `you` |
+| Constant (§5) | UPPER_SNAKE_CASE; a unit goes in the name | `MAX_MONTHS`, `NOTICE_DAYS` | `you` |
 
 `lint` keeps functions in camelCase and types in PascalCase. For a variable or a property it accepts
 several cases, so choosing the right one is yours.
@@ -71,7 +70,7 @@ several cases, so choosing the right one is yours.
 | Stored status or code | UPPER_SNAKE_CASE | `'CHECKED_IN'` | `you` |
 | Value only the screen uses | lower case, kebab-case | `'arriving'`, `'in-house'` | `you` |
 | Resource on the wire | plural, kebab-case | `/contract-attachments` | `you` |
-| Route names | `<MODULE>_ROUTES` in `domain/routes.util.ts`, each `<module>.<page>` | `RESERVATIONS_ROUTES.room` is `'reservations.room'` | `you` |
+| Route names | `<MODULE>_ROUTES` in `domain/constants/routes.constants.ts`, each `<module>.<page>` | `RESERVATIONS_ROUTES.room` is `'reservations.room'` | `you` |
 | CSS class | `block__element--modifier`, kebab-case | `room__state`, `room--occupied` | `you` |
 | Token | `group.name` in the theme, `--group-name` in styles | `color.accent`, `--color-accent` | `you` |
 
@@ -167,31 +166,40 @@ export interface IRoomTile { … }   // ✓ rooms/view/interfaces/room-tile.inte
 - `check` looks in `src/` only. `mock/` follows the same form by hand; a test may declare the shape it
   needs inside itself.
 
-## 5. A constant has one owner — `you`
+## 5. A constant has a file of its own — place: `arch`; the rest: `you`
 
 A number or a text that stands for a rule gets a name, even when it is used once: `MAX_MONTHS` says what
-`36` does not. An inline copy of it elsewhere is worse than a copied type, because nothing fails when only
-one of the two is changed. So the second user imports it, and does not wait for a third.
+`36` does not. It stands in `constants/<idea>.constants.ts`, never in the file that uses it, however small it
+is and whether or not another file needs it. The reason is sharper than for an interface: a second inline
+copy is a **value**, so it compiles, passes the tests and then drifts. The second copy is always written by
+someone who did not find the first, and `constants/` is where they look.
 
-AGENTS.md asks for a file of its own. That is for a value several files read and no file owns yet, such as
-`KEYS`. One that belongs to a rule or a status already has its one place, the `domain/` file of that rule,
-and moving it out would part it from what explains it. There is no `constants/` folder:
+One file holds the values of one idea: the terms of a lease together, not a file for each number and not one
+`app.constants.ts` for everything.
 
-| The constant | Stands in | Example |
-|---|---|---|
-| a rule of the hotel | the `domain/` file with that rule | `NOTICE_DAYS` in `ending.usecase.ts` |
-| the words of a status | the `domain/` file of that status | `ROOM_STATE_LABELS` in `room-state.model.ts` |
-| the names of pages, which other modules open | `domain/routes.util.ts` | `GUESTS_ROUTES` |
-| a key that means the same on every page | `shared/view/keys.util.ts` | `KEYS.add` |
-| what one file alone reads | the top of that file, not exported | `PATH` in `guest.service.ts` |
-| what several files of the kit read | a `*.util.ts` named for the idea | `ARROWS` in `arrow-keys.util.ts` |
+| The constant is read by | It stands in |
+|---|---|
+| one layer | `<layer>/constants/`; for `view/components/`, in `view/constants/` |
+| `domain/` and `view/` of a module | `<module>/constants/`: a view may not import a value from `domain/` (`arch`) |
+| other modules too | `<module>/domain/constants/`, such as the routes |
+| more than two modules, and it belongs to none | `src/shared/<layer>/constants/` |
+
+A constant is **plain data known while writing**. These are not constants. They have a camelCase name and
+stay where they are used:
+
+- what is worked out when the program starts: a path, a port, a measured size;
+- a table whose values are functions: it is behaviour;
+- a value inside a function.
+
+The words of a module, `THAI` in `<module>.text.ts`, already have a file of their own.
 
 ```ts
-if (months > 36) { … }                                     // ✗ in a presenter: the limit lives twice
-import { MAX_MONTHS } from '../domain/contract.model.ts';  // ✓
+const NOTICE_DAYS = 30;                        // ✗ at the top of domain/ending.usecase.ts
+export const NOTICE_DAYS = 30;                 // ✓ domain/constants/ending.constants.ts
+const root = join(process.cwd(), 'src');       // ✓ not a constant: it depends on where it runs
 ```
 
-A view may not import a value from `domain/` (`arch`): its presenter hands the constant over.
+The name has to hold outside its file: `GUESTS_PATH`, not `PATH`; `REMINDER_CHECK_MS`, not `EVERY_MS`.
 
 ## 6. Where shared code goes
 
@@ -243,7 +251,7 @@ code commented out; section banners and emoji in TypeScript.
 - [ ] Each boolean has a prefix or is a verb; data keys are `snake_case`.
 - [ ] No condition leans on truthiness; text such as `'true'` became a boolean where it came in.
 - [ ] No rule was silenced, and no new `as` stands where a type guard belongs.
-- [ ] Each interface and alias has its own file, and each constant one owner.
+- [ ] Each interface and alias has its own file, and each constant stands in `constants/`.
 - [ ] Nothing new exists already in the kit or in `src/shared/`.
 - [ ] Every comment left says why, stands above its code and names things that still exist.
 - [ ] `pnpm check && pnpm test` is green.

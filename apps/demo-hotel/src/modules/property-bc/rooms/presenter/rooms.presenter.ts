@@ -10,9 +10,9 @@ import {
 
 import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/constants/routes.constants.ts';
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/routes.util.ts';
 import { checkIn, checkOut } from '../../../appointment-bc/reservations/domain/stay.usecase.ts';
 import type { IRoom } from '../domain/interfaces/room.interface.ts';
 import { ROOM_STATE_LABELS, roomState } from '../domain/room-state.model.ts';

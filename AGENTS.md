@@ -58,7 +58,8 @@ services, routes, commands and dock entries.
 Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it.
 
 Those that the files beside the layers use, such as a module's services, stand in
-`<module>/interfaces/` and `<module>/types/`. A layer takes only types from there.
+`<module>/interfaces/` and `<module>/types/`. A layer takes only types from there. A constant that both
+`domain/` and `view/` read stands in `<module>/constants/`.
 
 `view/` holds the pages: `index.view.ts` is the module's first page, and others stand beside it
 (`lease-document.view.ts`). The parts a page is made of, dialogs included, are
@@ -86,15 +87,16 @@ only through its `domain/`; its services arrive in `ctx.services`. Each app's
 - Data keys are `snake_case`; dates are ISO in data and formatted only on screen.
 - Identifiers, comments, commits and documents are English. A comment says why, not what.
 
-## Interfaces and types
+## Interfaces, types and constants
 
-In `src/` of every package and application, an `interface` or a `type` alias is never declared in
-the file that uses it:
+In `src/` of every package and application, an `interface`, a `type` alias or a constant is never
+declared in the file that uses it:
 
 | What | Where | Name |
 |---|---|---|
 | interface | `interfaces/room-tile.interface.ts`, one each | `IRoomTile` |
 | type alias, such as a status union in place of an enum | `types/room-status.type.ts`, one each | `RoomStatus` |
+| constant, the values of one idea together | `constants/notice.constants.ts` | `NOTICE_DAYS` |
 
 The folder stands beside the files that use it: in a module, inside the layer; for `components/`, one
 level up. `Services` keeps its name, because applications extend it with `declare module`, and that
@@ -111,10 +113,10 @@ that only look alike today stay apart.
   `packages/ui-framework/styles/_mixins.scss` (an application takes it with
   `@use 'pkg:@dekui/ui-framework/mixins'`). What only one component repeats stays in its file.
 - One declaration made of a token, such as `color: var(--color-muted)`, is shared already.
-- In TypeScript, a constant that stands for an idea is declared once, in a file of its own. A second
-  inline copy compiles, and then drifts. Look for it before writing the value: a route is named in
-  its module's `domain/routes.util.ts`, a key that means the same on every page in
-  `shared/view/keys.util.ts`, and the kit exports its units (`WEEK_DAYS`, `DAY_MINUTES`,
+- In TypeScript, a constant is declared once, in `constants/`. A second inline copy compiles, and
+  then drifts. Look for it before writing the value: a route is named in its module's
+  `domain/constants/routes.constants.ts`, a key that means the same on every page in
+  `shared/view/constants/keys.constants.ts`, and the kit exports its units (`WEEK_DAYS`, `DAY_MINUTES`,
   `LOCALE_TAGS`) and `joinFacts` for facts on one line.
 
 `pnpm check` reports a literal written in more than two rules of a package's styles.

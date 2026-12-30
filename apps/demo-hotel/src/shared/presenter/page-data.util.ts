@@ -2,7 +2,7 @@
 import { messageOf, type IDataGrid, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../shared.text.ts';
-import { KEYS } from '../view/keys.util.ts';
+import { KEYS } from '../view/constants/keys.constants.ts';
 
 /** True when the user chose to delete. Cancel is the answer that Enter gives. */
 export async function confirmDelete(

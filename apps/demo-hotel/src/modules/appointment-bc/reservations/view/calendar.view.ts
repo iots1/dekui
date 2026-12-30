@@ -1,6 +1,6 @@
 import { createSegmented, createTimeline, formatCombo, h } from '@dekui/desktop-shell';
 
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
 import { t } from '../reservations.text.ts';
 import type { ICalendarViewOptions } from './interfaces/calendar-view-options.interface.ts';

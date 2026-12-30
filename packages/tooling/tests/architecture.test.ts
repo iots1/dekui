@@ -112,6 +112,36 @@ test('an interface or a type alias stands in a file of its own, named for it', a
     assert.equal(layerViolations(app).length, before + 5, problems);
 });
 
+test('constants/ stands in a layer, or beside the layers for all of them', async () => {
+    const module = 'src/modules/x-bc/limits';
+    const before = layerViolations(app).length;
+    await write(
+        `${module}/domain/constants/notice.constants.ts`,
+        'export const NOTICE_DAYS = 30;\n',
+    );
+    await write(`${module}/constants/weekdays.constants.ts`, 'export const WEEKDAYS = [0, 1];\n');
+    await write(
+        `${module}/view/days.view.ts`,
+        "import { WEEKDAYS } from '../constants/weekdays.constants.ts';\n",
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        `${module}/view/notice.view.ts`,
+        "import { NOTICE_DAYS } from '../domain/constants/notice.constants.ts';\n",
+    );
+    await write(`${module}/domain/loose.constants.ts`, '');
+    await write(
+        'src/modules/x-bc/d/presenter/peeks.presenter.ts',
+        "import { WEEKDAYS } from '../../limits/constants/weekdays.constants.ts';\n",
+    );
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /notice\.view\.ts imports .*a view takes only types from domain/);
+    assert.match(problems, /loose\.constants\.ts: \*\.constants\.ts belongs in constants\//);
+    assert.match(problems, /peeks\.presenter\.ts imports .*through its domain/);
+    assert.equal(layerViolations(app).length, before + 3, problems);
+});
+
 test('no package imports from an application', () => {
     assert.deepEqual(packageViolations(fileURLToPath(new URL('../../../', import.meta.url))), []);
 });

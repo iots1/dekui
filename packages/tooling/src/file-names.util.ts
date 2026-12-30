@@ -6,6 +6,7 @@ export const FILE_TYPES: readonly string[] = [
     'command',
     'component',
     'config',
+    'constants',
     'entry',
     'interface',
     'mapper',

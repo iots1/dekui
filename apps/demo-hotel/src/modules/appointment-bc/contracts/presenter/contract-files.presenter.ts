@@ -1,7 +1,7 @@
 /** The scans of one signed contract: add, open and remove them. */
 import { messageOf, type IPageContext } from '@dekui/desktop-shell';
 
-import { KEYS } from '../../../../shared/view/keys.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
 import type { IContractFilesView } from './interfaces/contract-files-view.interface.ts';
 import type { IContractFiles } from './interfaces/contract-files.interface.ts';

@@ -6,8 +6,8 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import { KEYS } from '../../../../shared/view/keys.util.ts';
-import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/routes.util.ts';
+import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/constants/routes.constants.ts';
 import { searchGuests, toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';

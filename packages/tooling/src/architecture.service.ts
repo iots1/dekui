@@ -12,8 +12,8 @@ import type { IImported } from './interfaces/imported.interface.ts';
 import type { IPlace } from './interfaces/place.interface.ts';
 import type { IRule } from './interfaces/rule.interface.ts';
 import {
+    isDeclarationFolder,
     isLayer,
-    isShapeFolder,
     placementProblem,
     sharedPlacementProblem,
     TEXT_FILE,
@@ -162,10 +162,12 @@ function relativeProblem(
     const { folder: target } = other;
     if (target !== undefined && TEXT_FILE.test(target)) return null;
     const isOwn = other.unit === own.unit || other.unit === SHARED;
-    // The shapes that the files beside the layers use.
-    if (target !== undefined && isShapeFolder(target)) {
+    // What stands beside the layers, for all of them. A constant there may be read by a view too.
+    if (target !== undefined && isDeclarationFolder(target)) {
         if (!isOwn) return 'another module is used through its domain/ only';
-        return values.length > 0 ? 'only types come from interfaces/ and types/' : null;
+        return values.length > 0 && target !== 'constants'
+            ? 'only types come from interfaces/ and types/'
+            : null;
     }
     if (!isLayer(target)) return 'a layer imports only from the layers of a module or of shared/';
     const rule = RULES[layer];
