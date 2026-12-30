@@ -2,6 +2,10 @@
 import { createTranslator, type Translate } from './i18n.util.ts';
 
 const THAI = {
+    'Only PDF, JPEG or PNG files': 'ใช้ได้เฉพาะไฟล์ PDF, JPEG หรือ PNG',
+    'The file is empty': 'ไฟล์ว่างเปล่า',
+    'A file may be at most {size}': 'ไฟล์ต้องไม่เกิน {size}',
+    'No files yet': 'ยังไม่มีไฟล์',
     'In a calendar: move / select days / open': 'ในปฏิทิน: เลื่อน / เลือกหลายวัน / เปิด',
     'Arrows, Shift for small steps · Enter keeps · Esc cancels':
         'ลูกศรย้ายหรือปรับ · Shift ขยับทีละน้อย · Enter ตกลง · Esc ยกเลิก',

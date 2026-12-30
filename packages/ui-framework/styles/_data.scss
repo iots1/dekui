@@ -176,6 +176,14 @@
     }
 }
 
+.attachments {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+
+    .records { justify-self: stretch; }
+}
+
 .toolbar--wrap { flex-wrap: wrap; gap: var(--space-sm); }
 
 .thumb {

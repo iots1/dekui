@@ -11,6 +11,11 @@ export interface MockResource {
     columns: string[];
     required?: string[];
     unique?: string[];
+    /**
+     * Rows that name an uploaded file: adds POST /<type>/presign and GET /<type>/:id/download-url.
+     * The columns must include `object_key`, `content_type` and `size`.
+     */
+    holdsFiles?: boolean;
     /** The rows to start with. Asked for only while nothing is stored. */
     seed?: () => Promise<unknown>;
 }

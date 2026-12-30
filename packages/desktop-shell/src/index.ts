@@ -14,6 +14,7 @@ export {
     type Translate,
 } from './i18n/i18n.util.ts';
 export { comboFromEvent, formatCombo } from './keymap/keyboard.service.ts';
+export { createIdbFiles, createMemoryFiles, type MockFiles } from './mock/mock-files.store.ts';
 export { createMockFetch, seedFrom } from './mock/mock-server.service.ts';
 export type { MockResource, MockRow } from './mock/mock.type.ts';
 export { uuidv7 } from './mock/uuid.util.ts';
@@ -28,7 +29,13 @@ export {
     todayIso,
 } from './utils/date.util.ts';
 export { messageOf } from './utils/error.util.ts';
+export { FILE_TYPES, fileProblem, formatSize, MAX_FILE_BYTES } from './utils/file.util.ts';
 export type { SortValue } from './utils/sort.util.ts';
+export {
+    createAttachmentList,
+    type AttachedFile,
+    type AttachmentList,
+} from './widgets/attachment-list.component.ts';
 export type { Option, OptionValue } from './widgets/combobox-match.util.ts';
 export { createCombobox } from './widgets/combobox.component.ts';
 export { createDataGrid, type Column, type DataGrid } from './widgets/data-grid.component.ts';

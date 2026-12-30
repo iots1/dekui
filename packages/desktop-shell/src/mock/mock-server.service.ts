@@ -1,11 +1,20 @@
 /**
  * A backend that runs in the page: a fetch() look-alike with the envelope, errors, query
  * parameters, soft delete and two-language columns of the real one. Each resource has
- * GET and POST /<type>, and GET, PUT and DELETE /<type>/:id.
+ * GET and POST /<type>, and GET, PUT and DELETE /<type>/:id. A resource that holds files also has
+ * the routes of a presigned upload.
  */
 import type { ErrorBody, Fetch, Resource, SuccessBody } from '../api/envelope.type.ts';
 import { collapsed, flattened, type Warning } from './localized.util.ts';
 import { createMockDb, type MockDb } from './mock-db.store.ts';
+import { createMemoryFiles, type MockFiles } from './mock-files.store.ts';
+import {
+    createLinks,
+    refusalOf,
+    STORAGE_PATH,
+    storedFile,
+    type Links,
+} from './mock-upload.service.ts';
 import type { MockResource, MockRow } from './mock.type.ts';
 import { duplicate, invalid, notFound, Problem } from './problem.util.ts';
 import { listed } from './query.util.ts';
@@ -14,6 +23,8 @@ import { uuidv7 } from './uuid.util.ts';
 interface MockOptions {
     resources: MockResource[];
     storage: Pick<Storage, 'getItem' | 'setItem'>;
+    /** Where uploaded files go; kept in memory when not given. */
+    files?: MockFiles;
     /** Before the table names in storage. */
     prefix: string;
     /** The `baseUrl` of the client. */
@@ -109,14 +120,26 @@ function accepted(
     return { values, warnings };
 }
 
-async function answer(
-    db: MockDb,
-    resource: MockResource,
-    method: string,
-    id: string | undefined,
-    url: URL,
-    sent: RequestInit['body'],
-): Promise<Answer> {
+interface Asked {
+    db: MockDb;
+    files: MockFiles;
+    links: Links;
+    resource: MockResource;
+    method: string;
+    id: string | undefined;
+    url: URL;
+    sent: RequestInit['body'];
+}
+
+/** A record keeps the file it was made with. */
+function changes(resource: MockResource, values: Record<string, unknown>): Record<string, unknown> {
+    if (resource.holdsFiles !== true) return values;
+    const fixed = ['object_key', 'content_type', 'size'];
+    return Object.fromEntries(Object.entries(values).filter(([key]) => !fixed.includes(key)));
+}
+
+async function answer(asked: Asked): Promise<Answer> {
+    const { db, files, links, resource, method, id, url, sent } = asked;
     const rows = await db.table(resource);
     const live = rows.filter((row) => row['is_deleted'] !== true);
     const path = url.pathname;
@@ -146,10 +169,13 @@ async function answer(
     const now = new Date().toISOString();
     if (id === undefined && method === 'POST') {
         const { values, warnings } = accepted(resource, rows, bodyOf(sent), undefined);
+        const about =
+            resource.holdsFiles === true ? await storedFile(files, type, values['object_key']) : {};
         const blank = Object.fromEntries(resource.columns.map((column) => [column, null]));
         const row: MockRow = {
             ...blank,
             ...values,
+            ...about,
             id: uuidv7(),
             created_at: now,
             updated_at: now,
@@ -164,7 +190,7 @@ async function answer(
     if (method === 'GET') return success(200000, resourceOf(type, own), { self: path });
     if (method === 'PUT') {
         const { values, warnings } = accepted(resource, rows, bodyOf(sent), own);
-        const row: MockRow = { ...own, ...values, updated_at: now };
+        const row: MockRow = { ...own, ...changes(resource, values), updated_at: now };
         db.save(
             resource,
             rows.map((other) => (other.id === id ? row : other)),
@@ -177,9 +203,64 @@ async function answer(
             resource,
             rows.map((other) => (other.id === id ? row : other)),
         );
+        const key = own['object_key'];
+        if (resource.holdsFiles === true && typeof key === 'string') {
+            links.drop(key);
+            await files.remove(key);
+        }
         return success(200000, resourceOf(type, row), { self: path });
     }
     throw notFound(`${method} ${path}`);
+}
+
+/** POST /<type>/presign: where to PUT the bytes. */
+function ticketFor({ resource, sent, url }: Asked, basePath: string): Answer {
+    const body = bodyOf(sent);
+    const refusal = refusalOf(body['content_type'], body['size']);
+    if (refusal !== null) throw refusal;
+    const key = `${resource.type}/${uuidv7()}`;
+    const ticket = { upload_url: `${basePath}/${STORAGE_PATH}/${key}`, object_key: key };
+    return success(
+        201000,
+        { type: 'uploads', id: uuidv7(), attributes: ticket },
+        { self: url.pathname },
+    );
+}
+
+/** GET /<type>/:id/download-url: a link that works without the client's headers. */
+async function linkTo({ db, files, links, resource, id, url }: Asked): Promise<Answer> {
+    const rows = await db.table(resource);
+    const own = rows.find((row) => row.id === id && row['is_deleted'] !== true);
+    const key = own?.['object_key'];
+    const file = typeof key === 'string' ? await files.get(key) : null;
+    if (typeof key !== 'string' || file === null) throw notFound(resource.type);
+    const link = links.to(key, file);
+    return success(
+        200000,
+        { type: 'download-urls', id: uuidv7(), attributes: { url: link } },
+        { self: url.pathname },
+    );
+}
+
+/** The object storage's own answer to a PUT: no envelope. */
+async function store(files: MockFiles, key: string, sent: RequestInit['body']): Promise<Response> {
+    if (!(sent instanceof Blob) || refusalOf(sent.type, sent.size) !== null) {
+        return new Response(null, { status: 400 });
+    }
+    await files.put(key, sent);
+    return new Response(null, { status: 200 });
+}
+
+async function route(asked: Asked, rest: string[], basePath: string): Promise<Answer> {
+    const { resource, method, id, url } = asked;
+    if (resource.holdsFiles === true) {
+        if (method === 'POST' && id === 'presign' && rest.length === 0) {
+            return ticketFor(asked, basePath);
+        }
+        if (method === 'GET' && rest.join('/') === 'download-url') return linkTo(asked);
+    }
+    if (rest.length > 0) throw notFound(`${method} ${url.pathname}`);
+    return answer(asked);
 }
 
 function failure(caught: unknown): Answer {
@@ -204,19 +285,28 @@ function failure(caught: unknown): Answer {
     };
 }
 
-export function createMockFetch({ resources, storage, prefix, basePath }: MockOptions): Fetch {
+export function createMockFetch({
+    resources,
+    storage,
+    files = createMemoryFiles(),
+    prefix,
+    basePath,
+}: MockOptions): Fetch {
     const db = createMockDb(storage, prefix);
+    const links = createLinks();
 
     return async (address, { method = 'GET', body }) => {
         const url = new URL(address, 'http://mock.local');
         const [type, id, ...rest] = url.pathname.slice(basePath.length + 1).split('/');
+        if (type === STORAGE_PATH && method === 'PUT') {
+            return store(files, [id, ...rest].join('/'), body);
+        }
         const resource = resources.find((r) => r.type === type);
         let result: Answer;
         try {
-            if (resource === undefined || rest.length > 0) {
-                throw notFound(`${method} ${url.pathname}`);
-            }
-            result = await answer(db, resource, method, id, url, body);
+            if (resource === undefined) throw notFound(`${method} ${url.pathname}`);
+            const asked = { db, files, links, resource, method, id, url, sent: body };
+            result = await route(asked, rest, basePath);
         } catch (error) {
             result = failure(error);
         }

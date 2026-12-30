@@ -1,6 +1,8 @@
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
 const THAI = {
+    'Attached files': 'ไฟล์แนบ',
+    'Attach a file': 'แนบไฟล์',
     Theme: 'ธีม',
     Language: 'ภาษา',
     Save: 'บันทึก',

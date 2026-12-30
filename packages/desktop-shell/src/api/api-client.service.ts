@@ -127,6 +127,36 @@ export class ApiClient {
         return recordOf((await this.#request<Resource>('PUT', path, { body: dto })).data) as Item;
     }
 
+    /**
+     * A presigned upload: ask where to put the file, send the bytes there, then create the record
+     * that names it. `dto` is the rest of that record, such as what it belongs to.
+     */
+    async upload<Item>(path: string, file: File, dto: object = {}): Promise<Item> {
+        const about = { file_name: file.name, content_type: file.type, size: file.size };
+        const ticket = await this.create<{ upload_url: string; object_key: string }>(
+            `${path}/presign`,
+            { ...dto, ...about },
+        );
+        let response: Response;
+        try {
+            // The URL is signed by itself: the client's own headers do not go with it.
+            response = await this.#options.fetch(ticket.upload_url, {
+                method: 'PUT',
+                headers: { 'Content-Type': file.type },
+                body: file,
+            });
+        } catch {
+            throw new ApiError(0, { status: { code: 0, message: t('Cannot reach the server') } });
+        }
+        if (!response.ok) throw new ApiError(response.status);
+        return this.create<Item>(path, { ...dto, ...about, object_key: ticket.object_key });
+    }
+
+    /** A short-lived link to a record's file. Ask when it is opened, never keep it. */
+    async downloadUrl(path: string): Promise<string> {
+        return (await this.findOne<{ url: string }>(`${path}/download-url`)).url;
+    }
+
     async remove(path: string): Promise<void> {
         await this.#request<Resource>('DELETE', path);
     }
