@@ -1,15 +1,14 @@
 /** Between what the dialog asks and what an event is. */
 import { addDays, atOf, dayOf, daysOf, timeOf, weekdayIndex } from '@dekui/desktop-shell';
 
-import { t, WEEKDAYS } from '../calendar.text.ts';
+import { t } from '../calendar.text.ts';
+import { WEEKDAYS } from '../constants/weekdays.constants.ts';
+import { REMINDERS } from './constants/reminders.constants.ts';
 import { attendeesOf } from './event.model.ts';
 import type { IAttendee } from './interfaces/attendee.interface.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
 import type { IEventForm } from './interfaces/event-form.interface.ts';
 import { formatRule, parseRule } from './recurrence.usecase.ts';
-
-/** The reminders the dialog offers, in minutes before the start. */
-export const REMINDERS = [0, 10, 30, 60, 1440] as const;
 
 export function formOf(draft: IEventDraft): Partial<IEventForm> {
     const rule = parseRule(draft.recurrence_rule);

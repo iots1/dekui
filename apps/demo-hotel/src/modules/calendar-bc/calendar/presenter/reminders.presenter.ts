@@ -3,10 +3,7 @@ import { localized, messageOf, timeOf, todayIso, type IApp } from '@dekui/deskto
 
 import { t } from '../calendar.text.ts';
 import { dueReminders } from '../domain/reminder.usecase.ts';
-
-const EVERY_MS = 30_000;
-/** After the first page is up. */
-const FIRST_MS = 1500;
+import { FIRST_REMINDER_CHECK_MS, REMINDER_CHECK_MS } from './constants/reminders.constants.ts';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -34,6 +31,6 @@ export function watchReminders(app: IApp): void {
         }
     }
 
-    setTimeout(() => void check(), FIRST_MS);
-    setInterval(() => void check(), EVERY_MS);
+    setTimeout(() => void check(), FIRST_REMINDER_CHECK_MS);
+    setInterval(() => void check(), REMINDER_CHECK_MS);
 }

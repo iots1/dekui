@@ -2,6 +2,7 @@
 import { addDays, createTranslator, formatWeekday, type Translate } from '@dekui/desktop-shell';
 
 import { COMMON_THAI } from '../../../shared/shared.text.ts';
+import { A_SUNDAY } from './constants/weekdays.constants.ts';
 
 const THAI = {
     Calendar: 'ปฏิทิน',
@@ -113,11 +114,5 @@ export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = create
     ...COMMON_THAI,
     ...THAI,
 });
-
-/** Sunday first, as rules and forms number the days. */
-export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
-
-/** A Sunday, to name the weekdays by. */
-const A_SUNDAY = '2027-01-03';
 
 export const weekdayName = (day: number): string => formatWeekday(addDays(A_SUNDAY, day));

@@ -5,9 +5,6 @@ import type { IAttendee } from './interfaces/attendee.interface.ts';
 import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
 
-/** The calendar with this code holds no events: the stays of the hotel are drawn as its own. */
-export const STAYS_CODE = 'STAYS';
-
 /** The columns of a row, without the id the server gives it. */
 export const draftOf = (event: ICalendarEvent): IEventDraft => ({
     calendar_id: event.calendar_id,

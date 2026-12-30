@@ -4,10 +4,9 @@ import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
+import { EVENTS_PATH } from './constants/events-path.constants.ts';
 
-const PATH = '/events';
-
-const pathOf = (id: string): string => `${PATH}/${encodeURIComponent(id)}`;
+const pathOf = (id: string): string => `${EVENTS_PATH}/${encodeURIComponent(id)}`;
 
 export class EventService {
     readonly #api: ApiClient;
@@ -17,11 +16,11 @@ export class EventService {
     }
 
     findAll(): Promise<ICalendarEvent[]> {
-        return this.#api.findAll<ICalendarEvent>(PATH);
+        return this.#api.findAll<ICalendarEvent>(EVENTS_PATH);
     }
 
     create(draft: IEventDraft): Promise<ICalendarEvent> {
-        return this.#api.create<ICalendarEvent>(PATH, draft);
+        return this.#api.create<ICalendarEvent>(EVENTS_PATH, draft);
     }
 
     /**

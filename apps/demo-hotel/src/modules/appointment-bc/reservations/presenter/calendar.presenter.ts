@@ -16,8 +16,8 @@ import {
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { CALENDAR_ROUTES } from '../../../calendar-bc/calendar/domain/constants/routes.constants.ts';
+import { VIEWS } from '../../../calendar-bc/calendar/domain/constants/views.constants.ts';
 import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
-import { VIEWS } from '../../../calendar-bc/calendar/domain/view.model.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import { STATUS_LABELS } from '../domain/reservation.model.ts';

@@ -17,7 +17,7 @@ import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { describeReminder, describeRule } from '../domain/describe.usecase.ts';
 import { checkForm, draftFromForm, formOf } from '../domain/event-form.usecase.ts';
-import { draftOf, STAYS_CODE } from '../domain/event.model.ts';
+import { draftOf } from '../domain/event.model.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
@@ -26,15 +26,10 @@ import type { Answer } from '../domain/types/answer.type.ts';
 import type { Scope } from '../domain/types/scope.type.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { askEvent } from '../view/components/event-dialog.component.ts';
+import { ANSWERS } from './constants/answers.constants.ts';
+import { STAYS_CODE } from './constants/stays.constants.ts';
 import type { IEventActionsDeps } from './interfaces/event-actions-deps.interface.ts';
 import type { IEventActions } from './interfaces/event-actions.interface.ts';
-
-const ANSWERS: Record<Answer, string> = {
-    ACCEPTED: t('Accepted'),
-    TENTATIVE: t('Maybe'),
-    DECLINED: t('Declined'),
-    NEEDS_ACTION: t('No answer yet'),
-};
 
 /** The occurrence as its row would be written, with its own times and the rule of its series. */
 const currentOf = ({ event, series, starts_at, ends_at }: IOccurrence): IEventDraft => ({

@@ -13,13 +13,11 @@ import {
     weekdayIndex,
 } from '@dekui/desktop-shell';
 
+import { FREQUENCIES, RULE_WEEKDAYS } from './constants/recurrence.constants.ts';
 import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
 import type { IOccurrence } from './interfaces/occurrence.interface.ts';
 import type { IRule } from './interfaces/rule.interface.ts';
 import type { Frequency } from './types/frequency.type.ts';
-
-const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-const FREQUENCIES: readonly Frequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
 
 const isFrequency = (value: string | undefined): value is Frequency =>
     FREQUENCIES.some((frequency) => frequency === value);
@@ -28,7 +26,7 @@ export function formatRule({ freq, interval, byDay, until, count }: IRule): stri
     const parts = [`FREQ=${freq}`];
     if (interval > 1) parts.push(`INTERVAL=${interval}`);
     if (freq === 'WEEKLY' && byDay.length > 0) {
-        const days = [...byDay].sort((a, b) => a - b).map((day) => WEEKDAYS[day] ?? '');
+        const days = [...byDay].sort((a, b) => a - b).map((day) => RULE_WEEKDAYS[day] ?? '');
         parts.push(`BYDAY=${days.join(',')}`);
     }
     if (count !== null) parts.push(`COUNT=${count}`);
@@ -52,7 +50,7 @@ export function parseRule(text: string | null | undefined): IRule | null {
         interval: Math.max(1, Number(parts.get('INTERVAL') ?? 1)),
         byDay: (parts.get('BYDAY') ?? '')
             .split(',')
-            .map((day) => WEEKDAYS.indexOf(day))
+            .map((day) => RULE_WEEKDAYS.indexOf(day))
             .filter((day) => day >= 0),
         until: until === null ? null : `${until[1] ?? ''}-${until[2] ?? ''}-${until[3] ?? ''}`,
         count: count > 0 ? count : null,

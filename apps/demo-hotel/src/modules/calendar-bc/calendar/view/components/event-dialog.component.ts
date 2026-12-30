@@ -1,7 +1,8 @@
 /** The form of an event. */
 import { openFormDialog } from '@dekui/desktop-shell';
 
-import { t, weekdayName, WEEKDAYS } from '../../calendar.text.ts';
+import { t, weekdayName } from '../../calendar.text.ts';
+import { WEEKDAYS } from '../../constants/weekdays.constants.ts';
 import type { IEventForm } from '../../domain/interfaces/event-form.interface.ts';
 import type { IEventDialogOptions } from '../interfaces/event-dialog-options.interface.ts';
 

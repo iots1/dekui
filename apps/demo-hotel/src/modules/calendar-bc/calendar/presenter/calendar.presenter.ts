@@ -26,14 +26,15 @@ import {
     STATUS_LABELS,
 } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
 import { t } from '../calendar.text.ts';
-import { STAYS_CODE } from '../domain/event.model.ts';
+import { VIEWS } from '../domain/constants/views.constants.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
 import { occurrencesOf } from '../domain/recurrence.usecase.ts';
 import { findEvents } from '../domain/search.usecase.ts';
 import type { PageView } from '../domain/types/page-view.type.ts';
-import { isCalendarView, VIEWS } from '../domain/view.model.ts';
+import { isCalendarView } from '../domain/view.model.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { createCalendarView } from '../view/index.view.ts';
+import { STAYS_CODE } from './constants/stays.constants.ts';
 import { createEventActions } from './event-actions.presenter.ts';
 import type { ICalendarPageData } from './interfaces/calendar-page-data.interface.ts';
 
