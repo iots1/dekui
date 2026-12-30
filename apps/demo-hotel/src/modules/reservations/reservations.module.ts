@@ -74,7 +74,7 @@ const reservations: AppModule = {
     routes: [
         {
             name: 'reservations.calendar',
-            path: 'calendar',
+            path: 'room-calendar',
             title: t('Room calendar'),
             create: createCalendarPresenter,
         },
@@ -112,7 +112,7 @@ const reservations: AppModule = {
     launcher: [
         {
             icon: 'template',
-            mark: 'Ca',
+            mark: 'Rc',
             title: t('Room calendar'),
             detail: t('Free nights, moves and longer stays'),
             command: 'reservations.calendar',

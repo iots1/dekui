@@ -17,9 +17,31 @@
 After **Move** or **Resize** in the window menu the arrows act on the window (`Shift` for small
 steps), `Enter` keeps the result and `Esc` puts it back.
 
+## The calendar
+
+The cursor is a day in the month, and half an hour of a day in the week and day views.
+
+| Key | Does |
+|---|---|
+| arrows | move the cursor; `↑` above midnight reaches the whole-day row |
+| `Shift+arrows` | select more days or more time; `Esc` lets them go |
+| `Tab` / `Shift+Tab` | go through the entries of the day, then leave the calendar |
+| `Enter` | on an entry: its details; on free time: a new event |
+| `C` or `Alt+A` | new event, filled in with what is selected |
+| `D` `W` `M` `A` `R` | day, week, month, schedule, rooms |
+| `T` | today |
+| `PageDown` or `J` / `PageUp` or `K` | the next / previous month, week, day or 30 days |
+| `/` or `Alt+F` | search events; `Enter` goes to the one picked |
+| `Alt+M` | move the event: arrows, `Enter` keeps, `Esc` cancels |
+| `Alt+E` | change when it ends |
+| `Delete` or `Alt+D` | delete the event |
+
+In a series, the calendar asks what is meant: `T` this event, `F` this and following, `A` all.
+In the details of an event, `E` edits, `R` records an answer and `D` deletes.
+
 ## The room calendar
 
-The cursor is one night of one room.
+The view `R` of the calendar. The cursor is one night of one room.
 
 | Key | Does |
 |---|---|
@@ -30,7 +52,8 @@ The cursor is one night of one room.
 | `Alt+I` / `Alt+U` / `Alt+X` | check in, check out, cancel the stay |
 | `Alt+M` | move the stay to other nights or another room |
 | `Alt+E` | change the departure day |
-| `PageUp` / `PageDown` / `Home` | a week before, a week after, today |
+| `PageUp` / `PageDown` / `Home` or `T` | a week before, a week after, today |
+| `D` `W` `M` `A` | back to the calendar |
 
 While a stay is being moved or lengthened, the arrows act on it (`Shift` for a week), `Enter` keeps
 the result and `Esc` or a click elsewhere drops it.

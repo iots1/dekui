@@ -247,7 +247,13 @@ footer a { margin-left: auto; }
 <h2 id="contexts"><span lang="th">แบ่งด้วย bounded context</span><span lang="en">Split by bounded context</span></h2>
 <p lang="th">คำเดียวกันมีความหมายต่างกันในแต่ละงาน “ห้อง” ของฝ่ายอาคารคือชั้น ประเภท และราคา แต่ของแม่บ้านคือสะอาดหรือยัง DDD จึงแบ่งระบบตามขอบเขตที่คำหนึ่งมีความหมายเดียว ขอบเขตนั้นคือ bounded context และใน dekui <strong>1 context คือ 1 module</strong></p>
 <p lang="en">One word means different things in different work. To property, a room is a floor, a type and a price; to housekeeping it is clean or not. DDD splits a system where a word keeps one meaning. That boundary is a bounded context, and in dekui <strong>one context is one module</strong>.</p>
-<figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 420" role="img" aria-labelledby="fig-2">
+<figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 -100 960 520" role="img" aria-labelledby="fig-2">
+<rect class="app" x="370" y="-90" width="220" height="66" rx="8"/>
+<text x="480" y="-61" class="t">calendar</text>
+<text x="480" y="-41" class="s">calendar-bc</text>
+<path class="line" d="M480 -22 L480 28" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path class="line" d="M370 -57 L100 -57 L100 158" marker-end="url(#arrow)"/>
+<path class="line" d="M590 -57 L860 -57 L860 158" marker-end="url(#arrow)"/>
 <rect class="app" x="370" y="30" width="220" height="66" rx="8"/>
 <text x="480" y="59" class="t">reservations</text>
 <text x="480" y="79" class="s">appointment-bc</text>
@@ -277,7 +283,7 @@ footer a { margin-left: auto; }
 <h3><span lang="th">หน้าใหม่ควรอยู่ context ไหน</span><span lang="en">Which context does a new page belong to?</span></h3>
 <ol>
 <li><span lang="th">ดูว่าใคร<strong>เป็นเจ้าของข้อมูล</strong> หน้าใบแจ้งหนี้เป็นของการเงิน จึงเป็น <code>finance/invoices</code> ไม่ใช่ module ชื่อ <code>invoices</code></span><span lang="en">Ask who <strong>owns the data</strong>. Invoices belong to finance, so the page is <code>finance/invoices</code>, not a module called <code>invoices</code>.</span></li>
-<li><span lang="th">ถ้าหน้านั้นแสดงข้อมูลหลาย context ให้อยู่กับ context ของ<strong>งานที่ผู้ใช้กำลังทำ</strong> ปฏิทินห้องจึงอยู่ใน <code>reservations</code></span><span lang="en">If it shows data of several contexts, it goes with the <strong>task the user is doing</strong>. That is why the room calendar lives in <code>reservations</code>.</span></li>
+<li><span lang="th">ถ้าหน้านั้นแสดงข้อมูลหลาย context ให้อยู่กับ context ของ<strong>งานที่ผู้ใช้กำลังทำ</strong> ปฏิทินห้องจึงอยู่ใน <code>reservations</code> ส่วนปฏิทินกิจกรรมของพนักงานอยู่ใน <code>calendar</code></span><span lang="en">If it shows data of several contexts, it goes with the <strong>task the user is doing</strong>. That is why the room calendar lives in <code>reservations</code>, and the calendar of the staff’s own events in <code>calendar</code>.</span></li>
 <li><span lang="th">ถ้าไม่เข้ากับอันไหน หรือเข้าได้สองอัน ให้คุยกับคนที่รู้งานก่อน อย่าตั้ง context ใหม่เอง</span><span lang="en">If none fits, or two do, talk to someone who knows the work. Do not invent a context.</span></li>
 </ol>
 <h3><span lang="th">context คุยกันอย่างไร</span><span lang="en">How contexts talk</span></h3>

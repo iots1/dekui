@@ -31,15 +31,26 @@ interface Rule {
 
 const PURE = [
     'addDays',
+    'addMinutes',
+    'addMonths',
+    'atOf',
     'createTranslator',
+    'dayOf',
     'daysBetween',
+    'daysOf',
     'formatDate',
     'formatDateLong',
+    'formatWeekday',
     'locale',
     'localized',
+    'minutesBetween',
+    'monthStart',
     'parseDate',
     'parseTime',
+    'timeOf',
     'todayIso',
+    'weekStart',
+    'weekdayIndex',
 ];
 /** What fetches or stands in for the server. The entry point hands a client to the modules. */
 const WIRING = ['ApiClient', 'createMockFetch', 'seedFrom', 'startDesktop'];

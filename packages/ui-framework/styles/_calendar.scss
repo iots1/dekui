@@ -98,16 +98,24 @@ $week-columns: repeat(7, minmax(0, 1fr));
 
     &__cell--selected { background: color-mix(in srgb, var(--color-accent) 55%, transparent); }
 
-    // Drawn over the entries, so the cursor is seen on a taken time too, without taking the pointer.
-    &__cell--cursor { position: relative; }
-
-    &__cell--cursor::after {
-        position: absolute;
-        z-index: 1;
-        inset: 0;
-        content: '';
-        pointer-events: none;
+    &__cell--cursor {
         @include inner-ring;
+    }
+
+    // On the hours, drawn over the entries, so the cursor is seen on a taken time too. Only there:
+    // a positioned cell of a month would lie over its entries and take the pointer from them.
+    &__cell--slot.calendar__cell--cursor {
+        position: relative;
+        outline: none;
+
+        &::after {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            content: '';
+            pointer-events: none;
+            @include inner-ring;
+        }
     }
 
     &__lanes {
@@ -289,6 +297,13 @@ $week-columns: repeat(7, minmax(0, 1fr));
     }
 
     &__entry--block.calendar__entry--moving { border: $ghost-line; }
+
+    &__entry--block.calendar__entry--short {
+        flex-direction: row;
+        gap: var(--space-xxs);
+
+        small { display: none; }
+    }
 
     // The end of a block, to be dragged.
     &__handle {

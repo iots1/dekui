@@ -1,0 +1,6 @@
+[
+    {"id": "01920000-ca1e-7000-8000-000000000001", "code": "STAYS", "name_th": "การเข้าพัก", "name_en": "Stays", "color": "purple", "is_visible": true},
+    {"id": "01920000-ca1e-7000-8000-000000000002", "code": "OPERATIONS", "name_th": "งานประจำ", "name_en": "Operations", "color": "blue", "is_visible": true},
+    {"id": "01920000-ca1e-7000-8000-000000000003", "code": "MAINTENANCE", "name_th": "ซ่อมบำรุง", "name_en": "Maintenance", "color": "yellow", "is_visible": true},
+    {"id": "01920000-ca1e-7000-8000-000000000004", "code": "MEETINGS", "name_th": "ประชุมและนัดหมาย", "name_en": "Meetings", "color": "green", "is_visible": true}
+]

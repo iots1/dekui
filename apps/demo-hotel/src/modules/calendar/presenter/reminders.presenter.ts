@@ -1,0 +1,39 @@
+/** Says so when an event with a reminder is coming, whichever page is open. */
+import { localized, messageOf, timeOf, todayIso, type App } from '@dekui/desktop-shell';
+
+import { t } from '../calendar.text.ts';
+import { dueReminders } from '../domain/reminder.usecase.ts';
+
+const EVERY_MS = 30_000;
+/** After the first page is up. */
+const FIRST_MS = 1500;
+
+const pad = (n: number): string => String(n).padStart(2, '0');
+
+const nowAt = (now: Date = new Date()): string =>
+    `${todayIso(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+export function watchReminders(app: App): void {
+    const sent = new Set<string>();
+    let hasFailed = false;
+
+    async function check(): Promise<void> {
+        try {
+            const events = await app.services.calendar.findAll();
+            for (const { key, title, starts_at } of dueReminders(events, nowAt())) {
+                if (sent.has(key)) continue;
+                sent.add(key);
+                const words = { title: localized(title), time: timeOf(starts_at) };
+                app.toast(t('{title} starts at {time}', words));
+            }
+            hasFailed = false;
+        } catch (error) {
+            // Said once, not every half minute.
+            if (!hasFailed) app.toast(messageOf(error), 'error');
+            hasFailed = true;
+        }
+    }
+
+    setTimeout(() => void check(), FIRST_MS);
+    setInterval(() => void check(), EVERY_MS);
+}

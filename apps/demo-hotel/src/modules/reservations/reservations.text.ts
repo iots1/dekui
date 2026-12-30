@@ -9,6 +9,7 @@ const THAI = {
     'The departure day has passed': 'วันออกผ่านไปแล้ว',
     'Room {room} is closed for maintenance': 'ห้อง {room} ปิดซ่อมอยู่',
     'Stay changed': 'เปลี่ยนการเข้าพักแล้ว',
+    View: 'มุมมอง',
     'Room calendar': 'ปฏิทินห้อง',
     'Week before': 'สัปดาห์ก่อน',
     'Week after': 'สัปดาห์ถัดไป',

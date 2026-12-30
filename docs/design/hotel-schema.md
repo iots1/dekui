@@ -2,7 +2,7 @@
 
 The data design of a hotel / serviced apartment that sells both **daily** and **monthly** stays,
 split by business language into seven bounded contexts. It is the target the demo grows towards;
-**no API is built from it yet** (the UI components come first). The demo still runs on three small
+**no API is built from it yet** (the UI components come first). The demo still runs on small
 tables of its own, in `apps/demo-hotel/mock/`.
 
 ## Contexts
@@ -91,7 +91,8 @@ erDiagram
 - "This and following" ends the old series the moment before and starts a new one.
 - A whole day is midnight to midnight, `[starts_at, ends_at)`, as everywhere else.
 - **Stays are not copied here.** The screen reads them from `appointment-bc` and draws them beside
-  the events, read only.
+  the events, read only. The calendar with the code `STAYS` holds no events: it gives them a colour,
+  and each user a box to hide them.
 - An event never blocks a room: closing a room stays with `housekeeping-bc` and its `RoomBlocked`.
 
 ## Events
@@ -220,8 +221,8 @@ kind of a reservation never changes (a trigger refuses it): tax, deposit and bil
 ## UI still to build
 
 The desktop already has: data grid, record list, forms (text, number, digits, date, time, select,
-combobox, lookup, checkbox), dialog, menu, toast, command palette and the timeline behind the
-room calendar (rooms × nights: availability, moving and extending stays). The screens above also
+combobox, lookup, checkbox), dialog, menu, toast, command palette, the calendar (month, week, day
+and list) and the timeline behind the room calendar (rooms × nights: availability, moving and extending stays). The screens above also
 need:
 
 | Component | For |

@@ -199,3 +199,93 @@
         }
     }
 }
+
+// The calendar: the small month and the list of calendars beside the grid.
+.calendar-page {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-sm);
+    height: 100%;
+    padding: var(--space-md);
+
+    &__title {
+        margin: 0;
+        margin-right: auto;
+        font-size: var(--text-lg);
+    }
+
+    &__body {
+        display: grid;
+        grid-template-columns: var(--size-popup) minmax(0, 1fr);
+        gap: var(--space-md);
+        min-height: 0;
+    }
+
+    &__side {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+        min-height: 0;
+        overflow: auto;
+
+        h3 {
+            margin: 0;
+            font-size: var(--text-sm);
+            color: var(--color-muted);
+        }
+    }
+
+    &__search {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xxs);
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--text-sm);
+        }
+
+        // The side column would cut a list wider than itself.
+        .listbox--popup {
+            right: 0;
+            min-width: 0;
+            white-space: normal;
+        }
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xxs);
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+}
+
+@container (max-width: 45rem) {
+    .calendar-page__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .calendar-page__side {
+        display: none;
+    }
+}
+
+.event-detail {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-xxs) var(--space-md);
+
+    dt {
+        color: var(--color-muted);
+    }
+    dd {
+        margin: 0;
+        white-space: pre-line;
+    }
+}

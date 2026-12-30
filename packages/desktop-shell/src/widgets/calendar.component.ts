@@ -52,6 +52,8 @@ const WEEK = 7;
 /** Where the cursor starts on the hours, and where they are scrolled to. */
 const MORNING = 9 * 60;
 const FIRST_SHOWN = 7 * 60;
+/** How many entries the status line names. */
+const NAMED = 3;
 /** How long a new entry is when only one slot is picked. */
 const NEW_MINUTES = 60;
 
@@ -93,6 +95,8 @@ export interface Calendar {
     readonly entry: CalendarEntry | null;
     /** What a new entry would take: the selection, or the cursor. */
     readonly selection: CalendarRange;
+    /** Picks an entry of the cursor's day, as Tab would, such as one that was searched for. */
+    pick: (id: string) => void;
     /** Takes the arrows for that entry; false when it may not change. */
     adjust: (kind: 'move' | 'resize') => boolean;
 }
@@ -240,7 +244,9 @@ export function createCalendar({
         const own = view === 'month' ? onDayOf(day) : atCursor();
         if (own.length === 0) return `${dates}${hours}`;
         const count = own.length === 1 ? t('1 event') : t('{count} events', { count: own.length });
-        return `${dates}${hours} · ${count}: ${own.map(wordsOf).join(', ')} · ${t('Tab for the next event')}`;
+        const names = own.slice(0, NAMED).map(wordsOf).join(', ');
+        const rest = own.length > NAMED ? ', …' : '';
+        return `${dates}${hours} · ${count}: ${names}${rest} · ${t('Tab for the next event')}`;
     }
 
     function drawState(): DrawState {
@@ -378,11 +384,8 @@ export function createCalendar({
         render();
     }
 
-    /** Tab through the entries of the day. False lets it leave the calendar. */
-    function cycle(step: number): boolean {
-        const own = onDayOf(day);
-        const at = own.findIndex((entry) => entry.id === pickedId);
-        const next = own[at < 0 && step < 0 ? own.length - 1 : at + step];
+    /** Picks an entry of the cursor's day, and brings the cursor to it on the hours. */
+    function pickEntry(next: CalendarEntry | undefined): void {
         anchor = null;
         pickedId = next?.id ?? null;
         if (next !== undefined && isTimed()) {
@@ -393,6 +396,14 @@ export function createCalendar({
             }
         }
         render();
+    }
+
+    /** Tab through the entries of the day. False lets it leave the calendar. */
+    function cycle(step: number): boolean {
+        const own = onDayOf(day);
+        const at = own.findIndex((entry) => entry.id === pickedId);
+        const next = own[at < 0 && step < 0 ? own.length - 1 : at + step];
+        pickEntry(next);
         return next !== undefined;
     }
 
@@ -484,6 +495,8 @@ export function createCalendar({
         grid.focus();
         const row = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
         const spot = spotAt(event) ?? { at: atOf(row?.dataset['day'] ?? day), isAllDay: true };
+        // What was selected before has nothing to do with this entry.
+        anchor = null;
         press = { kind, entry, at: spot.at, isAllDay: spot.isAllDay, hasMoved: false };
     }
 
@@ -514,8 +527,10 @@ export function createCalendar({
             render(false);
             return;
         }
-        const may = kind === 'move' ? entry?.canMove : entry?.canResize;
-        if (entry === null || may !== true || (spot.at === at && !press.hasMoved)) return;
+        if (entry === null || (spot.at === at && !press.hasMoved)) return;
+        // One that may not move was dragged, not clicked: it stays and is not opened.
+        press.hasMoved = true;
+        if ((kind === 'move' ? entry.canMove : entry.canResize) !== true) return;
         const by = minutesBetween(at, spot.at);
         const from: CalendarRange = {
             start: entry.start,
@@ -528,7 +543,6 @@ export function createCalendar({
                 ? shifted(from, by)
                 : lengthened(from, minutesBetween(entry.end, addMinutes(spot.at, SLOT_MINUTES)));
         if (moving !== null && isSameTime(moving.to, to)) return;
-        press.hasMoved = true;
         moving = { entry, to };
         render(false);
     });
@@ -624,6 +638,9 @@ export function createCalendar({
         },
         get selection(): CalendarRange {
             return selection();
+        },
+        pick: (on): void => {
+            pickEntry(onDayOf(day).find((entry) => entry.id === on));
         },
         adjust,
     };

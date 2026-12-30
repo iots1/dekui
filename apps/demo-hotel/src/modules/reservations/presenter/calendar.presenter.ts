@@ -12,6 +12,7 @@ import {
     type TimelineSpan,
 } from '@dekui/desktop-shell';
 
+import { VIEWS, type PageView } from '../../calendar/domain/view.model.ts';
 import { byFloor } from '../../rooms/domain/room.model.ts';
 import { STATUS_LABELS, type ReservationStatus } from '../domain/reservation.model.ts';
 import type { BookingRequest } from '../domain/stay.usecase.ts';
@@ -40,6 +41,8 @@ export function createCalendarPresenter(ctx: PageContext): Page {
             }),
         onBook: () => void bookSelection(),
         onToday: () => today(),
+        views: VIEWS,
+        onView: (next) => showView(next),
     });
     const { timeline } = view;
 
@@ -88,6 +91,12 @@ export function createCalendarPresenter(ctx: PageContext): Page {
     function today(): void {
         timeline.goTo(todayIso());
         timeline.focus();
+    }
+
+    /** The other views are a page of the calendar, which takes this window's place. */
+    function showView(next: PageView): void {
+        if (next === 'rooms') timeline.focus();
+        else ctx.workspace.replace(ctx.win, 'calendar.main', { view: next });
     }
 
     /** The free nights under the cursor, ready to be booked. */
@@ -198,7 +207,15 @@ export function createCalendarPresenter(ctx: PageContext): Page {
                     adjust('resize');
                 },
             },
-            { keys: ['Home'], label: t('Today'), run: today },
+            { keys: ['Home', 'T'], label: t('Today'), run: today },
+            ...VIEWS.filter(({ value }) => value !== 'rooms').map(({ value, title, keys }) => ({
+                keys: [keys],
+                label: title,
+                hidden: true,
+                run: (): void => {
+                    showView(value);
+                },
+            })),
             { keys: ['PageDown'], label: t('Week after'), run: (): void => timeline.turn(1) },
             { keys: ['PageUp'], label: t('Week before'), run: (): void => timeline.turn(-1) },
             { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },

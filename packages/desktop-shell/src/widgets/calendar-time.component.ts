@@ -123,7 +123,13 @@ function blockOf(
     place: ColumnPlace<CalendarEntry>,
     isPreview: boolean,
 ): HTMLElement {
-    const el = entryElement(place.item, state, { shape: 'block', isPreview });
+    const el = entryElement(
+        place.item,
+        state,
+        { shape: 'block', isPreview },
+        // One slot has room for one line.
+        place.bottom - place.top <= SLOT_MINUTES ? 'calendar__entry--short' : '',
+    );
     el.style.top = percent(place.top);
     el.style.height = percent(place.bottom - place.top);
     el.style.left = percent((place.column / place.columns) * DAY_MINUTES);
