@@ -1,0 +1,131 @@
+/** Ending a signed contract: ask, show what it comes to, then free the room and keep the facts. */
+import { formatDate, todayIso, type PageContext } from '@dekui/desktop-shell';
+
+import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
+import type { Room } from '../../rooms/domain/room.model.ts';
+import { t } from '../contracts.text.ts';
+import { departureOf, type Contract } from '../domain/contract.model.ts';
+import {
+    checkEnding,
+    endContract,
+    ENDED_BY_LABELS,
+    isEndedBy,
+    type EndingInput,
+    type Settlement,
+} from '../domain/ending.usecase.ts';
+import { askEnding } from '../view/contract-ending.component.ts';
+
+const baht = (amount: number): string => amount.toLocaleString('th-TH');
+
+function summaryOf(settlement: Settlement): string {
+    const lines = [
+        t('Return {amount} of the deposit by {date}', {
+            amount: baht(settlement.deposit_refund),
+            date: formatDate(settlement.refund_due_date),
+        }),
+    ];
+    if (settlement.tenant_owes > 0) {
+        lines.push(t('The tenant still owes {amount}', { amount: baht(settlement.tenant_owes) }));
+    }
+    if (settlement.prepaid_rent > 0) {
+        lines.push(
+            t('Return {amount} of rent paid ahead by {date}', {
+                amount: baht(settlement.prepaid_rent),
+                date: formatDate(settlement.prepaid_due_date),
+            }),
+        );
+    }
+    if (settlement.breaches.length > 0) {
+        const why = settlement.breaches.join(', ');
+        lines.push(t('The tenant had no right to leave early: {why}', { why }));
+    }
+    return lines.join(' · ');
+}
+
+/** The stay the contract booked now ends on the day the room is handed back. */
+async function freeRoom(
+    ctx: PageContext,
+    { reservation_id }: Contract,
+    room: Room,
+    moveOut: string,
+): Promise<string | null> {
+    const { reservations } = ctx.services;
+    const stays = await reservations.findAll();
+    const stay = stays.find((s) => s.id === reservation_id);
+    // Checked out or cancelled already: the room is free.
+    if (stay === undefined || (stay.status !== 'BOOKED' && stay.status !== 'CHECKED_IN')) {
+        return null;
+    }
+    if (moveOut <= stay.arrival_date) {
+        const outcome = cancel(stay);
+        if (outcome.error !== undefined) return outcome.error;
+        await reservations.setStatus(stay.id, outcome.result.status);
+        return null;
+    }
+    if (moveOut >= stay.departure_date) return null;
+    const place = {
+        room_id: stay.room_id,
+        arrival_date: stay.arrival_date,
+        departure_date: moveOut,
+    };
+    const outcome = reschedule(stay, place, { stays, room, today: todayIso() });
+    if (outcome.error !== undefined) return outcome.error;
+    await reservations.reschedule(stay.id, outcome.result);
+    return null;
+}
+
+/** -> true when the contract was ended. */
+export async function endSigned(
+    ctx: PageContext,
+    contract: Contract,
+    room: Room,
+): Promise<boolean> {
+    const today = todayIso();
+    const values = await askEnding({
+        values: {
+            ended_by: 'TENANT',
+            notice_date: today,
+            move_out_date: departureOf(contract),
+            damage_amount: 0,
+            unpaid_amount: 0,
+            prepaid_rent: 0,
+        },
+        reasons: Object.entries(ENDED_BY_LABELS).map(([value, label]) => ({ value, label })),
+        check: (typed) => checkEnding(contract, typed, today),
+    });
+    const { ended_by, notice_date, move_out_date } = values ?? {};
+    if (!isEndedBy(ended_by) || notice_date === undefined || move_out_date === undefined) {
+        return false;
+    }
+    const input: EndingInput = {
+        ended_by,
+        notice_date,
+        move_out_date,
+        damage_amount: values?.damage_amount ?? 0,
+        unpaid_amount: values?.unpaid_amount ?? 0,
+        prepaid_rent: values?.prepaid_rent ?? 0,
+    };
+    const outcome = endContract(contract, input, today);
+    if (outcome.error !== undefined) {
+        ctx.toast(outcome.error, 'error');
+        return false;
+    }
+    const ok = await ctx.dialog({
+        title: t('End this contract?'),
+        body: summaryOf(outcome.result.settlement),
+        actions: [
+            { label: t('End the contract'), value: true, key: 'Y' },
+            { label: t('Not yet'), value: null, key: 'B', primary: true },
+        ],
+    });
+    if (ok !== true) return false;
+    // A server does both in one transaction.
+    const refused = await freeRoom(ctx, contract, room, input.move_out_date);
+    if (refused !== null) {
+        ctx.toast(refused, 'error');
+        return false;
+    }
+    await ctx.services.contracts.end(contract.id, outcome.result.ending);
+    ctx.toast(t('Contract ended'), 'success');
+    return true;
+}

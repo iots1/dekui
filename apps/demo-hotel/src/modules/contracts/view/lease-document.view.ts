@@ -79,7 +79,8 @@ function paper(data: LeaseData): HTMLElement {
 
 export interface LeaseDocumentView {
     el: HTMLElement;
-    show: (data: LeaseData, state: { isSigned: boolean }) => void;
+    /** `message` says where the contract stands; the buttons follow what may be done. */
+    show: (data: LeaseData, state: { message: string; canSign: boolean; canEnd: boolean }) => void;
     focus: () => void;
     /** Prints the paper alone, without the desktop around it. */
     print: () => void;
@@ -88,11 +89,13 @@ export interface LeaseDocumentView {
 interface LeaseDocumentViewOptions {
     onPrint: () => void;
     onSign: () => void;
+    onEnd: () => void;
 }
 
 export function createLeaseDocumentView({
     onPrint,
     onSign,
+    onEnd,
 }: LeaseDocumentViewOptions): LeaseDocumentView {
     const scroller = h('div', {
         class: 'lease-page__scroll',
@@ -105,6 +108,12 @@ export function createLeaseDocumentView({
         { type: 'button', class: 'btn btn--primary', onclick: onSign },
         t('Mark as signed'),
         h('kbd', {}, 'Alt+S'),
+    );
+    const endButton = h(
+        'button',
+        { type: 'button', class: 'btn', onclick: onEnd },
+        t('End the contract'),
+        h('kbd', {}, 'Alt+X'),
     );
 
     return {
@@ -123,15 +132,15 @@ export function createLeaseDocumentView({
                     h('kbd', {}, 'Ctrl/⌘+P'),
                 ),
                 signButton,
+                endButton,
             ),
             scroller,
         ),
-        show(data, { isSigned }): void {
+        show(data, { message, canSign, canEnd }): void {
             scroller.replaceChildren(paper(data));
-            state.textContent = isSigned
-                ? t('Signed. It can no longer be changed')
-                : t('Draft. Print two copies, sign them, then mark it as signed');
-            signButton.hidden = isSigned;
+            state.textContent = message;
+            signButton.hidden = !canSign;
+            endButton.hidden = !canEnd;
         },
         focus: () => scroller.focus(),
         print(): void {

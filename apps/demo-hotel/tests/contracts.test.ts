@@ -43,6 +43,15 @@ const contract: Contract = {
     tenant_name: null,
     tenant_address: null,
     tenant_phone: null,
+    ended_by: null,
+    notice_date: null,
+    move_out_date: null,
+    damage_amount: null,
+    unpaid_amount: null,
+    prepaid_rent: null,
+    deposit_refund: null,
+    refund_due_date: null,
+    tenant_owes: null,
 };
 const guest: Guest = {
     id: 'g1',

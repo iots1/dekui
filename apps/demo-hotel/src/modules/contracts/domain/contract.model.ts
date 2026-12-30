@@ -6,11 +6,12 @@ import { addDays } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
 
-export type ContractStatus = 'DRAFT' | 'SIGNED';
+export type ContractStatus = 'DRAFT' | 'SIGNED' | 'ENDED';
 
 export const STATUS_LABELS: Record<ContractStatus, string> = {
     DRAFT: t('Draft'),
     SIGNED: t('Signed'),
+    ENDED: t('Ended'),
 };
 
 /** What is agreed, and typed into the form. */
@@ -56,7 +57,22 @@ export type ContractDraft = ContractTerms & {
 /** What signing writes: the draft, the frozen parties and the day. */
 export type SignedContract = ContractDraft & Parties & { signed_date: string };
 
+/** What ending writes, and what it came to. */
+export interface Ending {
+    ended_by: string;
+    notice_date: string;
+    move_out_date: string;
+    damage_amount: number;
+    unpaid_amount: number;
+    prepaid_rent: number;
+    deposit_refund: number;
+    refund_due_date: string;
+    tenant_owes: number;
+}
+
 export type Contract = ContractDraft & { [Field in keyof Parties]: string | null } & {
+    [Field in keyof Ending]: Ending[Field] | null;
+} & {
     id: string;
     signed_date: string | null;
     reservation_id: string | null;

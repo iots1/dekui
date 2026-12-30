@@ -25,7 +25,7 @@ export function partiesOf(contract: Contract, guest: Guest | undefined): Parties
         tenant_address: guest?.address ?? '',
         tenant_phone: guest?.phone ?? '',
     };
-    if (contract.status !== 'SIGNED') return now;
+    if (contract.status === 'DRAFT') return now;
     const frozen = { ...now };
     for (const field of Object.keys(frozen) as (keyof Parties)[]) {
         frozen[field] = contract[field] ?? '';

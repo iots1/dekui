@@ -1,5 +1,6 @@
 /** The paper of one contract: read it, print it, and say it was signed. */
 import {
+    formatDate,
     formatDateLong,
     localized,
     messageOf,
@@ -15,6 +16,7 @@ import { bahtText } from '../domain/baht.util.ts';
 import { endDateOf, type Contract } from '../domain/contract.model.ts';
 import { partiesOf, sign } from '../domain/signing.usecase.ts';
 import { createLeaseDocumentView } from '../view/lease-document.view.ts';
+import { endSigned } from './contract-ending.presenter.ts';
 import { editTerms } from './contract-form.presenter.ts';
 
 const money = (amount: number): string =>
@@ -28,7 +30,20 @@ export function createLeasePresenter(ctx: PageContext): Page {
     const view = createLeaseDocumentView({
         onPrint: () => view.print(),
         onSign: () => void markSigned(),
+        onEnd: () => void end(),
     });
+
+    function standingOf(contract: Contract): string {
+        if (contract.status === 'DRAFT') {
+            return t('Draft. Print two copies, sign them, then mark it as signed');
+        }
+        if (contract.status === 'SIGNED') return t('Signed. It can no longer be changed');
+        return t('Ended {date}. Return {amount} of the deposit by {due}', {
+            date: formatDate(contract.move_out_date),
+            amount: (contract.deposit_refund ?? 0).toLocaleString('th-TH'),
+            due: formatDate(contract.refund_due_date),
+        });
+    }
 
     function render({ contract, guest, room }: NonNullable<typeof shown>): void {
         const parties = partiesOf(contract, guest);
@@ -64,7 +79,11 @@ export function createLeasePresenter(ctx: PageContext): Page {
                 advance: money(contract.advance_rent),
                 dueDay: contract.payment_due_day,
             },
-            { isSigned: contract.status === 'SIGNED' },
+            {
+                message: standingOf(contract),
+                canSign: contract.status === 'DRAFT',
+                canEnd: contract.status === 'SIGNED',
+            },
         );
     }
 
@@ -123,9 +142,22 @@ export function createLeasePresenter(ctx: PageContext): Page {
         }
     }
 
+    async function end(): Promise<void> {
+        if (shown === null) return;
+        if (shown.contract.status !== 'SIGNED') {
+            ctx.toast(t('Only a signed contract can be ended'), 'error');
+            return;
+        }
+        try {
+            if (await endSigned(ctx, shown.contract, shown.room)) await load();
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+        }
+    }
+
     async function edit(): Promise<void> {
         if (shown === null) return;
-        if (shown.contract.status === 'SIGNED') {
+        if (shown.contract.status !== 'DRAFT') {
             ctx.toast(t('A signed contract cannot be changed'), 'error');
             return;
         }
@@ -144,6 +176,7 @@ export function createLeasePresenter(ctx: PageContext): Page {
             { keys: ['Mod+P'], label: t('Print'), run: view.print },
             { keys: ['Alt+S'], label: t('Mark as signed'), run: markSigned },
             { keys: ['Alt+E'], label: t('Edit'), run: edit },
+            { keys: ['Alt+X'], label: t('End the contract'), run: end },
             { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
         ],
         focusDefault: view.focus,

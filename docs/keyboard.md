@@ -46,6 +46,7 @@ delete a draft. On the paper:
 | `Ctrl/⌘+P` | print the paper alone |
 | `Alt+S` | mark as signed: it freezes, and the room is booked |
 | `Alt+E` | change a draft |
+| `Alt+X` | end a signed contract: the deposit is worked out and the room freed |
 
 ## Limits
 

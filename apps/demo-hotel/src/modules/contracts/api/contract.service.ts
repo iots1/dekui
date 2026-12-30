@@ -1,7 +1,7 @@
 /** /contracts */
 import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
 
-import type { Contract, ContractDraft, SignedContract } from '../domain/contract.model.ts';
+import type { Contract, ContractDraft, Ending, SignedContract } from '../domain/contract.model.ts';
 
 export class ContractService {
     readonly #api: ApiClient;
@@ -27,6 +27,11 @@ export class ContractService {
     /** Stores what signing froze, and the stay it booked. */
     saveSigned(id: string, signed: SignedContract, reservationId: string): Promise<Contract> {
         const body = { ...signed, reservation_id: reservationId };
+        return this.#api.update<Contract>(`/contracts/${encodeURIComponent(id)}`, body);
+    }
+
+    end(id: string, ending: Ending): Promise<Contract> {
+        const body = { ...ending, status: 'ENDED' };
         return this.#api.update<Contract>(`/contracts/${encodeURIComponent(id)}`, body);
     }
 
