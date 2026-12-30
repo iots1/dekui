@@ -17,7 +17,7 @@ your browser.
 Needs Node 22.18 or later and pnpm 12.
 
 ```sh
-pnpm install
+pnpm install    # installs, and turns on the pre-commit hook
 pnpm dev        # the demo on http://localhost:5180, Storybook on http://localhost:6006
 ```
 
@@ -31,33 +31,125 @@ pnpm dev        # the demo on http://localhost:5180, Storybook on http://localho
 
 Open the repository in your AI coding tool and ask for what you need, such as *"add a housekeeper
 list page"*. [AGENTS.md](AGENTS.md) tells it how, and `pnpm check` and `pnpm test` tell you whether
-it did.
-
-By hand:
-
-```sh
-pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
-pnpm gen app my-app                                 # an empty application
-```
-
-The demo in `apps/demo-hotel` is only an example. Delete the folder when you no longer need it,
-after `pnpm gen app`, and change `APP` in `.github/workflows/ci.yml`.
-
-## Layout
-
-| Folder | Holds |
-|---|---|
-| `apps/demo-hotel` | guests, reservations, check-in and a room plan |
-| `apps/storybook` | the widgets one by one, in every theme and both languages |
-| `packages/desktop-shell` | windows, keymap, command palette, widgets |
-| `packages/ui-framework` | CSS framework, themes as JSON, theme switching |
-| `packages/tooling` | check, dev server, static build, generator |
-| `docs` | [developer guide](docs/guide.md), recipes and the [hotel schema](docs/design/hotel-schema.md) |
+it did. To do it by hand, use the [generator](#generator-cli).
 
 ## Commands
 
-`pnpm dev`, `pnpm storybook`, `pnpm build`, `pnpm preview`, `pnpm check`, `pnpm test`, `pnpm lint`,
-`pnpm format`, `pnpm gen --help`. A commit is refused while `pnpm check` or `pnpm test` fails.
+Run these at the root. [Turborepo](https://turborepo.com) runs each one in every workspace that has
+it, builds the packages a workspace depends on first, and caches what has not changed.
+
+| Command | Does |
+|---|---|
+| `pnpm dev` | every dev server and watcher: the demo, Storybook and the packages |
+| `pnpm storybook` | Storybook and the packages it uses |
+| `pnpm build` | checks, then builds `dist/` of every workspace |
+| `pnpm preview` | serves the built demo on <http://localhost:5180>; run `pnpm build` first |
+| `pnpm check` | types, lint, format and file names; changes nothing |
+| `pnpm typecheck` | types only |
+| `pnpm test` | the tests |
+| `pnpm lint` | ESLint, **rewriting files** to fix what it can |
+| `pnpm format` | Prettier, **rewriting files** |
+| `pnpm gen` | the [generator](#generator-cli) |
+
+### One workspace
+
+The names are `demo-hotel`, `@dekui/storybook`, `@dekui/desktop-shell`, `@dekui/ui-framework` and
+`@dekui/tooling`. The `...` after a name takes the packages it depends on along.
+
+```sh
+pnpm turbo run dev --filter=demo-hotel...           # the demo without Storybook
+pnpm turbo run test --filter=@dekui/desktop-shell   # one package's tests
+pnpm turbo run build --force                        # ignore the cache
+PORT=5181 pnpm dev                                  # another port for the application
+```
+
+## Generator CLI
+
+```sh
+pnpm gen <what> <name> [options]
+```
+
+| What | Makes |
+|---|---|
+| `app <name>` | a new, empty application in `apps/<name>` |
+| `page <module>[/<page>]` | a working list page with add and edit, its service, sample data and test, wired in |
+| `component <module>/<name>` | a part of a module's screen, in `view/` |
+
+| Option | Means |
+|---|---|
+| `--app <name>` | the application, when there is more than one |
+| `--title <text>` | the title on screen; from the name if left out |
+| `--title-th <text>` | the title in Thai; the English one if left out |
+| `--record <name>` | one row of the page, when it is not the singular of its name |
+| `--dry-run` | show what would be written, and write nothing |
+| `--help` | the help text |
+
+```sh
+pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
+pnpm gen page housekeeping/staff --record staff-member   # a page inside a module
+pnpm gen component guests/guest-card
+pnpm gen app front-desk                                  # then: pnpm install
+```
+
+See [add a page](docs/recipes/add-a-page.md) for what a generated page holds.
+
+The demo in `apps/demo-hotel` is only an example. Once you have an application of your own, delete
+the folder, and point `APP` in `.github/workflows/ci.yml` and the `preview` script in
+`package.json` at yours.
+
+## Project structure
+
+A pnpm workspace run by Turborepo.
+
+```text
+dekui/
+├── apps/
+│   ├── demo-hotel/             the example application
+│   │   ├── src/
+│   │   │   ├── main.entry.ts       starts the desktop
+│   │   │   ├── registry.config.ts  the list of modules
+│   │   │   └── modules/            guests, reservations, rooms
+│   │   ├── mock/               the pretend backend
+│   │   ├── data/               its sample rows
+│   │   ├── styles/             styles only this application needs
+│   │   └── tests/
+│   └── storybook/              the widgets one by one, in every theme and both languages
+│       ├── .storybook/             configuration
+│       └── src/                    the stories: framework/ and widgets/
+├── packages/
+│   ├── desktop-shell/          windows, keymap, command palette, widgets, mock server
+│   ├── ui-framework/           SCSS framework, themes as JSON, icons, fonts
+│   └── tooling/                check, dev server, static build, generator
+├── docs/                       developer guide, recipes, hotel schema
+├── .github/workflows/ci.yml    check, test, build and publish to GitHub Pages
+├── .githooks/pre-commit        refuses a commit that fails check or test
+├── AGENTS.md                   the rules for AI coding tools
+├── turbo.json                  what each task needs and produces
+├── pnpm-workspace.yaml         the workspaces and shared versions
+└── tsconfig.base.json          compiler settings every workspace extends
+```
+
+A module of an application has four layers (MVP with a passive view) and one manifest:
+
+```text
+modules/<module>/
+├── domain/              rules and use cases; no DOM, no storage
+├── api/                 the only code that asks the server
+├── view/                builds DOM from what it is given
+├── presenter/           the page: asks api and domain, hands results to a view
+├── <module>.module.ts   services, routes, commands and dock entries
+└── <module>.text.ts     its words, with their Thai
+```
+
+Applications use the packages; a package never imports from an application.
+
+## Documents
+
+- [Developer guide](docs/guide.md): how the parts fit, data, themes and publishing
+- [Keyboard](docs/keyboard.md)
+- Recipes: [add a page](docs/recipes/add-a-page.md), [a field](docs/recipes/add-a-field.md),
+  [a shortcut](docs/recipes/add-a-shortcut.md), [a theme](docs/recipes/add-a-theme.md)
+- [Hotel schema](docs/design/hotel-schema.md): the designed database, not built yet
 
 ## License
 
