@@ -1,7 +1,7 @@
 /** /calendars */
 import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
 
-import type { CalendarInfo } from '../domain/event.model.ts';
+import type { ICalendarInfo } from '../domain/interfaces/calendar-info.interface.ts';
 
 export class CalendarListService {
     readonly #api: ApiClient;
@@ -10,12 +10,12 @@ export class CalendarListService {
         this.#api = api;
     }
 
-    findAll(): Promise<CalendarInfo[]> {
-        return this.#api.findAll<CalendarInfo>('/calendars');
+    findAll(): Promise<ICalendarInfo[]> {
+        return this.#api.findAll<ICalendarInfo>('/calendars');
     }
 
-    setVisible(id: string, is_visible: boolean): Promise<CalendarInfo> {
+    setVisible(id: string, is_visible: boolean): Promise<ICalendarInfo> {
         const path = `/calendars/${encodeURIComponent(id)}`;
-        return this.#api.update<CalendarInfo>(path, { is_visible });
+        return this.#api.update<ICalendarInfo>(path, { is_visible });
     }
 }

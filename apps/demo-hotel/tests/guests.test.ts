@@ -4,11 +4,8 @@ import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
 import { GuestService } from '../src/modules/guest-bc/guests/api/guest.service.ts';
-import {
-    searchGuests,
-    toGuestDraft,
-    type Guest,
-} from '../src/modules/guest-bc/guests/domain/guest.model.ts';
+import { searchGuests, toGuestDraft } from '../src/modules/guest-bc/guests/domain/guest.model.ts';
+import type { IGuest } from '../src/modules/guest-bc/guests/domain/interfaces/guest.interface.ts';
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map<string, string>();
@@ -30,7 +27,7 @@ function service(): GuestService {
     return new GuestService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
 
-const guest = (id: string, th: string, en: string, phone: string): Guest => ({
+const guest = (id: string, th: string, en: string, phone: string): IGuest => ({
     id,
     name: { th, en },
     phone,

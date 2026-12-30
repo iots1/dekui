@@ -5,16 +5,12 @@ import { CalendarListService } from './api/calendar-list.service.ts';
 import { EventService } from './api/event.service.ts';
 import { t } from './calendar.text.ts';
 import { findEvents } from './domain/search.usecase.ts';
+import type { ICalendarServices } from './interfaces/calendar-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { watchReminders } from './presenter/reminders.presenter.ts';
 
-interface CalendarServices {
-    calendar: EventService;
-    calendarLists: CalendarListService;
-}
-
 declare module '@dekui/desktop-shell' {
-    interface Services extends CalendarServices {}
+    interface Services extends ICalendarServices {}
 }
 
 /** As many as the palette shows of one kind. */
@@ -22,7 +18,7 @@ const FOUND = 8;
 
 const calendar: AppModule = {
     id: 'calendar',
-    services: (deps): CalendarServices => ({
+    services: (deps): ICalendarServices => ({
         calendar: new EventService(deps),
         calendarLists: new CalendarListService(deps),
     }),

@@ -1,36 +1,26 @@
 /** What changing or deleting one occurrence means for the rows of a series. */
 import { addDays, addMinutes, dayOf, minutesBetween } from '@dekui/desktop-shell';
 
-import { dayShift, draftOf, type CalendarEvent, type EventDraft } from './event.model.ts';
-import {
-    countBefore,
-    formatRule,
-    parseRule,
-    turnedDays,
-    type Occurrence,
-} from './recurrence.usecase.ts';
+import { dayShift, draftOf } from './event.model.ts';
+import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
+import type { IChanges } from './interfaces/changes.interface.ts';
+import type { IEventDraft } from './interfaces/event-draft.interface.ts';
+import type { IOccurrence } from './interfaces/occurrence.interface.ts';
+import { countBefore, formatRule, parseRule, turnedDays } from './recurrence.usecase.ts';
+import type { Scope } from './types/scope.type.ts';
 
-/** This one only, this and the ones after it, or the whole series. */
-export type Scope = 'this' | 'following' | 'all';
-
-export interface Changes {
-    create: EventDraft[];
-    update: { id: string; draft: EventDraft }[];
-    remove: string[];
-}
-
-const none = (): Changes => ({ create: [], update: [], remove: [] });
+const none = (): IChanges => ({ create: [], update: [], remove: [] });
 
 /** The rows that stand in for single occurrences of a series, from a moment on. */
 const exceptionsOf = (
-    events: CalendarEvent[],
+    events: ICalendarEvent[],
     seriesId: string,
     from: string = '',
-): CalendarEvent[] =>
+): ICalendarEvent[] =>
     events.filter((e) => e.recurring_event_id === seriesId && (e.original_starts_at ?? '') >= from);
 
 /** The series as it was, ending the day before `start`. */
-function endedBefore(series: CalendarEvent, start: string): EventDraft {
+function endedBefore(series: ICalendarEvent, start: string): IEventDraft {
     const rule = parseRule(series.recurrence_rule);
     const recurrence_rule =
         rule === null
@@ -41,12 +31,12 @@ function endedBefore(series: CalendarEvent, start: string): EventDraft {
 
 /** An occurrence changed on its own: a row that names its series and the start it replaces. */
 function alone(
-    occurrence: Occurrence,
-    series: CalendarEvent,
-    draft: EventDraft,
-    changes: Changes,
-): Changes {
-    const own: EventDraft = {
+    occurrence: IOccurrence,
+    series: ICalendarEvent,
+    draft: IEventDraft,
+    changes: IChanges,
+): IChanges {
+    const own: IEventDraft = {
         ...draft,
         recurrence_rule: null,
         recurring_event_id: series.id,
@@ -62,11 +52,11 @@ function alone(
  * time or rule leaves nothing for the single changes to stand in for, so they go.
  */
 function whole(
-    events: CalendarEvent[],
-    occurrence: Occurrence,
-    series: CalendarEvent,
-    draft: EventDraft,
-): Changes {
+    events: ICalendarEvent[],
+    occurrence: IOccurrence,
+    series: ICalendarEvent,
+    draft: IEventDraft,
+): IChanges {
     const shift = minutesBetween(occurrence.starts_at, draft.starts_at);
     const length = minutesBetween(draft.starts_at, draft.ends_at);
     const starts_at = addMinutes(series.starts_at, shift);
@@ -77,7 +67,7 @@ function whole(
     if (rule !== null && days !== 0 && recurrence_rule === series.recurrence_rule) {
         recurrence_rule = formatRule({ ...rule, byDay: turnedDays(rule.byDay, days) });
     }
-    const next: EventDraft = {
+    const next: IEventDraft = {
         ...draft,
         starts_at,
         ends_at: addMinutes(starts_at, length),
@@ -95,11 +85,11 @@ function whole(
 
 /** `draft` is the occurrence as it should be, its own start and end included. */
 export function changeOccurrence(
-    events: CalendarEvent[],
-    occurrence: Occurrence,
-    draft: EventDraft,
+    events: ICalendarEvent[],
+    occurrence: IOccurrence,
+    draft: IEventDraft,
     scope: Scope,
-): Changes {
+): IChanges {
     const { series, originalStart } = occurrence;
     if (series === null || originalStart === null) {
         return { ...none(), update: [{ id: occurrence.event.id, draft }] };
@@ -123,14 +113,14 @@ export function changeOccurrence(
 }
 
 export function removeOccurrence(
-    events: CalendarEvent[],
-    occurrence: Occurrence,
+    events: ICalendarEvent[],
+    occurrence: IOccurrence,
     scope: Scope,
-): Changes {
+): IChanges {
     const { series, originalStart, event } = occurrence;
     if (series === null || originalStart === null) return { ...none(), remove: [event.id] };
     if (scope === 'this') {
-        const gone: EventDraft = {
+        const gone: IEventDraft = {
             ...draftOf(event),
             starts_at: occurrence.starts_at,
             ends_at: occurrence.ends_at,

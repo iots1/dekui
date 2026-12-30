@@ -4,11 +4,13 @@
  *     presenter -> api (storage) -> domain (rules) -> view (screen)
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 
+import { pascal } from './generate/names.util.ts';
 import {
     isLayer,
+    isShapeFolder,
     placementProblem,
     sharedPlacementProblem,
     TEXT_FILE,
@@ -172,6 +174,12 @@ function relativeProblem(own: Place, other: Place, layer: Layer, values: string[
     if (own.unit === SHARED && other.unit !== SHARED) return 'shared/ knows no module';
     const { folder: target } = other;
     if (target !== undefined && TEXT_FILE.test(target)) return null;
+    const isOwn = other.unit === own.unit || other.unit === SHARED;
+    // The shapes that the files beside the layers use.
+    if (target !== undefined && isShapeFolder(target)) {
+        if (!isOwn) return 'another module is used through its domain/ only';
+        return values.length > 0 ? 'only types come from interfaces/ and types/' : null;
+    }
     if (!isLayer(target)) return 'a layer imports only from the layers of a module or of shared/';
     const rule = RULES[layer];
     if (target === 'domain') {
@@ -179,10 +187,32 @@ function relativeProblem(own: Place, other: Place, layer: Layer, values: string[
             ? 'a view takes only types from domain/ (import type)'
             : null;
     }
-    if (other.unit !== own.unit && other.unit !== SHARED) {
-        return 'another module is used through its domain/ only';
-    }
+    if (!isOwn) return 'another module is used through its domain/ only';
     return rule.own.includes(target) ? null : `${layer}/ may not import from ${target}/`;
+}
+
+/** An interface or a type alias stands in a file of its own, named for it. */
+function declarationProblems(file: string): string[] {
+    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ESNext);
+    // What stands inside `declare module` extends another package's type, and stays there.
+    const declared = source.statements.filter(
+        (node) => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node),
+    );
+    const [, stem = '', kind] = /^(.+)\.(interface|type)\.ts$/.exec(basename(file)) ?? [];
+    if (kind === undefined) {
+        return declared.map((node) => {
+            const folder = ts.isInterfaceDeclaration(node) ? 'interfaces' : 'types';
+            return `declares ${node.name.text}: it goes in a file of its own in ${folder}/`;
+        });
+    }
+    const expected = `${kind === 'interface' ? 'I' : ''}${pascal(stem)}`;
+    const [only, ...more] = declared;
+    const isExpected =
+        only !== undefined &&
+        more.length === 0 &&
+        only.name.text === expected &&
+        ts.isInterfaceDeclaration(only) === (kind === 'interface');
+    return isExpected ? [] : [`holds one ${kind}, named ${expected}`];
 }
 
 /** Each entry says which file imports what it may not, or stands where it does not belong. */
@@ -197,6 +227,9 @@ export function layerViolations(appRoot: string): string[] {
         for (const file of existsSync(root) ? filesIn(root) : []) {
             const misplaced = problemWith(relative(root, file).split(sep).join('/'));
             if (misplaced !== null) problems.push(`${relative(appRoot, file)}: ${misplaced}`);
+            for (const why of declarationProblems(file)) {
+                problems.push(`${relative(appRoot, file)} ${why}`);
+            }
             const own = placeOf(source, file);
             const layer = own.folder;
             if (!isLayer(layer)) continue;

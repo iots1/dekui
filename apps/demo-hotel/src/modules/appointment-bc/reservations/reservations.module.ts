@@ -10,20 +10,18 @@ import {
 } from '@dekui/desktop-shell';
 
 import { ReservationService } from './api/reservation.service.ts';
-import { STATUS_LABELS, staysOf, type Reservation } from './domain/reservation.model.ts';
+import type { IReservation } from './domain/interfaces/reservation.interface.ts';
+import { STATUS_LABELS, staysOf } from './domain/reservation.model.ts';
+import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { createReservationsPresenter } from './presenter/reservations.presenter.ts';
 import { t } from './reservations.text.ts';
 
-interface ReservationsServices {
-    reservations: ReservationService;
-}
-
 declare module '@dekui/desktop-shell' {
-    interface Services extends ReservationsServices {}
+    interface Services extends IReservationsServices {}
 }
 
-async function results(stays: Reservation[], app: App): Promise<SearchResult[]> {
+async function results(stays: IReservation[], app: App): Promise<SearchResult[]> {
     const [guests, rooms] = await Promise.all([
         app.services.guests.findAll(),
         app.services.rooms.findAll(),
@@ -70,7 +68,7 @@ async function dashboard(app: App): Promise<Dashboard> {
 
 const reservations: AppModule = {
     id: 'reservations',
-    services: (deps): ReservationsServices => ({ reservations: new ReservationService(deps) }),
+    services: (deps): IReservationsServices => ({ reservations: new ReservationService(deps) }),
     routes: [
         {
             name: 'reservations.calendar',

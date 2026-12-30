@@ -9,6 +9,7 @@ import { isContext } from '../placement.util.ts';
 import * as appTemplates from './app-templates.util.ts';
 import {
     addImport,
+    addMember,
     addService,
     addToConst,
     addToProperty,
@@ -231,6 +232,10 @@ export async function planPage(
     const base = baseOf(folder, at);
     if (isBlank) {
         plan.create(`${base}/view/${names.viewName}.view.ts`, templates.blankView(names));
+        plan.create(
+            `${base}/view/interfaces/${page}-view.interface.ts`,
+            templates.blankViewShape(names),
+        );
         plan.create(`${base}/presenter/${page}.presenter.ts`, templates.blankPresenter(names));
     } else {
         await planTable(plan, folder, names);
@@ -256,6 +261,7 @@ export async function planPage(
         );
     }
     await plan.update(manifest, (code) => wirePage(code, names, { isBlank }));
+    if (!isBlank) await planServices(plan, base, names);
     const words = `${base}/${module}.text.ts`;
     if (!plan.exists(words)) plan.create(words, templates.text(module));
     await plan.update(words, (code) =>
@@ -271,6 +277,13 @@ export async function planPage(
 async function planTable(plan: Plan, folder: string, names: templates.PageNames): Promise<void> {
     const { page, viewName, record } = names;
     const base = baseOf(folder, names);
+    const shapes = {
+        [`domain/interfaces/${record}.interface.ts`]: templates.recordShape(names),
+        [`domain/interfaces/${record}-draft.interface.ts`]: templates.draftShape(names),
+        [`view/interfaces/${page}-view.interface.ts`]: templates.viewShape(names),
+        [`view/interfaces/${page}-view-options.interface.ts`]: templates.viewOptionsShape(names),
+    };
+    for (const [path, content] of Object.entries(shapes)) plan.create(`${base}/${path}`, content);
     plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
     plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
     plan.create(`${base}/view/${viewName}.view.ts`, templates.view(names));
@@ -284,6 +297,24 @@ async function planTable(plan: Plan, folder: string, names: templates.PageNames)
         await plan.update(mock, (code) => addResource(code, names));
     }
     plan.create(`${folder}/tests/${page}.test.ts`, templates.test(names, { hasMock }));
+}
+
+/** The services of a module, as `ctx.services` knows them. */
+async function planServices(plan: Plan, base: string, names: templates.PageNames): Promise<void> {
+    const { module, record, Record, serviceKey } = names;
+    const path = `${base}/interfaces/${module}-services.interface.ts`;
+    if (!plan.exists(path)) {
+        plan.create(path, templates.servicesShape(names));
+        return;
+    }
+    const Service = `${Record}Service`;
+    await plan.update(path, (code) =>
+        addMember(
+            addImport(code, `import type { ${Service} } from '../api/${record}.service.ts';`),
+            `I${pascal(module)}Services`,
+            `${serviceKey}: ${Service}`,
+        ),
+    );
 }
 
 function addResource(code: string, names: templates.PageNames): string {
@@ -325,7 +356,14 @@ function wirePage(
                 `import { create${Page}Presenter } from './presenter/${page}.presenter.ts';`,
             ),
         (c): string =>
-            isBlank ? c : addService(c, { key: serviceKey, Service, Module: pascal(module) }),
+            isBlank
+                ? c
+                : addService(c, {
+                      key: serviceKey,
+                      Service,
+                      name: `I${pascal(module)}Services`,
+                      from: `./interfaces/${module}-services.interface.ts`,
+                  }),
         (c): string =>
             addToProperty(
                 c,
@@ -369,6 +407,13 @@ export async function planComponent(
         );
     }
     const base = baseOf(folder, at);
-    plan.create(`${base}/view/components/${name}.component.ts`, templates.component(pascal(name)));
+    plan.create(
+        `${base}/view/components/${name}.component.ts`,
+        templates.component(pascal(name), name),
+    );
+    plan.create(
+        `${base}/view/interfaces/${name}.interface.ts`,
+        templates.componentShape(pascal(name)),
+    );
     return plan.formatted();
 }

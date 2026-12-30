@@ -4,37 +4,8 @@
  * the Consumer Protection Board for a short residential lease (form ก); have a lawyer check them
  * before real use.
  */
-export interface LeaseData {
-    number: string;
-    /** Written out, or dots to fill in by hand. */
-    signedDate: string;
-    lessor: { name: string; address: string; phone: string; signatory: string };
-    tenant: { name: string; address: string; phone: string };
-    room: { number: string; floor: number; type: string };
-    months: number;
-    startDate: string;
-    endDate: string;
-    rent: string;
-    deposit: string;
-    advance: string;
-    dueDay: number;
-}
-
-export interface LeaseDocument {
-    title: string;
-    head: string[];
-    preamble: string[];
-    clauses: { title: string; paragraphs: string[] }[];
-    closing: string;
-    signers: { role: string; name: string }[];
-    attachment: {
-        title: string;
-        room: string;
-        columns: string[];
-        items: [name: string, quantity: number][];
-        note: string;
-    };
-}
+import type { ILeaseData } from './interfaces/lease-data.interface.ts';
+import type { ILeaseDocument } from './interfaces/lease-document.interface.ts';
 
 /** What a room holds, as handed over. */
 const INSPECTION_ITEMS: [name: string, quantity: number][] = [
@@ -58,7 +29,7 @@ const INSPECTION_ITEMS: [name: string, quantity: number][] = [
     ['มิเตอร์ไฟฟ้า', 1],
 ];
 
-export function buildLease(data: LeaseData): LeaseDocument {
+export function buildLease(data: ILeaseData): ILeaseDocument {
     const { lessor, tenant, room, dueDay } = data;
     const due = `ภายในวันที่ ${dueDay} ของเดือน`;
     return {

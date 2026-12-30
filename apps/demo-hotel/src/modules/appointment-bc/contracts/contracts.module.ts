@@ -4,21 +4,17 @@ import type { AppModule } from '@dekui/desktop-shell';
 import { ContractFileService } from './api/contract-file.service.ts';
 import { ContractService } from './api/contract.service.ts';
 import { t } from './contracts.text.ts';
+import type { IContractsServices } from './interfaces/contracts-services.interface.ts';
 import { createContractsPresenter } from './presenter/contracts.presenter.ts';
 import { createLeasePresenter } from './presenter/lease.presenter.ts';
 
-interface ContractsServices {
-    contracts: ContractService;
-    contractFiles: ContractFileService;
-}
-
 declare module '@dekui/desktop-shell' {
-    interface Services extends ContractsServices {}
+    interface Services extends IContractsServices {}
 }
 
 const contracts: AppModule = {
     id: 'contracts',
-    services: (deps): ContractsServices => ({
+    services: (deps): IContractsServices => ({
         contracts: new ContractService(deps),
         contractFiles: new ContractFileService(deps),
     }),

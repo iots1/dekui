@@ -2,7 +2,8 @@
 import { addDays, formatDateLong, formatWeekday } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
-import { parseRule, type Frequency } from './recurrence.usecase.ts';
+import { parseRule } from './recurrence.usecase.ts';
+import type { Frequency } from './types/frequency.type.ts';
 
 /** A Sunday, to name the weekdays by. */
 const A_SUNDAY = '2027-01-03';

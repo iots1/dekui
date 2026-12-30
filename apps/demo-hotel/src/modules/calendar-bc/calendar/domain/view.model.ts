@@ -2,8 +2,7 @@
 import type { CalendarViewName } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
-
-export type PageView = CalendarViewName | 'rooms';
+import type { PageView } from './types/page-view.type.ts';
 
 export const VIEWS: { value: PageView; title: string; keys: string }[] = [
     { value: 'day', title: t('Day'), keys: 'D' },

@@ -7,6 +7,7 @@ export const FILE_TYPES: readonly string[] = [
     'component',
     'config',
     'entry',
+    'interface',
     'mapper',
     'model',
     'module',

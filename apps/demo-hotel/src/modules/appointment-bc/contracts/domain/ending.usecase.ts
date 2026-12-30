@@ -5,9 +5,13 @@
 import { addDays, daysBetween } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
-import { departureOf, type Contract, type Ending } from './contract.model.ts';
-
-export type EndedBy = 'TENANT' | 'LESSOR' | 'TERM';
+import { departureOf } from './contract.model.ts';
+import type { IEndingInput } from './interfaces/ending-input.interface.ts';
+import type { IEndingProblem } from './interfaces/ending-problem.interface.ts';
+import type { ISettlement } from './interfaces/settlement.interface.ts';
+import type { Contract } from './types/contract.type.ts';
+import type { EndedBy } from './types/ended-by.type.ts';
+import type { EndingOutcome } from './types/ending-outcome.type.ts';
 
 export const ENDED_BY_LABELS: Record<EndedBy, string> = {
     TENANT: t('The tenant leaves'),
@@ -18,37 +22,13 @@ export const ENDED_BY_LABELS: Record<EndedBy, string> = {
 export const isEndedBy = (value: unknown): value is EndedBy =>
     value === 'TENANT' || value === 'LESSOR' || value === 'TERM';
 
-/** What is typed when a contract ends. */
-export interface EndingInput {
-    ended_by: EndedBy;
-    /** The day the other side was told. */
-    notice_date: string;
-    /** The day the room is handed back; the room is free from then. */
-    move_out_date: string;
-    damage_amount: number;
-    unpaid_amount: number;
-    /** Rent paid ahead for days that will not be lived in. */
-    prepaid_rent: number;
-}
-
 /** Days the deposit may take to come back, without and with damage taken from it. */
 const RETURN_DAYS = { clean: 7, damaged: 14 } as const;
 const PREPAID_DAYS = 7;
 /** The notice the standard contract asks of a tenant. */
 const NOTICE_DAYS = 30;
 
-export interface Settlement {
-    deposit_refund: number;
-    refund_due_date: string;
-    /** What the deposit did not cover. */
-    tenant_owes: number;
-    prepaid_rent: number;
-    prepaid_due_date: string;
-    /** Why the tenant had no right to leave early; empty when they had, or did not leave early. */
-    breaches: string[];
-}
-
-export function settlementOf(contract: Contract, input: EndingInput): Settlement {
+export function settlementOf(contract: Contract, input: IEndingInput): ISettlement {
     const { move_out_date, notice_date, damage_amount, unpaid_amount, prepaid_rent } = input;
     const taken = damage_amount + unpaid_amount;
     return {
@@ -68,7 +48,7 @@ export function settlementOf(contract: Contract, input: EndingInput): Settlement
  * A tenant may leave early after half the term, with the notice in writing and nothing owed
  * (clause 13 of the contract).
  */
-function breachesOf(contract: Contract, input: EndingInput): string[] {
+function breachesOf(contract: Contract, input: IEndingInput): string[] {
     const full = departureOf(contract);
     if (input.ended_by !== 'TENANT' || input.move_out_date >= full) return [];
     const lived = daysBetween(contract.start_date, input.move_out_date);
@@ -83,20 +63,15 @@ function breachesOf(contract: Contract, input: EndingInput): string[] {
     return breaches;
 }
 
-export interface Problem {
-    field: keyof EndingInput;
-    message: string;
-}
-
 /** What cannot be true of the values typed so far. */
 export function checkEnding(
     contract: Contract,
-    input: Partial<EndingInput>,
+    input: Partial<IEndingInput>,
     today: string,
-): Problem[] {
+): IEndingProblem[] {
     const { notice_date, move_out_date } = input;
-    const problems: Problem[] = [];
-    const add = (field: keyof EndingInput, message: string): void => {
+    const problems: IEndingProblem[] = [];
+    const add = (field: keyof IEndingInput, message: string): void => {
         problems.push({ field, message });
     };
     if (notice_date !== undefined && notice_date > today) {
@@ -129,12 +104,8 @@ export function checkEnding(
     return problems;
 }
 
-export type EndingOutcome =
-    | { result: { ending: Ending; settlement: Settlement }; error?: undefined }
-    | { result?: undefined; error: string };
-
 /** The contract's last facts, or why it cannot end this way. */
-export function endContract(contract: Contract, input: EndingInput, today: string): EndingOutcome {
+export function endContract(contract: Contract, input: IEndingInput, today: string): EndingOutcome {
     if (contract.status !== 'SIGNED') return { error: t('Only a signed contract can be ended') };
     const [problem] = checkEnding(contract, input, today);
     if (problem !== undefined) return { error: problem.message };

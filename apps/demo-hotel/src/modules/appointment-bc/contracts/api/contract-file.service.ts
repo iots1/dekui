@@ -1,7 +1,7 @@
 /** /contract-attachments */
 import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
 
-import type { ContractFile } from '../domain/contract-file.model.ts';
+import type { IContractFile } from '../domain/interfaces/contract-file.interface.ts';
 
 export class ContractFileService {
     readonly #api: ApiClient;
@@ -10,16 +10,16 @@ export class ContractFileService {
         this.#api = api;
     }
 
-    findAll(contractId: string): Promise<ContractFile[]> {
-        return this.#api.findAll<ContractFile>('/contract-attachments', {
+    findAll(contractId: string): Promise<IContractFile[]> {
+        return this.#api.findAll<IContractFile>('/contract-attachments', {
             filter: [`contract_id||$eq||${contractId}`],
             sort: 'created_at:asc',
         });
     }
 
-    attach(contractId: string, file: File): Promise<ContractFile> {
+    attach(contractId: string, file: File): Promise<IContractFile> {
         const owner = { contract_id: contractId };
-        return this.#api.upload<ContractFile>('/contract-attachments', file, owner);
+        return this.#api.upload<IContractFile>('/contract-attachments', file, owner);
     }
 
     /** A link to the file, good for a short while. */

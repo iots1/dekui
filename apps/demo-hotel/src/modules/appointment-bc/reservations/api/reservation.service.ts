@@ -1,11 +1,9 @@
 /** /reservations */
 import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
 
-import type {
-    Reservation,
-    ReservationDraft,
-    ReservationStatus,
-} from '../domain/reservation.model.ts';
+import type { IReservationDraft } from '../domain/interfaces/reservation-draft.interface.ts';
+import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
+import type { ReservationStatus } from '../domain/types/reservation-status.type.ts';
 
 export class ReservationService {
     readonly #api: ApiClient;
@@ -14,25 +12,25 @@ export class ReservationService {
         this.#api = api;
     }
 
-    findAll(): Promise<Reservation[]> {
-        return this.#api.findAll<Reservation>('/reservations');
+    findAll(): Promise<IReservation[]> {
+        return this.#api.findAll<IReservation>('/reservations');
     }
 
-    create(draft: ReservationDraft): Promise<Reservation> {
-        return this.#api.create<Reservation>('/reservations', draft);
+    create(draft: IReservationDraft): Promise<IReservation> {
+        return this.#api.create<IReservation>('/reservations', draft);
     }
 
     reschedule(
         id: string,
-        { room_id, arrival_date, departure_date }: Reservation,
-    ): Promise<Reservation> {
+        { room_id, arrival_date, departure_date }: IReservation,
+    ): Promise<IReservation> {
         const path = `/reservations/${encodeURIComponent(id)}`;
         const place = { room_id, arrival_date, departure_date };
-        return this.#api.update<Reservation>(path, place);
+        return this.#api.update<IReservation>(path, place);
     }
 
-    setStatus(id: string, status: ReservationStatus): Promise<Reservation> {
+    setStatus(id: string, status: ReservationStatus): Promise<IReservation> {
         const path = `/reservations/${encodeURIComponent(id)}`;
-        return this.#api.update<Reservation>(path, { status });
+        return this.#api.update<IReservation>(path, { status });
     }
 }

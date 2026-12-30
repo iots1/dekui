@@ -9,17 +9,15 @@ import {
     draftFromForm,
     formOf,
 } from '../src/modules/calendar-bc/calendar/domain/event-form.usecase.ts';
-import {
-    draftOf,
-    type CalendarEvent,
-} from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
+import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
+import type { ICalendarEvent } from '../src/modules/calendar-bc/calendar/domain/interfaces/calendar-event.interface.ts';
+import type { IOccurrence } from '../src/modules/calendar-bc/calendar/domain/interfaces/occurrence.interface.ts';
+import type { IRule } from '../src/modules/calendar-bc/calendar/domain/interfaces/rule.interface.ts';
 import {
     formatRule,
     occurrencesOf,
     parseRule,
     startsOf,
-    type Occurrence,
-    type Rule,
 } from '../src/modules/calendar-bc/calendar/domain/recurrence.usecase.ts';
 import { dueReminders } from '../src/modules/calendar-bc/calendar/domain/reminder.usecase.ts';
 import { findEvents } from '../src/modules/calendar-bc/calendar/domain/search.usecase.ts';
@@ -28,13 +26,13 @@ import {
     removeOccurrence,
 } from '../src/modules/calendar-bc/calendar/domain/series.usecase.ts';
 
-const rule = (text: string): Rule => {
+const rule = (text: string): IRule => {
     const parsed = parseRule(text);
     assert.ok(parsed !== null, text);
     return parsed;
 };
 
-const event = (id: string, more: Partial<CalendarEvent> = {}): CalendarEvent => ({
+const event = (id: string, more: Partial<ICalendarEvent> = {}): ICalendarEvent => ({
     id,
     calendar_id: 'c',
     title: { th: 'ประชุม', en: 'Meeting' },
@@ -55,7 +53,7 @@ const event = (id: string, more: Partial<CalendarEvent> = {}): CalendarEvent => 
 
 const daily = event('s', { recurrence_rule: 'FREQ=DAILY;COUNT=5' });
 
-const occurrence = (events: CalendarEvent[], day: string): Occurrence => {
+const occurrence = (events: ICalendarEvent[], day: string): IOccurrence => {
     const [first] = occurrencesOf(events, day, addDays(day, 1));
     assert.ok(first !== undefined, `nothing on ${day}`);
     return first;

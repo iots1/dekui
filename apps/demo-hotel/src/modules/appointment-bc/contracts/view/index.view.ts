@@ -1,39 +1,16 @@
-import { createDataGrid, formatDate, h, type DataGrid } from '@dekui/desktop-shell';
+import { createDataGrid, formatDate, h } from '@dekui/desktop-shell';
 
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
 import { t } from '../contracts.text.ts';
-
-/** A contract with the names a person reads, made by the presenter. */
-export interface ContractRow {
-    id: string;
-    contract_number: string;
-    who: string;
-    room: string;
-    start_date: string;
-    months: number;
-    monthly_rent: number;
-    status: string;
-}
-
-export interface ContractsView {
-    el: HTMLElement;
-    grid: DataGrid<ContractRow>;
-    readonly keyword: string;
-    focus: () => void;
-    show: (rows: ContractRow[], options?: { reset?: boolean }) => void;
-}
-
-interface ContractsViewOptions {
-    onFilter: () => void;
-    onOpen: (row: ContractRow) => void;
-    onAdd: () => void;
-}
+import type { IContractRow } from './interfaces/contract-row.interface.ts';
+import type { IContractsViewOptions } from './interfaces/contracts-view-options.interface.ts';
+import type { IContractsView } from './interfaces/contracts-view.interface.ts';
 
 export function createContractsView({
     onFilter,
     onOpen,
     onAdd,
-}: ContractsViewOptions): ContractsView {
+}: IContractsViewOptions): IContractsView {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -44,13 +21,13 @@ export function createContractsView({
     });
     const text = (
         title: string,
-        value: (row: ContractRow) => string,
+        value: (row: IContractRow) => string,
     ): {
         title: string;
-        render: (row: ContractRow) => string;
-        sort: { value: (row: ContractRow) => string };
+        render: (row: IContractRow) => string;
+        sort: { value: (row: IContractRow) => string };
     } => ({ title, render: value, sort: { value } });
-    const grid = createDataGrid<ContractRow>({
+    const grid = createDataGrid<IContractRow>({
         emptyText: t('No contract yet'),
         onOpen,
         onDone: () => input.focus(),

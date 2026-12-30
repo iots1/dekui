@@ -1,28 +1,9 @@
-import {
-    createSegmented,
-    createTimeline,
-    h,
-    type Segment,
-    type Timeline,
-} from '@dekui/desktop-shell';
+import { createSegmented, createTimeline, h } from '@dekui/desktop-shell';
 
-import type { PageView } from '../../../calendar-bc/calendar/domain/view.model.ts';
+import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
 import { t } from '../reservations.text.ts';
-
-export interface CalendarView {
-    el: HTMLElement;
-    timeline: Timeline;
-}
-
-interface CalendarViewOptions {
-    onOpen: Parameters<typeof createTimeline>[0]['onOpen'];
-    onChange: NonNullable<Parameters<typeof createTimeline>[0]['onChange']>;
-    onBook: () => void;
-    onToday: () => void;
-    /** The views of the calendar, of which this page is the rooms. */
-    views: Segment<PageView>[];
-    onView: (view: PageView) => void;
-}
+import type { ICalendarViewOptions } from './interfaces/calendar-view-options.interface.ts';
+import type { ICalendarView } from './interfaces/calendar-view.interface.ts';
 
 export function createCalendarView({
     onOpen,
@@ -31,7 +12,7 @@ export function createCalendarView({
     onToday,
     views,
     onView,
-}: CalendarViewOptions): CalendarView {
+}: ICalendarViewOptions): ICalendarView {
     const timeline = createTimeline({
         label: t('Room calendar'),
         lengthOf: (nights) =>

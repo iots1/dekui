@@ -1,20 +1,10 @@
-import {
-    openFormDialog,
-    type FormCheck,
-    type FormSection,
-    type Option,
-} from '@dekui/desktop-shell';
+import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
 
 import { t } from '../../contracts.text.ts';
-import type { EndingInput } from '../../domain/ending.usecase.ts';
+import type { IEndingInput } from '../../domain/interfaces/ending-input.interface.ts';
+import type { IContractEndingOptions } from '../interfaces/contract-ending-options.interface.ts';
 
-interface ContractEndingOptions {
-    values: Partial<EndingInput>;
-    reasons: Option[];
-    check: FormCheck<EndingInput>;
-}
-
-const schema = ({ reasons }: ContractEndingOptions): FormSection<EndingInput>[] => [
+const schema = ({ reasons }: IContractEndingOptions): FormSection<IEndingInput>[] => [
     {
         id: 'ending',
         title: t('Handing back the room'),
@@ -71,7 +61,7 @@ const schema = ({ reasons }: ContractEndingOptions): FormSection<EndingInput>[] 
 ];
 
 /** -> how it ends, or null when cancelled. */
-export const askEnding = (options: ContractEndingOptions): Promise<Partial<EndingInput> | null> =>
+export const askEnding = (options: IContractEndingOptions): Promise<Partial<IEndingInput> | null> =>
     openFormDialog({
         title: t('End the contract'),
         schema: schema(options),

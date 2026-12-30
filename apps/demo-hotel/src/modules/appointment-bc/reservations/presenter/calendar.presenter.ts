@@ -13,13 +13,16 @@ import {
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
-import { VIEWS, type PageView } from '../../../calendar-bc/calendar/domain/view.model.ts';
+import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
+import { VIEWS } from '../../../calendar-bc/calendar/domain/view.model.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
-import { STATUS_LABELS, type ReservationStatus } from '../domain/reservation.model.ts';
-import type { BookingRequest } from '../domain/stay.usecase.ts';
+import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
+import { STATUS_LABELS } from '../domain/reservation.model.ts';
+import type { ReservationStatus } from '../domain/types/reservation-status.type.ts';
 import { t } from '../reservations.text.ts';
 import { createCalendarView } from '../view/calendar.view.ts';
-import { createStayActions, readStayData, type StayData } from './stay-actions.presenter.ts';
+import type { IStayData } from './interfaces/stay-data.interface.ts';
+import { createStayActions, readStayData } from './stay-actions.presenter.ts';
 
 /** A cancelled stay holds no room, so it is not drawn. */
 const TONES: Record<ReservationStatus, TimelineBar['tone'] | null> = {
@@ -30,7 +33,7 @@ const TONES: Record<ReservationStatus, TimelineBar['tone'] | null> = {
 };
 
 export function createCalendarPresenter(ctx: PageContext): Page {
-    let data: StayData | null = null;
+    let data: IStayData | null = null;
 
     const view = createCalendarView({
         onOpen: (span, bar) => open(span, bar),
@@ -47,7 +50,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
     });
     const { timeline } = view;
 
-    function render({ stays, guests, rooms }: StayData): void {
+    function render({ stays, guests, rooms }: IStayData): void {
         const rows = byFloor([...rooms.values()]).flatMap(({ rooms: own }) =>
             own.map((room) => ({
                 id: room.id,
@@ -103,7 +106,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
     /** The free nights under the cursor, ready to be booked. */
     function bookSelection(): Promise<void> {
         const span = timeline.selection;
-        const request: Partial<BookingRequest> = {};
+        const request: Partial<IBookingRequest> = {};
         if (span !== null && timeline.bar === null && span.from >= todayIso()) {
             request.room_id = span.rowId;
             request.arrival_date = span.from;

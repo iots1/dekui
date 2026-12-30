@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { onToday } from '../mock/seed.util.ts';
+import type { IReservation } from '../src/modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import {
     isRoomFree,
     staysOf,
-    type Reservation,
 } from '../src/modules/appointment-bc/reservations/domain/reservation.model.ts';
 import {
     book,
@@ -14,11 +14,11 @@ import {
     checkOut,
     reschedule,
 } from '../src/modules/appointment-bc/reservations/domain/stay.usecase.ts';
+import type { IRoom } from '../src/modules/property-bc/rooms/domain/interfaces/room.interface.ts';
 import { roomState } from '../src/modules/property-bc/rooms/domain/room-state.model.ts';
-import type { Room } from '../src/modules/property-bc/rooms/domain/room.model.ts';
 
 const TODAY = '2027-03-10';
-const room: Room = {
+const room: IRoom = {
     id: 'r1',
     number: '101',
     floor: 1,
@@ -27,7 +27,7 @@ const room: Room = {
     rate: 1200,
     status: 'READY',
 };
-const stay: Reservation = {
+const stay: IReservation = {
     id: 's1',
     guest_id: 'g1',
     room_id: 'r1',
@@ -61,7 +61,7 @@ test('check-in needs a booked, due stay and a ready room', () => {
 });
 
 test('check-out leaves the room for cleaning, and only a booked stay is cancelled', () => {
-    const inside: Reservation = { ...stay, status: 'CHECKED_IN' };
+    const inside: IReservation = { ...stay, status: 'CHECKED_IN' };
     const out = checkOut(inside, room).result;
     assert.equal(out?.stay.status, 'CHECKED_OUT');
     assert.equal(out.room.status, 'CLEANING');
@@ -71,8 +71,8 @@ test('check-out leaves the room for cleaning, and only a booked stay is cancelle
 });
 
 test('the lists of the day, late guests included', () => {
-    const late: Reservation = { ...stay, id: 'late', arrival_date: '2027-03-09' };
-    const leaving: Reservation = {
+    const late: IReservation = { ...stay, id: 'late', arrival_date: '2027-03-09' };
+    const leaving: IReservation = {
         ...stay,
         id: 'leaving',
         status: 'CHECKED_IN',
@@ -99,7 +99,7 @@ test('sample stays move with today', () => {
 });
 
 test('a booked stay moves to free nights or another room', () => {
-    const other: Reservation = { ...stay, id: 's2', room_id: 'r2' };
+    const other: IReservation = { ...stay, id: 's2', room_id: 'r2' };
     const context = { stays: [stay, other], room, today: TODAY };
     const later = { room_id: 'r1', arrival_date: '2027-03-11', departure_date: '2027-03-13' };
     // Its own nights are not in its way.
@@ -112,7 +112,7 @@ test('a booked stay moves to free nights or another room', () => {
 });
 
 test('a guest who is in may only leave sooner or later', () => {
-    const inside: Reservation = { ...stay, status: 'CHECKED_IN' };
+    const inside: IReservation = { ...stay, status: 'CHECKED_IN' };
     const context = { stays: [inside], room, today: TODAY };
     const longer = { room_id: 'r1', arrival_date: TODAY, departure_date: '2027-03-15' };
     assert.equal(reschedule(inside, longer, context).result?.departure_date, '2027-03-15');
@@ -121,6 +121,6 @@ test('a guest who is in may only leave sooner or later', () => {
         reschedule(inside, { ...longer, departure_date: TODAY }, context).error ?? '',
         /one night/,
     );
-    const done: Reservation = { ...stay, status: 'CHECKED_OUT' };
+    const done: IReservation = { ...stay, status: 'CHECKED_OUT' };
     assert.match(reschedule(done, longer, context).error ?? '', /booked or checked-in/);
 });

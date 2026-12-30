@@ -107,12 +107,34 @@ test('the first page of a module is view/index.view.ts, its parts are in view/co
     }
 });
 
+test('each interface the generator writes stands in interfaces/, the services one growing', async () => {
+    const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
+    for (const file of [
+        'domain/interfaces/housekeeper.interface.ts',
+        'domain/interfaces/housekeeper-draft.interface.ts',
+        'view/interfaces/housekeepers-view.interface.ts',
+        'view/interfaces/round-card.interface.ts',
+    ]) {
+        assert.ok(existsSync(join(module, file)), file);
+    }
+    const services = await readFile(
+        join(module, 'interfaces/housekeepers-services.interface.ts'),
+        'utf8',
+    );
+    assert.match(services, /interface IHousekeepersServices \{/);
+    assert.match(services, /housekeepers: HousekeeperService;/);
+    assert.match(services, /rounds: RoundService;/);
+    const manifest = await readFile(join(module, 'housekeepers.module.ts'), 'utf8');
+    assert.equal(manifest.match(/interface Services extends IHousekeepersServices/g)?.length, 1);
+});
+
 test('a blank page is a view and a presenter, without a table', async () => {
     const plan = await planPage(workspace, 'housekeepers', 'wall', { blank: true });
     assert.deepEqual(
         [...plan.files].filter(([, { action }]) => action === 'create').map(([path]) => path),
         [
             'apps/sample/src/modules/housekeeping-bc/housekeepers/view/wall.view.ts',
+            'apps/sample/src/modules/housekeeping-bc/housekeepers/view/interfaces/wall-view.interface.ts',
             'apps/sample/src/modules/housekeeping-bc/housekeepers/presenter/wall.presenter.ts',
         ],
     );

@@ -1,23 +1,19 @@
 /** Ending a signed contract: ask, show what it comes to, then free the room and keep the facts. */
 import { formatDate, todayIso, type PageContext } from '@dekui/desktop-shell';
 
-import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
 import { t } from '../contracts.text.ts';
-import { departureOf, type Contract } from '../domain/contract.model.ts';
-import {
-    checkEnding,
-    endContract,
-    ENDED_BY_LABELS,
-    isEndedBy,
-    type EndingInput,
-    type Settlement,
-} from '../domain/ending.usecase.ts';
+import { departureOf } from '../domain/contract.model.ts';
+import { checkEnding, endContract, ENDED_BY_LABELS, isEndedBy } from '../domain/ending.usecase.ts';
+import type { IEndingInput } from '../domain/interfaces/ending-input.interface.ts';
+import type { ISettlement } from '../domain/interfaces/settlement.interface.ts';
+import type { Contract } from '../domain/types/contract.type.ts';
 import { askEnding } from '../view/components/contract-ending.component.ts';
 
 const baht = (amount: number): string => amount.toLocaleString('th-TH');
 
-function summaryOf(settlement: Settlement): string {
+function summaryOf(settlement: ISettlement): string {
     const lines = [
         t('Return {amount} of the deposit by {date}', {
             amount: baht(settlement.deposit_refund),
@@ -46,7 +42,7 @@ function summaryOf(settlement: Settlement): string {
 async function freeRoom(
     ctx: PageContext,
     { reservation_id }: Contract,
-    room: Room,
+    room: IRoom,
     moveOut: string,
 ): Promise<string | null> {
     const { reservations } = ctx.services;
@@ -78,7 +74,7 @@ async function freeRoom(
 export async function endSigned(
     ctx: PageContext,
     contract: Contract,
-    room: Room,
+    room: IRoom,
 ): Promise<boolean> {
     const today = todayIso();
     const values = await askEnding({
@@ -97,7 +93,7 @@ export async function endSigned(
     if (!isEndedBy(ended_by) || notice_date === undefined || move_out_date === undefined) {
         return false;
     }
-    const input: EndingInput = {
+    const input: IEndingInput = {
         ended_by,
         notice_date,
         move_out_date,

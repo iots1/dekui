@@ -1,7 +1,8 @@
 /** /guests */
 import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
 
-import type { Guest, GuestDraft } from '../domain/guest.model.ts';
+import type { IGuestDraft } from '../domain/interfaces/guest-draft.interface.ts';
+import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 
 export class GuestService {
     readonly #api: ApiClient;
@@ -10,14 +11,14 @@ export class GuestService {
         this.#api = api;
     }
 
-    findAll(): Promise<Guest[]> {
-        return this.#api.findAll<Guest>('/guests');
+    findAll(): Promise<IGuest[]> {
+        return this.#api.findAll<IGuest>('/guests');
     }
 
-    save(draft: GuestDraft, id?: string): Promise<Guest> {
+    save(draft: IGuestDraft, id?: string): Promise<IGuest> {
         return id === undefined
-            ? this.#api.create<Guest>('/guests', draft)
-            : this.#api.update<Guest>(`/guests/${encodeURIComponent(id)}`, draft);
+            ? this.#api.create<IGuest>('/guests', draft)
+            : this.#api.update<IGuest>(`/guests/${encodeURIComponent(id)}`, draft);
     }
 
     remove(id: string): Promise<void> {

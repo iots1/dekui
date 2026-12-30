@@ -57,6 +57,16 @@ services, routes, commands and dock entries.
 
 Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it.
 
+An `interface` or a `type` alias is never declared in the file that uses it:
+
+| What | Where | Name |
+|---|---|---|
+| interface | `<layer>/interfaces/room-tile.interface.ts`, one each | `IRoomTile` |
+| type alias, such as a status union in place of an enum | `<layer>/types/room-status.type.ts`, one each | `RoomStatus` |
+
+Those of the files beside the layers, such as a module's services, stand in `<module>/interfaces/`
+and `<module>/types/`. A layer takes only types from there. A `declare module` block stays where it is.
+
 `view/` holds the pages: `index.view.ts` is the module's first page, and others stand beside it
 (`lease-document.view.ts`). The parts a page is made of, dialogs included, are
 `view/components/*.component.ts`.

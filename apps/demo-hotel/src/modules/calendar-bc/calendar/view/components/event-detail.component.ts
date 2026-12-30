@@ -1,13 +1,10 @@
 /** What is known of one entry, as a list of names and values. */
 import { h } from '@dekui/desktop-shell';
 
-export interface DetailLine {
-    label: string;
-    value: string;
-}
+import type { IDetailLine } from '../interfaces/detail-line.interface.ts';
 
 /** Lines with nothing to say are left out. */
-export const detailBody = (lines: DetailLine[]): HTMLElement =>
+export const detailBody = (lines: IDetailLine[]): HTMLElement =>
     h(
         'dl',
         { class: 'event-detail' },

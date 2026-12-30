@@ -9,24 +9,22 @@ import {
 
 import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import {
-    nightsOf,
-    STATUS_LABELS,
-    staysOf,
-    type Reservation,
-    type StayView,
-} from '../domain/reservation.model.ts';
-import type { BookingRequest } from '../domain/stay.usecase.ts';
+import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
+import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
+import { nightsOf, STATUS_LABELS, staysOf } from '../domain/reservation.model.ts';
+import type { StayView } from '../domain/types/stay-view.type.ts';
 import { t } from '../reservations.text.ts';
-import { createReservationsView, type ReservationRow } from '../view/index.view.ts';
-import { createStayActions, readStayData, type StayData } from './stay-actions.presenter.ts';
+import { createReservationsView } from '../view/index.view.ts';
+import type { IReservationRow } from '../view/interfaces/reservation-row.interface.ts';
+import type { IStayData } from './interfaces/stay-data.interface.ts';
+import { createStayActions, readStayData } from './stay-actions.presenter.ts';
 
 export function createReservationsPresenter(ctx: PageContext): Page {
     // Opened for one guest or one room, the list starts with everything about them.
     const { guest: ofGuest, room: ofRoom } = ctx.params;
     const isNarrowed = ofGuest !== undefined || ofRoom !== undefined;
     const start: StayView = isNarrowed ? 'all' : 'arrivals';
-    let data: StayData | null = null;
+    let data: IStayData | null = null;
 
     const view = createReservationsView({
         filter: start,
@@ -35,7 +33,7 @@ export function createReservationsPresenter(ctx: PageContext): Page {
         onAdd: () => void add(),
     });
 
-    function toRow(stay: Reservation, { guests: who, rooms: where }: StayData): ReservationRow {
+    function toRow(stay: IReservation, { guests: who, rooms: where }: IStayData): IReservationRow {
         return {
             id: stay.id,
             guest: localized(who.get(stay.guest_id)?.name),
@@ -79,10 +77,10 @@ export function createReservationsPresenter(ctx: PageContext): Page {
     }
 
     const actions = createStayActions(ctx, { data: () => data, reload: load });
-    const stayOf = (row: ReservationRow | null): Reservation | undefined =>
+    const stayOf = (row: IReservationRow | null): IReservation | undefined =>
         data?.stays.find((stay) => stay.id === row?.id);
 
-    function openActions(row: ReservationRow): void {
+    function openActions(row: IReservationRow): void {
         const stay = stayOf(row);
         const items: MenuItem[] = [];
         if (stay?.status === 'BOOKED') {
@@ -101,13 +99,13 @@ export function createReservationsPresenter(ctx: PageContext): Page {
     }
 
     function add(): Promise<void> {
-        const request: Partial<BookingRequest> = {};
+        const request: Partial<IBookingRequest> = {};
         if (ofGuest !== undefined) request.guest_id = ofGuest;
         if (ofRoom !== undefined) request.room_id = ofRoom;
         return actions.book(request);
     }
 
-    const current = (): ReservationRow | null => view.grid.current;
+    const current = (): IReservationRow | null => view.grid.current;
 
     return {
         el: view.el,

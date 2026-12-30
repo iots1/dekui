@@ -1,7 +1,10 @@
 /** /contracts */
 import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
 
-import type { Contract, ContractDraft, Ending, SignedContract } from '../domain/contract.model.ts';
+import type { IEnding } from '../domain/interfaces/ending.interface.ts';
+import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
+import type { Contract } from '../domain/types/contract.type.ts';
+import type { SignedContract } from '../domain/types/signed-contract.type.ts';
 
 export class ContractService {
     readonly #api: ApiClient;
@@ -30,7 +33,7 @@ export class ContractService {
         return this.#api.update<Contract>(`/contracts/${encodeURIComponent(id)}`, body);
     }
 
-    end(id: string, ending: Ending): Promise<Contract> {
+    end(id: string, ending: IEnding): Promise<Contract> {
         const body = { ...ending, status: 'ENDED' };
         return this.#api.update<Contract>(`/contracts/${encodeURIComponent(id)}`, body);
     }

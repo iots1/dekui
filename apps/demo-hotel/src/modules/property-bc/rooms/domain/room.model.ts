@@ -1,22 +1,7 @@
-import type { LocalizedText } from '@dekui/desktop-shell';
-
-export type RoomTypeCode = 'SINGLE' | 'DOUBLE' | 'SUITE';
-export type RoomStatus = 'READY' | 'CLEANING' | 'MAINTENANCE';
-
-export interface Room {
-    id: string;
-    number: string;
-    floor: number;
-    /** Master data: the code, and its name in both languages. */
-    type_code: RoomTypeCode;
-    type: LocalizedText;
-    /** Per night. */
-    rate: number;
-    status: RoomStatus;
-}
+import type { IRoom } from './interfaces/room.interface.ts';
 
 /** Floors from the ground up, rooms in number order. */
-export function byFloor(rooms: Room[]): { floor: number; rooms: Room[] }[] {
+export function byFloor(rooms: IRoom[]): { floor: number; rooms: IRoom[] }[] {
     const floors = [...new Set(rooms.map((room) => room.floor))].sort((a, b) => a - b);
     return floors.map((floor) => ({
         floor,

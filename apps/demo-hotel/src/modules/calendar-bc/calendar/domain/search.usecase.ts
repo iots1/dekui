@@ -1,16 +1,13 @@
 /** Finding an event by what was written in it, and where it next stands. */
-import type { CalendarEvent } from './event.model.ts';
+
+import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
+import type { IFound } from './interfaces/found.interface.ts';
 import { nextStartOf } from './recurrence.usecase.ts';
 
-export interface Found {
-    event: CalendarEvent;
-    starts_at: string;
-}
-
 /** Events that happen once, and series: not the single changes of a series. Soonest first. */
-export function findEvents(events: CalendarEvent[], keyword: string, today: string): Found[] {
+export function findEvents(events: ICalendarEvent[], keyword: string, today: string): IFound[] {
     const wanted = keyword.trim().toLowerCase();
-    const words = (event: CalendarEvent): string =>
+    const words = (event: ICalendarEvent): string =>
         [
             event.title.th,
             event.title.en,

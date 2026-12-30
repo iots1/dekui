@@ -2,48 +2,18 @@
 import { addDays, atOf, dayOf, daysOf, timeOf, weekdayIndex } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
-import { attendeesOf, type Attendee, type EventDraft } from './event.model.ts';
-import { formatRule, parseRule, type Frequency } from './recurrence.usecase.ts';
+import { attendeesOf } from './event.model.ts';
+import type { IAttendee } from './interfaces/attendee.interface.ts';
+import type { IEventDraft } from './interfaces/event-draft.interface.ts';
+import type { IEventForm } from './interfaces/event-form.interface.ts';
+import { formatRule, parseRule } from './recurrence.usecase.ts';
 
 /** The reminders the dialog offers, in minutes before the start. */
 export const REMINDERS = [0, 10, 30, 60, 1440] as const;
 
-export interface EventForm {
-    title_th: string;
-    title_en: string;
-    calendar_id: string;
-    is_all_day: boolean;
-    start_date: string;
-    start_time: string;
-    /** For whole days, the last day of the event. */
-    end_date: string;
-    end_time: string;
-    repeat: Frequency | 'NONE';
-    interval: number;
-    on_0: boolean;
-    on_1: boolean;
-    on_2: boolean;
-    on_3: boolean;
-    on_4: boolean;
-    on_5: boolean;
-    on_6: boolean;
-    ends: 'NEVER' | 'ON' | 'AFTER';
-    until: string;
-    count: number;
-    location: string;
-    room_id: string;
-    attendees: string;
-    remind_0: boolean;
-    remind_10: boolean;
-    remind_30: boolean;
-    remind_60: boolean;
-    remind_1440: boolean;
-    description: string;
-}
-
 const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
-export function formOf(draft: EventDraft): Partial<EventForm> {
+export function formOf(draft: IEventDraft): Partial<IEventForm> {
     const rule = parseRule(draft.recurrence_rule);
     const { first, last } = daysOf({
         start: draft.starts_at,
@@ -53,10 +23,10 @@ export function formOf(draft: EventDraft): Partial<EventForm> {
     const startDay = weekdayIndex(first);
     const byDay =
         rule?.byDay.length === undefined || rule.byDay.length === 0 ? [startDay] : rule.byDay;
-    let ends: EventForm['ends'] = 'NEVER';
+    let ends: IEventForm['ends'] = 'NEVER';
     if (rule !== null && rule.count !== null) ends = 'AFTER';
     else if (rule !== null && rule.until !== null) ends = 'ON';
-    const form: Partial<EventForm> = {
+    const form: Partial<IEventForm> = {
         title_th: draft.title_th,
         title_en: draft.title_en ?? '',
         calendar_id: draft.calendar_id,
@@ -82,7 +52,7 @@ export function formOf(draft: EventDraft): Partial<EventForm> {
     return form;
 }
 
-const timesOf = (form: Partial<EventForm>): { starts_at: string; ends_at: string } => {
+const timesOf = (form: Partial<IEventForm>): { starts_at: string; ends_at: string } => {
     const startDate = form.start_date ?? '';
     const endDate = form.end_date ?? startDate;
     if (form.is_all_day === true) {
@@ -94,7 +64,7 @@ const timesOf = (form: Partial<EventForm>): { starts_at: string; ends_at: string
     };
 };
 
-function ruleOf(form: Partial<EventForm>): string | null {
+function ruleOf(form: Partial<IEventForm>): string | null {
     const { repeat = 'NONE', ends = 'NEVER' } = form;
     if (repeat === 'NONE') return null;
     return formatRule({
@@ -112,9 +82,9 @@ const orNull = (text: string | null | undefined): string | null => {
 };
 
 export function draftFromForm(
-    form: Partial<EventForm>,
-    before: Attendee[] | null = null,
-): EventDraft {
+    form: Partial<IEventForm>,
+    before: IAttendee[] | null = null,
+): IEventDraft {
     return {
         calendar_id: form.calendar_id ?? '',
         title_th: (form.title_th ?? '').trim(),
@@ -134,8 +104,10 @@ export function draftFromForm(
 }
 
 /** What the fields cannot tell alone. */
-export function checkForm(form: Partial<EventForm>): { field: keyof EventForm; message: string }[] {
-    const problems: { field: keyof EventForm; message: string }[] = [];
+export function checkForm(
+    form: Partial<IEventForm>,
+): { field: keyof IEventForm; message: string }[] {
+    const problems: { field: keyof IEventForm; message: string }[] = [];
     const { start_date, end_date, repeat = 'NONE', ends } = form;
     const isTimed = form.is_all_day !== true;
     const hasTimes = !isTimed || (form.start_time !== undefined && form.end_time !== undefined);

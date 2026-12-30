@@ -4,14 +4,11 @@ import { localized, type App, type AppModule, type SearchResult } from '@dekui/d
 import { GuestService } from './api/guest.service.ts';
 import { searchGuests } from './domain/guest.model.ts';
 import { t } from './guests.text.ts';
+import type { IGuestsServices } from './interfaces/guests-services.interface.ts';
 import { createGuestsPresenter } from './presenter/guests.presenter.ts';
 
-interface GuestsServices {
-    guests: GuestService;
-}
-
 declare module '@dekui/desktop-shell' {
-    interface Services extends GuestsServices {}
+    interface Services extends IGuestsServices {}
 }
 
 async function search(keyword: string, app: App): Promise<SearchResult[]> {
@@ -27,7 +24,7 @@ async function search(keyword: string, app: App): Promise<SearchResult[]> {
 
 const guests: AppModule = {
     id: 'guests',
-    services: (deps): GuestsServices => ({ guests: new GuestService(deps) }),
+    services: (deps): IGuestsServices => ({ guests: new GuestService(deps) }),
     routes: [
         { name: 'guests.list', path: 'guests', title: t('Guests'), create: createGuestsPresenter },
     ],

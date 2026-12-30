@@ -1,20 +1,13 @@
 /** The form of an event. */
-import { addDays, formatWeekday, openFormDialog, type Option } from '@dekui/desktop-shell';
+import { addDays, formatWeekday, openFormDialog } from '@dekui/desktop-shell';
 
 import { t } from '../../calendar.text.ts';
-import type { EventForm } from '../../domain/event-form.usecase.ts';
+import type { IEventForm } from '../../domain/interfaces/event-form.interface.ts';
+import type { IEventDialogOptions } from '../interfaces/event-dialog-options.interface.ts';
 
 /** A Sunday, to name the weekdays by. */
 const A_SUNDAY = '2027-01-03';
 const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
-
-interface EventDialogOptions {
-    title: string;
-    values: Partial<EventForm>;
-    calendars: Option[];
-    rooms: Option[];
-    check: (values: Partial<EventForm>) => { field: keyof EventForm; message: string }[];
-}
 
 export function askEvent({
     title,
@@ -22,13 +15,13 @@ export function askEvent({
     calendars,
     rooms,
     check,
-}: EventDialogOptions): Promise<Partial<EventForm> | null> {
-    const isTimed = (v: Partial<EventForm>): boolean => v.is_all_day !== true;
-    const isRepeating = (v: Partial<EventForm>): boolean =>
+}: IEventDialogOptions): Promise<Partial<IEventForm> | null> {
+    const isTimed = (v: Partial<IEventForm>): boolean => v.is_all_day !== true;
+    const isRepeating = (v: Partial<IEventForm>): boolean =>
         v.repeat !== undefined && v.repeat !== 'NONE';
-    const isWeekly = (v: Partial<EventForm>): boolean => v.repeat === 'WEEKLY';
+    const isWeekly = (v: Partial<IEventForm>): boolean => v.repeat === 'WEEKLY';
 
-    return openFormDialog<EventForm>({
+    return openFormDialog<IEventForm>({
         title,
         values,
         check,

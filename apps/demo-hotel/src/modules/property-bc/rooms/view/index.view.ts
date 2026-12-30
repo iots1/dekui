@@ -1,30 +1,8 @@
 import { h } from '@dekui/desktop-shell';
 
 import { t } from '../rooms.text.ts';
-
-/** One room on the plan, ready to be drawn. */
-export interface RoomTile {
-    id: string;
-    number: string;
-    type: string;
-    /** Names the style, and `label` is what is read. */
-    state: string;
-    label: string;
-    guest: string;
-}
-
-export interface FloorRow {
-    floor: number;
-    rooms: RoomTile[];
-}
-
-export interface RoomsView {
-    el: HTMLElement;
-    /** The room that has, or last had, the keyboard. */
-    readonly current: string | null;
-    focus: () => void;
-    show: (floors: FloorRow[]) => void;
-}
+import type { IRoomTile } from './interfaces/room-tile.interface.ts';
+import type { IRoomsView } from './interfaces/rooms-view.interface.ts';
 
 const STEPS: Record<string, [floors: number, rooms: number]> = {
     ArrowUp: [-1, 0],
@@ -33,7 +11,7 @@ const STEPS: Record<string, [floors: number, rooms: number]> = {
     ArrowRight: [0, 1],
 };
 
-export function createRoomsView({ onOpen }: { onOpen: (id: string) => void }): RoomsView {
+export function createRoomsView({ onOpen }: { onOpen: (id: string) => void }): IRoomsView {
     const el = h('div', { class: 'room-plan', role: 'group', 'aria-label': t('Room plan') });
     let rows: HTMLButtonElement[][] = [];
     let current: string | null = null;
@@ -49,7 +27,7 @@ export function createRoomsView({ onOpen }: { onOpen: (id: string) => void }): R
         row?.[Math.max(0, Math.min(row.length - 1, at + right))]?.focus();
     }
 
-    function tile(room: RoomTile): HTMLButtonElement {
+    function tile(room: IRoomTile): HTMLButtonElement {
         const button: HTMLButtonElement = h(
             'button',
             {

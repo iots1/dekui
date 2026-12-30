@@ -12,19 +12,10 @@ import {
     weekdayIndex,
 } from '@dekui/desktop-shell';
 
-import type { CalendarEvent } from './event.model.ts';
-
-export type Frequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
-
-export interface Rule {
-    freq: Frequency;
-    interval: number;
-    /** Weekly only: 0 is Sunday. Empty means the weekday it starts on. */
-    byDay: number[];
-    /** The last day it may fall on. */
-    until: string | null;
-    count: number | null;
-}
+import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
+import type { IOccurrence } from './interfaces/occurrence.interface.ts';
+import type { IRule } from './interfaces/rule.interface.ts';
+import type { Frequency } from './types/frequency.type.ts';
 
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const FREQUENCIES: readonly Frequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
@@ -32,7 +23,7 @@ const FREQUENCIES: readonly Frequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY
 const isFrequency = (value: string | undefined): value is Frequency =>
     FREQUENCIES.some((frequency) => frequency === value);
 
-export function formatRule({ freq, interval, byDay, until, count }: Rule): string {
+export function formatRule({ freq, interval, byDay, until, count }: IRule): string {
     const parts = [`FREQ=${freq}`];
     if (interval > 1) parts.push(`INTERVAL=${interval}`);
     if (freq === 'WEEKLY' && byDay.length > 0) {
@@ -44,7 +35,7 @@ export function formatRule({ freq, interval, byDay, until, count }: Rule): strin
     return parts.join(';');
 }
 
-export function parseRule(text: string | null | undefined): Rule | null {
+export function parseRule(text: string | null | undefined): IRule | null {
     const parts = new Map(
         (text ?? '').split(';').map((part): [string, string] => {
             const [key = '', value = ''] = part.split('=');
@@ -68,7 +59,7 @@ export function parseRule(text: string | null | undefined): Rule | null {
 }
 
 /** The days of the `index`-th period after the first: a day, a week, a month or a year. */
-function periodOf(rule: Rule, first: string, index: number): { from: string; days: string[] } {
+function periodOf(rule: IRule, first: string, index: number): { from: string; days: string[] } {
     const step = index * rule.interval;
     if (rule.freq === 'DAILY') {
         const day = addDays(first, step);
@@ -87,7 +78,7 @@ function periodOf(rule: Rule, first: string, index: number): { from: string; day
 }
 
 /** The moments a series starts at, from its first to the last one before the day `before`. */
-export function startsOf(rule: Rule, first: string, before: string): string[] {
+export function startsOf(rule: IRule, first: string, before: string): string[] {
     const firstDay = dayOf(first);
     const time = first.slice(10);
     const found: string[] = [];
@@ -103,24 +94,11 @@ export function startsOf(rule: Rule, first: string, before: string): string[] {
     }
 }
 
-export interface Occurrence {
-    /** The row that says what it is: the series, or the occurrence changed on its own. */
-    event: CalendarEvent;
-    /** Stays the same while the occurrence does, however it is changed. */
-    key: string;
-    /** The series it belongs to, or null for an event that happens once. */
-    series: CalendarEvent | null;
-    /** When the series would have it, or null for an event that happens once. */
-    originalStart: string | null;
-    starts_at: string;
-    ends_at: string;
-}
-
 const keyOf = (id: string, originalStart: string | null): string =>
     originalStart === null ? id : `${id}@${originalStart}`;
 
 /** Everything that touches the days `[from, to)`, series unfolded. */
-export function occurrencesOf(events: CalendarEvent[], from: string, to: string): Occurrence[] {
+export function occurrencesOf(events: ICalendarEvent[], from: string, to: string): IOccurrence[] {
     const begin = atOf(from);
     const end = atOf(to);
     const series = new Map(events.filter((e) => e.recurrence_rule !== null).map((e) => [e.id, e]));
@@ -130,7 +108,7 @@ export function occurrencesOf(events: CalendarEvent[], from: string, to: string)
             .map((e) => keyOf(e.recurring_event_id ?? '', e.original_starts_at)),
     );
 
-    return events.flatMap((event): Occurrence[] => {
+    return events.flatMap((event): IOccurrence[] => {
         const rule = parseRule(event.recurrence_rule);
         if (rule === null) {
             const master = series.get(event.recurring_event_id ?? '') ?? null;
@@ -153,7 +131,7 @@ export function occurrencesOf(events: CalendarEvent[], from: string, to: string)
 }
 
 /** The first occurrence on or after `day`, or the last one before when the series is over. */
-export function nextStartOf(event: CalendarEvent, day: string): string {
+export function nextStartOf(event: ICalendarEvent, day: string): string {
     const rule = parseRule(event.recurrence_rule);
     if (rule === null) return event.starts_at;
     // Far enough for a yearly series that skips leap days.
@@ -162,7 +140,7 @@ export function nextStartOf(event: CalendarEvent, day: string): string {
 }
 
 /** How many times a series happens before the day `day`. */
-export const countBefore = (rule: Rule, first: string, day: string): number =>
+export const countBefore = (rule: IRule, first: string, day: string): number =>
     startsOf(rule, first, day).length;
 
 /** The same weekdays, carried along when the series is moved by whole days. */

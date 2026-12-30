@@ -1,25 +1,18 @@
 /** Marking a contract as signed on paper: it freezes, and the room is booked for its months. */
-import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
-import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
-import {
-    isRoomFree,
-    type Reservation,
-    type ReservationDraft,
-} from '../../reservations/domain/reservation.model.ts';
+
+import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IReservation } from '../../reservations/domain/interfaces/reservation.interface.ts';
+import { isRoomFree } from '../../reservations/domain/reservation.model.ts';
 import { t } from '../contracts.text.ts';
-import {
-    checkTerms,
-    departureOf,
-    LESSOR,
-    termsOf,
-    type Contract,
-    type Parties,
-    type SignedContract,
-} from './contract.model.ts';
+import { checkTerms, departureOf, LESSOR, termsOf } from './contract.model.ts';
+import type { IParties } from './interfaces/parties.interface.ts';
+import type { Contract } from './types/contract.type.ts';
+import type { SigningOutcome } from './types/signing-outcome.type.ts';
 
 /** The parties as the paper shows them: frozen once signed, current until then. */
-export function partiesOf(contract: Contract, guest: Guest | undefined): Parties {
-    const now: Parties = {
+export function partiesOf(contract: Contract, guest: IGuest | undefined): IParties {
+    const now: IParties = {
         ...LESSOR,
         tenant_name: guest?.name.th ?? guest?.name.en ?? '',
         tenant_address: guest?.address ?? '',
@@ -27,19 +20,11 @@ export function partiesOf(contract: Contract, guest: Guest | undefined): Parties
     };
     if (contract.status === 'DRAFT') return now;
     const frozen = { ...now };
-    for (const field of Object.keys(frozen) as (keyof Parties)[]) {
+    for (const field of Object.keys(frozen) as (keyof IParties)[]) {
         frozen[field] = contract[field] ?? '';
     }
     return frozen;
 }
-
-export interface Signing {
-    contract: SignedContract;
-    stay: ReservationDraft;
-}
-
-export type SigningOutcome =
-    { result: Signing; error?: undefined } | { result?: undefined; error: string };
 
 export function sign(
     contract: Contract,
@@ -48,7 +33,7 @@ export function sign(
         room,
         stays,
         today,
-    }: { guest: Guest; room: Room; stays: Reservation[]; today: string },
+    }: { guest: IGuest; room: IRoom; stays: IReservation[]; today: string },
 ): SigningOutcome {
     if (contract.status !== 'DRAFT') return { error: t('This contract is already signed') };
     const [problem] = checkTerms(contract);

@@ -7,52 +7,17 @@ import {
     h,
     uid,
     type Calendar,
-    type CalendarColor,
-    type CalendarEntry,
-    type CalendarRange,
-    type CalendarViewName,
     type MiniMonth,
     type Option,
-    type Segment,
     type Segmented,
 } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
-import type { PageView } from '../domain/view.model.ts';
+import type { PageView } from '../domain/types/page-view.type.ts';
+import type { ICalendarViewOptions } from './interfaces/calendar-view-options.interface.ts';
+import type { ICalendarView } from './interfaces/calendar-view.interface.ts';
 
-export interface CalendarItem {
-    id: string;
-    name: string;
-    color: CalendarColor;
-    isVisible: boolean;
-}
-
-export interface CalendarView {
-    el: HTMLElement;
-    calendar: Calendar;
-    /** Brings the title, the small month and the row of views up to date. */
-    refresh: () => void;
-    showCalendars: (items: CalendarItem[]) => void;
-    focusSearch: () => void;
-}
-
-interface CalendarViewOptions {
-    view: CalendarViewName;
-    views: Segment<PageView>[];
-    onView: (view: PageView) => void;
-    onToday: () => void;
-    onTurn: (step: number) => void;
-    onNew: () => void;
-    onToggle: (id: string, isVisible: boolean) => void;
-    /** What the search box offers. */
-    events: () => Option[];
-    onFind: (value: string) => void;
-    onOpen: (entry: CalendarEntry) => void;
-    onCreate: (range: CalendarRange) => void;
-    onChange: (entry: CalendarEntry, to: CalendarRange) => void;
-}
-
-export function createCalendarView(options: CalendarViewOptions): CalendarView {
+export function createCalendarView(options: ICalendarViewOptions): ICalendarView {
     const { onView, onToday, onTurn, onNew, onToggle, onFind } = options;
     const title = h('h2', { class: 'calendar-page__title', 'aria-live': 'polite' });
     const button = (text: string, keys: string, run: () => void, look: string = ''): HTMLElement =>

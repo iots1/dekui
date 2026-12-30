@@ -1,8 +1,9 @@
 import { daysBetween } from '@dekui/desktop-shell';
 
 import { t } from '../reservations.text.ts';
-
-export type ReservationStatus = 'BOOKED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED';
+import type { IReservation } from './interfaces/reservation.interface.ts';
+import type { ReservationStatus } from './types/reservation-status.type.ts';
+import type { StayView } from './types/stay-view.type.ts';
 
 export const STATUS_LABELS: Record<ReservationStatus, string> = {
     BOOKED: t('Booked'),
@@ -11,29 +12,16 @@ export const STATUS_LABELS: Record<ReservationStatus, string> = {
     CANCELLED: t('Cancelled'),
 };
 
-export interface ReservationDraft {
-    guest_id: string;
-    room_id: string;
-    /** ISO dates. The departure day is not a night of the stay. */
-    arrival_date: string;
-    departure_date: string;
-    status: ReservationStatus;
-}
-
-export interface Reservation extends ReservationDraft {
-    id: string;
-}
-
-export const nightsOf = (stay: Pick<Reservation, 'arrival_date' | 'departure_date'>): number =>
+export const nightsOf = (stay: Pick<IReservation, 'arrival_date' | 'departure_date'>): number =>
     daysBetween(stay.arrival_date, stay.departure_date);
 
 /** Does it still keep its room? A cancelled or finished stay does not. */
-export const holdsRoom = (stay: Reservation): boolean =>
+export const holdsRoom = (stay: IReservation): boolean =>
     stay.status === 'BOOKED' || stay.status === 'CHECKED_IN';
 
 /** The room has no other stay on any of those nights. */
 export function isRoomFree(
-    stays: Reservation[],
+    stays: IReservation[],
     roomId: string,
     arrival: string,
     departure: string,
@@ -47,11 +35,9 @@ export function isRoomFree(
     );
 }
 
-export type StayView = 'arrivals' | 'in-house' | 'departures' | 'all';
-
 /** What the front desk asks for during a day. A late guest is still an arrival, or a departure. */
-export function staysOf(stays: Reservation[], view: StayView, today: string): Reservation[] {
-    const wanted: Record<StayView, (stay: Reservation) => boolean> = {
+export function staysOf(stays: IReservation[], view: StayView, today: string): IReservation[] {
+    const wanted: Record<StayView, (stay: IReservation) => boolean> = {
         arrivals: (s) => s.status === 'BOOKED' && s.arrival_date <= today,
         'in-house': (s) => s.status === 'CHECKED_IN',
         departures: (s) => s.status === 'CHECKED_IN' && s.departure_date <= today,

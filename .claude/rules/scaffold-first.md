@@ -17,6 +17,7 @@ The generator makes the four MVP layers and wires them in. The order is:
 | an application | `pnpm gen app <name>` |
 
 The first page of an application also gets `src/shared/`: the code that pages share.
+A new interface or type alias is a file in `interfaces/` or `types/` (AGENTS.md, "A module").
 
 Written by hand, in `shared/` or inside a module that exists: more `domain/` files (`*.usecase.ts`, `*.model.ts`), a service
 for another resource, and a presenter that pages share. Kit widgets in `packages/` have no generator either.

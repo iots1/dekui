@@ -10,13 +10,14 @@ import {
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
-import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
-import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
+import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { t } from '../contracts.text.ts';
 import { bahtText } from '../domain/baht.util.ts';
 import { canHoldScan } from '../domain/contract-file.model.ts';
-import { endDateOf, type Contract } from '../domain/contract.model.ts';
+import { endDateOf } from '../domain/contract.model.ts';
 import { partiesOf, sign } from '../domain/signing.usecase.ts';
+import type { Contract } from '../domain/types/contract.type.ts';
 import { createLeaseDocumentView } from '../view/lease-document.view.ts';
 import { endSigned } from './contract-ending.presenter.ts';
 import { createContractFiles } from './contract-files.presenter.ts';
@@ -28,7 +29,7 @@ const money = (amount: number): string =>
 export function createLeasePresenter(ctx: PageContext): Page {
     const { contracts, guests, rooms, reservations } = ctx.services;
     const id = ctx.params['contract'] ?? '';
-    let shown: { contract: Contract; guest: Guest; room: Room } | null = null;
+    let shown: { contract: Contract; guest: IGuest; room: IRoom } | null = null;
 
     const scans = createContractFiles(ctx, () => view);
     const view = createLeaseDocumentView({

@@ -7,14 +7,16 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { t } from '../contracts.text.ts';
-import { searchContracts, STATUS_LABELS, type Contract } from '../domain/contract.model.ts';
-import { createContractsView, type ContractRow } from '../view/index.view.ts';
+import { searchContracts, STATUS_LABELS } from '../domain/contract.model.ts';
+import type { Contract } from '../domain/types/contract.type.ts';
+import { createContractsView } from '../view/index.view.ts';
+import type { IContractRow } from '../view/interfaces/contract-row.interface.ts';
 import { editTerms } from './contract-form.presenter.ts';
 
 export function createContractsPresenter(ctx: PageContext): Page {
     const { contracts, guests, rooms } = ctx.services;
     let all: Contract[] = [];
-    let rows: ContractRow[] | null = null;
+    let rows: IContractRow[] | null = null;
 
     const open = (id: string): void => {
         ctx.workspace.open('contracts.document', { contract: id });
@@ -55,7 +57,7 @@ export function createContractsPresenter(ctx: PageContext): Page {
     }
 
     /** A signed contract is a paper someone holds: it is read, not rewritten. */
-    function draftAt(row: ContractRow | null): Contract | null {
+    function draftAt(row: IContractRow | null): Contract | null {
         const contract = all.find((c) => c.id === row?.id);
         if (contract === undefined) return null;
         if (contract.status === 'DRAFT') return contract;

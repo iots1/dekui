@@ -77,6 +77,41 @@ test('shared/ has the layers of a module, and knows no module', async () => {
     assert.match(added.join('\n'), /beside the layers of shared\//);
 });
 
+test('an interface or a type alias stands in a file of its own, named for it', async () => {
+    const module = 'src/modules/x-bc/shapes';
+    const before = layerViolations(app).length;
+    await write(`${module}/domain/interfaces/room.interface.ts`, 'export interface IRoom {}\n');
+    await write(`${module}/domain/types/room-code.type.ts`, "export type RoomCode = 'A';\n");
+    await write(
+        `${module}/interfaces/shapes-services.interface.ts`,
+        'export interface IShapesServices {}\n',
+    );
+    await write(
+        `${module}/view/reads.view.ts`,
+        "import type { IShapesServices } from '../interfaces/shapes-services.interface.ts';\n",
+    );
+    await write(
+        `${module}/shapes.module.ts`,
+        "declare module '@dekui/desktop-shell' {\n    interface Services {}\n}\n",
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        `${module}/domain/room.model.ts`,
+        'export interface Room {}\ntype Code = string;\n',
+    );
+    await write(`${module}/domain/interfaces/two.interface.ts`, 'export interface Two {}\n');
+    await write(`${module}/domain/stray.interface.ts`, 'export interface IStray {}\n');
+    await write(`${module}/domain/types/rule.util.ts`, '');
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /room\.model\.ts declares Room: .*in interfaces\//);
+    assert.match(problems, /room\.model\.ts declares Code: .*in types\//);
+    assert.match(problems, /two\.interface\.ts holds one interface, named ITwo/);
+    assert.match(problems, /stray\.interface\.ts: \*\.interface\.ts belongs in interfaces\//);
+    assert.match(problems, /rule\.util\.ts: only \*\.type\.ts stands in types\//);
+    assert.equal(layerViolations(app).length, before + 5, problems);
+});
+
 test('no package imports from an application', () => {
     assert.deepEqual(packageViolations(fileURLToPath(new URL('../../../', import.meta.url))), []);
 });

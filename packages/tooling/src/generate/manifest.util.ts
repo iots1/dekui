@@ -102,18 +102,14 @@ function parameterOf(value: ts.Expression | undefined): string {
 }
 
 /**
- * Adds a service to the manifest and to the interface that `ctx.services` gets its type from.
- * The first service of a module writes that interface as well.
+ * Adds a service to the manifest. `ctx.services` gets its type from the interface `name`, which
+ * stands in `from`; the first service of a module joins the two.
  */
 export function addService(
     code: string,
-    { key, Service, Module }: { key: string; Service: string; Module: string },
+    { key, Service, name, from }: { key: string; Service: string; name: string; from: string },
 ): string {
     const services = valueOf(defaultExport(code), 'services');
-    const name =
-        services !== undefined && ts.isArrowFunction(services)
-            ? (services.type?.getText() ?? `${Module}Services`)
-            : `${Module}Services`;
     const wired = addToProperty(
         code,
         'services',
@@ -121,28 +117,31 @@ export function addService(
         (item) => `services: (deps): ${name} => ({ ${item} })`,
     );
     const source = parse(wired);
-    const known = source.statements
-        .filter(ts.isInterfaceDeclaration)
-        .find((node) => node.name.text === name);
-    if (known !== undefined) {
-        const at = known.end - 1;
-        return `${wired.slice(0, at)}    ${key}: ${Service};\n${wired.slice(at)}`;
-    }
-    // Types first, then the manifest that uses them.
+    if (source.statements.some(ts.isModuleDeclaration)) return wired;
+    // The type first, then the manifest that uses it.
     const manifest = source.statements.find(
         (node) => ts.isVariableStatement(node) || ts.isExportAssignment(node),
     );
     const at = manifest?.getStart() ?? wired.length;
-    const declaration = `interface ${name} {
-    ${key}: ${Service};
-}
-
-declare module '@dekui/desktop-shell' {
+    const declaration = `declare module '@dekui/desktop-shell' {
     interface Services extends ${name} {}
 }
 
 `;
-    return `${wired.slice(0, at)}${declaration}${wired.slice(at)}`;
+    return addImport(
+        `${wired.slice(0, at)}${declaration}${wired.slice(at)}`,
+        `import type { ${name} } from '${from}';`,
+    );
+}
+
+/** Adds a member to the interface of that name. */
+export function addMember(code: string, name: string, member: string): string {
+    const known = parse(code)
+        .statements.filter(ts.isInterfaceDeclaration)
+        .find((node) => node.name.text === name);
+    if (known === undefined) throw new CliError(`no interface "${name}" to extend`);
+    const at = known.end - 1;
+    return `${code.slice(0, at)}    ${member};\n${code.slice(at)}`;
 }
 
 /** Adds to the object or array literal that a constant holds. */

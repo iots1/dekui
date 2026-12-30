@@ -6,54 +6,26 @@ import {
     messageOf,
     openMenu,
     timeOf,
-    type CalendarRange,
     type DialogAction,
     type PageContext,
 } from '@dekui/desktop-shell';
 
 import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
-import { byFloor, type Room } from '../../../property-bc/rooms/domain/room.model.ts';
+import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { describeReminder, describeRule } from '../domain/describe.usecase.ts';
 import { checkForm, draftFromForm, formOf } from '../domain/event-form.usecase.ts';
-import {
-    draftOf,
-    STAYS_CODE,
-    type Answer,
-    type CalendarEvent,
-    type CalendarInfo,
-    type EventDraft,
-} from '../domain/event.model.ts';
-import type { Occurrence } from '../domain/recurrence.usecase.ts';
-import {
-    changeOccurrence,
-    removeOccurrence,
-    type Changes,
-    type Scope,
-} from '../domain/series.usecase.ts';
+import { draftOf, STAYS_CODE } from '../domain/event.model.ts';
+import type { IChanges } from '../domain/interfaces/changes.interface.ts';
+import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
+import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
+import { changeOccurrence, removeOccurrence } from '../domain/series.usecase.ts';
+import type { Answer } from '../domain/types/answer.type.ts';
+import type { Scope } from '../domain/types/scope.type.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { askEvent } from '../view/components/event-dialog.component.ts';
-
-export interface EventData {
-    events: CalendarEvent[];
-    calendars: CalendarInfo[];
-    rooms: Room[];
-}
-
-export interface EventActions {
-    add: (range: CalendarRange) => Promise<void>;
-    open: (occurrence: Occurrence) => Promise<void>;
-    move: (occurrence: Occurrence, to: CalendarRange) => Promise<void>;
-    remove: (occurrence: Occurrence) => Promise<void>;
-}
-
-interface EventActionsDeps {
-    /** What the page has read, or null while it has nothing. */
-    data: () => EventData | null;
-    /** Draws again from what the page has. */
-    redraw: () => void;
-    reload: () => Promise<void>;
-}
+import type { IEventActionsDeps } from './interfaces/event-actions-deps.interface.ts';
+import type { IEventActions } from './interfaces/event-actions.interface.ts';
 
 const ANSWERS: Record<Answer, string> = {
     ACCEPTED: t('Accepted'),
@@ -63,14 +35,14 @@ const ANSWERS: Record<Answer, string> = {
 };
 
 /** The occurrence as its row would be written, with its own times and the rule of its series. */
-const currentOf = ({ event, series, starts_at, ends_at }: Occurrence): EventDraft => ({
+const currentOf = ({ event, series, starts_at, ends_at }: IOccurrence): IEventDraft => ({
     ...draftOf(event),
     starts_at,
     ends_at,
     recurrence_rule: series?.recurrence_rule ?? null,
 });
 
-function whenOf({ event, starts_at, ends_at }: Occurrence): string {
+function whenOf({ event, starts_at, ends_at }: IOccurrence): string {
     const { first, last } = daysOf({ start: starts_at, end: ends_at, isAllDay: event.is_all_day });
     const days =
         first === last
@@ -81,12 +53,12 @@ function whenOf({ event, starts_at, ends_at }: Occurrence): string {
 
 export function createEventActions(
     ctx: PageContext,
-    { data, redraw, reload }: EventActionsDeps,
-): EventActions {
+    { data, redraw, reload }: IEventActionsDeps,
+): IEventActions {
     const { calendar } = ctx.services;
 
     /** Writes, then reads again. */
-    async function change(changes: Changes, done: string): Promise<void> {
+    async function change(changes: IChanges, done: string): Promise<void> {
         try {
             await calendar.apply(changes);
             ctx.toast(done, 'success');
@@ -99,7 +71,7 @@ export function createEventActions(
 
     /** Which of a series is meant. An event that happens once asks nothing. */
     function askScope(
-        occurrence: Occurrence,
+        occurrence: IOccurrence,
         title: string,
         { canBeAlone = true }: { canBeAlone?: boolean } = {},
     ): Promise<Scope | null> {
@@ -126,7 +98,7 @@ export function createEventActions(
         });
     }
 
-    function fill(title: string, draft: EventDraft): ReturnType<typeof askEvent> {
+    function fill(title: string, draft: IEventDraft): ReturnType<typeof askEvent> {
         const known = data();
         return askEvent({
             title,
@@ -149,7 +121,7 @@ export function createEventActions(
         });
     }
 
-    async function edit(occurrence: Occurrence): Promise<void> {
+    async function edit(occurrence: IOccurrence): Promise<void> {
         const before = currentOf(occurrence);
         const values = await fill(t('Edit event'), before);
         const known = data();
@@ -163,7 +135,7 @@ export function createEventActions(
         await change(changeOccurrence(known.events, occurrence, draft, scope), t('Saved'));
     }
 
-    async function remove(occurrence: Occurrence): Promise<void> {
+    async function remove(occurrence: IOccurrence): Promise<void> {
         const known = data();
         if (known === null) return;
         let scope: Scope | null;
@@ -176,7 +148,7 @@ export function createEventActions(
         await change(removeOccurrence(known.events, occurrence, scope), t('Deleted'));
     }
 
-    async function write(occurrence: Occurrence, draft: EventDraft): Promise<void> {
+    async function write(occurrence: IOccurrence, draft: IEventDraft): Promise<void> {
         const known = data();
         const scope = await askScope(occurrence, t('Change which events?'));
         // What was dragged goes back to where it was.
@@ -187,7 +159,7 @@ export function createEventActions(
         await change(changeOccurrence(known.events, occurrence, draft, scope), t('Saved'));
     }
 
-    async function answer(occurrence: Occurrence): Promise<void> {
+    async function answer(occurrence: IOccurrence): Promise<void> {
         const before = currentOf(occurrence);
         const attendees = before.attendees ?? [];
         let name: string | null = null;

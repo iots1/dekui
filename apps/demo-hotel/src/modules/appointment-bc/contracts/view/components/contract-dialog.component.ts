@@ -1,32 +1,15 @@
-import {
-    openFormDialog,
-    type FormCheck,
-    type FormSection,
-    type Option,
-} from '@dekui/desktop-shell';
+import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
 
 import { t } from '../../contracts.text.ts';
-import type { ContractTerms } from '../../domain/contract.model.ts';
-
-interface ContractDialogOptions {
-    title: string;
-    values: Partial<ContractTerms>;
-    guests: Option[];
-    rooms: Option[];
-    check: FormCheck<ContractTerms>;
-}
-
-/** What of the form the suggestion reads and writes. */
-interface Amounts {
-    values: () => Partial<ContractTerms>;
-    fill: (name: 'deposit_amount' | 'advance_rent', value: number) => void;
-}
+import type { IContractTerms } from '../../domain/interfaces/contract-terms.interface.ts';
+import type { IAmounts } from '../interfaces/amounts.interface.ts';
+import type { IContractDialogOptions } from '../interfaces/contract-dialog-options.interface.ts';
 
 /**
  * The usual two months held and one in advance, following the rent as it is typed until a
  * person types an amount of their own.
  */
-function suggester(): (rent: unknown, form: Amounts) => void {
+function suggester(): (rent: unknown, form: IAmounts) => void {
     const filled: Partial<Record<'deposit_amount' | 'advance_rent', number>> = {};
     return (rent, form): void => {
         const amount = typeof rent === 'number' ? rent : 0;
@@ -43,9 +26,9 @@ function suggester(): (rent: unknown, form: Amounts) => void {
 }
 
 const schema = (
-    { guests, rooms }: ContractDialogOptions,
+    { guests, rooms }: IContractDialogOptions,
     suggest = suggester(),
-): FormSection<ContractTerms>[] => [
+): FormSection<IContractTerms>[] => [
     {
         id: 'contract',
         title: t('Rental contract'),
@@ -114,7 +97,9 @@ const schema = (
 ];
 
 /** -> the terms, or null when cancelled. */
-export const askTerms = (options: ContractDialogOptions): Promise<Partial<ContractTerms> | null> =>
+export const askTerms = (
+    options: IContractDialogOptions,
+): Promise<Partial<IContractTerms> | null> =>
     openFormDialog({
         title: options.title,
         schema: schema(options),

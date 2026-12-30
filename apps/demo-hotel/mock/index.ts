@@ -1,14 +1,10 @@
 /** The pretend backend of this application: its tables, and what each one accepts. */
 import { seedFrom, todayIso, type MockResource } from '@dekui/desktop-shell';
 
-import {
-    onCalendar,
-    onToday,
-    startingFrom,
-    type SeedContract,
-    type SeedEvent,
-    type SeedStay,
-} from './seed.util.ts';
+import type { ISeedContract } from './interfaces/seed-contract.interface.ts';
+import type { ISeedEvent } from './interfaces/seed-event.interface.ts';
+import type { ISeedStay } from './interfaces/seed-stay.interface.ts';
+import { onCalendar, onToday, startingFrom } from './seed.util.ts';
 
 const reservations = seedFrom('data/reservations.json');
 const contracts = seedFrom('data/contracts.json');
@@ -33,7 +29,7 @@ export const mockResources: MockResource[] = [
         columns: ['guest_id', 'room_id', 'arrival_date', 'departure_date', 'status'],
         required: ['guest_id', 'room_id', 'arrival_date', 'departure_date', 'status'],
         // A file of this application, not something a user can change.
-        seed: async () => onToday((await reservations()) as SeedStay[], todayIso()),
+        seed: async () => onToday((await reservations()) as ISeedStay[], todayIso()),
     },
     {
         type: 'contracts',
@@ -69,7 +65,7 @@ export const mockResources: MockResource[] = [
         ],
         required: ['contract_number', 'status', 'guest_id', 'room_id', 'start_date', 'months'],
         unique: ['contract_number'],
-        seed: async () => startingFrom((await contracts()) as SeedContract[], todayIso()),
+        seed: async () => startingFrom((await contracts()) as ISeedContract[], todayIso()),
     },
     {
         type: 'contract-attachments',
@@ -104,6 +100,6 @@ export const mockResources: MockResource[] = [
             'reminder_minutes',
         ],
         required: ['calendar_id', 'title_th', 'starts_at', 'ends_at', 'status'],
-        seed: async () => onCalendar((await events()) as SeedEvent[], todayIso()),
+        seed: async () => onCalendar((await events()) as ISeedEvent[], todayIso()),
     },
 ];

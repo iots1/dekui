@@ -5,8 +5,10 @@
 import { addDays } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
-
-export type ContractStatus = 'DRAFT' | 'SIGNED' | 'ENDED';
+import type { IContractProblem } from './interfaces/contract-problem.interface.ts';
+import type { IContractTerms } from './interfaces/contract-terms.interface.ts';
+import type { ContractStatus } from './types/contract-status.type.ts';
+import type { Contract } from './types/contract.type.ts';
 
 export const STATUS_LABELS: Record<ContractStatus, string> = {
     DRAFT: t('Draft'),
@@ -14,20 +16,7 @@ export const STATUS_LABELS: Record<ContractStatus, string> = {
     ENDED: t('Ended'),
 };
 
-/** What is agreed, and typed into the form. */
-export interface ContractTerms {
-    guest_id: string;
-    room_id: string;
-    /** ISO date. The contract runs `months` whole months from it. */
-    start_date: string;
-    months: number;
-    monthly_rent: number;
-    deposit_amount: number;
-    advance_rent: number;
-    payment_due_day: number;
-}
-
-export const termsOf = (contract: ContractTerms): ContractTerms => ({
+export const termsOf = (contract: IContractTerms): IContractTerms => ({
     guest_id: contract.guest_id,
     room_id: contract.room_id,
     start_date: contract.start_date,
@@ -37,46 +26,6 @@ export const termsOf = (contract: ContractTerms): ContractTerms => ({
     advance_rent: contract.advance_rent,
     payment_due_day: contract.payment_due_day,
 });
-
-/** The parties as they were when signing: a signed paper does not follow later edits. */
-export interface Parties {
-    lessor_name: string;
-    lessor_address: string;
-    lessor_phone: string;
-    lessor_signatory: string;
-    tenant_name: string;
-    tenant_address: string;
-    tenant_phone: string;
-}
-
-export type ContractDraft = ContractTerms & {
-    contract_number: string;
-    status: ContractStatus;
-};
-
-/** What signing writes: the draft, the frozen parties and the day. */
-export type SignedContract = ContractDraft & Parties & { signed_date: string };
-
-/** What ending writes, and what it came to. */
-export interface Ending {
-    ended_by: string;
-    notice_date: string;
-    move_out_date: string;
-    damage_amount: number;
-    unpaid_amount: number;
-    prepaid_rent: number;
-    deposit_refund: number;
-    refund_due_date: string;
-    tenant_owes: number;
-}
-
-export type Contract = ContractDraft & { [Field in keyof Parties]: string | null } & {
-    [Field in keyof Ending]: Ending[Field] | null;
-} & {
-    id: string;
-    signed_date: string | null;
-    reservation_id: string | null;
-};
 
 /** Who lets the rooms. Made up: a fork writes its own here. */
 export const LESSOR = {
@@ -107,20 +56,15 @@ export function addMonths(iso: string, months: number): string {
 }
 
 /** The day the room is free again, and the last day of the contract. */
-export const departureOf = ({ start_date, months }: ContractTerms): string =>
+export const departureOf = ({ start_date, months }: IContractTerms): string =>
     addMonths(start_date, months);
-export const endDateOf = (terms: ContractTerms): string => addDays(departureOf(terms), -1);
-
-export interface Problem {
-    field: keyof ContractTerms;
-    message: string;
-}
+export const endDateOf = (terms: IContractTerms): string => addDays(departureOf(terms), -1);
 
 /** What the law and the billing do not allow, of the values typed so far. */
-export function checkTerms(terms: Partial<ContractTerms>): Problem[] {
+export function checkTerms(terms: Partial<IContractTerms>): IContractProblem[] {
     const { months, monthly_rent, deposit_amount, advance_rent, payment_due_day } = terms;
-    const problems: Problem[] = [];
-    const add = (field: keyof ContractTerms, message: string): void => {
+    const problems: IContractProblem[] = [];
+    const add = (field: keyof IContractTerms, message: string): void => {
         problems.push({ field, message });
     };
     if (months !== undefined && !(Number.isInteger(months) && months >= 1)) {

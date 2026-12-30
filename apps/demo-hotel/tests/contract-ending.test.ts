@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { Contract } from '../src/modules/appointment-bc/contracts/domain/contract.model.ts';
 import {
     checkEnding,
     endContract,
     settlementOf,
-    type EndingInput,
 } from '../src/modules/appointment-bc/contracts/domain/ending.usecase.ts';
+import type { IEndingInput } from '../src/modules/appointment-bc/contracts/domain/interfaces/ending-input.interface.ts';
+import type { Contract } from '../src/modules/appointment-bc/contracts/domain/types/contract.type.ts';
 
 const contract: Contract = {
     id: 'c1',
@@ -41,7 +41,7 @@ const contract: Contract = {
     tenant_owes: null,
 };
 
-const input: EndingInput = {
+const input: IEndingInput = {
     ended_by: 'TENANT',
     notice_date: '2027-08-01',
     move_out_date: '2027-09-15',
@@ -91,7 +91,7 @@ test('ending: the lessor ending it, or the term being over, needs no right of th
 
 test('ending: dates and amounts that cannot be are refused', () => {
     const today = '2027-08-01';
-    const field = (over: Partial<EndingInput>): string | undefined =>
+    const field = (over: Partial<IEndingInput>): string | undefined =>
         checkEnding(contract, { ...input, ...over }, today)[0]?.field;
     assert.equal(field({}), undefined);
     assert.equal(field({ notice_date: '2027-08-02' }), 'notice_date');

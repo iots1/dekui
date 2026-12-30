@@ -2,26 +2,13 @@
 import { messageOf, type PageContext } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
-import type { ContractFile } from '../domain/contract-file.model.ts';
-
-export interface ContractFiles {
-    load: (contractId: string) => Promise<void>;
-    add: (file: File) => Promise<void>;
-    open: (file: ContractFile) => Promise<void>;
-    remove: (file: ContractFile) => Promise<void>;
-}
-
-interface ContractFilesView {
-    showFiles: (files: ContractFile[]) => void;
-    setUploading: (isUploading: boolean) => void;
-    /** False when the browser would not open it. */
-    openLink: (url: string) => boolean;
-}
+import type { IContractFilesView } from './interfaces/contract-files-view.interface.ts';
+import type { IContractFiles } from './interfaces/contract-files.interface.ts';
 
 export function createContractFiles(
     ctx: PageContext,
-    view: () => ContractFilesView,
-): ContractFiles {
+    view: () => IContractFilesView,
+): IContractFiles {
     const { contractFiles } = ctx.services;
     let shownId = '';
 

@@ -4,6 +4,8 @@
  * real ones; `name` shows how a field in two languages is written.
  */
 
+import { pascal } from './names.util.ts';
+
 /** Every spelling of the page's name that the templates use. */
 export interface PageNames {
     /** The folder of the bounded context, such as 'guest-bc'. */
@@ -36,7 +38,8 @@ export const service = ({ page, record, Record }: PageNames): string =>
     `/** /${page} */
 import type { ApiClient, ServiceDeps } from '@dekui/desktop-shell';
 
-import type { ${Record}, ${Record}Draft } from '../domain/${record}.model.ts';
+import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
+import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 
 export class ${Record}Service {
     readonly #api: ApiClient;
@@ -45,14 +48,14 @@ export class ${Record}Service {
         this.#api = api;
     }
 
-    findAll(): Promise<${Record}[]> {
-        return this.#api.findAll<${Record}>('/${page}', { sort: 'code:asc' });
+    findAll(): Promise<I${Record}[]> {
+        return this.#api.findAll<I${Record}>('/${page}', { sort: 'code:asc' });
     }
 
-    save(draft: ${Record}Draft, id?: string): Promise<${Record}> {
+    save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
         return id === undefined
-            ? this.#api.create<${Record}>('/${page}', draft)
-            : this.#api.update<${Record}>(\`/${page}/\${encodeURIComponent(id)}\`, draft);
+            ? this.#api.create<I${Record}>('/${page}', draft)
+            : this.#api.update<I${Record}>(\`/${page}/\${encodeURIComponent(id)}\`, draft);
     }
 
     remove(id: string): Promise<void> {
@@ -61,24 +64,77 @@ export class ${Record}Service {
 }
 `;
 
-export const model = ({ Page, Record }: PageNames): string =>
+export const recordShape = ({ Record }: PageNames): string =>
     `import type { LocalizedText } from '@dekui/desktop-shell';
 
 /** Sample fields: replace them with the real ones. */
-export interface ${Record} {
+export interface I${Record} {
     id: string;
     code: string;
     name: LocalizedText;
 }
+`;
 
-/** What is sent to the server: flat columns, one per language. */
-export interface ${Record}Draft {
+export const draftShape = ({ Record }: PageNames): string =>
+    `/** What is sent to the server: flat columns, one per language. */
+export interface I${Record}Draft {
     code: string;
     name_th: string;
     name_en: string | null;
 }
+`;
 
-export function to${Record}Draft(values: Partial<${Record}Draft>): ${Record}Draft {
+export const viewShape = ({ record, Page, Record }: PageNames): string =>
+    `import type { DataGrid } from '@dekui/desktop-shell';
+
+import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
+
+export interface I${Page}View {
+    el: HTMLElement;
+    grid: DataGrid<I${Record}>;
+    readonly keyword: string;
+    focus: () => void;
+    show: (rows: I${Record}[], options?: { reset?: boolean }) => void;
+}
+`;
+
+export const viewOptionsShape = ({ record, Page, Record }: PageNames): string =>
+    `import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
+
+export interface I${Page}ViewOptions {
+    onFilter: () => void;
+    onOpen: (row: I${Record}) => void;
+    onAdd: () => void;
+}
+`;
+
+export const blankViewShape = ({ Page }: PageNames): string =>
+    `export interface I${Page}View {
+    el: HTMLElement;
+    focus: () => void;
+}
+`;
+
+export const componentShape = (name: string): string =>
+    `export interface I${name} {
+    el: HTMLElement;
+    show: (text: string) => void;
+}
+`;
+
+export const servicesShape = ({ record, Record, serviceKey, module }: PageNames): string =>
+    `import type { ${Record}Service } from '../api/${record}.service.ts';
+
+export interface I${pascal(module)}Services {
+    ${serviceKey}: ${Record}Service;
+}
+`;
+
+export const model = ({ record, Page, Record }: PageNames): string =>
+    `import type { I${Record}Draft } from './interfaces/${record}-draft.interface.ts';
+import type { I${Record} } from './interfaces/${record}.interface.ts';
+
+export function to${Record}Draft(values: Partial<I${Record}Draft>): I${Record}Draft {
     const english = (values.name_en ?? '').trim();
     return {
         code: (values.code ?? '').trim(),
@@ -88,13 +144,13 @@ export function to${Record}Draft(values: Partial<${Record}Draft>): ${Record}Draf
 }
 
 /** Back to the columns, to edit. */
-export const to${Record}Form = ({ code, name }: ${Record}): ${Record}Draft => ({
+export const to${Record}Form = ({ code, name }: I${Record}): I${Record}Draft => ({
     code,
     name_th: name.th ?? '',
     name_en: name.en,
 });
 
-export function search${Page}(rows: ${Record}[], keyword = ''): ${Record}[] {
+export function search${Page}(rows: I${Record}[], keyword = ''): I${Record}[] {
     const needle = keyword.trim().toLowerCase();
     return rows.filter(({ code, name }) =>
         [code, name.th, name.en].some((text) => text?.toLowerCase().includes(needle) === true),
@@ -103,27 +159,15 @@ export function search${Page}(rows: ${Record}[], keyword = ''): ${Record}[] {
 `;
 
 export const view = ({ module, page, record, Page, Record, title }: PageNames): string =>
-    `import { createDataGrid, h, localized, type DataGrid } from '@dekui/desktop-shell';
+    `import { createDataGrid, h, localized } from '@dekui/desktop-shell';
 
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
-import type { ${Record} } from '../domain/${record}.model.ts';
+import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 import { t } from '../${module}.text.ts';
+import type { I${Page}ViewOptions } from './interfaces/${page}-view-options.interface.ts';
+import type { I${Page}View } from './interfaces/${page}-view.interface.ts';
 
-export interface ${Page}View {
-    el: HTMLElement;
-    grid: DataGrid<${Record}>;
-    readonly keyword: string;
-    focus: () => void;
-    show: (rows: ${Record}[], options?: { reset?: boolean }) => void;
-}
-
-interface ${Page}ViewOptions {
-    onFilter: () => void;
-    onOpen: (row: ${Record}) => void;
-    onAdd: () => void;
-}
-
-export function create${Page}View({ onFilter, onOpen, onAdd }: ${Page}ViewOptions): ${Page}View {
+export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptions): I${Page}View {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -132,7 +176,7 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: ${Page}ViewOption
         'aria-label': t('Search'),
         placeholder: t('Search by code or name'),
     });
-    const grid = createDataGrid<${Record}>({
+    const grid = createDataGrid<I${Record}>({
         emptyText: t('Nothing here'),
         onOpen,
         onDone: () => input.focus(),
@@ -182,10 +226,10 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: ${Page}ViewOption
 export const dialog = ({ module, page, record, Record, title }: PageNames): string =>
     `import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
 
-import type { ${Record}Draft } from '../../domain/${record}.model.ts';
+import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
 import { t } from '../../${module}.text.ts';
 
-const SCHEMA: FormSection<${Record}Draft>[] = [
+const SCHEMA: FormSection<I${Record}Draft>[] = [
     {
         id: '${page}',
         title: t(${title}),
@@ -208,7 +252,7 @@ const SCHEMA: FormSection<${Record}Draft>[] = [
 ];
 
 /** Takes what is being edited -> the form values, or null when cancelled. */
-export const edit${Record} = (values?: ${Record}Draft): Promise<Partial<${Record}Draft> | null> =>
+export const edit${Record} = (values?: I${Record}Draft): Promise<Partial<I${Record}Draft> | null> =>
     openFormDialog({
         title: values === undefined ? t('Add') : t('Edit'),
         schema: SCHEMA,
@@ -232,19 +276,15 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import {
-    search${Page},
-    to${Record}Draft,
-    to${Record}Form,
-    type ${Record},
-} from '../domain/${record}.model.ts';
+import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
+import { search${Page}, to${Record}Draft, to${Record}Form } from '../domain/${record}.model.ts';
 import { t } from '../${module}.text.ts';
 import { create${Page}View } from '../view/${viewName}.view.ts';
 import { edit${Record} } from '../view/components/${record}-dialog.component.ts';
 
 export function create${Page}Presenter(ctx: PageContext): Page {
     const { ${serviceKey} } = ctx.services;
-    let rows: ${Record}[] | null = null;
+    let rows: I${Record}[] | null = null;
 
     const view = create${Page}View({
         onFilter: () => render({ reset: true }),
@@ -266,7 +306,7 @@ export function create${Page}Presenter(ctx: PageContext): Page {
         }
     }
 
-    async function edit(row?: ${Record}): Promise<void> {
+    async function edit(row?: I${Record}): Promise<void> {
         const values = await edit${Record}(row === undefined ? undefined : to${Record}Form(row));
         if (values === null) return;
         await writeThenReload(
@@ -304,14 +344,10 @@ export const blankView = ({ module, page, Page, title }: PageNames): string =>
     `import { h } from '@dekui/desktop-shell';
 
 import { t } from '../${module}.text.ts';
-
-export interface ${Page}View {
-    el: HTMLElement;
-    focus: () => void;
-}
+import type { I${Page}View } from './interfaces/${page}-view.interface.ts';
 
 /** Draws what it is given. Take callbacks (onOpen, onChange) to report what the user did. */
-export function create${Page}View(): ${Page}View {
+export function create${Page}View(): I${Page}View {
     const el = h(
         'div',
         { class: 'list-page', 'data-page': '${page}', tabindex: '-1' },
@@ -453,16 +489,13 @@ test('${page}: saving adds, then changes, and removing takes it out', async () =
 `;
 };
 
-export const component = (name: string): string =>
+export const component = (name: string, file: string): string =>
     `import { h } from '@dekui/desktop-shell';
 
-export interface ${name} {
-    el: HTMLElement;
-    show: (text: string) => void;
-}
+import type { I${name} } from '../interfaces/${file}.interface.ts';
 
 /** Draws what show() is given. Take callbacks (onOpen, onRemove) to report what the user did. */
-export function create${name}({ label }: { label: string }): ${name} {
+export function create${name}({ label }: { label: string }): I${name} {
     const content = h('p');
 
     return {

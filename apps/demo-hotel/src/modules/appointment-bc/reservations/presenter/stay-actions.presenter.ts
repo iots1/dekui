@@ -1,40 +1,21 @@
 /** What the list and the calendar both do to stays. */
 import { addDays, localized, messageOf, todayIso, type PageContext } from '@dekui/desktop-shell';
 
-import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
-import type { Room } from '../../../property-bc/rooms/domain/room.model.ts';
-import { isRoomFree, type Reservation } from '../domain/reservation.model.ts';
-import {
-    book,
-    cancel,
-    checkIn,
-    checkOut,
-    reschedule,
-    type BookingRequest,
-    type StayPlace,
-} from '../domain/stay.usecase.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
+import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
+import { isRoomFree } from '../domain/reservation.model.ts';
+import { book, cancel, checkIn, checkOut, reschedule } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
 import { askBooking } from '../view/components/reservation-dialog.component.ts';
-
-export interface StayData {
-    stays: Reservation[];
-    guests: Map<string, Guest>;
-    rooms: Map<string, Room>;
-}
-
-export interface StayActions {
-    checkIn: (id: string | undefined) => Promise<void>;
-    checkOut: (id: string | undefined) => Promise<void>;
-    cancel: (id: string | undefined) => Promise<void>;
-    /** Opens the booking form, filled in with what is already known. */
-    book: (request: Partial<BookingRequest>) => Promise<void>;
-    reschedule: (id: string, place: StayPlace) => Promise<void>;
-}
+import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
+import type { IStayActions } from './interfaces/stay-actions.interface.ts';
+import type { IStayData } from './interfaces/stay-data.interface.ts';
 
 const byId = <Item extends { id: string }>(items: Item[]): Map<string, Item> =>
     new Map(items.map((item) => [item.id, item]));
 
-export async function readStayData(ctx: PageContext): Promise<StayData> {
+export async function readStayData(ctx: PageContext): Promise<IStayData> {
     const [stays, guests, rooms] = await Promise.all([
         ctx.services.reservations.findAll(),
         ctx.services.guests.findAll(),
@@ -43,16 +24,10 @@ export async function readStayData(ctx: PageContext): Promise<StayData> {
     return { stays, guests: byId(guests), rooms: byId(rooms) };
 }
 
-interface StayActionsDeps {
-    /** What the page has read, or null while it has nothing. */
-    data: () => StayData | null;
-    reload: () => Promise<void>;
-}
-
 export function createStayActions(
     ctx: PageContext,
-    { data, reload }: StayActionsDeps,
-): StayActions {
+    { data, reload }: IStayActionsDeps,
+): IStayActions {
     const { reservations, rooms } = ctx.services;
 
     /** Writes, then reads again. */
@@ -67,7 +42,7 @@ export function createStayActions(
         await reload();
     }
 
-    function find(id: string | undefined): { stay: Reservation; room: Room } | null {
+    function find(id: string | undefined): { stay: IReservation; room: IRoom } | null {
         const known = data();
         const stay = known?.stays.find((s) => s.id === id);
         const room = stay === undefined ? undefined : known?.rooms.get(stay.room_id);
@@ -138,7 +113,7 @@ export function createStayActions(
             const known = data();
             if (known === null) return;
             const today = todayIso();
-            const freeRooms = ({ arrival_date, nights }: Partial<BookingRequest>): Room[] => {
+            const freeRooms = ({ arrival_date, nights }: Partial<IBookingRequest>): IRoom[] => {
                 const all = [...known.rooms.values()].filter((r) => r.status !== 'MAINTENANCE');
                 if (arrival_date === undefined || nights === undefined || !(nights >= 1)) {
                     return all;

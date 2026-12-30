@@ -12,13 +12,13 @@ import {
     nextNumber,
     searchContracts,
     termsOf,
-    type Contract,
 } from '../src/modules/appointment-bc/contracts/domain/contract.model.ts';
 import { partiesOf, sign } from '../src/modules/appointment-bc/contracts/domain/signing.usecase.ts';
+import type { Contract } from '../src/modules/appointment-bc/contracts/domain/types/contract.type.ts';
 import { buildLease } from '../src/modules/appointment-bc/contracts/lease.text.ts';
-import type { Reservation } from '../src/modules/appointment-bc/reservations/domain/reservation.model.ts';
-import type { Guest } from '../src/modules/guest-bc/guests/domain/guest.model.ts';
-import type { Room } from '../src/modules/property-bc/rooms/domain/room.model.ts';
+import type { IReservation } from '../src/modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
+import type { IGuest } from '../src/modules/guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IRoom } from '../src/modules/property-bc/rooms/domain/interfaces/room.interface.ts';
 
 const TODAY = '2027-03-10';
 
@@ -53,14 +53,14 @@ const contract: Contract = {
     refund_due_date: null,
     tenant_owes: null,
 };
-const guest: Guest = {
+const guest: IGuest = {
     id: 'g1',
     name: { th: 'ผู้เช่า ตัวอย่าง', en: 'Sample Tenant' },
     phone: '081',
     email: null,
     address: '1 ถนนตัวอย่าง',
 };
-const room: Room = {
+const room: IRoom = {
     id: 'r1',
     number: '101',
     floor: 1,
@@ -109,7 +109,7 @@ test('contracts: no signing without an address, a free room or a start to come',
     const refused = (over: Partial<typeof can>, terms = contract): string =>
         sign(terms, { ...can, ...over }).error ?? '';
     assert.match(refused({ guest: { ...guest, address: null } }), /address/);
-    const taken: Reservation = {
+    const taken: IReservation = {
         id: 's1',
         guest_id: 'g2',
         room_id: 'r1',

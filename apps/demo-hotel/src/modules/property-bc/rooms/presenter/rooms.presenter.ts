@@ -10,27 +10,23 @@ import {
 
 import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
-import type { Reservation } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
+import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import { checkIn, checkOut } from '../../../appointment-bc/reservations/domain/stay.usecase.ts';
-import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
+import type { IRoom } from '../domain/interfaces/room.interface.ts';
 import { ROOM_STATE_LABELS, roomState } from '../domain/room-state.model.ts';
-import { byFloor, type Room, type RoomStatus } from '../domain/room.model.ts';
+import { byFloor } from '../domain/room.model.ts';
+import type { RoomStatus } from '../domain/types/room-status.type.ts';
 import { t } from '../rooms.text.ts';
 import { createRoomsView } from '../view/index.view.ts';
-
-interface Data {
-    rooms: Room[];
-    stays: Reservation[];
-    guests: Guest[];
-}
+import type { IRoomPlanData } from './interfaces/room-plan-data.interface.ts';
 
 export function createRoomsPresenter(ctx: PageContext): Page {
     const { rooms, reservations, guests } = ctx.services;
-    let data: Data | null = null;
+    let data: IRoomPlanData | null = null;
 
     const view = createRoomsView({ onOpen: (id) => openActions(id) });
 
-    function render({ rooms: list, stays, guests: people }: Data): void {
+    function render({ rooms: list, stays, guests: people }: IRoomPlanData): void {
         const today = todayIso();
         view.show(
             byFloor(list).map(({ floor, rooms: own }) => ({
@@ -66,7 +62,7 @@ export function createRoomsPresenter(ctx: PageContext): Page {
         }
     }
 
-    function find(id: string | null): { room: Room; stay: Reservation | undefined } | null {
+    function find(id: string | null): { room: IRoom; stay: IReservation | undefined } | null {
         const room = data?.rooms.find((r) => r.id === id);
         if (room === undefined || data === null) return null;
         return { room, stay: roomState(room, data.stays, todayIso()).stay };

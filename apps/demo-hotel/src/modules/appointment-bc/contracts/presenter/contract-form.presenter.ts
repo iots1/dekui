@@ -2,14 +2,10 @@
 import { localized, todayIso, type PageContext } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
-import {
-    checkTerms,
-    nextNumber,
-    termsOf,
-    type Contract,
-    type ContractDraft,
-    type ContractTerms,
-} from '../domain/contract.model.ts';
+import { checkTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
+import type { IContractTerms } from '../domain/interfaces/contract-terms.interface.ts';
+import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
+import type { Contract } from '../domain/types/contract.type.ts';
 import { askTerms } from '../view/components/contract-dialog.component.ts';
 
 /** -> the saved contract, or null when cancelled. */
@@ -39,7 +35,7 @@ export async function editTerms(ctx: PageContext, contract?: Contract): Promise<
     if (values === null) return null;
     // Every field is required, so the dialog closes only with all of them.
     const draft: ContractDraft = {
-        ...(values as ContractTerms),
+        ...(values as IContractTerms),
         contract_number: contract?.contract_number ?? nextNumber(all, todayIso().slice(0, 4)),
         status: 'DRAFT',
     };

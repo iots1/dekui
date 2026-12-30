@@ -1,43 +1,11 @@
-import {
-    createDataGrid,
-    createSelect,
-    formatDate,
-    h,
-    type Column,
-    type DataGrid,
-} from '@dekui/desktop-shell';
+import { createDataGrid, createSelect, formatDate, h, type Column } from '@dekui/desktop-shell';
 
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
-import type { StayView } from '../domain/reservation.model.ts';
+import type { StayView } from '../domain/types/stay-view.type.ts';
 import { t } from '../reservations.text.ts';
-
-/** One line of the list, ready to be drawn. */
-export interface ReservationRow {
-    id: string;
-    guest: string;
-    room: string;
-    arrival_date: string;
-    departure_date: string;
-    nights: number;
-    status: string;
-}
-
-export interface ReservationsView {
-    el: HTMLElement;
-    grid: DataGrid<ReservationRow>;
-    readonly keyword: string;
-    readonly filter: StayView;
-    focus: () => void;
-    focusFilter: () => void;
-    show: (rows: ReservationRow[], options?: { reset?: boolean }) => void;
-}
-
-interface ReservationsViewOptions {
-    filter: StayView;
-    onFilter: () => void;
-    onOpen: (row: ReservationRow) => void;
-    onAdd: () => void;
-}
+import type { IReservationRow } from './interfaces/reservation-row.interface.ts';
+import type { IReservationsViewOptions } from './interfaces/reservations-view-options.interface.ts';
+import type { IReservationsView } from './interfaces/reservations-view.interface.ts';
 
 const FILTERS: { value: StayView; label: string }[] = [
     { value: 'arrivals', label: t('Arrivals today') },
@@ -51,7 +19,7 @@ export function createReservationsView({
     onFilter,
     onOpen,
     onAdd,
-}: ReservationsViewOptions): ReservationsView {
+}: IReservationsViewOptions): IReservationsView {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -70,12 +38,12 @@ export function createReservationsView({
     const date = (
         title: string,
         field: 'arrival_date' | 'departure_date',
-    ): Column<ReservationRow> => ({
+    ): Column<IReservationRow> => ({
         title,
-        render: (row: ReservationRow): string => formatDate(row[field]),
-        sort: { value: (row: ReservationRow): string => row[field] },
+        render: (row: IReservationRow): string => formatDate(row[field]),
+        sort: { value: (row: IReservationRow): string => row[field] },
     });
-    const grid = createDataGrid<ReservationRow>({
+    const grid = createDataGrid<IReservationRow>({
         emptyText: t('No reservation in this view'),
         onOpen,
         onDone: () => input.focus(),

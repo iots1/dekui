@@ -1,22 +1,10 @@
-import {
-    openFormDialog,
-    type FormCheck,
-    type FormSection,
-    type Option,
-} from '@dekui/desktop-shell';
+import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
 
-import type { BookingRequest } from '../../domain/stay.usecase.ts';
+import type { IBookingRequest } from '../../domain/interfaces/booking-request.interface.ts';
 import { t } from '../../reservations.text.ts';
+import type { IBookingDialogOptions } from '../interfaces/booking-dialog-options.interface.ts';
 
-interface BookingDialogOptions {
-    values: Partial<BookingRequest>;
-    guests: Option[];
-    /** The rooms free on the nights typed so far. */
-    rooms: (values: Partial<BookingRequest>) => Option[];
-    check: FormCheck<BookingRequest>;
-}
-
-const schema = ({ guests, rooms }: BookingDialogOptions): FormSection<BookingRequest>[] => [
+const schema = ({ guests, rooms }: IBookingDialogOptions): FormSection<IBookingRequest>[] => [
     {
         id: 'booking',
         title: t('Reservation'),
@@ -55,8 +43,8 @@ const schema = ({ guests, rooms }: BookingDialogOptions): FormSection<BookingReq
 
 /** -> what was asked for, or null when cancelled. */
 export const askBooking = (
-    options: BookingDialogOptions,
-): Promise<Partial<BookingRequest> | null> =>
+    options: IBookingDialogOptions,
+): Promise<Partial<IBookingRequest> | null> =>
     openFormDialog({
         title: t('New reservation'),
         schema: schema(options),

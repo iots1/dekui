@@ -6,14 +6,15 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import { searchGuests, toGuestDraft, toGuestForm, type Guest } from '../domain/guest.model.ts';
+import { searchGuests, toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
+import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
 import { editGuest } from '../view/components/guest-dialog.component.ts';
 import { createGuestsView } from '../view/index.view.ts';
 
 export function createGuestsPresenter(ctx: PageContext): Page {
     const { guests, reservations } = ctx.services;
-    let rows: Guest[] | null = null;
+    let rows: IGuest[] | null = null;
 
     const view = createGuestsView({
         onFilter: () => render({ reset: true }),
@@ -35,7 +36,7 @@ export function createGuestsPresenter(ctx: PageContext): Page {
         }
     }
 
-    async function edit(row?: Guest): Promise<void> {
+    async function edit(row?: IGuest): Promise<void> {
         const values = await editGuest(row === undefined ? undefined : toGuestForm(row));
         if (values === null) return;
         await writeThenReload(

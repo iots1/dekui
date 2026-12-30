@@ -1,24 +1,12 @@
-import { createDataGrid, h, localized, type DataGrid } from '@dekui/desktop-shell';
+import { createDataGrid, h, localized } from '@dekui/desktop-shell';
 
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
-import type { Guest } from '../domain/guest.model.ts';
+import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
+import type { IGuestsViewOptions } from './interfaces/guests-view-options.interface.ts';
+import type { IGuestsView } from './interfaces/guests-view.interface.ts';
 
-export interface GuestsView {
-    el: HTMLElement;
-    grid: DataGrid<Guest>;
-    readonly keyword: string;
-    focus: () => void;
-    show: (rows: Guest[], options?: { reset?: boolean }) => void;
-}
-
-interface GuestsViewOptions {
-    onFilter: () => void;
-    onOpen: (row: Guest) => void;
-    onAdd: () => void;
-}
-
-export function createGuestsView({ onFilter, onOpen, onAdd }: GuestsViewOptions): GuestsView {
+export function createGuestsView({ onFilter, onOpen, onAdd }: IGuestsViewOptions): IGuestsView {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -27,7 +15,7 @@ export function createGuestsView({ onFilter, onOpen, onAdd }: GuestsViewOptions)
         'aria-label': t('Search guests'),
         placeholder: t('Search by name, phone or e-mail'),
     });
-    const grid = createDataGrid<Guest>({
+    const grid = createDataGrid<IGuest>({
         emptyText: t('No guest found'),
         onOpen,
         onDone: () => input.focus(),

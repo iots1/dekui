@@ -1,9 +1,9 @@
 import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
 
-import type { GuestDraft } from '../../domain/guest.model.ts';
+import type { IGuestDraft } from '../../domain/interfaces/guest-draft.interface.ts';
 import { t } from '../../guests.text.ts';
 
-const SCHEMA: FormSection<GuestDraft>[] = [
+const SCHEMA: FormSection<IGuestDraft>[] = [
     {
         id: 'guest',
         title: t('Guest'),
@@ -34,7 +34,7 @@ const SCHEMA: FormSection<GuestDraft>[] = [
 ];
 
 /** Takes what is being edited -> the form values, or null when cancelled. */
-export const editGuest = (values?: GuestDraft): Promise<Partial<GuestDraft> | null> =>
+export const editGuest = (values?: IGuestDraft): Promise<Partial<IGuestDraft> | null> =>
     openFormDialog({
         title: values === undefined ? t('New guest') : t('Edit guest'),
         schema: SCHEMA,

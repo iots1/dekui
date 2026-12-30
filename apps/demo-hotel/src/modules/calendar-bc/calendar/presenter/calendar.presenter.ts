@@ -17,25 +17,22 @@ import {
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
+import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import {
     nightsOf,
     STATUS_LABELS,
-    type Reservation,
 } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
-import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
 import { t } from '../calendar.text.ts';
 import { STAYS_CODE } from '../domain/event.model.ts';
-import { occurrencesOf, type Occurrence } from '../domain/recurrence.usecase.ts';
+import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
+import { occurrencesOf } from '../domain/recurrence.usecase.ts';
 import { findEvents } from '../domain/search.usecase.ts';
-import { isCalendarView, VIEWS, type PageView } from '../domain/view.model.ts';
+import type { PageView } from '../domain/types/page-view.type.ts';
+import { isCalendarView, VIEWS } from '../domain/view.model.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { createCalendarView } from '../view/index.view.ts';
-import { createEventActions, type EventData } from './event-actions.presenter.ts';
-
-interface Data extends EventData {
-    stays: Reservation[];
-    guests: Guest[];
-}
+import { createEventActions } from './event-actions.presenter.ts';
+import type { ICalendarPageData } from './interfaces/calendar-page-data.interface.ts';
 
 /** Plain letters are keys of this page, but not while they are being typed somewhere. */
 const isNotTyping = (): boolean =>
@@ -43,10 +40,10 @@ const isNotTyping = (): boolean =>
 
 export function createCalendarPresenter(ctx: PageContext): Page {
     const { calendar: service, calendarLists } = ctx.services;
-    let data: Data | null = null;
+    let data: ICalendarPageData | null = null;
     /** What each entry on screen stands for. */
-    const events = new Map<string, Occurrence>();
-    const stays = new Map<string, Reservation>();
+    const events = new Map<string, IOccurrence>();
+    const stays = new Map<string, IReservation>();
 
     const asked = ctx.params['view'];
     const first: CalendarViewName = isCalendarView(asked) ? asked : 'month';
@@ -218,7 +215,7 @@ export function createCalendarPresenter(ctx: PageContext): Page {
         if (found !== undefined) calendar.pick(found.key);
     }
 
-    async function openStay(stay: Reservation): Promise<void> {
+    async function openStay(stay: IReservation): Promise<void> {
         const chosen = await ctx.dialog<'list' | 'rooms'>({
             title: `${t('Room {room}', { room: roomNumber(stay.room_id) })} · ${guestName(stay.guest_id)}`,
             body: detailBody([
