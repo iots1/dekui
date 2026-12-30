@@ -1,0 +1,39 @@
+{
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "Write|Edit",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/packages/tooling/src/hooks/scaffold-guard.command.ts\"",
+                        "timeout": 30
+                    }
+                ]
+            }
+        ],
+        "PostToolUse": [
+            {
+                "matcher": "Write|Edit",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/packages/tooling/src/hooks/type-guard.command.ts\"",
+                        "timeout": 60
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/packages/tooling/src/hooks/verify.command.ts\"",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ]
+    }
+}
