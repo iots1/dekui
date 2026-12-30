@@ -4,9 +4,9 @@ To give a housekeeper a `phone`:
 
 1. `domain/housekeeper.model.ts`: add `phone: string` to `Housekeeper` and `HousekeeperDraft`, set
    it in `toHousekeeperDraft` and `toHousekeeperForm`, and search it if people will.
-2. `view/housekeepers.view.ts`: add a column.
+2. `view/index.view.ts`: add a column.
    `{ title: t('Phone'), render: (row): string => row.phone }`
-3. `view/housekeeper-dialog.component.ts`: add it to the form. The order in the list is the `Tab`
+3. `view/components/housekeeper-dialog.component.ts`: add it to the form. The order in the list is the `Tab`
    order, and `span` is out of 12.
    `{ name: 'phone', label: t('Phone'), maxLength: 30, span: 6 }`
 4. `housekeepers.text.ts`: add `Phone: 'โทรศัพท์'`.

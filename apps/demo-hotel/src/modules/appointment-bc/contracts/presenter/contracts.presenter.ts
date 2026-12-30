@@ -2,7 +2,7 @@ import { localized, messageOf, type Page, type PageContext } from '@dekui/deskto
 
 import { t } from '../contracts.text.ts';
 import { searchContracts, STATUS_LABELS, type Contract } from '../domain/contract.model.ts';
-import { createContractsView, type ContractRow } from '../view/contracts.view.ts';
+import { createContractsView, type ContractRow } from '../view/index.view.ts';
 import { editTerms } from './contract-form.presenter.ts';
 
 export function createContractsPresenter(ctx: PageContext): Page {

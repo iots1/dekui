@@ -1,8 +1,8 @@
 /** The form of an event. */
 import { addDays, formatWeekday, openFormDialog, type Option } from '@dekui/desktop-shell';
 
-import { t } from '../calendar.text.ts';
-import type { EventForm } from '../domain/event-form.usecase.ts';
+import { t } from '../../calendar.text.ts';
+import type { EventForm } from '../../domain/event-form.usecase.ts';
 
 /** A Sunday, to name the weekdays by. */
 const A_SUNDAY = '2027-01-03';

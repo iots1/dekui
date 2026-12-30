@@ -57,6 +57,10 @@ services, routes, commands and dock entries.
 
 Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it.
 
+`view/` holds the pages: `index.view.ts` is the module's first page, and others stand beside it
+(`lease-document.view.ts`). The parts a page is made of, dialogs included, are
+`view/components/*.component.ts`.
+
 So a presenter never calls `h()`, and a view never sees `ctx` or `services`. Another module is used
 only through its `domain/`; its services arrive in `ctx.services`. Each app's
 `tests/architecture.test.ts` enforces this.

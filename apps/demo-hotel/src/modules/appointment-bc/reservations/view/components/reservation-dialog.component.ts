@@ -5,8 +5,8 @@ import {
     type Option,
 } from '@dekui/desktop-shell';
 
-import type { BookingRequest } from '../domain/stay.usecase.ts';
-import { t } from '../reservations.text.ts';
+import type { BookingRequest } from '../../domain/stay.usecase.ts';
+import { t } from '../../reservations.text.ts';
 
 interface BookingDialogOptions {
     values: Partial<BookingRequest>;

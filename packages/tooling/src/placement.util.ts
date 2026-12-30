@@ -21,6 +21,15 @@ export const isLayer = (name: string | undefined): name is Layer =>
 
 const HOME = 'modules/<context>-bc/<module>/';
 
+/** view/ holds the pages of a module, view/components/ the parts they are made of. */
+function partProblem(type: string, isAmongParts: boolean): string | null {
+    if (type === 'component' && !isAmongParts) {
+        return '*.component.ts is a part of a page: it goes in view/components/';
+    }
+    if (type === 'view' && isAmongParts) return 'a page stands in view/, not in view/components/';
+    return null;
+}
+
 /** `path` starts at `src/modules/`. Null when the file is where it belongs. */
 export function placementProblem(path: string): string | null {
     const [context = '', module, folder, ...rest] = path.split('/');
@@ -34,6 +43,8 @@ export function placementProblem(path: string): string | null {
     if (!isLayer(folder))
         return `${folder}/ is not a layer: use domain/, api/, view/ or presenter/`;
     const type = rest.at(-1)?.split('.').at(-2) ?? '';
+    const misfiled = folder === 'view' ? partProblem(type, rest[0] === 'components') : null;
+    if (misfiled !== null) return misfiled;
     if (ANYWHERE.includes(type) || LAYER_TYPES[folder].includes(type)) return null;
     const home = Object.entries(LAYER_TYPES).find(([, types]) => types.includes(type));
     return home === undefined

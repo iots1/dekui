@@ -5,8 +5,8 @@ import {
     type Option,
 } from '@dekui/desktop-shell';
 
-import { t } from '../contracts.text.ts';
-import type { EndingInput } from '../domain/ending.usecase.ts';
+import { t } from '../../contracts.text.ts';
+import type { EndingInput } from '../../domain/ending.usecase.ts';
 
 interface ContractEndingOptions {
     values: Partial<EndingInput>;

@@ -76,7 +76,7 @@ pnpm gen <what> <name> [options]
 |---|---|
 | `app <name>` | a new, empty application in `apps/<name>` |
 | `page <module>[/<page>]` | a working list page with add and edit, its service, sample data and test, wired in; a new module is `<context>-bc/<module>` |
-| `component <module>/<name>` | a part of a module's screen, in `view/` |
+| `component <module>/<name>` | a part of a module's screen, in `view/components/` |
 
 | Option | Means |
 |---|---|
@@ -139,7 +139,7 @@ A module of an application has four layers (MVP with a passive view) and one man
 modules/<context>-bc/<module>/
 ├── domain/              rules and use cases; no DOM, no storage
 ├── api/                 the only code that asks the server
-├── view/                builds DOM from what it is given
+├── view/                builds DOM from what it is given: index.view.ts, other pages, components/
 ├── presenter/           the page: asks api and domain, hands results to a view
 ├── <module>.module.ts   services, routes, commands and dock entries
 └── <module>.text.ts     its words, with their Thai

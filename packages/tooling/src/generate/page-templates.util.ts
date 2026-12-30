@@ -10,6 +10,8 @@ export interface PageNames {
     context: string;
     module: string;
     page: string;
+    /** 'index' for the first page of a module, the page's name for the others. */
+    viewName: string;
     record: string;
     /** Quoted, ready to stand in the code. */
     title: string;
@@ -190,8 +192,8 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: ${Page}ViewOption
 export const dialog = ({ module, page, record, Record, title }: PageNames): string =>
     `import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
 
-import type { ${Record}Draft } from '../domain/${record}.model.ts';
-import { t } from '../${module}.text.ts';
+import type { ${Record}Draft } from '../../domain/${record}.model.ts';
+import { t } from '../../${module}.text.ts';
 
 const SCHEMA: FormSection<${Record}Draft>[] = [
     {
@@ -224,7 +226,14 @@ export const edit${Record} = (values?: ${Record}Draft): Promise<Partial<${Record
     });
 `;
 
-export const presenter = ({ module, page, record, Page, Record, serviceKey }: PageNames): string =>
+export const presenter = ({
+    module,
+    viewName,
+    record,
+    Page,
+    Record,
+    serviceKey,
+}: PageNames): string =>
     `import { localized, messageOf, type Page, type PageContext } from '@dekui/desktop-shell';
 
 import {
@@ -234,8 +243,8 @@ import {
     type ${Record},
 } from '../domain/${record}.model.ts';
 import { t } from '../${module}.text.ts';
-import { create${Page}View } from '../view/${page}.view.ts';
-import { edit${Record} } from '../view/${record}-dialog.component.ts';
+import { create${Page}View } from '../view/${viewName}.view.ts';
+import { edit${Record} } from '../view/components/${record}-dialog.component.ts';
 
 export function create${Page}Presenter(ctx: PageContext): Page {
     const { ${serviceKey} } = ctx.services;
@@ -331,11 +340,11 @@ export function create${Page}View(): ${Page}View {
 }
 `;
 
-export const blankPresenter = ({ module, page, Page }: PageNames): string =>
+export const blankPresenter = ({ module, viewName, Page }: PageNames): string =>
     `import type { Page, PageContext } from '@dekui/desktop-shell';
 
 import { t } from '../${module}.text.ts';
-import { create${Page}View } from '../view/${page}.view.ts';
+import { create${Page}View } from '../view/${viewName}.view.ts';
 
 export function create${Page}Presenter(ctx: PageContext): Page {
     const view = create${Page}View();

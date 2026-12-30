@@ -2,8 +2,8 @@ import { localized, messageOf, type Page, type PageContext } from '@dekui/deskto
 
 import { searchGuests, toGuestDraft, toGuestForm, type Guest } from '../domain/guest.model.ts';
 import { t } from '../guests.text.ts';
-import { editGuest } from '../view/guest-dialog.component.ts';
-import { createGuestsView } from '../view/guests.view.ts';
+import { editGuest } from '../view/components/guest-dialog.component.ts';
+import { createGuestsView } from '../view/index.view.ts';
 
 export function createGuestsPresenter(ctx: PageContext): Page {
     const { guests, reservations } = ctx.services;

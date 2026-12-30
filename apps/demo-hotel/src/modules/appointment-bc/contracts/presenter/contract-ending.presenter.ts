@@ -13,7 +13,7 @@ import {
     type EndingInput,
     type Settlement,
 } from '../domain/ending.usecase.ts';
-import { askEnding } from '../view/contract-ending.component.ts';
+import { askEnding } from '../view/components/contract-ending.component.ts';
 
 const baht = (amount: number): string => amount.toLocaleString('th-TH');
 

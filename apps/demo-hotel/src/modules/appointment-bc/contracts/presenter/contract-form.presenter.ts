@@ -10,7 +10,7 @@ import {
     type ContractDraft,
     type ContractTerms,
 } from '../domain/contract.model.ts';
-import { askTerms } from '../view/contract-dialog.component.ts';
+import { askTerms } from '../view/components/contract-dialog.component.ts';
 
 /** -> the saved contract, or null when cancelled. */
 export async function editTerms(ctx: PageContext, contract?: Contract): Promise<Contract | null> {

@@ -208,10 +208,12 @@ export async function planPage(
     const isBlank = options.blank === true;
     const modules = await modulesIn(root, folder);
     const at = placeOf(modules, module, options.context);
+    const plan = new Plan(root);
     const names: templates.PageNames = {
         context: at.context,
         module,
         page,
+        viewName: plan.exists(`${baseOf(folder, at)}/view/index.view.ts`) ? page : 'index',
         record,
         title: quote(title),
         Page: pascal(page),
@@ -219,7 +221,6 @@ export async function planPage(
         serviceKey: camel(page),
         route: `${module}.${page === module ? 'list' : page}`,
     };
-    const plan = new Plan(root);
     await refuseClashes(plan, modules, folder, {
         route: names.route,
         path: page,
@@ -228,7 +229,7 @@ export async function planPage(
 
     const base = baseOf(folder, at);
     if (isBlank) {
-        plan.create(`${base}/view/${page}.view.ts`, templates.blankView(names));
+        plan.create(`${base}/view/${names.viewName}.view.ts`, templates.blankView(names));
         plan.create(`${base}/presenter/${page}.presenter.ts`, templates.blankPresenter(names));
     } else {
         await planTable(plan, folder, names);
@@ -263,12 +264,12 @@ export async function planPage(
 
 /** The files of a page with a table of its own. */
 async function planTable(plan: Plan, folder: string, names: templates.PageNames): Promise<void> {
-    const { page, record } = names;
+    const { page, viewName, record } = names;
     const base = baseOf(folder, names);
     plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
     plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
-    plan.create(`${base}/view/${page}.view.ts`, templates.view(names));
-    plan.create(`${base}/view/${record}-dialog.component.ts`, templates.dialog(names));
+    plan.create(`${base}/view/${viewName}.view.ts`, templates.view(names));
+    plan.create(`${base}/view/components/${record}-dialog.component.ts`, templates.dialog(names));
     plan.create(`${base}/presenter/${page}.presenter.ts`, templates.presenter(names));
     // An application on a real backend has no mock/ to keep a table in.
     const mock = `${folder}/mock/index.ts`;
@@ -362,6 +363,6 @@ export async function planComponent(
         );
     }
     const base = baseOf(folder, at);
-    plan.create(`${base}/view/${name}.component.ts`, templates.component(pascal(name)));
+    plan.create(`${base}/view/components/${name}.component.ts`, templates.component(pascal(name)));
     return plan.formatted();
 }

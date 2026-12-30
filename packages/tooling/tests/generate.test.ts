@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -92,6 +93,18 @@ test('the pages are wired into the module and the registry', async () => {
     assert.match(words, /Housekeepers: 'แม่บ้าน'/);
     const registry = await readFile(join(app, 'src/registry.config.ts'), 'utf8');
     assert.match(registry, /modules: AppModule\[\] = \[housekeepers\]/);
+});
+
+test('the first page of a module is view/index.view.ts, its parts are in view/components/', () => {
+    const view = join(app, 'src/modules/housekeeping-bc/housekeepers/view');
+    for (const file of [
+        'index.view.ts',
+        'rounds.view.ts',
+        'components/housekeeper-dialog.component.ts',
+        'components/round-card.component.ts',
+    ]) {
+        assert.ok(existsSync(join(view, file)), file);
+    }
 });
 
 test('a blank page is a view and a presenter, without a table', async () => {

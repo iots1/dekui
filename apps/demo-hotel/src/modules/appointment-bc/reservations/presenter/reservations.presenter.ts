@@ -17,7 +17,7 @@ import {
 } from '../domain/reservation.model.ts';
 import type { BookingRequest } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
-import { createReservationsView, type ReservationRow } from '../view/reservations.view.ts';
+import { createReservationsView, type ReservationRow } from '../view/index.view.ts';
 import { createStayActions, readStayData, type StayData } from './stay-actions.presenter.ts';
 
 export function createReservationsPresenter(ctx: PageContext): Page {

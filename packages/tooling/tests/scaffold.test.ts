@@ -15,9 +15,10 @@ test('a page, a component, a module and an application come from the generator',
         /gen page rooms\/minibar .*--blank/,
     );
     assert.match(
-        problem(`${rooms}/view/room-card.component.ts`) ?? '',
+        problem(`${rooms}/view/components/room-card.component.ts`) ?? '',
         /gen component rooms\/room-card --app hotel/,
     );
+    assert.match(problem(`${rooms}/view/index.view.ts`) ?? '', /gen page rooms\/rooms /);
     assert.match(
         problem('apps/hotel/src/modules/spa-bc/spa/domain/spa.model.ts') ?? '',
         /no module "spa" in spa-bc[^]*gen page spa-bc\/spa\//,
@@ -42,7 +43,8 @@ test('a file of a module stands in the layer its name says', () => {
         'rooms.module.ts',
         'rooms.text.ts',
         'domain/room.model.ts',
-        'view/room-card.component.ts',
+        'view/index.view.ts',
+        'view/components/room-card.component.ts',
         'view/tone.util.ts',
     ]) {
         assert.equal(placementProblem(`property-bc/rooms/${path}`), null, path);
@@ -50,6 +52,8 @@ test('a file of a module stands in the layer its name says', () => {
     const problem = (path: string): string => placementProblem(path) ?? '';
     assert.match(problem('property-bc/rooms/components/card.component.ts'), /not a layer/);
     assert.match(problem('property-bc/rooms/view/room.service.ts'), /belongs in api\//);
+    assert.match(problem('property-bc/rooms/view/card.component.ts'), /view\/components/);
+    assert.match(problem('property-bc/rooms/view/components/x.view.ts'), /stands in view\//);
     assert.match(problem('property-bc/rooms/helper.util.ts'), /beside the layers/);
     assert.match(problem('property-bc/loose.util.ts'), /belongs to a module/);
     assert.match(problem('loose.util.ts'), /belongs to a module/);

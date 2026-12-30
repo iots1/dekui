@@ -13,7 +13,7 @@ const HELP = `Usage: pnpm gen <what> <name> [options]
                              sample data and test, wired into the application
                              (<page> is named after the module unless given).
                              A new module says its bounded context: <context>-bc/<module>[/<page>]
-  component <module>/<name>  A part of a module's screen, in view/
+  component <module>/<name>  A part of a module's screen, in view/components/
 
 Options
   --app <name>     The application, when there is more than one

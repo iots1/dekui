@@ -5,8 +5,8 @@ import {
     type Option,
 } from '@dekui/desktop-shell';
 
-import { t } from '../contracts.text.ts';
-import type { ContractTerms } from '../domain/contract.model.ts';
+import { t } from '../../contracts.text.ts';
+import type { ContractTerms } from '../../domain/contract.model.ts';
 
 interface ContractDialogOptions {
     title: string;

@@ -14,7 +14,7 @@ import type { Guest } from '../../../guest-bc/guests/domain/guest.model.ts';
 import { ROOM_STATE_LABELS, roomState } from '../domain/room-state.model.ts';
 import { byFloor, type Room, type RoomStatus } from '../domain/room.model.ts';
 import { t } from '../rooms.text.ts';
-import { createRoomsView } from '../view/rooms.view.ts';
+import { createRoomsView } from '../view/index.view.ts';
 
 interface Data {
     rooms: Room[];

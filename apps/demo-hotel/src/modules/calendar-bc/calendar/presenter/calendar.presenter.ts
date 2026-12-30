@@ -27,8 +27,8 @@ import { STAYS_CODE } from '../domain/event.model.ts';
 import { occurrencesOf, type Occurrence } from '../domain/recurrence.usecase.ts';
 import { findEvents } from '../domain/search.usecase.ts';
 import { isCalendarView, VIEWS, type PageView } from '../domain/view.model.ts';
-import { createCalendarView } from '../view/calendar.view.ts';
-import { detailBody } from '../view/event-detail.component.ts';
+import { detailBody } from '../view/components/event-detail.component.ts';
+import { createCalendarView } from '../view/index.view.ts';
 import { createEventActions, type EventData } from './event-actions.presenter.ts';
 
 interface Data extends EventData {

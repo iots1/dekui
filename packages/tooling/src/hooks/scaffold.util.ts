@@ -33,11 +33,13 @@ export function scaffoldProblem(path: string, exists: (path: string) => boolean)
         return `Run: pnpm gen component ${module}/${name} --app ${app}`;
     }
     if (type === 'view') {
+        // The first page of a module is view/index.view.ts, and is named for the module.
+        const page = name === 'index' ? module : name;
         return [
             'Run one of:',
-            `  pnpm gen page ${module}/${name} --app ${app} --title "…" --title-th "…"`,
+            `  pnpm gen page ${module}/${page} --app ${app} --title "…" --title-th "…"`,
             '    a list page with its own table, service and test',
-            `  pnpm gen page ${module}/${name} --app ${app} --blank --title "…" --title-th "…"`,
+            `  pnpm gen page ${module}/${page} --app ${app} --blank --title "…" --title-th "…"`,
             '    only a view and a presenter, for a page that shows data the application already has',
         ].join('\n');
     }

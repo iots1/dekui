@@ -14,7 +14,7 @@ import {
     type StayPlace,
 } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
-import { askBooking } from '../view/reservation-dialog.component.ts';
+import { askBooking } from '../view/components/reservation-dialog.component.ts';
 
 export interface StayData {
     stays: Reservation[];

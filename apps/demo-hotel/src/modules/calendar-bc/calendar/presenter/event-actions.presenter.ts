@@ -30,8 +30,8 @@ import {
     type Changes,
     type Scope,
 } from '../domain/series.usecase.ts';
-import { detailBody } from '../view/event-detail.component.ts';
-import { askEvent } from '../view/event-dialog.component.ts';
+import { detailBody } from '../view/components/event-detail.component.ts';
+import { askEvent } from '../view/components/event-dialog.component.ts';
 
 export interface EventData {
     events: CalendarEvent[];

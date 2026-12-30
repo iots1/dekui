@@ -1,7 +1,7 @@
 import { openFormDialog, type FormSection } from '@dekui/desktop-shell';
 
-import type { GuestDraft } from '../domain/guest.model.ts';
-import { t } from '../guests.text.ts';
+import type { GuestDraft } from '../../domain/guest.model.ts';
+import { t } from '../../guests.text.ts';
 
 const SCHEMA: FormSection<GuestDraft>[] = [
     {
