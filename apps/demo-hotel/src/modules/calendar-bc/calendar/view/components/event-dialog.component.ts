@@ -135,7 +135,6 @@ export function askEvent({
                                 name: `on_${day}` as const,
                                 label: weekdayName(day),
                                 type: 'checkbox' as const,
-                                span: 1,
                                 visible: isWeekly,
                             })),
                         ],
