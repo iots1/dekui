@@ -37,7 +37,7 @@ export function formatCombo(combo: string): string {
 }
 
 export function findBinding(bindings: IBinding[], combo: string): IBinding | undefined {
-    return bindings.find((b) => b.keys.includes(combo) && (b.enabled?.() ?? true));
+    return bindings.find((b) => b.keys.includes(combo) && (b.isEnabled?.() ?? true));
 }
 
 /** Enter belongs to what has the keyboard before it belongs to the page. */

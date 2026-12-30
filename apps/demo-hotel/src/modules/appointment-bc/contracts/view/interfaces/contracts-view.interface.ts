@@ -7,5 +7,5 @@ export interface IContractsView {
     grid: IDataGrid<IContractRow>;
     readonly keyword: string;
     focus: () => void;
-    show: (rows: IContractRow[], options?: { reset?: boolean }) => void;
+    show: (rows: IContractRow[], options?: { shouldReset?: boolean }) => void;
 }

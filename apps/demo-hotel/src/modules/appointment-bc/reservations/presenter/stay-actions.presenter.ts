@@ -102,15 +102,15 @@ export function createStayActions(
                 return;
             }
             const guest = localized(data()?.guests.get(stay.guest_id)?.name);
-            const ok = await ctx.dialog({
+            const isConfirmed = await ctx.dialog({
                 title: t('Cancel this reservation?'),
                 body: t('{guest}, room {room}', { guest, room: room.number }),
                 actions: [
                     { label: t('Cancel reservation'), value: true, key: KEYS.yes },
-                    { label: t('Keep it'), value: null, key: KEYS.back, primary: true },
+                    { label: t('Keep it'), value: null, key: KEYS.back, isPrimary: true },
                 ],
             });
-            if (ok !== true) return;
+            if (isConfirmed !== true) return;
             await change(
                 () => reservations.setStatus(stay.id, outcome.result.status),
                 t('Reservation cancelled'),

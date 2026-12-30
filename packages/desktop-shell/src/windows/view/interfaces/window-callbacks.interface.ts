@@ -2,8 +2,8 @@ import type { IPoint } from '../../domain/interfaces/point.interface.ts';
 import type { ISize } from '../../domain/interfaces/size.interface.ts';
 
 export interface IWindowCallbacks {
-    /** `byPointer`: the click itself decides which control gets the caret. */
-    focus: (byPointer: boolean) => void;
+    /** `isByPointer`: the click itself decides which control gets the caret. */
+    focus: (isByPointer: boolean) => void;
     focusMoved: (element: HTMLElement) => void;
     clicked: () => void;
     close: () => void;

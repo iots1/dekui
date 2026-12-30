@@ -4,15 +4,15 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 import { t } from '../storybook.text.ts';
 
 async function confirmDelete(): Promise<void> {
-    const answer = await openDialog<boolean>({
+    const isConfirmed = await openDialog<boolean>({
         title: t('Delete this guest?'),
         body: t('This cannot be undone.'),
         actions: [
             { label: t('Delete'), value: true, key: 'D' },
-            { label: t('Keep it'), value: null, key: 'K', primary: true },
+            { label: t('Keep it'), value: null, key: 'K', isPrimary: true },
         ],
     });
-    if (answer === true) toast(t('Removed {name}', { name: t('Guest') }), 'success');
+    if (isConfirmed === true) toast(t('Removed {name}', { name: t('Guest') }), 'success');
     else toast(t('Cancelled'));
 }
 

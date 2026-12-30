@@ -1,5 +1,5 @@
 export interface IFieldState {
-    visible: boolean;
+    isVisible: boolean;
     required: boolean;
     note: string;
     flag: string;

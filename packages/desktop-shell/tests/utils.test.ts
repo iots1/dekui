@@ -62,30 +62,30 @@ test('option codes still match when typed with the Thai layout', () => {
 
 test('combobox: arrowing to an option and pressing Enter selects it', () => {
     const base = { options: ROOM_TYPES, value: null, text: '', highlighted: ROOM_TYPES[2] };
-    assert.equal(resolveCommit({ ...base, picked: true }).value, 'suite');
+    assert.equal(resolveCommit({ ...base, isPicked: true }).value, 'suite');
     // cleared the box without arrowing: stays empty even though a row is highlighted
     assert.equal(resolveCommit(base).value, null);
     // already holding a value, arrowed to another one
     assert.equal(
-        resolveCommit({ ...base, value: 'single', text: 'Single', picked: true }).value,
+        resolveCommit({ ...base, value: 'single', text: 'Single', isPicked: true }).value,
         'suite',
     );
 });
 
 test('combobox: Enter takes the highlight of a list that was asked for, Tab does not', () => {
-    const asked = { arrowed: false, asked: true };
+    const asked = { hasArrowed: false, hasAsked: true };
     assert.equal(takesHighlight({ ...asked, key: 'Enter' }), true);
     assert.equal(takesHighlight({ ...asked, key: 'Tab' }), false);
     // a box cleared by hand opens the list too, and must stay empty
-    assert.equal(takesHighlight({ key: 'Enter', arrowed: false, asked: false }), false);
-    assert.equal(takesHighlight({ key: 'Tab', arrowed: true, asked: false }), true);
-    assert.equal(takesHighlight({ key: undefined, arrowed: true, asked: true }), false);
+    assert.equal(takesHighlight({ key: 'Enter', hasArrowed: false, hasAsked: false }), false);
+    assert.equal(takesHighlight({ key: 'Tab', hasArrowed: true, hasAsked: false }), true);
+    assert.equal(takesHighlight({ key: undefined, hasArrowed: true, hasAsked: true }), false);
 });
 
 test('combobox: unmatched text is kept only when free text is allowed', () => {
     const base = { options: ROOM_TYPES, value: null, text: 'loft' };
-    assert.equal(resolveCommit(base).unmatched, true);
-    assert.equal(resolveCommit({ ...base, allowFree: true }).value, 'loft');
+    assert.equal(resolveCommit(base).isUnmatched, true);
+    assert.equal(resolveCommit({ ...base, canBeFreeText: true }).value, 'loft');
 });
 
 test('combobox: untouched text keeps its value whatever is highlighted', () => {
@@ -99,7 +99,7 @@ test('combobox: untouched text keeps its value whatever is highlighted', () => {
             value,
             text: value,
             highlighted: options[1],
-            allowFree: true,
+            canBeFreeText: true,
         });
     // free text, and a value shared by two options
     assert.deepEqual(leave('courtyard'), { value: 'courtyard', text: 'courtyard' });

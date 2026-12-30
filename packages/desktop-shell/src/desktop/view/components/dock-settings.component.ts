@@ -94,7 +94,7 @@ export function openDockSettings({ settings, onChange }: IDockSettingsOptions): 
         title: t('Dock settings'),
         body,
         actions: [
-            { label: t('Done'), value: true, primary: true },
+            { label: t('Done'), value: true, isPrimary: true },
             {
                 label: t('Restore defaults'),
                 value: null,

@@ -5,6 +5,6 @@ export interface ICommitOptions<Item extends IOption<unknown>> {
     value: Item['value'] | string | null;
     text: string;
     highlighted?: Item | null | undefined;
-    picked?: boolean;
-    allowFree?: boolean;
+    isPicked?: boolean;
+    canBeFreeText?: boolean;
 }

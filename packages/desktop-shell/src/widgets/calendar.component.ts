@@ -304,12 +304,12 @@ export function createCalendar({
 
     function move(direction: Direction, isSelecting: boolean): void {
         pickedId = null;
-        const sideways = direction === 'left' || direction === 'right';
+        const isSideways = direction === 'left' || direction === 'right';
         const sign = direction === 'left' || direction === 'up' ? -1 : 1;
         if (view === 'month') {
             anchor = isSelecting ? (anchor ?? atOf(day)) : null;
-            setDay(addDays(day, sign * (sideways ? 1 : WEEK_DAYS)));
-        } else if (sideways) {
+            setDay(addDays(day, sign * (isSideways ? 1 : WEEK_DAYS)));
+        } else if (isSideways) {
             // A stretch of hours stays within its day; whole days may be many.
             anchor = isSelecting && isInAllDay ? (anchor ?? atOf(day)) : null;
             setDay(addDays(day, sign));
@@ -375,19 +375,19 @@ export function createCalendar({
         direction: Direction,
         kind: 'move' | 'resize',
     ): ICalendarRange {
-        const sideways = direction === 'left' || direction === 'right';
+        const isSideways = direction === 'left' || direction === 'right';
         const sign = direction === 'left' || direction === 'up' ? -1 : 1;
-        const onHours = isTimed() && !isBanner(entry);
-        if (onHours && sideways && kind === 'resize') return to;
-        let by = sign * DAY_MINUTES * (sideways ? 1 : WEEK_DAYS);
-        if (onHours && !sideways) by = sign * SLOT_MINUTES;
+        const isOnHours = isTimed() && !isBanner(entry);
+        if (isOnHours && isSideways && kind === 'resize') return to;
+        let by = sign * DAY_MINUTES * (isSideways ? 1 : WEEK_DAYS);
+        if (isOnHours && !isSideways) by = sign * SLOT_MINUTES;
         return kind === 'move' ? shifted(to, by) : lengthened(to, by);
     }
 
     function adjust(kind: 'move' | 'resize'): boolean {
         const entry = under();
-        const may = kind === 'move' ? entry?.canMove : entry?.canResize;
-        if (entry === null || may !== true) return false;
+        const canAdjust = kind === 'move' ? entry?.canMove : entry?.canResize;
+        if (entry === null || canAdjust !== true) return false;
         const from: ICalendarRange = {
             start: entry.start,
             end: entry.end,

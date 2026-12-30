@@ -55,7 +55,8 @@ async function main(): Promise<void> {
     if (name === undefined || rest.length > 0)
         throw new CliError('Expected: pnpm gen <what> <name>');
 
-    const result = await plan(what, name, values);
+    const { blank: isBlank, ...options } = values;
+    const result = await plan(what, name, { ...options, isBlank });
     if (values['dry-run'] !== true) await result.write();
     for (const [path, { action }] of result.files) console.log(`${action.padEnd(6)}  ${path}`);
     if (values['dry-run'] === true) console.log('\nDry run: nothing was written.');

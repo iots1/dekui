@@ -19,11 +19,11 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     let rows: IGuest[] | null = null;
 
     const view = createGuestsView({
-        onFilter: () => render({ reset: true }),
+        onFilter: () => render({ shouldReset: true }),
         onOpen: (row) => void edit(row),
         onAdd: () => void edit(),
     });
-    const render = (options?: { reset?: boolean }): void => {
+    const render = (options?: { shouldReset?: boolean }): void => {
         // Until the list is here, a filter has nothing to say about it.
         if (rows !== null) view.show(searchGuests(rows, view.keyword), options);
     };
@@ -58,8 +58,9 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
             ctx.toast(t('{name} has reservations and cannot be deleted', { name }), 'error');
             return;
         }
-        const ok = await confirmDelete(ctx, t('Delete this guest?'), localized(row.name));
-        if (ok) await writeThenReload(ctx, () => guests.remove(row.id), t('Guest deleted'), load);
+        const isConfirmed = await confirmDelete(ctx, t('Delete this guest?'), localized(row.name));
+        if (isConfirmed)
+            await writeThenReload(ctx, () => guests.remove(row.id), t('Guest deleted'), load);
     }
 
     function openReservations(): void {

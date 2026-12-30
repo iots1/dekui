@@ -271,8 +271,8 @@ export function createTimeline({
 
     function adjust(kind: IChange['kind']): boolean {
         const bar = barAt(rowId, day);
-        const may = kind === 'move' ? bar?.canMove : bar?.canResize;
-        if (bar === null || may !== true) return false;
+        const canAdjust = kind === 'move' ? bar?.canMove : bar?.canResize;
+        if (bar === null || canAdjust !== true) return false;
         const from: ITimelineSpan = { rowId: bar.rowId, from: bar.from, to: bar.to };
         moving = { bar, to: from };
         anchor = null;

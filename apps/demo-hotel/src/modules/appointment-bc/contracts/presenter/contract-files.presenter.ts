@@ -47,15 +47,15 @@ export function createContractFiles(
             }),
         remove: (file) =>
             guarded(async () => {
-                const ok = await ctx.dialog({
+                const isConfirmed = await ctx.dialog({
                     title: t('Remove this file?'),
                     body: t('{name} cannot be brought back.', { name: file.file_name }),
                     actions: [
                         { label: t('Remove the file'), value: true, key: KEYS.yes },
-                        { label: t('Keep it'), value: null, key: KEYS.back, primary: true },
+                        { label: t('Keep it'), value: null, key: KEYS.back, isPrimary: true },
                     ],
                 });
-                if (ok !== true) return;
+                if (isConfirmed !== true) return;
                 await contractFiles.remove(file.id);
                 await load(shownId);
                 ctx.toast(t('File removed'), 'success');

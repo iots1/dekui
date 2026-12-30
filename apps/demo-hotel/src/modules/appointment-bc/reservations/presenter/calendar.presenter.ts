@@ -210,7 +210,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             ...VIEWS.filter(({ value }) => value !== 'rooms').map(({ value, title, keys }) => ({
                 keys: [keys],
                 label: title,
-                hidden: true,
+                isHidden: true,
                 run: (): void => {
                     showView(value);
                 },

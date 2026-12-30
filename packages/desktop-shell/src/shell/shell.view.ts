@@ -160,7 +160,7 @@ export function createShell(
     function renderStatus(bindings: IBinding[]): void {
         statusEl.replaceChildren(
             ...bindings
-                .filter((b) => b.hidden !== true && (b.enabled?.() ?? true))
+                .filter((b) => b.isHidden !== true && (b.isEnabled?.() ?? true))
                 .map((b) =>
                     h(
                         'button',

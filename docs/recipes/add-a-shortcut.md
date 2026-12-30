@@ -6,8 +6,8 @@ Add one entry to the page's `keymap` in its presenter:
 { keys: ['Alt+M'], label: 'Mark off duty', run: markOffDuty },
 ```
 
-The status bar and `F1` help show it by themselves. `hidden: true` keeps it off the status bar, and
-`enabled: () => …` switches it off (call `ctx.refresh()` when the answer changes).
+The status bar and `F1` help show it by themselves. `isHidden: true` keeps it off the status bar, and
+`isEnabled: () => …` switches it off (call `ctx.refresh()` when the answer changes).
 
 - Write `Mod` for Ctrl, or ⌘ on a Mac.
 - Letters and digits are matched by position, so nothing extra is needed for other languages.

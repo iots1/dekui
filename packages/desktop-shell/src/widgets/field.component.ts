@@ -214,7 +214,7 @@ const fieldTypes: {
         return createCombobox({
             id,
             getOptions,
-            allowFree: def.allowFree === true,
+            canBeFreeText: def.canBeFreeText === true,
             onCommit: (_, option) => form.changed(def.name, option),
         });
     },
@@ -264,8 +264,8 @@ export function createField<Values>(def: FieldDef<Values>, form: IFormApi<Values
         get: () => control.get() ?? null,
         set: control.set,
         formatError: () => control.error?.() ?? null,
-        refresh({ visible, required, note, flag }): void {
-            el.hidden = !visible;
+        refresh({ isVisible, required, note, flag }): void {
+            el.hidden = !isVisible;
             el.classList.toggle('field--flag', flag !== '');
             el.classList.toggle('field--required', required);
             control.input.required = required;
@@ -274,10 +274,10 @@ export function createField<Values>(def: FieldDef<Values>, form: IFormApi<Values
         },
         setError(message): void {
             error.textContent = message ?? '';
-            const invalid = message !== null && message !== '';
-            el.classList.toggle('field--invalid', invalid);
-            control.input.setAttribute('aria-invalid', String(invalid));
-            if (invalid) control.input.setAttribute('aria-describedby', error.id);
+            const isInvalid = message !== null && message !== '';
+            el.classList.toggle('field--invalid', isInvalid);
+            control.input.setAttribute('aria-invalid', String(isInvalid));
+            if (isInvalid) control.input.setAttribute('aria-describedby', error.id);
             else control.input.removeAttribute('aria-describedby');
         },
     };

@@ -28,8 +28,8 @@ export function createForm<Values extends object>(
     const fields = new Map<string, IField<Values>>();
     const sections: IDrawnSection<Values>[] = [];
     let baseline = '';
-    let submitted = false;
-    let silent = true;
+    let isSubmitted = false;
+    let isSilent = true;
 
     const api: IFormApi<Values> = {
         values() {
@@ -47,15 +47,15 @@ export function createForm<Values extends object>(
         fill: (name, value) => fields.get(name)?.set(value),
         input: (name) => fields.get(name)?.input,
         changed(name, option) {
-            if (silent) return;
+            if (isSilent) return;
             const field = fields.get(name);
             if (field !== undefined) {
                 // An error put there from outside was about the value that has just gone.
-                if (!submitted) field.setError(null);
+                if (!isSubmitted) field.setError(null);
                 reportChange(field.def, field.get(), option);
             }
             refresh();
-            if (submitted) validate();
+            if (isSubmitted) validate();
             onChange?.(name);
         },
     };
@@ -105,7 +105,7 @@ export function createForm<Values extends object>(
         const values = api.values();
         for (const field of fields.values()) {
             field.refresh({
-                visible: resolve(field.def.visible, values, true),
+                isVisible: resolve(field.def.isVisible, values, true),
                 required: resolve(field.def.required, values, false),
                 note: resolve(field.def.hint, values, ''),
                 flag: resolve(field.def.flag, values, ''),
@@ -150,7 +150,7 @@ export function createForm<Values extends object>(
         const list = navigable();
         const after = list.slice(list.indexOf(from) + 1);
         const isSkipped = (input: FieldInput): boolean =>
-            fields.get(input.name)?.def.skip?.(values, from.name) === true;
+            fields.get(input.name)?.def.shouldSkip?.(values, from.name) === true;
         const next = after.find((input) => !isSkipped(input));
         if (next === undefined || next === after[0]) return; // the browser's own Tab
         event.preventDefault();
@@ -194,17 +194,17 @@ export function createForm<Values extends object>(
         sections,
         refresh,
         validate() {
-            submitted = true;
+            isSubmitted = true;
             return validate();
         },
         load(values: Partial<Values>) {
-            silent = true;
-            submitted = false;
+            isSilent = true;
+            isSubmitted = false;
             for (const [name, field] of fields) {
                 field.set((getPath(values, name) ?? null) as FieldValue);
                 field.setError(null);
             }
-            silent = false;
+            isSilent = false;
             refresh();
             baseline = JSON.stringify(api.values());
         },

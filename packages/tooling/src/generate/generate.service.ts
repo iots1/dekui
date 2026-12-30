@@ -203,7 +203,7 @@ export async function planPage(
     const record = assertKebab(options.record ?? singular(page), 'The record name');
     const folder = await appFolder(root, options.app);
     const title = options.title ?? sentence(page);
-    const isBlank = options.blank === true;
+    const isBlank = options.isBlank === true;
     const modules = await modulesIn(root, folder);
     const at = placeOf(modules, module, options.context);
     const plan = new Plan(root);

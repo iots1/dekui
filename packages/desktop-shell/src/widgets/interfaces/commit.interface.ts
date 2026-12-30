@@ -5,5 +5,5 @@ export interface ICommit<Item extends IOption<unknown>> {
     value: Item['value'] | string | null;
     text: string;
     option?: Item;
-    unmatched?: boolean;
+    isUnmatched?: boolean;
 }

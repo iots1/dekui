@@ -16,7 +16,7 @@ import type { OptionValue } from './types/option-value.type.ts';
 export function createCombobox<Item extends IOption>({
     id,
     getOptions,
-    allowFree = false,
+    canBeFreeText = false,
     fallback,
     onCommit,
 }: IComboboxOptions<Item>): ICombobox {
@@ -30,10 +30,10 @@ export function createCombobox<Item extends IOption>({
         'aria-autocomplete': 'list',
     });
     let value: OptionValue | null = null;
-    let unmatched = false;
-    let open = false;
-    let arrowed = false;
-    let asked = false; // the list was opened on purpose, not by editing the text
+    let isUnmatched = false;
+    let isOpen = false;
+    let hasArrowed = false;
+    let hasAsked = false; // the list was opened on purpose, not by editing the text
     let pickedKey: string | undefined;
 
     const list = createListbox<Item>({
@@ -56,11 +56,11 @@ export function createCombobox<Item extends IOption>({
     function show(query: string): void {
         if (isLocked()) return;
         const { rows, index } = listView(getOptions(), { value, query });
-        arrowed = false;
-        asked = false;
-        open = rows.length > 0;
-        list.el.hidden = !open;
-        input.setAttribute('aria-expanded', String(open));
+        hasArrowed = false;
+        hasAsked = false;
+        isOpen = rows.length > 0;
+        list.el.hidden = !isOpen;
+        input.setAttribute('aria-expanded', String(isOpen));
         list.setItems(rows, index);
     }
 
@@ -68,13 +68,13 @@ export function createCombobox<Item extends IOption>({
     function ask(): void {
         show('');
         // With a value already there, Enter on a freshly opened list must not replace it.
-        asked = value === null;
+        hasAsked = value === null;
     }
 
     function close(): void {
-        open = false;
-        arrowed = false;
-        asked = false;
+        isOpen = false;
+        hasArrowed = false;
+        hasAsked = false;
         list.el.hidden = true;
         input.setAttribute('aria-expanded', 'false');
     }
@@ -82,15 +82,16 @@ export function createCombobox<Item extends IOption>({
     function apply({
         value: next,
         text,
-        unmatched: isUnmatched = false,
+        isUnmatched: isNextUnmatched = false,
         option,
     }: ICommit<Item>): void {
-        const changed = next !== value || (option?.key !== undefined && option.key !== pickedKey);
+        const hasChanged =
+            next !== value || (option?.key !== undefined && option.key !== pickedKey);
         value = next;
         pickedKey = option?.key;
-        unmatched = isUnmatched;
+        isUnmatched = isNextUnmatched;
         input.value = text;
-        if (changed) onCommit?.(value, option);
+        if (hasChanged) onCommit?.(value, option);
     }
 
     const choose = (option: Item): void =>
@@ -103,9 +104,9 @@ export function createCombobox<Item extends IOption>({
             options: getOptions(),
             value,
             text: input.value,
-            highlighted: open ? list.current : null,
-            picked: takesHighlight({ key, arrowed, asked }),
-            allowFree,
+            highlighted: isOpen ? list.current : null,
+            isPicked: takesHighlight({ key, hasArrowed, hasAsked }),
+            canBeFreeText,
         });
         close();
         if (result.value === null && fallback !== undefined) {
@@ -132,20 +133,20 @@ export function createCombobox<Item extends IOption>({
             ask();
             return;
         }
-        if (open && list.handleKey(event)) {
-            arrowed = true;
+        if (isOpen && list.handleKey(event)) {
+            hasArrowed = true;
             return;
         }
-        if (!open && event.key === 'ArrowDown') {
+        if (!isOpen && event.key === 'ArrowDown') {
             event.preventDefault();
             ask();
             return;
         }
         if (event.key === 'Enter' || event.key === 'Tab') {
             // With the list open, Enter picks a row and must not also submit the form.
-            if (event.key === 'Enter' && open) event.preventDefault();
+            if (event.key === 'Enter' && isOpen) event.preventDefault();
             commit(event.key);
-        } else if (event.key === 'Escape' && open) {
+        } else if (event.key === 'Escape' && isOpen) {
             event.preventDefault();
             close();
         }
@@ -163,7 +164,7 @@ export function createCombobox<Item extends IOption>({
             onpointerdown: (event) => event.preventDefault(),
             onclick: () => {
                 if (isLocked()) return;
-                if (open) {
+                if (isOpen) {
                     close();
                     return;
                 }
@@ -182,9 +183,9 @@ export function createCombobox<Item extends IOption>({
             const option = getOptions().find((o) => o.value === next);
             value = next ?? null;
             pickedKey = undefined;
-            unmatched = false;
+            isUnmatched = false;
             input.value = option?.text ?? option?.label ?? String(next ?? '');
         },
-        error: () => (unmatched ? t('No such option') : null),
+        error: () => (isUnmatched ? t('No such option') : null),
     };
 }

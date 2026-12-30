@@ -245,7 +245,7 @@ test('calendar: the end comes after the start, and a weekly series has a day', (
     };
     assert.deepEqual(
         checkForm(form).map((problem) => problem.field),
-        ['end_time', 'on_1'],
+        ['end_time', 'is_on_1'],
     );
 });
 

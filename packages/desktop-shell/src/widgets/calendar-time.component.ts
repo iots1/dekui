@@ -57,7 +57,7 @@ function cellOf(state: IDrawState, { day, minutes, id }: ICellSpot): HTMLElement
             ? isBanner(entry) && touches(entry, day)
             : !isBanner(entry) && entry.start < end && at < entry.end,
     );
-    const selected =
+    const isSelected =
         state.selection !== null &&
         state.selection.isAllDay === isAllDay &&
         state.selection.start < end &&
@@ -71,14 +71,14 @@ function cellOf(state: IDrawState, { day, minutes, id }: ICellSpot): HTMLElement
         'calendar__cell',
         isAllDay ? 'calendar__cell--whole' : 'calendar__cell--slot',
         day === todayIso() ? 'calendar__cell--today' : '',
-        selected ? 'calendar__cell--selected' : '',
+        isSelected ? 'calendar__cell--selected' : '',
         isCursor ? 'calendar__cell--cursor' : '',
     ];
     return h('div', {
         id,
         class: classes.filter(Boolean).join(' '),
         role: 'gridcell',
-        'aria-selected': String(selected || isCursor),
+        'aria-selected': String(isSelected || isCursor),
         'aria-label': `${formatDateLong(day)} ${hour}${words === '' ? '' : `, ${words}`}`,
         dataset: { at, allDay: String(isAllDay) },
     });

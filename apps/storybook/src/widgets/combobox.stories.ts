@@ -7,9 +7,9 @@ import type { IComboboxArgs } from './interfaces/combobox-args.interface.ts';
 
 const meta: Meta<IComboboxArgs> = {
     title: 'Widgets/Combobox',
-    args: { allowFree: false },
-    render: ({ allowFree }) => {
-        const combobox = createCombobox({ id: 'room-type', getOptions: roomTypes, allowFree });
+    args: { canBeFreeText: false },
+    render: ({ canBeFreeText }) => {
+        const combobox = createCombobox({ id: 'room-type', getOptions: roomTypes, canBeFreeText });
         return h(
             'div',
             { class: 'field', style: 'max-width: 20rem; min-height: 12rem' },
@@ -22,4 +22,4 @@ export default meta;
 
 /** Type a code or part of the name, then Enter. ↓ opens the list. */
 export const RoomType: StoryObj<IComboboxArgs> = {};
-export const FreeText: StoryObj<IComboboxArgs> = { args: { allowFree: true } };
+export const FreeText: StoryObj<IComboboxArgs> = { args: { canBeFreeText: true } };

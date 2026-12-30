@@ -16,7 +16,7 @@ export function createRecordList<Item>({
 }: IRecordListOptions<Item>): IRecordList<Item> {
     const el = h('ul', { class: 'records', 'aria-label': label });
     let items: Item[] = [];
-    let disabled = false;
+    let isDisabled = false;
 
     // An emptied list keeps the keyboard on its "nothing here" line.
     const focusAt = (i: number): void => {
@@ -40,7 +40,7 @@ export function createRecordList<Item>({
                                   class: 'records__row',
                                   tabindex: i === 0 ? 0 : -1,
                                   onclick: () => {
-                                      if (!disabled) onOpen?.(item, i);
+                                      if (!isDisabled) onOpen?.(item, i);
                                   },
                                   onkeydown: (event) => {
                                       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -50,9 +50,9 @@ export function createRecordList<Item>({
                                           event.key === 'Delete' ||
                                           event.key === 'Backspace'
                                       ) {
-                                          if (!disabled) onRemove?.(item, i);
+                                          if (!isDisabled) onRemove?.(item, i);
                                       } else if (
-                                          disabled ||
+                                          isDisabled ||
                                           onKey?.(item, event.key, event.code) !== true
                                       )
                                           return;
@@ -74,7 +74,7 @@ export function createRecordList<Item>({
         set,
         focus: () => focusAt(0),
         setDisabled: (value): void => {
-            disabled = value;
+            isDisabled = value;
         },
     };
 }

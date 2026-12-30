@@ -7,5 +7,5 @@ export interface IGuestsView {
     grid: IDataGrid<IGuest>;
     readonly keyword: string;
     focus: () => void;
-    show: (rows: IGuest[], options?: { reset?: boolean }) => void;
+    show: (rows: IGuest[], options?: { shouldReset?: boolean }) => void;
 }

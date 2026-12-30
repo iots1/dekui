@@ -11,7 +11,7 @@ export function blurActive(): void {
 }
 
 function lookOf(action: IDialogAction): string {
-    if (action.primary !== true) return '';
+    if (action.isPrimary !== true) return '';
     return action.isSave === true ? 'btn--primary' : 'btn--accent';
 }
 
@@ -60,7 +60,7 @@ export function openDialog<Value = unknown>({
 
         // Press and release must both be outside, so a text selection dragged out of the
         // box does not dismiss it. The backdrop reports the dialog itself as the target.
-        let pressedOutside = false;
+        let isPressedOutside = false;
         const isOutside = (e: MouseEvent): boolean => {
             if (e.target !== dialog) return false;
             const box = dialog.getBoundingClientRect();
@@ -95,10 +95,10 @@ export function openDialog<Value = unknown>({
                     void dismiss();
                 },
                 onpointerdown: (e) => {
-                    pressedOutside = isOutside(e);
+                    isPressedOutside = isOutside(e);
                 },
                 onclick: (e) => {
-                    if (pressedOutside && isOutside(e)) void dismiss();
+                    if (isPressedOutside && isOutside(e)) void dismiss();
                 },
                 onkeydown: (e) => {
                     // Taken at the key: a browser stops honouring preventDefault on `cancel`
@@ -109,7 +109,7 @@ export function openDialog<Value = unknown>({
                         void dismiss();
                         return;
                     }
-                    const primary = actions.find((a) => a.primary === true);
+                    const primary = actions.find((a) => a.isPrimary === true);
                     // The exact combination: Shift+Enter and Alt+Enter never submit.
                     const combo = comboFromEvent(e);
                     const isSubmit =
@@ -143,7 +143,7 @@ export function openDialog<Value = unknown>({
 
         document.body.append(dialog);
         dialog.showModal();
-        buttons[actions.findIndex((a) => a.primary === true)]?.focus();
+        buttons[actions.findIndex((a) => a.isPrimary === true)]?.focus();
         finishers.set(dialog, (value) => finish(value as Value | null));
     });
 }

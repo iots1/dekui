@@ -23,8 +23,8 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
         'aria-autocomplete': 'list',
     });
     let ticket = 0;
-    let open = false;
-    let pending = false; // the rows do not match what is typed yet
+    let isOpen = false;
+    let isPending = false; // the rows do not match what is typed yet
 
     const list = createListbox<Item>({
         className: 'listbox listbox--popup',
@@ -40,8 +40,8 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
 
     function close(): void {
         ticket++;
-        open = false;
-        pending = false;
+        isOpen = false;
+        isPending = false;
         list.el.hidden = true;
         input.setAttribute('aria-expanded', 'false');
     }
@@ -59,13 +59,13 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
             return;
         }
         const current = ++ticket;
-        pending = true;
+        isPending = true;
         const options = await search(keyword).catch(() => []);
         if (current !== ticket || document.activeElement !== input) return;
-        pending = false;
-        open = options.length > 0;
-        list.el.hidden = !open;
-        input.setAttribute('aria-expanded', String(open));
+        isPending = false;
+        isOpen = options.length > 0;
+        list.el.hidden = !isOpen;
+        input.setAttribute('aria-expanded', String(isOpen));
         list.setItems(options.slice(0, 30));
     }
 
@@ -74,30 +74,30 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
     input.addEventListener('keydown', (event) => {
         // Until the rows are in, Enter (Mod+Enter included) may not save half a name or take
         // a row found for an earlier keyword.
-        if (pending && event.key === 'Enter') {
+        if (isPending && event.key === 'Enter') {
             event.preventDefault();
             event.stopPropagation();
             return;
         }
-        if (open && list.handleKey(event)) return;
+        if (isOpen && list.handleKey(event)) return;
         // A code that matched nothing must not fall through to the page's Enter.
-        const isUnpicked = isPickOnly && !open && input.value.trim() !== '';
+        const isUnpicked = isPickOnly && !isOpen && input.value.trim() !== '';
         if (isUnpicked && comboFromEvent(event) === 'Enter') {
             event.preventDefault();
             void show();
             return;
         }
-        if (!open && event.key === 'ArrowDown') {
+        if (!isOpen && event.key === 'ArrowDown') {
             event.preventDefault();
             void show();
             return;
         }
-        if (!open) return;
+        if (!isOpen) return;
         if (event.key === 'Enter' && list.current !== null) {
             event.preventDefault();
             event.stopPropagation();
             choose(list.current);
-        } else if (event.key === 'Tab' && list.current !== null && !pending) choose(list.current);
+        } else if (event.key === 'Tab' && list.current !== null && !isPending) choose(list.current);
         else if (event.key === 'Escape') {
             event.preventDefault();
             close();

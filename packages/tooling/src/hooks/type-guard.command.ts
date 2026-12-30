@@ -9,8 +9,8 @@ import { bin, locate, readHookInput, run } from './process.service.ts';
 
 /** The lines of `path` that the last commit does not have. */
 function newLines(root: string, path: string): Set<number> {
-    const tracked = run('git', ['ls-files', '--error-unmatch', '--', path], root).status === 0;
-    if (tracked) {
+    const isTracked = run('git', ['ls-files', '--error-unmatch', '--', path], root).status === 0;
+    if (isTracked) {
         const args = ['diff', 'HEAD', '--unified=0', '--no-color', '--no-ext-diff', '--', path];
         return addedLines(run('git', args, root).stdout);
     }

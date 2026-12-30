@@ -163,9 +163,9 @@ export async function startDesktop({
             desktop.showWindows(list);
             renderStatus();
         },
-        onDesktop({ byPointer }) {
+        onDesktop({ isByPointer }) {
             // A click on the desktop is already on its way to something: leave it in place.
-            if (byPointer) return;
+            if (isByPointer) return;
             desktop.onActivate();
             desktop.focusDefault();
         },
@@ -202,17 +202,17 @@ export async function startDesktop({
                 keys === undefined ? [] : [{ keys, label: title, run }],
             ),
         { keys: ['Mod+K'], label: t('Commands'), run: (): void => palette() },
-        { keys: ['Alt+W'], label: t('Close window'), hidden: true, run: () => workspace.close() },
+        { keys: ['Alt+W'], label: t('Close window'), isHidden: true, run: () => workspace.close() },
         ...Array.from({ length: SPACE_COUNT }, (_, i) => ({
             keys: [`Alt+Shift+${i + 1}`],
             label: `${t('Workspace')} ${i + 1}`,
-            hidden: true,
+            isHidden: true,
             run: () => workspace.switchSpace(i),
         })),
         ...Array.from({ length: 9 }, (_, i) => ({
             keys: [`Alt+${i + 1}`],
             label: t('Go to window {number}', { number: i + 1 }),
-            hidden: true,
+            isHidden: true,
             run: () => workspace.activateIndex(i),
         })),
     ];
@@ -239,7 +239,7 @@ export async function startDesktop({
     shell.mount(desktop.el, desktop.dockEl);
     // Clicking or tabbing to the desktop gives it the keyboard.
     for (const type of ['pointerdown', 'focusin']) {
-        desktop.el.addEventListener(type, () => workspace.focusDesktop({ byPointer: true }));
+        desktop.el.addEventListener(type, () => workspace.focusDesktop({ isByPointer: true }));
     }
     window.addEventListener('resize', () => {
         workspace.fit();

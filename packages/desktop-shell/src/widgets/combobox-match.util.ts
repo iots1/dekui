@@ -63,32 +63,32 @@ export function listView<Item extends IOption<unknown>>(
  */
 export const takesHighlight = ({
     key,
-    arrowed,
-    asked,
+    hasArrowed,
+    hasAsked,
 }: {
     key?: string | undefined;
-    arrowed: boolean;
-    asked: boolean;
-}): boolean => (key === 'Enter' && (arrowed || asked)) || (key === 'Tab' && arrowed);
+    hasArrowed: boolean;
+    hasAsked: boolean;
+}): boolean => (key === 'Enter' && (hasArrowed || hasAsked)) || (key === 'Tab' && hasArrowed);
 
 /**
  * What a combobox should hold when the user leaves it.
- * `picked` = the user confirmed `highlighted`, see takesHighlight().
+ * `isPicked` = the user confirmed `highlighted`, see takesHighlight().
  */
 export function resolveCommit<Item extends IOption<unknown>>({
     options,
     value,
     text,
     highlighted = null,
-    picked = false,
-    allowFree = false,
+    isPicked = false,
+    canBeFreeText = false,
 }: ICommitOptions<Item>): ICommit<Item> {
     const chosen = (option: Item): ICommit<Item> => ({
         value: option.value,
         text: option.text ?? option.label,
         option,
     });
-    if (picked && highlighted !== null) return chosen(highlighted);
+    if (isPicked && highlighted !== null) return chosen(highlighted);
 
     const typed = text.trim();
     if (typed === '') return { value: null, text: '' };
@@ -98,10 +98,10 @@ export function resolveCommit<Item extends IOption<unknown>>({
     const shown = current !== undefined ? (current.text ?? current.label) : value;
     if (value !== null && String(shown) === text) return { value, text };
 
-    if (allowFree) {
+    if (canBeFreeText) {
         const option = options.find((o) => (o.text ?? o.label) === typed) ?? highlighted;
         return option !== null ? chosen(option) : { value: typed, text: typed };
     }
     const best = highlighted ?? matchOptions(options, typed)[0];
-    return best !== undefined ? chosen(best) : { value: null, text: typed, unmatched: true };
+    return best !== undefined ? chosen(best) : { value: null, text: typed, isUnmatched: true };
 }

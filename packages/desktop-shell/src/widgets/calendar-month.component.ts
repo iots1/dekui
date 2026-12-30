@@ -12,13 +12,13 @@ import type { ILanePlace } from './interfaces/lane-place.interface.ts';
 
 function cellOf(state: IDrawState, day: string, id: string): HTMLElement {
     const own = state.entries.filter((entry) => touches(entry, day));
-    const selected = state.selection !== null && touches(state.selection, day);
+    const isSelected = state.selection !== null && touches(state.selection, day);
     const words = own.map(wordsOf).join(', ');
     const classes = [
         'calendar__cell',
         monthOf(day) === monthOf(state.month) ? '' : 'calendar__cell--outside',
         day === todayIso() ? 'calendar__cell--today' : '',
-        selected ? 'calendar__cell--selected' : '',
+        isSelected ? 'calendar__cell--selected' : '',
         day === state.day ? 'calendar__cell--cursor' : '',
     ];
     return h(
@@ -27,7 +27,7 @@ function cellOf(state: IDrawState, day: string, id: string): HTMLElement {
             id,
             class: classes.filter(Boolean).join(' '),
             role: 'gridcell',
-            'aria-selected': String(selected || day === state.day),
+            'aria-selected': String(isSelected || day === state.day),
             'aria-label': `${formatDateLong(day)}${words === '' ? '' : `, ${words}`}`,
             dataset: { at: atOf(day), allDay: 'true' },
         },

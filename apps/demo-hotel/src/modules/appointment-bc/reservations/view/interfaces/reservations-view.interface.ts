@@ -10,5 +10,5 @@ export interface IReservationsView {
     readonly filter: StayView;
     focus: () => void;
     focusFilter: () => void;
-    show: (rows: IReservationRow[], options?: { reset?: boolean }) => void;
+    show: (rows: IReservationRow[], options?: { shouldReset?: boolean }) => void;
 }

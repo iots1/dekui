@@ -42,7 +42,7 @@ before(async () => {
     // A second page of the same module, and a part of its screen.
     const second = { title: "Today's rounds" };
     await (await planPage(workspace, 'housekeepers', 'rounds', second)).write();
-    await (await planPage(workspace, 'housekeepers', 'board', { blank: true })).write();
+    await (await planPage(workspace, 'housekeepers', 'board', { isBlank: true })).write();
     await (await planComponent(workspace, 'housekeepers', 'round-card')).write();
     // What `pnpm install` does for a new application.
     await mkdir(join(app, 'node_modules/@dekui'), { recursive: true });
@@ -149,7 +149,7 @@ test('each constant the generator writes stands in constants/', async () => {
 });
 
 test('a blank page is a view and a presenter, without a table', async () => {
-    const plan = await planPage(workspace, 'housekeepers', 'wall', { blank: true });
+    const plan = await planPage(workspace, 'housekeepers', 'wall', { isBlank: true });
     assert.deepEqual(
         [...plan.files].filter(([, { action }]) => action === 'create').map(([path]) => path),
         [
@@ -164,7 +164,7 @@ test('a page that is already there is refused', async () => {
     await assert.rejects(planPage(workspace, 'housekeepers'), /already has/);
     // 'housekeepers.list' is taken by the module's first page, whatever the path of this one.
     await assert.rejects(
-        planPage(workspace, 'housekeepers', 'list', { blank: true }),
+        planPage(workspace, 'housekeepers', 'list', { isBlank: true }),
         /already has the route/,
     );
     await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'none' }), /no app "none"/);

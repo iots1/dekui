@@ -241,7 +241,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                 { label: t('Status'), value: STATUS_LABELS[stay.status] },
             ]),
             actions: [
-                { label: t('Reservations'), value: 'list', key: 'G', primary: true },
+                { label: t('Reservations'), value: 'list', key: 'G', isPrimary: true },
                 { label: t('Rooms'), value: 'rooms', key: 'R' },
                 { label: t('Close'), value: null },
             ],
@@ -274,18 +274,18 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         else ctx.toast(t('Stays are changed in the Rooms view'));
     }
 
-    const letter = (key: string, label: string, run: () => void, hidden = false): IBinding => ({
+    const letter = (key: string, label: string, run: () => void, isHidden = false): IBinding => ({
         keys: [key],
         label,
         run,
-        hidden,
-        enabled: isNotTyping,
+        isHidden,
+        isEnabled: isNotTyping,
     });
 
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.add], label: t('New event'), run: create, hidden: true },
+            { keys: [KEYS.add], label: t('New event'), run: create, isHidden: true },
             letter('C', t('New event'), () => {
                 void create();
             }),
@@ -308,7 +308,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                 keys: ['/', 'Alt+F'],
                 label: t('Search events'),
                 run: view.focusSearch,
-                enabled: isNotTyping,
+                isEnabled: isNotTyping,
             },
             {
                 keys: ['Alt+M'],
@@ -328,7 +328,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                 keys: ['Delete', KEYS.remove],
                 label: t('Delete'),
                 run: remove,
-                enabled: isNotTyping,
+                isEnabled: isNotTyping,
             },
             closeKey(ctx),
         ],

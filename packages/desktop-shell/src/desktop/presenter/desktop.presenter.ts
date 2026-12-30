@@ -192,9 +192,9 @@ export function createDesktop(app: IApp, workspace: IWindowManager): IDesktop {
 
     /** What can be done with a program, wherever it was right-clicked. */
     function appActions(shortcut: IDesktopShortcut, after?: () => void): IMenuItem[] {
-        const onDesktop = placed().some((i) => i.key === shortcut.key);
+        const isOnDesktop = placed().some((i) => i.key === shortcut.key);
         return [
-            onDesktop
+            isOnDesktop
                 ? {
                       title: t('Remove the shortcut from the desktop'),
                       run: (): void => remove(shortcut.key),

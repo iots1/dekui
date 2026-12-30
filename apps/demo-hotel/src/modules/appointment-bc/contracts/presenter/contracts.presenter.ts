@@ -25,11 +25,11 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
         ctx.workspace.open(CONTRACTS_ROUTES.document, { contract: id });
     };
     const view = createContractsView({
-        onFilter: () => render({ reset: true }),
+        onFilter: () => render({ shouldReset: true }),
         onOpen: (row) => open(row.id),
         onAdd: () => void edit(),
     });
-    const render = (options?: { reset?: boolean }): void => {
+    const render = (options?: { shouldReset?: boolean }): void => {
         // Until the list is here, a filter has nothing to say about it.
         if (rows !== null) view.show(searchContracts(rows, view.keyword), options);
     };

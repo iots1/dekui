@@ -134,7 +134,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
                 ctx.toast(outcome.error, 'error');
                 return;
             }
-            const ok = await ctx.dialog({
+            const isConfirmed = await ctx.dialog({
                 title: t('Has this contract been signed?'),
                 body: t('It can no longer be changed, and room {room} is booked until {date}.', {
                     room: room.number,
@@ -142,10 +142,10 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
                 }),
                 actions: [
                     { label: t('Yes, signed'), value: true, key: KEYS.yes },
-                    { label: t('Not yet'), value: null, key: KEYS.back, primary: true },
+                    { label: t('Not yet'), value: null, key: KEYS.back, isPrimary: true },
                 ],
             });
-            if (ok !== true) return;
+            if (isConfirmed !== true) return;
             // A server does both in one transaction.
             const stay = await reservations.create(outcome.result.stay);
             await contracts.saveSigned(contract.id, outcome.result.contract, stay.id);

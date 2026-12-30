@@ -77,7 +77,7 @@ export function createEventActions(
             label: t('This event'),
             value: 'this',
             key: 'T',
-            primary: true,
+            isPrimary: true,
         };
         return ctx.dialog<Scope>({
             title,
@@ -87,7 +87,7 @@ export function createEventActions(
                     label: t('This and following'),
                     value: 'following',
                     key: 'F',
-                    primary: !canBeAlone,
+                    isPrimary: !canBeAlone,
                 },
                 { label: t('All events'), value: 'all', key: 'A' },
                 { label: t('Cancel'), value: null, key: KEYS.back },
@@ -138,8 +138,8 @@ export function createEventActions(
         let scope: Scope | null;
         if (occurrence.series === null) {
             const title = localized(occurrence.event.title);
-            const ok = await confirmDelete(ctx, t('Delete this event?'), title);
-            scope = ok ? 'this' : null;
+            const isConfirmed = await confirmDelete(ctx, t('Delete this event?'), title);
+            scope = isConfirmed ? 'this' : null;
         } else scope = await askScope(occurrence, t('Delete which events?'));
         if (scope === null) return;
         await change(removeOccurrence(known.events, occurrence, scope), t('Deleted'));
@@ -243,7 +243,7 @@ export function createEventActions(
                     { label: t('Description'), value: event.description ?? '' },
                 ]),
                 actions: [
-                    { label: t('Edit'), value: 'edit', key: 'E', primary: true },
+                    { label: t('Edit'), value: 'edit', key: 'E', isPrimary: true },
                     ...(attendees.length > 0
                         ? [{ label: t('Answers'), value: 'answer' as const, key: 'R' }]
                         : []),

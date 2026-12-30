@@ -128,7 +128,7 @@ export function createWindowManager({
         if (own !== undefined) goTo(own.space, () => reveal(own, options));
     }
 
-    function reveal(win: IManagedWindow, { byPointer = false }: IFocusOptions = {}): void {
+    function reveal(win: IManagedWindow, { isByPointer = false }: IFocusOptions = {}): void {
         const isNew = win !== active;
         const wasMinimized = win.isMinimized;
         win.isMinimized = false;
@@ -142,15 +142,15 @@ export function createWindowManager({
         if (wasMinimized) fly(win, { isLeaving: false });
         if (!isNew) return;
         win.page.onActivate?.();
-        if (!byPointer) focusPage(win);
+        if (!isByPointer) focusPage(win);
     }
 
-    function focusDesktop({ byPointer = false }: IFocusOptions = {}): void {
-        if (active === null && byPointer) return;
+    function focusDesktop({ isByPointer = false }: IFocusOptions = {}): void {
+        if (active === null && isByPointer) return;
         active = null;
         history.replaceState(null, '', location.pathname + location.search);
         render();
-        onDesktop({ byPointer });
+        onDesktop({ isByPointer });
     }
 
     /** Hand the keyboard to the next window on this space, or to the desktop. */
@@ -166,7 +166,7 @@ export function createWindowManager({
         let beforeDrag: Pick<IManagedWindow, 'bounds' | 'isMaximized'> | null = null;
         let page: IPage | null = null;
         const view = createWindowView({
-            focus: (byPointer) => focus(win, { byPointer }),
+            focus: (isByPointer) => focus(win, { isByPointer }),
             focusMoved(element) {
                 win.lastFocus = element;
             },

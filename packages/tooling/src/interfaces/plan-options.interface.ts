@@ -3,5 +3,5 @@ export interface IPlanOptions {
     title?: string | undefined;
     record?: string | undefined;
     'title-th'?: string | undefined;
-    blank?: boolean | undefined;
+    isBlank?: boolean | undefined;
 }

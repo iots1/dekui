@@ -10,15 +10,15 @@ export async function confirmDelete(
     title: string,
     body: string,
 ): Promise<boolean> {
-    const ok = await ctx.dialog({
+    const isConfirmed = await ctx.dialog({
         title,
         body,
         actions: [
             { label: t('Delete'), value: true, key: KEYS.yes },
-            { label: t('Cancel'), value: null, key: KEYS.back, primary: true },
+            { label: t('Cancel'), value: null, key: KEYS.back, isPrimary: true },
         ],
     });
-    return ok === true;
+    return isConfirmed === true;
 }
 
 /** Writes, says what was done, then reads again. A refusal is shown and nothing is read. */

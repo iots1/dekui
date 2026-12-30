@@ -35,7 +35,7 @@ export async function openFormDialog<Values extends object>(
             title: t('Discard what you typed?'),
             actions: [
                 { label: t('Discard'), value: true, key: 'D' },
-                { label: t('Keep editing'), value: null, key: 'B', primary: true },
+                { label: t('Keep editing'), value: null, key: 'B', isPrimary: true },
             ],
         })) === true;
 
@@ -45,7 +45,7 @@ export async function openFormDialog<Values extends object>(
         className: 'dialog--form',
         beforeDismiss: confirmDiscard,
         actions: [
-            { label: submitLabel, value: 'ok', primary: true, isSave, validate },
+            { label: submitLabel, value: 'ok', isPrimary: true, isSave, validate },
             { label: t('Cancel'), value: null },
         ],
     });

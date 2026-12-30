@@ -231,12 +231,12 @@ export function createDataGrid<Row extends { id?: unknown }>({
         get current(): Row | null {
             return rows[selected] ?? null;
         },
-        setRows(next, { meta, reset = false } = {}): void {
+        setRows(next, { meta, shouldReset = false } = {}): void {
             settle();
             hasRows = true;
             delete el.dataset['pending'];
-            const keptId = reset ? undefined : rows[selected]?.id;
-            if (reset) {
+            const keptId = shouldReset ? undefined : rows[selected]?.id;
+            if (shouldReset) {
                 page = 1;
                 selected = 0;
             }

@@ -38,7 +38,7 @@ function render({ count, state }: IGridArgs): HTMLElement {
         const rows = guests.filter((g) =>
             `${localized(g.name)} ${g.phone}`.toLowerCase().includes(keyword),
         );
-        grid.setRows(rows, { reset: true });
+        grid.setRows(rows, { shouldReset: true });
     };
     input.setAttribute('aria-controls', grid.id);
     input.addEventListener('input', show);

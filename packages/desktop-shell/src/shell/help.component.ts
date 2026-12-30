@@ -9,7 +9,7 @@ import type { HelpRow } from './types/help-row.type.ts';
 export function openHelp(bindings: IBinding[]): Promise<unknown> {
     const rows: HelpRow[] = [
         ...bindings
-            .filter((b) => b.enabled?.() ?? true)
+            .filter((b) => b.isEnabled?.() ?? true)
             .map<HelpRow>((b) => [b.keys.map(formatCombo).join(' , '), b.label]),
         ...FIELD_HELP_ROWS,
     ];
@@ -26,6 +26,6 @@ export function openHelp(bindings: IBinding[]): Promise<unknown> {
                 ),
             ),
         ),
-        actions: [{ label: t('Close'), value: null, primary: true }],
+        actions: [{ label: t('Close'), value: null, isPrimary: true }],
     });
 }

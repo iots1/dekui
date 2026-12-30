@@ -95,8 +95,12 @@ new member is then an error in each place that forgot it (`check` for the record
 - `should_` / `should…`: something is to be done: `shouldHide`.
 
 A data key always has one of the four. In code, a name that already is a verb needs no prefix:
-`holdsRoom(stay)`, `overlaps(a, b)`, `startsBefore`. A bare adjective or participle is not enough: `open`
-may be a verb, a state or an event, `isOpen` is only a state.
+`holdsRoom(stay)`, `overlaps(a, b)`, `startsBefore`. A name that mirrors an HTML attribute with the same
+meaning, such as `required`, keeps it. A bare adjective or participle is not enough: `open` may be a verb, a
+state or an event, `isOpen` is only a state.
+
+After renaming a key, search for the old one as text too: in an object built by `.map` or a spread, a key that
+no longer exists compiles and passes the tests, and is ignored.
 
 ```ts
 let pending = false;       // ✗ who is pending?

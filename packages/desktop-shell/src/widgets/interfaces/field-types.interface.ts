@@ -21,7 +21,7 @@ export interface IFieldTypes<Values> {
         type: 'combobox';
         options: IOption[] | ((values: Partial<Values>) => IOption[]);
         /** Text that matches nothing is kept as the value. */
-        allowFree?: boolean;
+        canBeFreeText?: boolean;
     };
     /** Type-ahead against the server; `onPick` takes the rest of the row. */
     lookup: IBaseField<Values, string> & {

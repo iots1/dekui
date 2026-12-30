@@ -42,9 +42,9 @@ export function formOf(draft: IEventDraft): Partial<IEventForm> {
         attendees: (draft.attendees ?? []).map((a) => a.name).join('\n'),
         description: draft.description ?? '',
     };
-    for (const day of WEEKDAYS) form[`on_${day}`] = byDay.includes(day);
+    for (const day of WEEKDAYS) form[`is_on_${day}`] = byDay.includes(day);
     for (const minutes of REMINDERS) {
-        form[`remind_${minutes}`] = (draft.reminder_minutes ?? []).includes(minutes);
+        form[`should_remind_${minutes}`] = (draft.reminder_minutes ?? []).includes(minutes);
     }
     return form;
 }
@@ -67,7 +67,7 @@ function ruleOf(form: Partial<IEventForm>): string | null {
     return formatRule({
         freq: repeat,
         interval: Math.floor(form.interval ?? 1),
-        byDay: WEEKDAYS.filter((day) => form[`on_${day}`] === true),
+        byDay: WEEKDAYS.filter((day) => form[`is_on_${day}`] === true),
         until: ends === 'ON' ? (form.until ?? null) : null,
         count: ends === 'AFTER' ? Math.floor(form.count ?? 1) : null,
     });
@@ -96,7 +96,7 @@ export function draftFromForm(
         original_starts_at: null,
         status: 'CONFIRMED',
         attendees: attendeesOf(form.attendees ?? '', before),
-        reminder_minutes: REMINDERS.filter((minutes) => form[`remind_${minutes}`] === true),
+        reminder_minutes: REMINDERS.filter((minutes) => form[`should_remind_${minutes}`] === true),
     };
 }
 
@@ -121,8 +121,8 @@ export function checkForm(
     if (!((form.interval ?? 0) >= 1)) {
         problems.push({ field: 'interval', message: t('Type 1 or more') });
     }
-    if (repeat === 'WEEKLY' && WEEKDAYS.every((day) => form[`on_${day}`] !== true)) {
-        problems.push({ field: 'on_1', message: t('Choose at least one day') });
+    if (repeat === 'WEEKLY' && WEEKDAYS.every((day) => form[`is_on_${day}`] !== true)) {
+        problems.push({ field: 'is_on_1', message: t('Choose at least one day') });
     }
     if (ends === 'ON' && (form.until ?? '') < (start_date ?? '')) {
         problems.push({ field: 'until', message: t('The series must end after it starts') });

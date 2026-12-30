@@ -30,7 +30,7 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
 
     const view = createReservationsView({
         filter: start,
-        onFilter: () => render({ reset: true }),
+        onFilter: () => render({ shouldReset: true }),
         onOpen: (row) => openActions(row),
         onAdd: () => void add(),
     });
@@ -47,7 +47,7 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
         };
     }
 
-    function render(options?: { reset?: boolean }): void {
+    function render(options?: { shouldReset?: boolean }): void {
         const known = data;
         if (known === null) return;
         const needle = view.keyword.trim().toLowerCase();

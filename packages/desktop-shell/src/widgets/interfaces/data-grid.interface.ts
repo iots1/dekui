@@ -12,8 +12,8 @@ export interface IDataGrid<Row> {
     /** Rows on the page being shown. */
     readonly size: number;
     readonly current: Row | null;
-    /** `reset`: the question changed, so start again from the first page and row. */
-    setRows: (rows: Row[], options?: { meta?: Partial<IPageInfo>; reset?: boolean }) => void;
+    /** `shouldReset`: the question changed, so start again from the first page and row. */
+    setRows: (rows: Row[], options?: { meta?: Partial<IPageInfo>; shouldReset?: boolean }) => void;
     /** Before the first rows only: a later reload keeps what is shown, selection included. */
     showLoading: () => void;
     /**

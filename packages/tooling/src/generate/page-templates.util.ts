@@ -89,7 +89,7 @@ export interface I${Page}View {
     grid: IDataGrid<I${Record}>;
     readonly keyword: string;
     focus: () => void;
-    show: (rows: I${Record}[], options?: { reset?: boolean }) => void;
+    show: (rows: I${Record}[], options?: { shouldReset?: boolean }) => void;
 }
 `;
 
@@ -293,11 +293,11 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
     let rows: I${Record}[] | null = null;
 
     const view = create${Page}View({
-        onFilter: () => render({ reset: true }),
+        onFilter: () => render({ shouldReset: true }),
         onOpen: (row) => void edit(row),
         onAdd: () => void edit(),
     });
-    const render = (options?: { reset?: boolean }): void => {
+    const render = (options?: { shouldReset?: boolean }): void => {
         // Until the list is here, a filter has nothing to say about it.
         if (rows !== null) view.show(search${Page}(rows, view.keyword), options);
     };

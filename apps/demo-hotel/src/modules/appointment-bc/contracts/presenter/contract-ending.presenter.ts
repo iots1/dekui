@@ -109,15 +109,15 @@ export async function endSigned(
         ctx.toast(outcome.error, 'error');
         return false;
     }
-    const ok = await ctx.dialog({
+    const isConfirmed = await ctx.dialog({
         title: t('End this contract?'),
         body: summaryOf(outcome.result.settlement),
         actions: [
             { label: t('End the contract'), value: true, key: KEYS.yes },
-            { label: t('Not yet'), value: null, key: KEYS.back, primary: true },
+            { label: t('Not yet'), value: null, key: KEYS.back, isPrimary: true },
         ],
     });
-    if (ok !== true) return false;
+    if (isConfirmed !== true) return false;
     // A server does both in one transaction.
     const refused = await freeRoom(ctx, contract, room, input.move_out_date);
     if (refused !== null) {
