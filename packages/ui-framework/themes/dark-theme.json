@@ -1,0 +1,50 @@
+{
+  "label": "Pastel dark",
+  "extends": "default-theme",
+  "colorScheme": "dark",
+  "tokens": {
+    "color": {
+      "text": "#f2f2f5",
+      "muted": "#b4b7c1",
+      "line": "rgb(235 235 245 / 18%)",
+      "field": "rgb(20 22 30 / 62%)",
+      "field-focus": "#24264a",
+      "focus-ring": "rgb(154 164 240 / 60%)",
+      "control": "rgb(90 94 110 / 55%)",
+      "hover": "rgb(255 255 255 / 9%)",
+      "keycap": "rgb(255 255 255 / 14%)",
+      "danger": "#ff9fb2",
+      "success": "#86e3b8",
+      "warning": "#ffd58c",
+      "warning-bg": "rgb(255 184 0 / 18%)",
+      "backdrop": "rgb(0 0 0 / 45%)",
+      "chrome": "#141622",
+      "accent-line": "#9aa4f0",
+      "danger-bg": "rgb(255 110 140 / 22%)",
+      "hover-strong": "rgb(255 255 255 / 14%)",
+      "success-bg": "rgb(134 227 184 / 40%)"
+    },
+    "glass": {
+      "bar": "rgb(28 30 42 / 58%)",
+      "window": "rgb(30 32 44 / 90%)",
+      "sidebar": "rgb(18 20 30 / 45%)",
+      "panel": "rgb(52 55 72 / 55%)",
+      "popup": "rgb(40 42 56 / 85%)",
+      "edge": "rgb(255 255 255 / 12%)",
+      "solid": "#232532"
+    },
+    "shadow": {
+      "window": "0 18px 50px rgb(0 0 0 / 50%)",
+      "popup": "0 22px 60px rgb(0 0 0 / 60%)",
+      "dock": "0 24px 48px rgb(0 0 0 / 65%), 0 8px 18px rgb(0 0 0 / 45%)"
+    },
+    "wallpaper": {
+      "color": "#141622",
+      "image": "radial-gradient(60rem 40rem at 8% 0%, #5a3357 0%, transparent 60%), radial-gradient(50rem 40rem at 100% 15%, #43357a 0%, transparent 62%), radial-gradient(60rem 45rem at 70% 110%, #1f5348 0%, transparent 60%)"
+    },
+    "filter": {
+      "hover": "brightness(1.18)",
+      "active": "brightness(1.3)"
+    }
+  }
+}

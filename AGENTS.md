@@ -1,0 +1,110 @@
+# AGENTS.md
+
+dekui: a keyboard-first desktop UI kit for the web. Plain HTML, SCSS and TypeScript (ES modules),
+no framework, no runtime dependency, no bundler.
+
+**Every task must be doable without the mouse, with few keystrokes.**
+
+## Where to work
+
+| Folder | Holds | Change it when |
+|---|---|---|
+| `apps/<app>` | an application | building a feature: almost always here |
+| `packages/desktop-shell` | windows, keymap, palette, widgets, storage | the kit itself lacks something |
+| `packages/ui-framework` | CSS framework, themes, icons, fonts | a style or token every app needs |
+| `packages/tooling` | check, dev server, build, generator | a convention changes |
+
+A request for a new page or feature is done **inside `apps/`**. Do not edit `packages/` for it; say
+so first if the kit really lacks something. `packages/` never imports from `apps/`.
+
+## Commands
+
+Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost:5180),
+`pnpm check` (types, lint, format, file names), `pnpm test`, `pnpm build`, `pnpm lint` and
+`pnpm format` (both rewrite files), `pnpm gen` (generator).
+
+## Adding a page
+
+Generate it, never copy one by hand:
+
+```sh
+pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"   # --app <name> if several
+```
+
+It writes a working list page in both languages with search, sorting, paging, add, edit and
+delete, its service, mock table, sample data and test, and wires them in. Then:
+
+1. Replace the sample fields `code` and `name`, in the module and in `mock/index.ts`. See [docs/recipes/add-a-field.md](docs/recipes/add-a-field.md).
+2. Put rules in `domain/` and test them.
+3. Run `pnpm check && pnpm test`.
+4. Run `pnpm dev` and do the whole task in a browser with the keyboard only. Check the console.
+
+## A module
+
+`apps/<app>/src/modules/<module>/` has four layers (MVP with a passive view) and one manifest,
+`<module>.module.ts`, which declares services, routes, commands and dock entries.
+
+| Layer | Holds | May import |
+|---|---|---|
+| `domain/` | rules and use cases; no DOM, no storage | `domain` |
+| `api/` | the only code that asks the server | `api`, `domain` |
+| `view/` | builds DOM from what it is given, reports by callback | `view`, types from `domain` |
+| `presenter/` | the page: asks `api` and `domain`, hands results to a view | all of the above |
+
+Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it.
+
+So a presenter never calls `h()`, and a view never sees `ctx` or `services`. Another module is used
+only through its `domain/`; its services arrive in `ctx.services`. Each app's
+`tests/architecture.test.ts` enforces this.
+
+## Code rules
+
+- No `innerHTML`: build DOM with `h()`, so data stays text.
+- No `any`, `x!`, `@ts-ignore`, `@ts-expect-error` or `eslint-disable`. When a rule fires, the
+  code changes, never the rule.
+- Only syntax that can be erased: no `enum`, `namespace` or parameter properties. Types come in
+  with `import type`; a relative import is written with its `.ts`.
+- Every named function types its inputs and its return.
+- `===` only; compare explicitly (`!== null`, `!== ''`), never `!!x` or `Boolean(x)`.
+- 4 spaces, single quotes, semicolons, trailing commas, 100 columns.
+- Files are `kebab-case.type.ts`; the types are listed in `packages/tooling/src/file-names.util.ts`.
+- Data keys are `snake_case`; dates are ISO in data and formatted only on screen.
+- Identifiers, comments, commits and documents are English. A comment says why, not what.
+
+## Data
+
+- A module reads and writes only through `ApiClient`, in `api/`. In the demo the answers come from
+  a mock in `apps/<app>/mock/`, which behaves like the real server: register a table there with its
+  `columns`, `required` and `unique`, and put its rows in `data/`.
+- The wire format is JSON:API: `{ status: { code, message }, data | errors, meta, links }`, with a
+  six-digit `status.code` (HTTP × 1000 + serial). Lists take `page`, `limit`, `sort`, `filter`,
+  `or`, `s`. Keep the mock and a real server alike.
+- Booleans start with `is_`, `has_`, `can_` or `should_`. Status values are `UPPER_SNAKE_CASE`.
+- The designed database of the hotel is in [docs/design/hotel-schema.md](docs/design/hotel-schema.md).
+  Do not build an API from it until asked.
+
+## Two languages
+
+Every word on screen is in Thai and English.
+
+- Write `t('New guest')`: the English text is the key, its Thai goes in `<module>.text.ts`. A text
+  without Thai does not compile.
+- A bilingual value is stored as `name_th` and `name_en` and arrives as `name: { th, en }`. Show it
+  with `localized(row.name)`; send the flat columns. Never copy Thai into `_en`.
+- Dates go through `formatDate`, which shows the Buddhist year in Thai. Data stays ISO.
+
+## Keyboard rules
+
+- A page's shortcuts are data: `keymap: [{ keys: ['Alt+D'], label: 'Delete', run }]`. The status
+  bar and F1 help are generated from it. Do not add `document` listeners.
+- Letters and digits are matched by `event.code`, so any keyboard language works. Use
+  `comboFromEvent`, never compare `event.key` for a letter.
+- A widget that consumes a key calls `preventDefault()`; the global keys then skip it.
+- Give every page a `focusDefault`, and keep focus visible.
+- Whatever the mouse can do, the keyboard must be able to do.
+- `Ctrl+N`, `Ctrl+T` and `Ctrl+W` belong to the browser. See [docs/keyboard.md](docs/keyboard.md).
+
+## Before calling a change done
+
+`pnpm check`, `pnpm test`, then the flow in a browser with the keyboard only, in both languages. Never edit an
+assertion just to make a test pass. Do not commit with `--no-verify`.

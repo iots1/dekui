@@ -1,0 +1,20 @@
+[
+    {"id": "01920000-eae5-7967-8afd-7edaed65c7a4", "number": "101", "floor": 1, "type_code": "SINGLE", "type_th": "เตียงเดี่ยว", "type_en": "Single", "rate": 1200, "status": "READY"},
+    {"id": "01920000-6d84-7443-8c88-36b756007bb2", "number": "102", "floor": 1, "type_code": "SINGLE", "type_th": "เตียงเดี่ยว", "type_en": "Single", "rate": 1200, "status": "READY"},
+    {"id": "01920000-1421-7809-8c70-bf4b2f089787", "number": "103", "floor": 1, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "READY"},
+    {"id": "01920000-fc2c-798d-89be-326443082cf8", "number": "104", "floor": 1, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "READY"},
+    {"id": "01920000-6ccc-75b1-8d1c-ab5cacfa4c46", "number": "105", "floor": 1, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "CLEANING"},
+    {"id": "01920000-f4e2-7b71-8e9f-9e382f2f38ef", "number": "106", "floor": 1, "type_code": "SUITE", "type_th": "สวีท", "type_en": "Suite", "rate": 3600, "status": "READY"},
+    {"id": "01920000-0de9-722e-8574-4a71910f69cd", "number": "201", "floor": 2, "type_code": "SINGLE", "type_th": "เตียงเดี่ยว", "type_en": "Single", "rate": 1200, "status": "READY"},
+    {"id": "01920000-7217-7c19-8757-a4ba2587aa3b", "number": "202", "floor": 2, "type_code": "SINGLE", "type_th": "เตียงเดี่ยว", "type_en": "Single", "rate": 1200, "status": "READY"},
+    {"id": "01920000-41db-7814-8234-9fdf4de778bf", "number": "203", "floor": 2, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "CLEANING"},
+    {"id": "01920000-66c5-7c1a-8246-1cce1c5c390e", "number": "204", "floor": 2, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "READY"},
+    {"id": "01920000-efed-761e-826a-16a78946f490", "number": "205", "floor": 2, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "READY"},
+    {"id": "01920000-1556-75c0-8615-9b92a90258d8", "number": "206", "floor": 2, "type_code": "SUITE", "type_th": "สวีท", "type_en": "Suite", "rate": 3600, "status": "READY"},
+    {"id": "01920000-a5fb-711e-8488-b5b904d2d6d2", "number": "301", "floor": 3, "type_code": "SINGLE", "type_th": "เตียงเดี่ยว", "type_en": "Single", "rate": 1200, "status": "READY"},
+    {"id": "01920000-8fdb-78d3-8d13-3c1d5373004c", "number": "302", "floor": 3, "type_code": "SINGLE", "type_th": "เตียงเดี่ยว", "type_en": "Single", "rate": 1200, "status": "READY"},
+    {"id": "01920000-f072-7379-81be-a88e6e25e3ec", "number": "303", "floor": 3, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "READY"},
+    {"id": "01920000-229a-7b12-83f7-d72a3eb7d538", "number": "304", "floor": 3, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "MAINTENANCE"},
+    {"id": "01920000-2cea-7cde-8b0b-f037a0dbe091", "number": "305", "floor": 3, "type_code": "DOUBLE", "type_th": "เตียงคู่", "type_en": "Double", "rate": 1800, "status": "READY"},
+    {"id": "01920000-ad57-7c9d-8677-38274c9e7f96", "number": "306", "floor": 3, "type_code": "SUITE", "type_th": "สวีท", "type_en": "Suite", "rate": 3600, "status": "READY"}
+]

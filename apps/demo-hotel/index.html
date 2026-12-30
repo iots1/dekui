@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#efeafb" />
+        <title>Hotel Desk</title>
+        <link rel="manifest" href="manifest.webmanifest" />
+        <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="packages/ui-framework/dist/framework.css" />
+        <link rel="stylesheet" href="dist/app.css" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "@dekui/desktop-shell": "./packages/desktop-shell/dist/index.js",
+                    "@dekui/ui-framework/theme": "./packages/ui-framework/dist/theme.service.js"
+                }
+            }
+        </script>
+        <script type="module" src="src/main.entry.ts"></script>
+    </head>
+    <body>
+        <div id="app" class="shell"></div>
+        <noscript>This application needs JavaScript.</noscript>
+    </body>
+</html>

@@ -1,0 +1,19 @@
+// Blur is expensive and does not nest well: use this on top-level surfaces only
+// (bars, the window, popups), never on each panel or field.
+@mixin glass($surface) {
+    background: var(--glass-#{$surface});
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+@mixin panel {
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-control);
+}
+
+@mixin focus-ring {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 1px;
+}

@@ -1,0 +1,22 @@
+[
+    {
+        "id": "dawn",
+        "label": { "th": "อรุณชมพู", "en": "Pink dawn" },
+        "image": "linear-gradient(160deg, #ffd6e8 0%, #e2d4ff 55%, #cfe6ff 100%)"
+    },
+    {
+        "id": "mint",
+        "label": { "th": "มินต์ยามเช้า", "en": "Morning mint" },
+        "image": "radial-gradient(70rem 50rem at 15% 100%, #b9ecd3 0%, transparent 65%), linear-gradient(180deg, #d8efff 0%, #eefaf3 100%)"
+    },
+    {
+        "id": "peach",
+        "label": { "th": "พีชอ่อน", "en": "Soft peach" },
+        "image": "radial-gradient(60rem 45rem at 85% 10%, #ffc9c9 0%, transparent 65%), linear-gradient(200deg, #fff0d9 0%, #ffe0d0 100%)"
+    },
+    {
+        "id": "night",
+        "label": { "th": "ฟ้าค่ำ", "en": "Dusk blue" },
+        "image": "radial-gradient(60rem 40rem at 20% 10%, #4b3f87 0%, transparent 65%), linear-gradient(180deg, #232a4d 0%, #17323f 100%)"
+    }
+]

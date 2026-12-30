@@ -1,0 +1,101 @@
+@use 'mixins' as *;
+
+.dialog {
+    @include glass(popup);
+    width: min(var(--size-dialog), 92vw);
+    padding: var(--space-lg);
+    color: var(--color-text);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-window);
+    box-shadow: var(--shadow-popup);
+
+    &::backdrop { background: var(--color-backdrop); }
+    h2 { margin-bottom: var(--space-md); }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-sm);
+        margin-top: var(--space-lg);
+    }
+
+    // Spotlight
+    &--palette {
+        width: min(var(--size-palette), 92vw);
+        margin-top: 12vh;
+        padding: var(--space-sm);
+
+        h2 {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        input[type='text'] { padding: var(--space-md) var(--space-lg); font-size: var(--text-xl); }
+        .listbox { max-height: 50vh; margin-top: var(--space-sm); padding: 0; }
+    }
+}
+
+// User menu: drops from the top left corner.
+.dialog--menu {
+    width: var(--size-menu);
+    margin: 2.4rem auto auto var(--space-md);
+    padding: var(--space-sm);
+
+    h2 { margin: var(--space-xxs) var(--space-sm) var(--space-sm); font-size: var(--text-md); color: var(--color-muted); }
+}
+
+.menu {
+    display: grid;
+    gap: 2px;
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: var(--space-xs) var(--space-sm);
+        text-align: left;
+        background: none;
+        border: 0;
+        border-radius: var(--radius-control);
+
+        &:hover { background: var(--color-hover); }
+        &:focus-visible { color: var(--color-accent-text); background: var(--color-accent); }
+    }
+}
+
+.keys {
+    width: 100%;
+    border-collapse: collapse;
+
+    th, td { padding: var(--space-xxs) var(--space-sm); text-align: left; border-bottom: 1px solid var(--color-line); }
+}
+
+.dialog--form {
+    width: min(var(--size-dialog-wide), 94vw);
+    max-height: 90vh;
+    overflow: auto;
+
+    .form { padding-bottom: 0; }
+}
+
+// Shown while the arrows move or resize a window.
+.adjust-bar {
+    position: fixed;
+    top: calc(var(--space-xxl) * 3);
+    left: 50%;
+    z-index: 2147483647;
+    display: flex;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    transform: translateX(-50%);
+    background: var(--glass-solid);
+    color: var(--color-text);
+    border: 2px solid var(--color-accent-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-popup);
+    white-space: nowrap;
+}

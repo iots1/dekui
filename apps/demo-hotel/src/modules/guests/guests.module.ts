@@ -1,0 +1,49 @@
+/** Guests: who stays here. */
+import { localized, type App, type AppModule, type SearchResult } from '@dekui/desktop-shell';
+
+import { GuestService } from './api/guest.service.ts';
+import { searchGuests } from './domain/guest.model.ts';
+import { t } from './guests.text.ts';
+import { createGuestsPresenter } from './presenter/guests.presenter.ts';
+
+interface GuestsServices {
+    guests: GuestService;
+}
+
+declare module '@dekui/desktop-shell' {
+    interface Services extends GuestsServices {}
+}
+
+async function search(keyword: string, app: App): Promise<SearchResult[]> {
+    const rows = await app.services.guests.findAll();
+    return searchGuests(rows, keyword)
+        .slice(0, 8)
+        .map((guest) => ({
+            title: localized(guest.name),
+            detail: t('Guest · {phone}', { phone: guest.phone }),
+            run: () => app.workspace.open('reservations.guest', { guest: guest.id }),
+        }));
+}
+
+const guests: AppModule = {
+    id: 'guests',
+    services: (deps): GuestsServices => ({ guests: new GuestService(deps) }),
+    routes: [
+        { name: 'guests.list', path: 'guests', title: t('Guests'), create: createGuestsPresenter },
+    ],
+    commands: (app) => [
+        { id: 'guests.list', title: t('Guests'), run: () => app.workspace.open('guests.list') },
+    ],
+    launcher: [
+        {
+            icon: 'users',
+            mark: 'Gu',
+            title: t('Guests'),
+            detail: t('Find and register guests'),
+            command: 'guests.list',
+        },
+    ],
+    search,
+};
+
+export default guests;

@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+# One version of a tool for every package that names it `catalog:`.
+catalog:
+  '@types/node': ^22.20.8
+  prettier: ^3.10.3
+  sass: ^2.3.0
+  typescript: ^5.9.3
+# @parcel/watcher (used by `sass --watch`) ships prebuilt binaries, so its build script is not needed.
+allowBuilds:
+  '@parcel/watcher': false

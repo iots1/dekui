@@ -1,0 +1,12 @@
+[
+    {"id": "01920000-c088-7e2c-8106-dca6b738739f", "guest_id": "01920000-1144-7e97-8910-66fcc2f91110", "room_id": "01920000-eae5-7967-8afd-7edaed65c7a4", "arrival_offset": -2, "nights": 4, "status": "CHECKED_IN"},
+    {"id": "01920000-208b-7916-8b02-0840566dd716", "guest_id": "01920000-ea4a-72ae-8428-7d89d58ca0ff", "room_id": "01920000-1421-7809-8c70-bf4b2f089787", "arrival_offset": -3, "nights": 3, "status": "CHECKED_IN"},
+    {"id": "01920000-cff1-766d-8a85-71ce9a7520b7", "guest_id": "01920000-7007-7103-88ed-4ec0cd6be3cc", "room_id": "01920000-0de9-722e-8574-4a71910f69cd", "arrival_offset": -1, "nights": 2, "status": "CHECKED_IN"},
+    {"id": "01920000-2580-793a-8270-b3db83821161", "guest_id": "01920000-c254-7d8c-8aa4-c44557d87228", "room_id": "01920000-fc2c-798d-89be-326443082cf8", "arrival_offset": 0, "nights": 2, "status": "BOOKED"},
+    {"id": "01920000-86cf-75af-888a-db12362f8080", "guest_id": "01920000-5448-7f22-89ea-c8ad685a718b", "room_id": "01920000-efed-761e-826a-16a78946f490", "arrival_offset": 0, "nights": 3, "status": "BOOKED"},
+    {"id": "01920000-b656-794e-8bcf-b67ff2f75901", "guest_id": "01920000-92cf-702c-8f3f-5cb808be5ac4", "room_id": "01920000-ad57-7c9d-8677-38274c9e7f96", "arrival_offset": 0, "nights": 1, "status": "BOOKED"},
+    {"id": "01920000-06a2-71a2-8699-c2ebfd0cb077", "guest_id": "01920000-99e1-7272-8d42-f7a73127b23f", "room_id": "01920000-7217-7c19-8757-a4ba2587aa3b", "arrival_offset": 2, "nights": 2, "status": "BOOKED"},
+    {"id": "01920000-abca-741a-83ef-fdd8bed03ceb", "guest_id": "01920000-078f-7c08-8463-0d0e0ecaa2bf", "room_id": "01920000-f4e2-7b71-8e9f-9e382f2f38ef", "arrival_offset": -6, "nights": 2, "status": "CHECKED_OUT"},
+    {"id": "01920000-59c4-76de-816b-c42730344a6c", "guest_id": "01920000-1144-7e97-8910-66fcc2f91110", "room_id": "01920000-a5fb-711e-8488-b5b904d2d6d2", "arrival_offset": 10, "nights": 5, "status": "BOOKED"},
+    {"id": "01920000-535e-75c2-8241-b98d973ffb74", "guest_id": "01920000-7007-7103-88ed-4ec0cd6be3cc", "room_id": "01920000-6d84-7443-8c88-36b756007bb2", "arrival_offset": 1, "nights": 1, "status": "CANCELLED"}
+]

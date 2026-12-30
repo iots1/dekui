@@ -1,0 +1,107 @@
+/**
+ * The promise to whoever forks this: a generated page passes the check and its tests as it is,
+ * without a change to packages/. It is made and checked in a folder of its own, not in apps/.
+ */
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { cp, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+import { layerViolations } from '../src/architecture.service.ts';
+import { badFileNames } from '../src/file-names.util.ts';
+import { planApp, planComponent, planPage } from '../src/generate/generate.service.ts';
+import { singular } from '../src/generate/names.util.ts';
+
+const exec = promisify(execFile);
+const repository = fileURLToPath(new URL('../../../', import.meta.url));
+const bin = join(repository, 'node_modules/.bin');
+let workspace = '';
+let app = '';
+
+/** Fails with what the tool printed. */
+async function run(command: string, args: string[], cwd: string = repository): Promise<void> {
+    try {
+        await exec(command, args, { cwd, shell: process.platform === 'win32' });
+    } catch (error) {
+        const { stdout, stderr } = error as { stdout?: string; stderr?: string };
+        assert.fail(`${command} ${args.join(' ')}\n${stdout ?? ''}${stderr ?? ''}`);
+    }
+}
+
+before(async () => {
+    workspace = await mkdtemp(join(repository, '.tmp-generator-'));
+    app = join(workspace, 'apps/sample');
+    await cp(join(repository, 'tsconfig.base.json'), join(workspace, 'tsconfig.base.json'));
+    await (await planApp(workspace, 'sample')).write();
+    await (await planPage(workspace, 'housekeepers', undefined, { titleTh: 'แม่บ้าน' })).write();
+    // A second page of the same module, and a part of its screen.
+    const second = { title: "Today's rounds" };
+    await (await planPage(workspace, 'housekeepers', 'rounds', second)).write();
+    await (await planComponent(workspace, 'housekeepers', 'round-card')).write();
+    // What `pnpm install` does for a new application.
+    await mkdir(join(app, 'node_modules/@dekui'), { recursive: true });
+    for (const name of ['desktop-shell', 'tooling', 'ui-framework']) {
+        await symlink(
+            join(repository, 'packages', name),
+            join(app, 'node_modules/@dekui', name),
+            'junction',
+        );
+    }
+});
+
+after(async () => {
+    await rm(workspace, { recursive: true, force: true });
+});
+
+test('a generated application compiles, its tests included', async () => {
+    await run(join(bin, 'tsc'), ['-p', app]);
+    await run(join(bin, 'tsc'), ['-p', join(app, 'tests')]);
+});
+
+test('it passes lint, format, the file names and the layer rules', async () => {
+    const files = `${app}/{src,mock,tests}/**/*.ts`;
+    await run(join(bin, 'eslint'), ['--max-warnings', '0', files]);
+    await run(join(bin, 'prettier'), ['--config', '.prettierrc.cjs', '--check', files]);
+    assert.deepEqual(await badFileNames(app, ['src', 'mock', 'tests']), []);
+    assert.deepEqual(layerViolations(app), []);
+});
+
+test('its tests pass as written', async () => {
+    await run(process.execPath, ['--test', 'tests/**/*.test.ts'], app);
+});
+
+test('the pages are wired into the module and the registry', async () => {
+    const module = await readFile(
+        join(app, 'src/modules/housekeepers/housekeepers.module.ts'),
+        'utf8',
+    );
+    for (const part of ['housekeepers.list', 'housekeepers.rounds', 'RoundService']) {
+        assert.ok(module.includes(part), part);
+    }
+    const mock = await readFile(join(app, 'mock/index.ts'), 'utf8');
+    assert.match(mock, /type: 'rounds'/);
+    const words = await readFile(
+        join(app, 'src/modules/housekeepers/housekeepers.text.ts'),
+        'utf8',
+    );
+    assert.match(words, /Housekeepers: 'แม่บ้าน'/);
+    const registry = await readFile(join(app, 'src/registry.config.ts'), 'utf8');
+    assert.match(registry, /modules: AppModule\[\] = \[housekeepers\]/);
+});
+
+test('a page that is already there is refused', async () => {
+    await assert.rejects(planPage(workspace, 'housekeepers'), /already has/);
+    await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'none' }), /no app "none"/);
+});
+
+test('one record is named for one of a page', () => {
+    assert.deepEqual(['housekeepers', 'categories', 'boxes', 'staff'].map(singular), [
+        'housekeeper',
+        'category',
+        'box',
+        'staff',
+    ]);
+});

@@ -1,0 +1,78 @@
+// The rules of the project, without fixing anything: types, lint, format and file names of the
+// package it is started in. What breaks one is printed and the command fails, so `pnpm build` and `git commit`
+// stop there.
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { styleText } from 'node:util';
+
+import { badFileNames } from './file-names.util.ts';
+
+const BIN = fileURLToPath(new URL('../../../node_modules/.bin', import.meta.url));
+const FOLDERS = ['src', 'mock', 'tests', 'scripts'];
+const FILES = '{src,mock,tests,scripts}/**/*.ts';
+const STEPS: { name: string; command: string; args: string[] }[] = [
+    ...['.', 'tests', 'scripts']
+        .filter((folder) => existsSync(join(folder, 'tsconfig.json')))
+        .map((folder) => ({
+            name: folder === '.' ? 'types' : `types: ${folder}`,
+            command: 'tsc',
+            args: ['--pretty', '-p', folder],
+        })),
+    { name: 'lint', command: 'eslint', args: ['--color', '--max-warnings', '0', FILES] },
+    { name: 'format', command: 'prettier', args: ['--check', '--log-level', 'warn', FILES] },
+];
+
+/** Resolves to what the command printed, or to null when it found nothing wrong. */
+function run(command: string, args: string[], signal?: AbortSignal): Promise<string | null> {
+    return new Promise((resolve) => {
+        const child = spawn(join(BIN, command), args, {
+            // Windows needs a shell to run the .cmd shim.
+            shell: process.platform === 'win32',
+            ...(signal === undefined ? {} : { signal }),
+        });
+        let output = '';
+        const read = (chunk: Buffer): void => {
+            output += chunk.toString();
+        };
+        child.stdout.on('data', read);
+        child.stderr.on('data', read);
+        child.on('error', (error) => {
+            resolve(error.message);
+        });
+        child.on('close', (code) => {
+            resolve(code === 0 ? null : output);
+        });
+    });
+}
+
+/** Runs every step, so one report names everything there is to fix. */
+export async function check(signal?: AbortSignal): Promise<boolean> {
+    const results = await Promise.all(
+        STEPS.map(async ({ name, command, args }) => ({
+            name,
+            problem: await run(command, args, signal),
+        })),
+    );
+    if (signal?.aborted === true) return false;
+    const misnamed = await badFileNames(process.cwd(), FOLDERS);
+    results.push({
+        name: 'file names',
+        problem: misnamed.length === 0 ? null : misnamed.join('\n'),
+    });
+    const failed = results.filter(({ problem }) => problem !== null);
+    for (const { name, problem } of failed) {
+        console.error(`${styleText(['red', 'bold'], `✖ ${name}`)}\n${problem ?? ''}`);
+    }
+    console.log(
+        failed.length === 0
+            ? styleText('green', '✔ types, lint, format and file names')
+            : styleText('red', `✖ ${failed.map(({ name }) => name).join(', ')}`),
+    );
+    return failed.length === 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    process.exitCode = (await check()) ? 0 : 1;
+}

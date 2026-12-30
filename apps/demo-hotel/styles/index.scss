@@ -1,0 +1,72 @@
+// Styles only this application needs, on top of the framework.
+.room-plan {
+    height: 100%;
+    overflow: auto;
+    padding: var(--space-md);
+
+    h2 {
+        font-size: var(--text-md);
+        color: var(--color-muted);
+        margin: var(--space-md) 0 var(--space-sm);
+    }
+
+    &__rooms {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(var(--size-cell-width), 1fr));
+        gap: var(--space-sm);
+    }
+}
+
+.room {
+    display: grid;
+    gap: var(--space-xxs);
+    min-height: var(--size-cell-height);
+    padding: var(--space-sm);
+    text-align: left;
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--color-hover);
+    }
+
+    strong {
+        font-size: var(--text-lg);
+    }
+
+    &__state {
+        font-weight: 600;
+    }
+
+    &__guest {
+        color: var(--color-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // The label says the state too, so colour is not the only sign.
+    &--ready {
+        border-left: 4px solid var(--color-success);
+    }
+
+    &--arriving {
+        border-left: 4px solid var(--color-accent-line);
+    }
+
+    &--occupied {
+        border-left: 4px solid var(--color-primary);
+    }
+
+    &--cleaning {
+        border-left: 4px solid var(--color-warning);
+        background: var(--color-warning-bg);
+    }
+
+    &--maintenance {
+        border-left: 4px solid var(--color-danger);
+        background: var(--color-danger-bg);
+    }
+}

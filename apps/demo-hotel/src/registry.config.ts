@@ -1,0 +1,8 @@
+/** The modules of this application. `pnpm gen page` adds to the list. */
+import type { AppModule } from '@dekui/desktop-shell';
+
+import guests from './modules/guests/guests.module.ts';
+import reservations from './modules/reservations/reservations.module.ts';
+import rooms from './modules/rooms/rooms.module.ts';
+
+export const modules: AppModule[] = [guests, rooms, reservations];

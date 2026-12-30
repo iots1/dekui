@@ -1,0 +1,43 @@
+/** What an application may use of the desktop. Everything else is private to this package. */
+export { ApiClient, ApiError, type Query } from './api/api-client.service.ts';
+export type * from './api/envelope.type.ts';
+export type * from './core/app.type.ts';
+export { h, uid, type Child, type Props } from './core/dom.util.ts';
+export type * from './core/page.type.ts';
+export {
+    changeLocale,
+    createTranslator,
+    locale,
+    localized,
+    type Locale,
+    type LocalizedText,
+    type Translate,
+} from './i18n/i18n.util.ts';
+export { comboFromEvent, formatCombo } from './keymap/keyboard.service.ts';
+export { createMockFetch, seedFrom } from './mock/mock-server.service.ts';
+export type { MockResource, MockRow } from './mock/mock.type.ts';
+export { uuidv7 } from './mock/uuid.util.ts';
+export { startDesktop, type DesktopOptions } from './shell/start-desktop.service.ts';
+export {
+    addDays,
+    daysBetween,
+    formatDate,
+    formatDateLong,
+    parseDate,
+    parseTime,
+    todayIso,
+} from './utils/date.util.ts';
+export { messageOf } from './utils/error.util.ts';
+export type { SortValue } from './utils/sort.util.ts';
+export type { Option, OptionValue } from './widgets/combobox-match.util.ts';
+export { createCombobox } from './widgets/combobox.component.ts';
+export { createDataGrid, type Column, type DataGrid } from './widgets/data-grid.component.ts';
+export { openDialog } from './widgets/dialog.component.ts';
+export type { FieldDef, FieldName, FieldValue } from './widgets/field.component.ts';
+export { openFormDialog, type FormCheck } from './widgets/form-dialog.component.ts';
+export { createForm, type Form, type FormSection } from './widgets/form.component.ts';
+export { glyph } from './widgets/glyph.component.ts';
+export { openMenu, type MenuItem } from './widgets/menu.component.ts';
+export { createRecordList, type RecordList } from './widgets/record-list.component.ts';
+export { createSelect } from './widgets/select.component.ts';
+export { toast } from './widgets/toast.component.ts';

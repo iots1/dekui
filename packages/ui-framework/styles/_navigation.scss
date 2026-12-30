@@ -1,0 +1,47 @@
+.steps {
+    display: flex;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: var(--space-xs) var(--space-lg);
+    list-style: none;
+    counter-reset: step;
+    font-size: var(--text-sm);
+    border-bottom: 1px solid var(--color-line);
+
+    li {
+        flex: 1;
+        padding: var(--space-xxs) var(--space-sm);
+        text-align: center;
+        color: var(--color-muted);
+        background: var(--color-hover);
+        border-radius: var(--radius-control);
+        counter-increment: step;
+
+        &::before { content: counter(step) '. '; }
+        &.done { color: var(--color-success); }
+        &[aria-current='step'] { color: var(--color-accent-text); font-weight: 600; background: var(--color-accent); }
+    }
+}
+
+.segmented {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+    padding: 2px;
+    background: var(--color-hover);
+    border-radius: var(--radius-control);
+
+    button {
+        display: flex;
+        gap: var(--space-sm);
+        padding: var(--space-xxs) var(--space-md);
+        white-space: nowrap;
+        background: none;
+        border: 0;
+        border-radius: var(--radius-control);
+
+        &:hover { background: var(--color-hover); }
+
+        &[aria-pressed='true'] { background: var(--color-control); box-shadow: var(--shadow-control); }
+    }
+}

@@ -1,0 +1,37 @@
+{
+    "$schema": "https://turborepo.com/schema.json",
+    "ui": "stream",
+    // What every package is checked with, besides its own files.
+    "globalDependencies": ["tsconfig.base.json", "eslint.config.mjs", ".prettierrc.cjs"],
+    "globalPassThroughEnv": ["PORT"],
+    "tasks": {
+        // `^build`: the packages this one uses are built first. Their hash is part of this one's, so
+        // a change in one of them runs the tasks of what uses it again.
+        "build": {
+            "dependsOn": ["check", "^build"],
+            "outputs": ["dist/**"]
+        },
+        "check": { "dependsOn": ["^build"], "outputLogs": "new-only" },
+        "typecheck": { "dependsOn": ["^build"], "outputLogs": "new-only" },
+        "test": { "dependsOn": ["^build"], "outputLogs": "new-only" },
+        // The generator's output is compiled against the desktop, which tooling may not depend on:
+        // the desktop already depends on tooling.
+        "@dekui/tooling#test": {
+            "dependsOn": ["@dekui/desktop-shell#build"],
+            "outputLogs": "new-only",
+            "inputs": [
+                "$TURBO_DEFAULT$",
+                "$TURBO_ROOT$/packages/*/src/**",
+                "$TURBO_ROOT$/eslint.config.mjs"
+            ]
+        },
+        // These two change files.
+        "lint": { "dependsOn": ["^build"], "cache": false },
+        "format": { "cache": false },
+        "dev": {
+            "dependsOn": ["^build"],
+            "cache": false,
+            "persistent": true
+        }
+    }
+}

@@ -1,0 +1,24 @@
+# Add a page
+
+```sh
+pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้าน"
+```
+
+`--app <name>` picks the app when there is more than one. `pnpm gen page rooms/minibar` puts a
+second page into the `rooms` module. `--record <name>` names one row when it is not the singular of
+the page. `--dry-run` shows what would be written.
+
+You get, in `src/modules/housekeepers/`:
+
+| File | Holds |
+|---|---|
+| `domain/housekeeper.model.ts` | the fields and the search rule |
+| `api/housekeeper.service.ts` | requests to `/housekeepers` |
+| `view/housekeepers.view.ts` | search box and table |
+| `view/housekeeper-dialog.component.ts` | the add and edit form |
+| `presenter/housekeepers.presenter.ts` | what happens, and the page's keys |
+| `housekeepers.module.ts` | the wiring |
+| `housekeepers.text.ts` | the words, with their Thai |
+
+plus its table in `mock/index.ts`, `data/housekeepers.json` and `tests/housekeepers.test.ts`. The page already works: `Alt+A`
+adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.

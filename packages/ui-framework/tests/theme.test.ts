@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import * as sass from 'sass';
+
+import {
+    createThemeManager,
+    toCssVariables,
+    type ThemeFile,
+    type ThemeIndex,
+    type Tokens,
+} from '../src/theme.service.ts';
+
+const load = async (id: string): Promise<unknown> =>
+    JSON.parse(await readFile(new URL(`../themes/${id}.json`, import.meta.url), 'utf8'));
+
+async function tokensOf(id: string): Promise<Tokens> {
+    const { tokens } = (await load(id)) as ThemeFile;
+    assert.ok(tokens !== undefined, `${id} has no tokens`);
+    return tokens;
+}
+
+function fakeRoot(): { variables: Map<string, string>; root: HTMLElement } {
+    const variables = new Map<string, string>();
+    const setProperty = (name: string, value: string): void => {
+        variables.set(name, value);
+    };
+    // Node has no DOM: this is all the theme manager touches of an element.
+    return { variables, root: { dataset: {}, style: { setProperty } } as HTMLElement };
+}
+const memory = (entries: [string, string][] = []): Pick<Storage, 'getItem' | 'setItem'> => {
+    const map = new Map(entries);
+    return {
+        getItem: (k) => map.get(k) ?? null,
+        setItem: (k, v): void => {
+            map.set(k, v);
+        },
+    };
+};
+
+const { css } = sass.compile(fileURLToPath(new URL('../styles/index.scss', import.meta.url)));
+
+test('colours come from themes, never from the styles', () => {
+    assert.deepEqual(css.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi), null);
+});
+
+test('no Sass expression survives into the CSS', () => {
+    // At-rules Sass does not know, such as @container, need #{} around variables.
+    assert.deepEqual(css.match(/\$[a-z-]+/gi), null);
+});
+
+test('the framework knows nothing about any application', () => {
+    assert.deepEqual(css.match(/guest|reservation|housekeep|hotel/gi), null);
+});
+
+test('every variable the styles use is defined by the default theme', async () => {
+    const used = new Set([...css.matchAll(/var\((--[a-z-]+)/g)].map(([, name = '']) => name));
+    const defined = new Set(toCssVariables(await tokensOf('default-theme')).map(([name]) => name));
+    assert.deepEqual(
+        [...used].filter((name) => !defined.has(name)),
+        [],
+    );
+});
+
+test('other themes only override tokens that exist', async () => {
+    const base = new Set(toCssVariables(await tokensOf('default-theme')).map(([name]) => name));
+    for (const id of ((await load('index')) as ThemeIndex).themes) {
+        const unknown = toCssVariables(await tokensOf(id)).filter(([name]) => !base.has(name));
+        assert.deepEqual(unknown, [], id);
+    }
+});
+
+test('switching applies a full theme, remembers it, and survives an unknown saved id', async () => {
+    const { variables, root } = fakeRoot();
+    const themes = await createThemeManager({
+        load,
+        root,
+        storageKey: 'dekui.theme',
+        storage: memory([['dekui.theme', 'removed-theme']]),
+    });
+    assert.equal(themes.current, 'default-theme');
+    const light = variables.get('--color-text');
+    themes.apply('dark-theme');
+    assert.notEqual(variables.get('--color-text'), light);
+    assert.equal(variables.get('--radius-window'), '14px'); // inherited through "extends"
+    themes.apply('default-theme');
+    assert.equal(variables.get('--color-text'), light);
+});

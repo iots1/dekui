@@ -1,0 +1,88 @@
+# Developer guide
+
+Rules are in [AGENTS.md](../AGENTS.md). This page says how the parts fit.
+
+## How the pieces load
+
+`index.html` of an app has an import map: `@dekui/desktop-shell` and `@dekui/ui-framework/theme`
+point at the built `dist/` of those packages. The application's own `.ts` files are compiled by the
+dev server as the browser asks for them, and by `tsc` for `pnpm build`.
+
+`src/main.entry.ts` builds an `ApiClient` and calls
+`startDesktop({ root, id, name, user, modules, api })`. The modules are listed in
+`src/registry.config.ts`.
+
+## A module manifest
+
+```ts
+const housekeepers: AppModule = {
+    id: 'housekeepers',
+    services: (deps): HousekeepersServices => ({ housekeepers: new HousekeeperService(deps) }),
+    routes: [{ name: 'housekeepers.list', path: 'housekeepers', title: 'Housekeepers', create }],
+    commands: (app) => [{ id: 'housekeepers.list', title: 'Housekeepers', run }],
+    launcher: [{ icon: 'template', mark: 'Ho', title: 'Housekeepers', detail: '', command }],
+};
+```
+
+`search` adds to the desktop search and the palette, `dashboard` adds numbers and lists to the
+desktop, `userMenu` and `init` are the rest. `AppModule` in
+`packages/desktop-shell/src/core/app.type.ts` describes each.
+
+## A page
+
+`create(ctx)` returns `{ el, keymap?, focusDefault?, onActivate?, isDirty?, canClose? }`.
+`ctx` has the services, `toast`, `dialog`, `workspace`, the route's `params` and `setTitle`.
+Each page opens in its own window; do not rely on global ids.
+
+## Data
+
+A module asks the server through `ApiClient`: `findAll`, `findOne`, `create`, `update`, `remove`.
+It unwraps the envelope and throws `ApiError`, whose `field` names the input a refusal points at.
+
+```json
+{
+    "status": { "code": 200000, "message": "Request Succeeded" },
+    "data": [{ "type": "rooms", "id": "…", "attributes": { "number": "101", "type": { "th": "…", "en": "Single" } } }],
+    "meta": { "timestamp": "…", "pagination": { "page": 1, "page_size": 10, "total": 18, "total_records": 18, "total_pages": 2 } },
+    "links": { "self": "/api/rooms?page=1&limit=10" }
+}
+```
+
+`createMockFetch` answers in that shape from `localStorage`, with soft delete,
+validation (`400001`), unique clashes (`409000`), unknown parameters (`400002`) and pagination.
+Tables are declared in `apps/<app>/mock/index.ts`. A seed file is read only while nothing is stored,
+so to see a changed seed remove the `<app>.mock.<type>` entry from the browser's storage.
+
+For a real server, give `ApiClient` its `baseUrl`, the browser's `fetch` and a `headers` function,
+and delete `mock/`.
+
+## Two languages
+
+The language is chosen from the top bar or the palette ("Language") and kept in the browser;
+changing it reloads the page, so words can be read in constants. `createTranslator` makes the `t` of
+a module from its Thai dictionary, `localized` picks a side of `{ th, en }`, and `formatDate` shows
+the Buddhist year in Thai.
+
+## Themes and styles
+
+Every colour, size and space is in `packages/ui-framework/themes/*.json`, used as
+`var(--<group>-<name>)`. An application's own styles are in its `styles/index.scss` and use the
+same variables. See the [framework's README](../packages/ui-framework/README.md).
+
+## Publishing
+
+`pnpm build` writes `apps/<app>/dist/site`: plain files with relative paths, so it also works under
+a sub-folder such as GitHub Pages. `.github/workflows/ci.yml` checks, tests and publishes it from
+`main`. In a fork, set **Settings → Pages → Source** to *GitHub Actions*.
+
+The pages carry a Content-Security-Policy. A web server of your own should also send the headers in
+`packages/tooling/src/site/security.util.ts`.
+
+## Recipes
+
+- [Add a page](recipes/add-a-page.md)
+- [Add a field](recipes/add-a-field.md)
+- [Add a shortcut](recipes/add-a-shortcut.md)
+- [Add a theme](recipes/add-a-theme.md)
+
+The database design of the hotel, not built yet: [design/hotel-schema.md](design/hotel-schema.md).

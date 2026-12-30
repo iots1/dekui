@@ -1,0 +1,22 @@
+# Add a field
+
+To give a housekeeper a `phone`:
+
+1. `domain/housekeeper.model.ts`: add `phone: string` to `Housekeeper` and `HousekeeperDraft`, set
+   it in `toHousekeeperDraft` and `toHousekeeperForm`, and search it if people will.
+2. `view/housekeepers.view.ts`: add a column.
+   `{ title: t('Phone'), render: (row): string => row.phone }`
+3. `view/housekeeper-dialog.component.ts`: add it to the form. The order in the list is the `Tab`
+   order, and `span` is out of 12.
+   `{ name: 'phone', label: t('Phone'), maxLength: 30, span: 6 }`
+4. `housekeepers.text.ts`: add `Phone: 'โทรศัพท์'`.
+5. `mock/index.ts`: add `'phone'` to the table's `columns` (and to `required` if it must be filled).
+6. `data/housekeepers.json` and the test: add the value.
+
+A field in two languages is two columns, `title_th` and `title_en`, that arrive as
+`title: { th, en }`. The sample field `name` shows how.
+
+A misspelt field name in the form does not compile.
+
+Field types: `text` (default), `textarea`, `digits`, `number`, `date`, `time`, `checkbox`,
+`select` (short fixed list), `combobox` (long or dependent list) and `lookup` (asks as you type).

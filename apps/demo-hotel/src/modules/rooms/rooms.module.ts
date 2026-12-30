@@ -1,0 +1,36 @@
+/** Rooms: the plan of the house. */
+import type { AppModule } from '@dekui/desktop-shell';
+
+import { RoomService } from './api/room.service.ts';
+import { createRoomsPresenter } from './presenter/rooms.presenter.ts';
+import { t } from './rooms.text.ts';
+
+interface RoomsServices {
+    rooms: RoomService;
+}
+
+declare module '@dekui/desktop-shell' {
+    interface Services extends RoomsServices {}
+}
+
+const rooms: AppModule = {
+    id: 'rooms',
+    services: (deps): RoomsServices => ({ rooms: new RoomService(deps) }),
+    routes: [
+        { name: 'rooms.plan', path: 'rooms', title: t('Room plan'), create: createRoomsPresenter },
+    ],
+    commands: (app) => [
+        { id: 'rooms.plan', title: t('Room plan'), run: () => app.workspace.open('rooms.plan') },
+    ],
+    launcher: [
+        {
+            icon: 'bed',
+            mark: 'Rm',
+            title: t('Room plan'),
+            detail: t('Which room is free'),
+            command: 'rooms.plan',
+        },
+    ],
+};
+
+export default rooms;

@@ -1,0 +1,10 @@
+{
+    // What the package offers a browser: src/ as JavaScript, with its types.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "rewriteRelativeImportExtensions": true,
+        "rootDir": "src",
+        "outDir": "dist"
+    }
+}

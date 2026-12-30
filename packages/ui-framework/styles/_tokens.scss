@@ -1,0 +1,29 @@
+// Every visual value comes from themes/*.json as a CSS variable (see src/core/theme.js).
+// These fallbacks only keep the app legible if a theme file fails to load.
+:root {
+    --font-family: system-ui, sans-serif;
+    --font-size: 14px;
+    --font-weight: 400;
+    --color-text: CanvasText;
+    --color-muted: GrayText;
+    --color-accent: Highlight;
+    --color-accent-text: HighlightText;
+    --color-accent-line: Highlight;
+    --color-field: Canvas;
+    --color-line: GrayText;
+    --glass-panel: Canvas;
+    --glass-popup: Canvas;
+    --wallpaper-color: Canvas;
+}
+
+// Users who turn transparency off (or slow PCs set to do so) get solid surfaces.
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --glass-blur: 0px !important;
+        --glass-bar: var(--glass-solid) !important;
+        --glass-window: var(--glass-solid) !important;
+        --glass-sidebar: var(--glass-solid) !important;
+        --glass-panel: var(--glass-solid) !important;
+        --glass-popup: var(--glass-solid) !important;
+    }
+}

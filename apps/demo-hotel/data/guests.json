@@ -1,0 +1,10 @@
+[
+    {"id": "01920000-1144-7e97-8910-66fcc2f91110", "name_th": "อมรา โอคาฟอร์", "name_en": "Amara Okafor", "phone": "081-234-5601", "email": "amara.okafor@example.com"},
+    {"id": "01920000-ea4a-72ae-8428-7d89d58ca0ff", "name_th": "บรูโน คาร์วัลโย", "name_en": "Bruno Carvalho", "phone": "082-345-6702", "email": "bruno.carvalho@example.com"},
+    {"id": "01920000-7007-7103-88ed-4ec0cd6be3cc", "name_th": "เฉิน เหว่ย", "name_en": "Chen Wei", "phone": "083-456-7803", "email": "chen.wei@example.com"},
+    {"id": "01920000-c254-7d8c-8aa4-c44557d87228", "name_th": "ดาเลีย ฮัดดาด", "name_en": "Dalia Haddad", "phone": "084-567-8904", "email": "dalia.haddad@example.com"},
+    {"id": "01920000-5448-7f22-89ea-c8ad685a718b", "name_th": "สมชาย ใจดี", "name_en": null, "phone": "085-678-9005", "email": null},
+    {"id": "01920000-92cf-702c-8f3f-5cb808be5ac4", "name_th": "สุดารัตน์ แก้วมณี", "name_en": "Sudarat Kaewmanee", "phone": "086-789-0106", "email": "sudarat.kaewmanee@example.com"},
+    {"id": "01920000-99e1-7272-8d42-f7a73127b23f", "name_th": "โกรัน เปโตรวิช", "name_en": "Goran Petrovic", "phone": "087-890-1207", "email": "goran.petrovic@example.com"},
+    {"id": "01920000-078f-7c08-8463-0d0e0ecaa2bf", "name_th": "ฮานะ ซาโตะ", "name_en": "Hana Sato", "phone": "088-901-2308", "email": "hana.sato@example.com"}
+]

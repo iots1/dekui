@@ -1,0 +1,32 @@
+{
+    // Shared by every package. Browser code extends it as it is; tests/ and scripts/ run in Node and
+    // add its types in a tsconfig.json of their own.
+    // Node and the dev server only strip the types, hence `erasableSyntaxOnly` (no enum, namespace
+    // or parameter property) and `verbatimModuleSyntax` (types come in with `import type`).
+    // `isolatedDeclarations` makes an exported function without a return type a compile error; ESLint
+    // asks the same of the functions that are not exported.
+    "compilerOptions": {
+        "strict": true,
+        "declaration": true,
+        "isolatedDeclarations": true,
+        "exactOptionalPropertyTypes": true,
+        "allowUnreachableCode": false,
+        "allowUnusedLabels": false,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitReturns": true,
+        "noImplicitOverride": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "target": "ES2023",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "types": []
+    }
+}

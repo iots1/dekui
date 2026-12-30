@@ -1,0 +1,297 @@
+/** Works out what a command writes; writing it is a separate step, so --dry-run is the same run. */
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { format, resolveConfig } from 'prettier';
+
+import * as appTemplates from './app-templates.util.ts';
+import {
+    addImport,
+    addService,
+    addToConst,
+    addToProperty,
+    describeManifest,
+    keysOfConst,
+} from './manifest.util.ts';
+import { assertKebab, camel, CliError, pascal, sentence, singular } from './names.util.ts';
+import * as templates from './page-templates.util.ts';
+
+/** The workspace these templates belong to; its Prettier settings format what is generated. */
+const CONFIG = fileURLToPath(new URL('../../../../.prettierrc.cjs', import.meta.url));
+const APPS = 'apps';
+const REGISTRY = 'src/registry.config.ts';
+const KEEP = '.gitkeep';
+
+/** A single-quoted JS string, so a title may hold a quote. */
+const quote = (text: string): string => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+
+type PlannedFile = { action: 'create' | 'update'; content: string } | { action: 'delete' };
+
+export class Plan {
+    readonly #root: string;
+    /** By path, from the root of the workspace. */
+    readonly files: Map<string, PlannedFile> = new Map<string, PlannedFile>();
+
+    constructor(root: string) {
+        this.#root = root;
+    }
+
+    exists(path: string): boolean {
+        return existsSync(join(this.#root, path));
+    }
+
+    async read(path: string): Promise<string> {
+        const planned = this.files.get(path);
+        if (planned !== undefined && planned.action !== 'delete') return planned.content;
+        return readFile(join(this.#root, path), 'utf8');
+    }
+
+    create(path: string, content: string): void {
+        if (this.exists(path)) throw new CliError(`${path} already exists; nothing was written`);
+        this.files.set(path, { action: 'create', content });
+    }
+
+    async update(path: string, change: (code: string) => string): Promise<void> {
+        const content = change(await this.read(path));
+        const action = this.files.get(path)?.action === 'create' ? 'create' : 'update';
+        this.files.set(path, { action, content });
+    }
+
+    delete(path: string): void {
+        if (this.exists(path)) this.files.set(path, { action: 'delete' });
+    }
+
+    /** Formatted like the rest of the project, so generated code passes the check as it is. */
+    async formatted(): Promise<this> {
+        const options = await resolveConfig(CONFIG, { config: CONFIG });
+        for (const [path, file] of this.files) {
+            if (file.action === 'delete' || !/\.(ts|json|html|scss)$/.test(path)) continue;
+            file.content = await format(file.content, { ...options, filepath: path });
+        }
+        return this;
+    }
+
+    async write(): Promise<void> {
+        for (const [path, file] of this.files) {
+            const target = join(this.#root, path);
+            if (file.action === 'delete') {
+                await rm(target);
+                continue;
+            }
+            await mkdir(dirname(target), { recursive: true });
+            await writeFile(target, file.content);
+        }
+    }
+}
+
+export async function appsIn(root: string): Promise<string[]> {
+    const entries = await readdir(join(root, APPS), { withFileTypes: true }).catch(() => []);
+    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+}
+
+/** The app that was named, or the only one there is. */
+async function appFolder(root: string, app: string | undefined): Promise<string> {
+    const apps = await appsIn(root);
+    const [only, ...more] = apps;
+    if (app === undefined && only !== undefined && more.length === 0) return `${APPS}/${only}`;
+    if (app !== undefined && apps.includes(app)) return `${APPS}/${app}`;
+    const known = apps.length === 0 ? 'there is none' : apps.join(', ');
+    throw new CliError(
+        app === undefined
+            ? `Say which app with --app (${known}). Create one with: pnpm gen app <name>`
+            : `There is no app "${app}" (${known}). Create it with: pnpm gen app ${app}`,
+    );
+}
+
+export async function planApp(root: string, app: string, title?: string): Promise<Plan> {
+    assertKebab(app, 'The app name');
+    if ((await appsIn(root)).includes(app)) throw new CliError(`The app "${app}" already exists`);
+    const plan = new Plan(root);
+    const files = appTemplates.appFiles({ app, title: title ?? sentence(app) });
+    for (const [path, content] of Object.entries(files)) {
+        plan.create(`${APPS}/${app}/${path}`, content);
+    }
+    return plan.formatted();
+}
+
+interface PageOptions {
+    app?: string | undefined;
+    title?: string | undefined;
+    record?: string | undefined;
+    /** The title in Thai; the English one stands in until it is given. */
+    titleTh?: string | undefined;
+}
+
+async function modulesIn(root: string, folder: string): Promise<string[]> {
+    const entries = await readdir(join(root, folder, 'src/modules'), { withFileTypes: true }).catch(
+        () => [],
+    );
+    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+}
+
+const manifestOf = (folder: string, module: string): string =>
+    `${folder}/src/modules/${module}/${module}.module.ts`;
+
+async function refuseClashes(
+    plan: Plan,
+    modules: string[],
+    folder: string,
+    { route, path, key }: { route: string; path: string; key: string },
+): Promise<void> {
+    for (const module of modules) {
+        const manifest = describeManifest(await plan.read(manifestOf(folder, module)));
+        // Services of every module share one object, so a second one would replace the first.
+        if (manifest.services.includes(key)) {
+            throw new CliError(`The module "${module}" already has a service "${key}"`);
+        }
+        if (manifest.routes.some((r) => r.name === route || r.path === path)) {
+            throw new CliError(`The module "${module}" already has the route "${path}"`);
+        }
+    }
+}
+
+export async function planPage(
+    root: string,
+    module: string,
+    page: string = module,
+    options: PageOptions = {},
+): Promise<Plan> {
+    assertKebab(module, 'The module name');
+    assertKebab(page, 'The page name');
+    const record = assertKebab(options.record ?? singular(page), 'The record name');
+    const folder = await appFolder(root, options.app);
+    const title = options.title ?? sentence(page);
+    const modules = await modulesIn(root, folder);
+    const names: templates.PageNames = {
+        module,
+        page,
+        record,
+        title: quote(title),
+        Page: pascal(page),
+        Record: pascal(record),
+        serviceKey: camel(page),
+        route: `${module}.${page === module ? 'list' : page}`,
+    };
+    const plan = new Plan(root);
+    await refuseClashes(plan, modules, folder, {
+        route: names.route,
+        path: page,
+        key: names.serviceKey,
+    });
+
+    const base = `${folder}/src/modules/${module}`;
+    plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
+    plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
+    plan.create(`${base}/view/${page}.view.ts`, templates.view(names));
+    plan.create(`${base}/view/${record}-dialog.component.ts`, templates.dialog(names));
+    plan.create(`${base}/presenter/${page}.presenter.ts`, templates.presenter(names));
+    // An application on a real backend has no mock/ to keep a table in.
+    const mock = `${folder}/mock/index.ts`;
+    const hasMock = plan.exists(mock);
+    if (hasMock) {
+        plan.create(`${folder}/data/${page}.json`, templates.seed());
+        await plan.update(mock, (code) => addResource(code, names));
+    }
+    plan.create(`${folder}/tests/${page}.test.ts`, templates.test(names, { hasMock }));
+    plan.delete(`${folder}/src/modules/${KEEP}`);
+
+    const manifest = manifestOf(folder, module);
+    if (!modules.includes(module)) {
+        plan.create(manifest, templates.manifest({ module, name: camel(module) }));
+        await plan.update(`${folder}/${REGISTRY}`, (code) =>
+            addToConst(
+                addImport(
+                    code,
+                    `import ${camel(module)} from './modules/${module}/${module}.module.ts';`,
+                ),
+                'modules',
+                camel(module),
+            ),
+        );
+    }
+    await plan.update(manifest, (code) => wirePage(code, names));
+    const words = `${base}/${module}.text.ts`;
+    if (!plan.exists(words)) plan.create(words, templates.text(module));
+    await plan.update(words, (code) =>
+        addWords(code, { ...templates.WORDS, [title]: options.titleTh ?? title }),
+    );
+    return plan.formatted();
+}
+
+function addResource(code: string, names: templates.PageNames): string {
+    const seeded = code.includes('seedFrom')
+        ? code
+        : addImport(code, "import { seedFrom } from '@dekui/desktop-shell';");
+    return addToConst(seeded, 'mockResources', templates.resource(names));
+}
+
+/** Adds what the module's words do not have yet. */
+function addWords(code: string, words: Record<string, string>): string {
+    const known = keysOfConst(code, 'THAI');
+    return Object.entries(words)
+        .filter(([english]) => !known.includes(english))
+        .reduce(
+            (result, [english, thai]) =>
+                addToConst(result, 'THAI', `${quote(english)}: ${quote(thai)}`),
+            code,
+        );
+}
+
+function wirePage(code: string, names: templates.PageNames): string {
+    const { module, page, record, Page, Record, serviceKey, route, title } = names;
+    const Service = `${Record}Service`;
+    const open = `run: () => app.workspace.open('${route}')`;
+    const words = `import { t } from './${module}.text.ts';`;
+    const steps: ((code: string) => string)[] = [
+        (c): string => (c.includes(`./${module}.text.ts`) ? c : addImport(c, words)),
+        (c): string => addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
+        (c): string =>
+            addImport(
+                c,
+                `import { create${Page}Presenter } from './presenter/${page}.presenter.ts';`,
+            ),
+        (c): string => addService(c, { key: serviceKey, Service, Module: pascal(module) }),
+        (c): string =>
+            addToProperty(
+                c,
+                'routes',
+                `{ name: '${route}', path: '${page}', title: t(${title}), create: create${Page}Presenter }`,
+                (item) => `routes: [${item}]`,
+            ),
+        (c): string =>
+            addToProperty(
+                c,
+                'commands',
+                `{ id: '${route}', title: t(${title}), ${open} }`,
+                (item) => `commands: (app) => [${item}]`,
+            ),
+        (c): string =>
+            addToProperty(
+                c,
+                'launcher',
+                `{ icon: 'template', mark: '${Page.slice(0, 2)}', title: t(${title}), detail: '', command: '${route}' }`,
+                (item) => `launcher: [${item}]`,
+            ),
+    ];
+    return steps.reduce((result, step) => step(result), code);
+}
+
+/** A part of a module's screen. */
+export async function planComponent(
+    root: string,
+    module: string,
+    name: string,
+    app?: string,
+): Promise<Plan> {
+    assertKebab(module, 'The module name');
+    assertKebab(name, 'The component name');
+    const folder = await appFolder(root, app);
+    const plan = new Plan(root);
+    const base = `${folder}/src/modules/${module}`;
+    if (!plan.exists(base)) {
+        throw new CliError(`There is no ${base}. Create it with: pnpm gen page ${module}`);
+    }
+    plan.create(`${base}/view/${name}.component.ts`, templates.component(pascal(name)));
+    return plan.formatted();
+}

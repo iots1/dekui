@@ -1,0 +1,493 @@
+@use 'mixins' as *;
+@use 'config' as c;
+
+// The desktop: search, shortcut icons, widgets and the dock, straight on the wallpaper.
+.space {
+    position: relative;
+    min-height: 0;
+    overflow: clip; // focusing a field in a half-hidden window must not scroll the screen
+    isolation: isolate; // however many windows were raised, the dock stays above them
+}
+
+// Without scrolling the area, let a window be seen on its way out of it.
+.space--flying { overflow-clip-margin: 100vh; }
+
+.space > .desktop {
+    position: absolute;
+    inset: 0;
+    isolation: isolate; // nothing on the desktop may paint over a window
+}
+
+body.has-wallpaper {
+    background-position: center;
+    background-size: cover;
+
+    // Over a photo of any brightness, text needs a nearly solid surface.
+    .desktop__widgets .panel,
+    .dock { background: var(--glass-popup); }
+
+    // Icon names sit straight on the photo: light text with a dark halo reads on any of them.
+    .icon__title {
+        color: var(--color-wallpaper-text);
+        text-shadow: var(--shadow-wallpaper-text);
+    }
+
+    .icon:focus .icon__title { color: var(--color-accent-text); text-shadow: none; }
+}
+
+.desktop {
+    display: grid;
+    grid-template:
+        'finder finder' auto
+        '. widgets' minmax(0, 1fr) / minmax(0, 1fr) var(--size-aside);
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-lg) var(--space-sm);
+
+    &--clear {
+        grid-template:
+            'finder' auto
+            '.' minmax(0, 1fr) / minmax(0, 1fr);
+    }
+
+    &__finder {
+        position: relative;
+        grid-area: finder;
+        justify-self: center;
+        width: min(var(--size-search), 100%);
+        z-index: 1;
+    }
+
+    input[type='text'].desktop__search {
+        padding: var(--space-md) var(--space-lg);
+        font-size: var(--text-lg);
+        border-radius: var(--radius-window);
+        box-shadow: var(--shadow-control);
+    }
+
+    // Drops over the icons, so they do not shift while typing.
+    &__results {
+        @include glass(popup);
+        position: absolute;
+        top: calc(100% + 0.4rem);
+        width: 100%;
+        max-height: var(--size-popup);
+        border-radius: var(--radius-panel);
+        box-shadow: var(--shadow-popup);
+    }
+    &__results:empty { display: none; }
+
+    &__area {
+        display: grid;
+        // The whole height, the search box lying over its top: the grid keeps icons from under it.
+        grid-area: 1 / 1 / -1 / 2;
+        min-height: 0;
+        container-type: size; // the icons are sized from it
+    }
+
+    &__widgets {
+        display: grid;
+        grid-area: widgets;
+        align-content: start;
+        gap: var(--space-md);
+        min-height: 0;
+        overflow: auto;
+        scrollbar-width: none; // a bar down the desktop reads as a web page
+        margin-bottom: var(--space-dock-clear);
+    }
+
+    &__panels {
+        display: grid;
+        gap: var(--space-md);
+
+        .panel { padding: var(--space-md); }
+        h2 { margin: 0 var(--space-sm) var(--space-sm); }
+
+        // The panel is the surface; its numbers do not need a second one.
+        .stats { padding: 0 var(--space-sm); background: none; border: 0; box-shadow: none; }
+    }
+
+    &__panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-sm);
+    }
+
+    // Quiet until the panel is pointed at or the button is reached by keyboard.
+    button.desktop__panel-close {
+        padding: 0 var(--space-sm);
+        line-height: 1.5;
+        color: var(--color-muted);
+        background: none;
+        border: 0;
+        border-radius: var(--radius-control);
+        opacity: 0;
+
+        &:hover { color: var(--color-text); background: var(--color-hover-strong); }
+        &:focus-visible { opacity: 1; }
+    }
+
+    .panel:hover button.desktop__panel-close { opacity: 1; }
+
+    &__panel-handle {
+        flex: 1;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        border-radius: var(--radius-control);
+
+        &:active { cursor: grabbing; }
+    }
+
+    // Placed by hand: out of the column, over the icons.
+    .panel.desktop__panel--floating {
+        position: absolute;
+        width: var(--size-aside);
+        overflow: auto;
+    }
+
+    // No column left: its wrappers step aside so the placed panels stay.
+    &--clear .desktop__widgets:not([hidden]),
+    &--clear .desktop__panels { display: contents; }
+}
+
+// Every program, Launchpad style, in a dialog.
+.dialog--apps { width: var(--size-dialog); }
+
+.apps {
+    display: grid;
+    gap: var(--space-md);
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(var(--size-cell-width), 1fr));
+        gap: var(--space-xs);
+    }
+
+    &__item {
+        display: grid;
+        align-content: start;
+        justify-items: center;
+        gap: var(--space-xs);
+        padding: var(--space-sm) var(--space-xs);
+        background: none;
+        border: 1px solid transparent;
+        border-radius: var(--radius-panel);
+
+        &:hover { background: var(--color-hover); }
+        &:focus-visible { background: var(--color-hover-strong); border-color: var(--color-accent-line); }
+        &[aria-disabled='true'] .tile__mark { background: var(--icon-off); }
+
+        small { font-size: var(--text-xs); color: var(--color-muted); }
+    }
+
+    &__title { font-size: var(--text-sm); font-weight: 600; text-align: center; }
+}
+
+// On a short screen the cells shrink so that five still fit down it, and icons keep their places.
+$cell-height: clamp(var(--size-cell-min-height), 100cqh / 5, var(--size-cell-height));
+// Narrowing less than it shortens, so a name still has room on two lines.
+$cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
+
+.icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, $cell-width);
+    grid-template-rows: repeat(auto-fill, #{$cell-height});
+    grid-auto-columns: $cell-width;
+    grid-auto-rows: #{$cell-height};
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none; // only more icons than the screen holds can overflow
+
+    .icon {
+        gap: min(var(--space-xs), #{$cell-height} * 0.03);
+        padding-block: min(var(--space-sm), #{$cell-height} * 0.05);
+    }
+
+    .icon__title { font-size: clamp(var(--text-xs), #{$cell-height} * 0.11, var(--text-sm)); }
+
+    .tile__mark {
+        width: calc(#{$cell-height} * 0.45);
+        height: calc(#{$cell-height} * 0.45);
+    }
+}
+
+.icon {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: var(--space-xs);
+    margin: 2px;
+    padding: var(--space-sm) var(--space-xs);
+    overflow: hidden;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-panel);
+
+    &:hover { background: var(--glass-panel); border-color: var(--glass-edge); }
+
+    // Selected: a mouse click focuses without :focus-visible, and Delete acts on it.
+    &:focus { background: var(--color-hover-strong); border-color: var(--color-accent-line); }
+
+    &__title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        max-width: 100%;
+        padding: 0 var(--space-sm);
+        overflow: hidden;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+        border-radius: var(--radius-control);
+    }
+
+    &:focus &__title { color: var(--color-accent-text); background: var(--color-accent); }
+}
+
+// Dragged by pointer: the icon stays behind, faded, while its picture follows.
+.icon { touch-action: none; user-select: none; }
+.icon.is-lifted { opacity: 0.35; }
+.icon.is-arriving { visibility: hidden; }
+
+.icon--ghost {
+    position: fixed;
+    z-index: 40;
+    margin: 0;
+    pointer-events: none;
+    background: var(--glass-panel);
+    border-color: var(--glass-edge);
+    will-change: transform;
+}
+
+.icons__slot {
+    margin: 2px;
+    pointer-events: none;
+    background: var(--color-hover);
+    border: 1px dashed var(--color-accent-line);
+    border-radius: var(--radius-panel);
+}
+
+// App icons, Launchpad style.
+.tile__mark {
+    display: grid;
+    place-items: center;
+    width: var(--size-icon);
+    height: var(--size-icon);
+    color: var(--icon-text);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    background: var(--icon-blue);
+    border-radius: var(--radius-icon);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 70%, transparent), var(--shadow-control);
+
+    .glyph { width: 56%; height: 56%; }
+
+    &--green { background: var(--icon-green); }
+    &--peach { background: var(--icon-peach); }
+    &--off { background: var(--icon-off); }
+}
+
+// The dock floats: clear of the edges, over its own shadow, with windows passing behind.
+.dock-bar {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    padding: var(--space-xs) var(--space-md) var(--space-md);
+
+    // Hidden: it takes no room, and comes up for the pointer at the edge or the keyboard.
+    &--auto {
+        height: 0;
+        padding: 0;
+
+        // The strip along the edge that calls it up.
+        &::before {
+            content: '';
+            pointer-events: auto;
+            position: absolute;
+            inset: auto 0 0;
+            height: var(--space-md);
+        }
+
+        .dock {
+            position: absolute;
+            bottom: var(--space-md);
+            opacity: 0;
+            visibility: visible;
+            pointer-events: none;
+            transform: translateY(var(--space-xxl));
+        }
+
+        &:hover .dock,
+        &:has(:focus-visible) .dock { opacity: 1; pointer-events: auto; transform: none; }
+    }
+}
+
+.dock {
+    @include glass(window);
+    pointer-events: auto;
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-xxs);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--space-dock-pad);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-window);
+    box-shadow: var(--shadow-dock);
+    transition:
+        opacity var(--motion-fast),
+        transform var(--motion-fast);
+
+    &__item,
+    &__bin {
+        display: grid;
+        // Like macOS, everything shrinks rather than leaving the screen.
+        flex: 0 1 auto;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        align-content: center;
+        gap: var(--space-xxs);
+        min-width: 0;
+        padding: var(--space-xs) var(--space-xs);
+        background: none;
+        border: 1px solid transparent;
+        border-radius: var(--radius-panel);
+
+        .tile__mark {
+            width: var(--size-dock-icon);
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+            min-height: 0;
+            margin-inline: var(--space-md);
+            font-size: calc(var(--size-dock-icon) * 0.36);
+        }
+    }
+
+    // macOS magnification: the one pointed at grows, its neighbours a little.
+    &--magnify {
+        .tile__mark { transform-origin: bottom center; transition: transform var(--motion-fast); }
+        .dock__item:hover .tile__mark,
+        .dock__item:focus-visible .tile__mark { transform: scale(1.45); }
+        .dock__item:hover + .dock__item .tile__mark,
+        .dock__item:has(+ .dock__item:hover) .tile__mark { transform: scale(1.2); }
+    }
+
+    &__item:hover,
+    &__item:focus-visible { background: var(--color-hover); }
+
+    &__programs { display: flex; gap: var(--space-xxs); min-width: 0; }
+    &__programs:empty { display: none; }
+
+    &__label {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: var(--text-xs);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    // Many windows scroll here, so magnified icons are free to rise out of the dock.
+    &__windows {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        // Out of room, the window list gives way long before the program icons do.
+        flex-shrink: 1000;
+        min-width: var(--size-dock-windows);
+        overflow-x: auto;
+        padding-inline: var(--space-sm);
+        border-inline: 1px solid var(--color-line);
+    }
+    &__windows:empty { display: none; }
+
+    // Smaller while there is work on screen.
+    &--compact {
+        .dock__label { display: none; }
+        .dock__item, .dock__bin { min-width: 0; padding-block: var(--space-xxs); }
+        .tile__mark { width: calc(var(--size-dock-icon) * 0.76); margin-inline: 0; }
+    }
+
+    &__window {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: var(--space-xs) var(--space-sm);
+        white-space: nowrap;
+        background: var(--color-control);
+        border: 1px solid var(--glass-edge);
+        border-radius: var(--radius-control);
+        box-shadow: var(--shadow-control);
+
+        &:hover { filter: var(--filter-hover); }
+
+        &[aria-current='true'] { border-color: var(--color-accent-line); font-weight: 600; }
+
+        small { color: var(--color-muted); }
+
+        // Put away, waiting here.
+        &--minimized {
+            color: var(--color-muted);
+            background: none;
+            border: 1px dashed var(--color-line);
+            box-shadow: none;
+
+            &::before { content: '▁'; }
+        }
+    }
+
+    // The bin lights up while something is held over it.
+    &__bin:hover { background: var(--color-hover); }
+    &__bin.is-over { background: var(--color-hover-strong); border-color: var(--color-accent-line); }
+}
+
+@media (max-width: c.$breakpoint) {
+    .desktop {
+        grid-template:
+            'finder' auto
+            '.' minmax(0, 1fr) / minmax(0, 1fr);
+
+        &__widgets { display: none; }
+    }
+
+    .desktop.desktop--clear .desktop__widgets { display: none; }
+
+    .dock__label { display: none; }
+    .dock__item .tile__mark { margin-inline: 0; }
+}
+
+// Keyboard focus is behind the dock: it gets out of the way until focus or the mouse moves.
+.dock-bar.dock-bar--aside .dock { opacity: 0.15; pointer-events: none; }
+
+// Changing workspace (screen.slide in the shell): the old one leaves as the new one arrives,
+// over chrome and wallpaper that stay put. Named only for the duration, because the name would
+// otherwise stop the glass inside from blurring what is behind it.
+:root[data-slide] .space { view-transition-name: space; }
+:root[data-slide] .dock-bar { view-transition-name: dock; }
+:root[data-slide]::view-transition-old(dock) { display: none; }
+:root[data-slide]::view-transition-new(dock) { animation: none; }
+:root[data-slide]::view-transition-old(root) { display: none; }
+:root[data-slide]::view-transition-new(root) { animation: none; }
+:root[data-slide]::view-transition-group(space) { overflow: hidden; }
+
+:root[data-slide]::view-transition-old(space),
+:root[data-slide]::view-transition-new(space) {
+    mix-blend-mode: normal;
+    animation: var(--motion-window) ease-in-out both;
+}
+
+:root[data-slide='forward']::view-transition-old(space) { animation-name: space-leave-left; }
+:root[data-slide='forward']::view-transition-new(space) { animation-name: space-enter-right; }
+:root[data-slide='back']::view-transition-old(space) { animation-name: space-leave-right; }
+:root[data-slide='back']::view-transition-new(space) { animation-name: space-enter-left; }
+
+@keyframes space-leave-left { to { transform: translateX(-100%); } }
+@keyframes space-leave-right { to { transform: translateX(100%); } }
+@keyframes space-enter-right { from { transform: translateX(100%); } }
+@keyframes space-enter-left { from { transform: translateX(-100%); } }

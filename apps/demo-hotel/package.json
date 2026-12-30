@@ -1,0 +1,26 @@
+{
+    "name": "demo-hotel",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "node ../../packages/tooling/src/site/dev.command.ts",
+        "build": "sass --pkg-importer=node styles/index.scss:dist/app.css --no-source-map --style=compressed && node ../../packages/tooling/src/site/build-site.command.ts",
+        "preview": "node ../../packages/tooling/src/site/serve.command.ts dist/site",
+        "test": "node --test \"tests/**/*.test.ts\"",
+        "check": "node ../../packages/tooling/src/check.command.ts",
+        "typecheck": "tsc && tsc -p tests",
+        "lint": "eslint \"{src,mock,tests}/**/*.ts\" --fix --max-warnings 0",
+        "format": "prettier --write \"{src,mock,tests}/**/*.ts\""
+    },
+    "dependencies": {
+        "@dekui/desktop-shell": "workspace:*",
+        "@dekui/ui-framework": "workspace:*"
+    },
+    "devDependencies": {
+        "@dekui/tooling": "workspace:*",
+        "@types/node": "catalog:",
+        "sass": "catalog:",
+        "typescript": "catalog:"
+    }
+}

@@ -1,0 +1,128 @@
+{
+  "label": "Pastel",
+  "colorScheme": "light",
+  "tokens": {
+    "font": {
+      "family": "Sarabun, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Sukhumvit Set', 'Thonburi', 'Leelawadee UI', sans-serif",
+      "size": "15px",
+      "weight": "500"
+    },
+    "color": {
+      "accent": "#b4bdf7",
+      "accent-text": "#1e1b4b",
+      "accent-line": "#6f79d6",
+      "text": "#0b0914",
+      "muted": "#2e2a42",
+      "line": "rgb(104 92 150 / 20%)",
+      "field": "rgb(255 255 255 / 86%)",
+      "field-focus": "#f2f1ff",
+      "focus-ring": "rgb(111 121 214 / 55%)",
+      "control": "rgb(255 255 255 / 82%)",
+      "hover": "rgb(111 92 180 / 8%)",
+      "keycap": "rgb(255 255 255 / 92%)",
+      "danger": "#a82c50",
+      "danger-bg": "#ffd6de",
+      "success": "#22704f",
+      "primary": "#8fdcae",
+      "primary-text": "#06301c",
+      "warning": "#855310",
+      "warning-bg": "#ffeabf",
+      "close": "#ff9d97",
+      "backdrop": "rgb(70 52 100 / 24%)",
+      "chrome": "#efeafb",
+      "highlight": "#ffffff",
+      "paper": "#ffffff",
+      "hover-strong": "rgb(111 92 180 / 15%)",
+      "success-bg": "#c9efdc",
+      "wallpaper-text": "#ffffff"
+    },
+    "glass": {
+      "blur": "28px",
+      "saturate": "180%",
+      "bar": "rgb(255 255 255 / 55%)",
+      "window": "rgb(251 248 255 / 90%)",
+      "sidebar": "rgb(237 231 252 / 55%)",
+      "panel": "rgb(255 255 255 / 70%)",
+      "popup": "rgb(254 252 255 / 88%)",
+      "edge": "rgb(255 255 255 / 75%)",
+      "solid": "#f6f3fd"
+    },
+    "radius": {
+      "window": "14px",
+      "panel": "12px",
+      "control": "8px",
+      "icon": "16px",
+      "pill": "999px",
+      "keycap": "5px"
+    },
+    "shadow": {
+      "window": "0 18px 50px rgb(84 66 130 / 16%), 0 2px 8px rgb(84 66 130 / 8%)",
+      "popup": "0 22px 60px rgb(68 50 110 / 24%), 0 2px 10px rgb(68 50 110 / 12%)",
+      "control": "0 1px 2px rgb(68 50 110 / 12%)",
+      "wallpaper-text": "0 1px 2px rgb(0 0 0 / 90%), 0 0 8px rgb(0 0 0 / 60%)",
+      "dock": "0 24px 48px rgb(40 28 80 / 34%), 0 8px 18px rgb(40 28 80 / 22%)"
+    },
+    "wallpaper": {
+      "color": "#efeafb",
+      "image": "radial-gradient(60rem 40rem at 8% 0%, #ffcfe1 0%, transparent 62%), radial-gradient(50rem 40rem at 100% 12%, #d5c2ff 0%, transparent 62%), radial-gradient(60rem 45rem at 72% 110%, #c4efd9 0%, transparent 62%), radial-gradient(45rem 34rem at 0% 100%, #ffe0b8 0%, transparent 62%), radial-gradient(40rem 30rem at 45% 45%, #cfe6ff 0%, transparent 65%)"
+    },
+    "icon": {
+      "stroke": "1.75",
+      "blue": "linear-gradient(160deg, #d6e6ff, #aec6fb)",
+      "green": "linear-gradient(160deg, #d9f6e8, #a8e2c6)",
+      "off": "linear-gradient(160deg, #eae7f1, #d2cde0)",
+      "text": "#1e1b4b",
+      "peach": "linear-gradient(160deg, #ffe6d5, #ffc4a8)"
+    },
+    "space": {
+      "xxs": "0.15rem",
+      "xs": "0.3rem",
+      "sm": "0.5rem",
+      "md": "0.75rem",
+      "lg": "1rem",
+      "xl": "1.5rem",
+      "xxl": "2rem",
+      "dock-pad": "0.5rem",
+      "dock-clear": "0px"
+    },
+    "text": {
+      "xs": "0.75rem",
+      "sm": "0.85rem",
+      "md": "0.95rem",
+      "lg": "1.05rem",
+      "xl": "1.2rem",
+      "xxl": "1.35rem"
+    },
+    "size": {
+      "icon": "3.5rem",
+      "cell-width": "7rem",
+      "cell-height": "7.75rem",
+      "cell-min-height": "5rem",
+      "sidebar": "12rem",
+      "aside": "22rem",
+      "aside-compact": "18rem",
+      "menu": "18rem",
+      "popup": "16rem",
+      "dialog": "30rem",
+      "dialog-wide": "48rem",
+      "palette": "42rem",
+      "search": "38rem",
+      "search-compact": "26rem",
+      "window-min-width": "22.5rem",
+      "window-min-height": "16rem",
+      "control-dot": "0.9rem",
+      "dock-icon": "2.75rem",
+      "dock-windows": "8rem",
+      "panel-min": "12rem"
+    },
+    "filter": {
+      "hover": "brightness(0.95)",
+      "active": "brightness(0.9)"
+    },
+    "motion": {
+      "fast": "120ms",
+      "window": "320ms",
+      "shimmer": "1.4s"
+    }
+  }
+}

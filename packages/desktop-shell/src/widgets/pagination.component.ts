@@ -1,0 +1,101 @@
+import { h } from '../core/dom.util.ts';
+import { t } from '../i18n/shell.text.ts';
+import { rangeText, type PageInfo } from '../utils/paginate.util.ts';
+import { createSelect } from './select.component.ts';
+
+export const PAGE_SIZES: number[] = [10, 20, 50, 100];
+const STORAGE_KEY = 'dekui.page-size';
+
+interface PaginationOptions {
+    onPage: (page: number) => void;
+    onSize: () => void;
+    onDone?: (() => void) | undefined;
+}
+
+export interface Pager {
+    el: HTMLElement;
+    set: (incoming: Partial<PageInfo>) => void;
+    turn: (delta: number) => void;
+    readonly pageSize: number;
+}
+
+function savedSize(): number {
+    const saved = Number(localStorage.getItem(STORAGE_KEY));
+    return PAGE_SIZES.includes(saved) ? saved : 20;
+}
+
+/**
+ * Table footer. Feed it a PageInfo; `onPage(page)` asks for another page
+ * and `onSize()` says the page size (`pageSize`) changed. The page buttons never take focus:
+ * keyboard users turn pages with PageUp/PageDown.
+ */
+export function createPagination({ onPage, onSize, onDone }: PaginationOptions): Pager {
+    let pageSize = savedSize();
+    let meta: PageInfo = { page: 1, page_size: pageSize, total: 0, total_pages: 1 };
+
+    const button = (label: string, key: string, delta: number): HTMLButtonElement =>
+        h(
+            'button',
+            {
+                type: 'button',
+                class: 'btn',
+                tabindex: -1,
+                onmousedown: (e) => e.preventDefault(),
+                onclick: () => turn(delta),
+            },
+            label,
+            h('kbd', {}, key),
+        );
+    const previous = button(t('Previous'), 'PgUp', -1);
+    const next = button(t('Next'), 'PgDn', 1);
+    const range = h('span', { class: 'pager__range', role: 'status' });
+    const position = h('span', { class: 'num' });
+    const size = createSelect({
+        label: t('Rows per page'),
+        options: PAGE_SIZES.map((n) => ({ value: n, label: t('{count} rows', { count: n }) })),
+        value: pageSize,
+        onChange: (n) => resize(n),
+        onDone,
+    });
+
+    function turn(delta: number): void {
+        const target = Math.min(meta.total_pages, Math.max(1, meta.page + delta));
+        if (target !== meta.page) onPage(target);
+    }
+
+    function resize(n: number): void {
+        pageSize = n;
+        size.set(n);
+        localStorage.setItem(STORAGE_KEY, String(n));
+        onSize();
+    }
+
+    function set(incoming: Partial<PageInfo>): void {
+        meta = { ...meta, ...incoming, total_pages: Math.max(1, incoming.total_pages ?? 1) };
+        range.textContent = rangeText(meta);
+        position.textContent = t('Page {page} of {total}', {
+            page: meta.page,
+            total: meta.total_pages,
+        });
+        previous.disabled = meta.page <= 1;
+        next.disabled = meta.page >= meta.total_pages;
+    }
+
+    set(meta);
+    return {
+        el: h(
+            'div',
+            { class: 'pager' },
+            range,
+            h('label', { class: 'pager__size' }, t('Show'), size.el),
+            previous,
+            position,
+            next,
+        ),
+        set,
+        turn,
+        get pageSize(): number {
+            return pageSize;
+        },
+    };
+}

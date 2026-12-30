@@ -1,0 +1,4 @@
+// Compile-time settings. Everything else is a CSS variable set by a theme.
+// Media queries cannot read CSS variables, so the breakpoint lives here:
+// @use 'pkg:@dekui/ui-framework' with ($breakpoint: 48rem);
+$breakpoint: 60rem !default;
