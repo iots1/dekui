@@ -35,6 +35,18 @@ The cursor is one night of one room.
 While a stay is being moved or lengthened, the arrows act on it (`Shift` for a week), `Enter` keeps
 the result and `Esc` or a click elsewhere drops it.
 
+## Rental contracts
+
+In the list, `Alt+A` writes a new contract, `Enter` opens the paper, `Alt+E` and `Alt+D` change or
+delete a draft. On the paper:
+
+| Key | Does |
+|---|---|
+| arrows, `PageUp` / `PageDown`, `Home` / `End` | read |
+| `Ctrl/⌘+P` | print the paper alone |
+| `Alt+S` | mark as signed: it freezes, and the room is booked |
+| `Alt+E` | change a draft |
+
 ## Limits
 
 - Keys are read by their **position** (`event.code`). A Thai, Russian or Greek layout works; on

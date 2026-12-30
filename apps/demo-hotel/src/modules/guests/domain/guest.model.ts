@@ -5,6 +5,8 @@ export interface Guest {
     name: LocalizedText;
     phone: string;
     email: string | null;
+    /** Where they live, as a rental contract states it. */
+    address: string | null;
 }
 
 /** What is sent to the server: flat columns, one per language. */
@@ -13,6 +15,7 @@ export interface GuestDraft {
     name_en: string | null;
     phone: string;
     email: string | null;
+    address: string | null;
 }
 
 const orNull = (text: string | null | undefined): string | null => {
@@ -25,14 +28,16 @@ export const toGuestDraft = (values: Partial<GuestDraft>): GuestDraft => ({
     name_en: orNull(values.name_en),
     phone: (values.phone ?? '').trim(),
     email: orNull(values.email),
+    address: orNull(values.address),
 });
 
 /** Back to the columns, to edit. */
-export const toGuestForm = ({ name, phone, email }: Guest): GuestDraft => ({
+export const toGuestForm = ({ name, phone, email, address }: Guest): GuestDraft => ({
     name_th: name.th ?? '',
     name_en: name.en,
     phone,
     email,
+    address,
 });
 
 const digits = (text: string): string => text.replace(/\D/g, '');

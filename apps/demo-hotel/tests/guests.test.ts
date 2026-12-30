@@ -35,6 +35,7 @@ const guest = (id: string, th: string, en: string, phone: string): Guest => ({
     name: { th, en },
     phone,
     email: `${en.split(' ')[0]?.toLowerCase() ?? ''}@example.com`,
+    address: null,
 });
 
 test('a guest is found by name in either language, e-mail or the digits of a phone number', () => {
@@ -54,6 +55,7 @@ test('typed text is trimmed, and an optional field left empty is null', () => {
         name_en: null,
         phone: '1',
         email: null,
+        address: null,
     });
 });
 

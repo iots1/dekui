@@ -1,14 +1,15 @@
 /** The pretend backend of this application: its tables, and what each one accepts. */
 import { seedFrom, todayIso, type MockResource } from '@dekui/desktop-shell';
 
-import { onToday, type SeedStay } from './seed.util.ts';
+import { onToday, startingFrom, type SeedContract, type SeedStay } from './seed.util.ts';
 
 const reservations = seedFrom('data/reservations.json');
+const contracts = seedFrom('data/contracts.json');
 
 export const mockResources: MockResource[] = [
     {
         type: 'guests',
-        columns: ['name_th', 'name_en', 'phone', 'email'],
+        columns: ['name_th', 'name_en', 'phone', 'email', 'address'],
         required: ['name_th', 'phone'],
         seed: seedFrom('data/guests.json'),
     },
@@ -25,5 +26,32 @@ export const mockResources: MockResource[] = [
         required: ['guest_id', 'room_id', 'arrival_date', 'departure_date', 'status'],
         // A file of this application, not something a user can change.
         seed: async () => onToday((await reservations()) as SeedStay[], todayIso()),
+    },
+    {
+        type: 'contracts',
+        columns: [
+            'contract_number',
+            'status',
+            'guest_id',
+            'room_id',
+            'start_date',
+            'months',
+            'monthly_rent',
+            'deposit_amount',
+            'advance_rent',
+            'payment_due_day',
+            'signed_date',
+            'reservation_id',
+            'lessor_name',
+            'lessor_address',
+            'lessor_phone',
+            'lessor_signatory',
+            'tenant_name',
+            'tenant_address',
+            'tenant_phone',
+        ],
+        required: ['contract_number', 'status', 'guest_id', 'room_id', 'start_date', 'months'],
+        unique: ['contract_number'],
+        seed: async () => startingFrom((await contracts()) as SeedContract[], todayIso()),
     },
 ];

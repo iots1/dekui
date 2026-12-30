@@ -70,3 +70,102 @@
         background: var(--color-danger-bg);
     }
 }
+
+// The rental contract: a sheet of paper on screen, and alone on paper when printed.
+.lease-page__state {
+    margin-right: auto;
+    color: var(--color-muted);
+}
+
+.lease-page__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--space-md);
+}
+
+.lease {
+    max-width: 210mm;
+    margin-inline: auto;
+    padding: var(--space-xl);
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    line-height: 1.7;
+
+    h2,
+    h3 {
+        font-size: 1.1em;
+        margin-block: var(--space-md) var(--space-xs);
+    }
+    &__title {
+        text-align: center;
+    }
+    &__head {
+        text-align: right;
+    }
+    &__text {
+        text-indent: 2.5em;
+    }
+    &__signers {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-xl) var(--space-md);
+        margin-top: var(--space-xl);
+        text-align: center;
+        break-inside: avoid;
+    }
+    &__attachment {
+        margin-top: var(--space-xl);
+        break-before: page;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th,
+    td {
+        padding: 0 var(--space-xs);
+        border: 1px solid var(--color-line);
+    }
+}
+
+.print-sheet {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 18mm;
+    }
+
+    html,
+    body {
+        height: auto !important;
+        overflow: visible !important;
+        background: none !important;
+    }
+    body:has(> .print-sheet) > :not(.print-sheet) {
+        display: none !important;
+    }
+    .print-sheet {
+        display: block;
+    }
+
+    // Paper is black on white whatever the theme on screen.
+    .print-sheet .lease {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: CanvasText;
+        font-size: 12pt;
+        color-scheme: light;
+
+        th,
+        td {
+            border-color: CanvasText;
+        }
+    }
+}

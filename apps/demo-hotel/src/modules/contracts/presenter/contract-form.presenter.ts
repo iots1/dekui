@@ -1,0 +1,47 @@
+/** Asking for the terms of a contract, new or still a draft. */
+import { localized, todayIso, type PageContext } from '@dekui/desktop-shell';
+
+import { t } from '../contracts.text.ts';
+import {
+    checkTerms,
+    nextNumber,
+    termsOf,
+    type Contract,
+    type ContractDraft,
+    type ContractTerms,
+} from '../domain/contract.model.ts';
+import { askTerms } from '../view/contract-dialog.component.ts';
+
+/** -> the saved contract, or null when cancelled. */
+export async function editTerms(ctx: PageContext, contract?: Contract): Promise<Contract | null> {
+    const { contracts, guests, rooms } = ctx.services;
+    const [all, people, places] = await Promise.all([
+        contracts.findAll(),
+        guests.findAll(),
+        rooms.findAll(),
+    ]);
+    const values = await askTerms({
+        title: contract === undefined ? t('New contract') : t('Edit contract'),
+        values:
+            contract === undefined
+                ? { start_date: todayIso(), months: 12, payment_due_day: 5 }
+                : termsOf(contract),
+        guests: people.map((g) => ({ value: g.id, label: localized(g.name) })),
+        rooms: places
+            .filter((r) => r.status !== 'MAINTENANCE')
+            .map((r) => ({
+                value: r.id,
+                code: r.number,
+                label: `${r.number} · ${localized(r.type)}`,
+            })),
+        check: checkTerms,
+    });
+    if (values === null) return null;
+    // Every field is required, so the dialog closes only with all of them.
+    const draft: ContractDraft = {
+        ...(values as ContractTerms),
+        contract_number: contract?.contract_number ?? nextNumber(all, todayIso().slice(0, 4)),
+        status: 'DRAFT',
+    };
+    return contracts.save(draft, contract?.id);
+}

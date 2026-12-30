@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
+
+import { mockResources } from '../mock/index.ts';
+import { ContractService } from '../src/modules/contracts/api/contract.service.ts';
+import { bahtText } from '../src/modules/contracts/domain/baht.util.ts';
+import {
+    addMonths,
+    checkTerms,
+    endDateOf,
+    nextNumber,
+    searchContracts,
+    termsOf,
+    type Contract,
+} from '../src/modules/contracts/domain/contract.model.ts';
+import { partiesOf, sign } from '../src/modules/contracts/domain/signing.usecase.ts';
+import { buildLease } from '../src/modules/contracts/lease.text.ts';
+import type { Guest } from '../src/modules/guests/domain/guest.model.ts';
+import type { Reservation } from '../src/modules/reservations/domain/reservation.model.ts';
+import type { Room } from '../src/modules/rooms/domain/room.model.ts';
+
+const TODAY = '2027-03-10';
+
+const contract: Contract = {
+    id: 'c1',
+    contract_number: 'L-2027-0001',
+    status: 'DRAFT',
+    guest_id: 'g1',
+    room_id: 'r1',
+    start_date: '2027-04-01',
+    months: 12,
+    monthly_rent: 5000,
+    deposit_amount: 10000,
+    advance_rent: 5000,
+    payment_due_day: 5,
+    signed_date: null,
+    reservation_id: null,
+    lessor_name: null,
+    lessor_address: null,
+    lessor_phone: null,
+    lessor_signatory: null,
+    tenant_name: null,
+    tenant_address: null,
+    tenant_phone: null,
+};
+const guest: Guest = {
+    id: 'g1',
+    name: { th: 'ผู้เช่า ตัวอย่าง', en: 'Sample Tenant' },
+    phone: '081',
+    email: null,
+    address: '1 ถนนตัวอย่าง',
+};
+const room: Room = {
+    id: 'r1',
+    number: '101',
+    floor: 1,
+    type_code: 'SINGLE',
+    type: { th: 'เตียงเดี่ยว', en: 'Single' },
+    rate: 1200,
+    status: 'READY',
+};
+
+test('contracts: months are calendar months, to the day before', () => {
+    assert.equal(addMonths('2027-01-31', 1), '2027-02-28');
+    assert.equal(addMonths('2027-03-15', 12), '2028-03-15');
+    assert.equal(endDateOf(contract), '2028-03-31');
+});
+
+test('contracts: at most three months of rent are taken up front', () => {
+    assert.deepEqual(checkTerms(contract), []);
+    assert.equal(checkTerms({ ...contract, deposit_amount: 10001 })[0]?.field, 'deposit_amount');
+    assert.equal(checkTerms({ ...contract, months: 37 })[0]?.field, 'months');
+    assert.equal(checkTerms({ ...contract, payment_due_day: 3 })[0]?.field, 'payment_due_day');
+    assert.equal(checkTerms({ ...contract, monthly_rent: 0 })[0]?.field, 'monthly_rent');
+});
+
+test('contracts: signing freezes the parties and books the room for the months', () => {
+    const outcome = sign(contract, { guest, room, stays: [], today: TODAY });
+    assert.equal(outcome.result?.contract.status, 'SIGNED');
+    assert.equal(outcome.result.contract.signed_date, TODAY);
+    assert.equal(outcome.result.contract.tenant_address, '1 ถนนตัวอย่าง');
+    assert.deepEqual(outcome.result.stay, {
+        guest_id: 'g1',
+        room_id: 'r1',
+        arrival_date: '2027-04-01',
+        departure_date: '2028-04-01',
+        status: 'BOOKED',
+    });
+});
+
+test('contracts: a signed paper does not follow later edits of the tenant', () => {
+    const signed: Contract = { ...contract, status: 'SIGNED', tenant_address: 'เดิม' };
+    assert.equal(partiesOf(signed, { ...guest, address: 'ใหม่' }).tenant_address, 'เดิม');
+    assert.equal(partiesOf(contract, { ...guest, address: 'ใหม่' }).tenant_address, 'ใหม่');
+});
+
+test('contracts: no signing without an address, a free room or a start to come', () => {
+    const can = { guest, room, stays: [], today: TODAY };
+    const refused = (over: Partial<typeof can>, terms = contract): string =>
+        sign(terms, { ...can, ...over }).error ?? '';
+    assert.match(refused({ guest: { ...guest, address: null } }), /address/);
+    const taken: Reservation = {
+        id: 's1',
+        guest_id: 'g2',
+        room_id: 'r1',
+        arrival_date: '2027-12-01',
+        departure_date: '2027-12-03',
+        status: 'BOOKED',
+    };
+    assert.match(refused({ stays: [taken] as never[] }), /taken/);
+    assert.match(refused({ room: { ...room, status: 'MAINTENANCE' } }), /maintenance/);
+    assert.match(refused({}, { ...contract, start_date: '2027-03-09' }), /passed/);
+    assert.match(refused({}, { ...contract, status: 'SIGNED' }), /already/);
+});
+
+test('contracts: numbers count on within a year', () => {
+    assert.equal(nextNumber([], '2027'), 'L-2027-0001');
+    const before = [{ contract_number: 'L-2027-0009' }, { contract_number: 'L-2026-0040' }];
+    assert.equal(nextNumber(before, '2027'), 'L-2027-0010');
+});
+
+test('contracts: a search matches the number, the tenant or the room', () => {
+    const rows = [
+        { contract_number: 'L-2027-0001', who: 'Sample Tenant', room: '101' },
+        { contract_number: 'L-2027-0002', who: 'คนอื่น', room: '205' },
+    ];
+    assert.deepEqual(searchContracts(rows, ' 205 '), [rows[1]]);
+    assert.deepEqual(searchContracts(rows, 'sample'), [rows[0]]);
+    assert.deepEqual(searchContracts(rows), rows);
+});
+
+test('contracts: amounts are written out in Thai', () => {
+    const expected: [number, string][] = [
+        [0, 'ศูนย์บาทถ้วน'],
+        [1, 'หนึ่งบาทถ้วน'],
+        [11, 'สิบเอ็ดบาทถ้วน'],
+        [21, 'ยี่สิบเอ็ดบาทถ้วน'],
+        [101, 'หนึ่งร้อยเอ็ดบาทถ้วน'],
+        [5500, 'ห้าพันห้าร้อยบาทถ้วน'],
+        [1_000_001, 'หนึ่งล้านเอ็ดบาทถ้วน'],
+        [12.5, 'สิบสองบาทห้าสิบสตางค์'],
+    ];
+    for (const [amount, words] of expected) assert.equal(bahtText(amount), words);
+});
+
+test('contracts: the paper has the fourteen clauses and four places to sign', () => {
+    const lease = buildLease({
+        number: 'L-2027-0001',
+        signedDate: '................',
+        lessor: { name: 'ก', address: 'ข', phone: 'ค', signatory: 'ง' },
+        tenant: { name: 'จ', address: 'ฉ', phone: 'ช' },
+        room: { number: '101', floor: 1, type: 'เตียงเดี่ยว' },
+        months: 12,
+        startDate: 'x',
+        endDate: 'y',
+        rent: '5,000 บาท',
+        deposit: '10,000 บาท',
+        advance: '5,000 บาท',
+        dueDay: 5,
+    });
+    assert.equal(lease.clauses.length, 14);
+    assert.equal(lease.signers.length, 4);
+});
+
+const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
+    const map = new Map<string, string>();
+    return {
+        getItem: (key) => map.get(key) ?? null,
+        setItem: (key, value): void => {
+            map.set(key, value);
+        },
+    };
+};
+
+test('contracts: a draft is saved, signed and read back', async () => {
+    const resources = mockResources.map((resource) => ({
+        ...resource,
+        seed: (): Promise<unknown> => Promise.resolve([]),
+    }));
+    const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
+    const service = new ContractService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+
+    const added = await service.save({
+        ...termsOf(contract),
+        contract_number: contract.contract_number,
+        status: 'DRAFT',
+    });
+    const outcome = sign({ ...added }, { guest, room, stays: [], today: TODAY });
+    assert.ok(outcome.result !== undefined);
+    await service.saveSigned(added.id, outcome.result.contract, 's9');
+    const read = await service.findOne(added.id);
+    assert.equal(read.status, 'SIGNED');
+    assert.equal(read.reservation_id, 's9');
+    assert.equal(read.tenant_name, 'ผู้เช่า ตัวอย่าง');
+    assert.equal(read.months, 12);
+});

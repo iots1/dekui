@@ -1,0 +1,152 @@
+/** The paper of one contract: read it, print it, and say it was signed. */
+import {
+    formatDateLong,
+    localized,
+    messageOf,
+    todayIso,
+    type Page,
+    type PageContext,
+} from '@dekui/desktop-shell';
+
+import type { Guest } from '../../guests/domain/guest.model.ts';
+import type { Room } from '../../rooms/domain/room.model.ts';
+import { t } from '../contracts.text.ts';
+import { bahtText } from '../domain/baht.util.ts';
+import { endDateOf, type Contract } from '../domain/contract.model.ts';
+import { partiesOf, sign } from '../domain/signing.usecase.ts';
+import { createLeaseDocumentView } from '../view/lease-document.view.ts';
+import { editTerms } from './contract-form.presenter.ts';
+
+const money = (amount: number): string =>
+    `${amount.toLocaleString('th-TH')} บาท (${bahtText(amount)})`;
+
+export function createLeasePresenter(ctx: PageContext): Page {
+    const { contracts, guests, rooms, reservations } = ctx.services;
+    const id = ctx.params['contract'] ?? '';
+    let shown: { contract: Contract; guest: Guest; room: Room } | null = null;
+
+    const view = createLeaseDocumentView({
+        onPrint: () => view.print(),
+        onSign: () => void markSigned(),
+    });
+
+    function render({ contract, guest, room }: NonNullable<typeof shown>): void {
+        const parties = partiesOf(contract, guest);
+        const blank = '................';
+        view.show(
+            {
+                number: contract.contract_number,
+                signedDate:
+                    contract.signed_date === null
+                        ? blank
+                        : formatDateLong(contract.signed_date, 'th'),
+                lessor: {
+                    name: parties.lessor_name,
+                    address: parties.lessor_address,
+                    phone: parties.lessor_phone,
+                    signatory: parties.lessor_signatory,
+                },
+                tenant: {
+                    name: parties.tenant_name,
+                    address: parties.tenant_address === '' ? blank : parties.tenant_address,
+                    phone: parties.tenant_phone,
+                },
+                room: {
+                    number: room.number,
+                    floor: room.floor,
+                    type: room.type.th ?? room.type.en ?? '',
+                },
+                months: contract.months,
+                startDate: formatDateLong(contract.start_date, 'th'),
+                endDate: formatDateLong(endDateOf(contract), 'th'),
+                rent: money(contract.monthly_rent),
+                deposit: money(contract.deposit_amount),
+                advance: money(contract.advance_rent),
+                dueDay: contract.payment_due_day,
+            },
+            { isSigned: contract.status === 'SIGNED' },
+        );
+    }
+
+    async function load(): Promise<void> {
+        try {
+            const contract = await contracts.findOne(id);
+            const [people, places] = await Promise.all([guests.findAll(), rooms.findAll()]);
+            const guest = people.find((g) => g.id === contract.guest_id);
+            const room = places.find((r) => r.id === contract.room_id);
+            if (guest === undefined || room === undefined) {
+                ctx.toast(t('The tenant or the room of this contract is gone'), 'error');
+                return;
+            }
+            shown = { contract, guest, room };
+            ctx.setTitle(`${contract.contract_number} · ${localized(guest.name)}`);
+            render(shown);
+            // The window held the keyboard while there was nothing to give it to.
+            if (document.activeElement === view.el.closest('.window')) view.focus();
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+        }
+    }
+
+    async function markSigned(): Promise<void> {
+        if (shown === null) return;
+        const { contract, guest, room } = shown;
+        try {
+            const stays = await reservations.findAll();
+            const outcome = sign(contract, { guest, room, stays, today: todayIso() });
+            if (outcome.error !== undefined) {
+                ctx.toast(outcome.error, 'error');
+                return;
+            }
+            const ok = await ctx.dialog({
+                title: t('Has this contract been signed?'),
+                body: t('It can no longer be changed, and room {room} is booked until {date}.', {
+                    room: room.number,
+                    date: formatDateLong(endDateOf(contract)),
+                }),
+                actions: [
+                    { label: t('Yes, signed'), value: true, key: 'Y' },
+                    { label: t('Not yet'), value: null, key: 'B', primary: true },
+                ],
+            });
+            if (ok !== true) return;
+            // A server does both in one transaction.
+            const stay = await reservations.create(outcome.result.stay);
+            await contracts.saveSigned(contract.id, outcome.result.contract, stay.id);
+            ctx.toast(
+                t('Contract signed. Room {room} is booked', { room: room.number }),
+                'success',
+            );
+            await load();
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+        }
+    }
+
+    async function edit(): Promise<void> {
+        if (shown === null) return;
+        if (shown.contract.status === 'SIGNED') {
+            ctx.toast(t('A signed contract cannot be changed'), 'error');
+            return;
+        }
+        try {
+            if ((await editTerms(ctx, shown.contract)) === null) return;
+            ctx.toast(t('Saved'), 'success');
+            await load();
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+        }
+    }
+
+    return {
+        el: view.el,
+        keymap: [
+            { keys: ['Mod+P'], label: t('Print'), run: view.print },
+            { keys: ['Alt+S'], label: t('Mark as signed'), run: markSigned },
+            { keys: ['Alt+E'], label: t('Edit'), run: edit },
+            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+        ],
+        focusDefault: view.focus,
+        onActivate: load,
+    };
+}

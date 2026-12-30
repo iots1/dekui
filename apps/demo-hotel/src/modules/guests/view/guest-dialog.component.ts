@@ -20,6 +20,13 @@ const SCHEMA: FormSection<GuestDraft>[] = [
                     { name: 'name_en', label: t('Name (English)'), maxLength: 120, span: 12 },
                     { name: 'phone', label: t('Phone'), maxLength: 30, span: 5, required: true },
                     { name: 'email', label: t('E-mail'), maxLength: 120, span: 7 },
+                    {
+                        name: 'address',
+                        label: t('Address'),
+                        type: 'textarea',
+                        maxLength: 300,
+                        span: 12,
+                    },
                 ],
             },
         ],

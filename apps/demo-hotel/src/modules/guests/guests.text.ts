@@ -2,6 +2,7 @@
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
 const THAI = {
+    Address: 'ที่อยู่',
     Guests: 'ผู้เข้าพัก',
     Guest: 'ผู้เข้าพัก',
     'Find and register guests': 'ค้นหาและลงทะเบียนผู้เข้าพัก',
