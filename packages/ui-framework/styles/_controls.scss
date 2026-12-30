@@ -93,8 +93,11 @@ kbd {
 
 .combobox {
     position: relative;
+    // The arrow and the list are placed against this box, so a stretching grid or flex parent may
+    // not make it taller than the input. A block input leaves no room for descenders below it.
+    height: fit-content;
 
-    input[type='text'] { padding-right: var(--space-xxl); }
+    input[type='text'] { display: block; padding-right: var(--space-xxl); }
     input:read-only ~ &__toggle,
     input:disabled ~ &__toggle { display: none; }
 

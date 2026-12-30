@@ -87,3 +87,13 @@ test('switching applies a full theme, remembers it, and survives an unknown save
     themes.apply('default-theme');
     assert.equal(variables.get('--color-text'), light);
 });
+
+const rule = (selector: string): string =>
+    new RegExp(`^${selector} \\{([^}]*)\\}`, 'm').exec(css)?.[1] ?? '';
+
+test('a stretched layout does not pull a combobox away from its arrow and list', () => {
+    // Both are placed against the box, so the box has to stay as tall as the input in it.
+    assert.match(rule('\\.combobox'), /height: fit-content/);
+    assert.match(rule('\\.combobox input\\[type=text\\]'), /display: block/);
+    assert.match(rule('\\.field'), /align-content: start/);
+});

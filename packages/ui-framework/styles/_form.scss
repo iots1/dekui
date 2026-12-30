@@ -26,6 +26,7 @@
 
 .field {
     display: grid;
+    align-content: start; // spare height stays below, not between the label and the control
     gap: var(--space-xxs);
     scroll-margin-block: 3rem;
 
