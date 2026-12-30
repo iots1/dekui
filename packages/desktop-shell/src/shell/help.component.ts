@@ -16,6 +16,7 @@ const FIELD_KEYS: HelpRow[] = [
     ['ddmmyyyy', t('Type a date, such as 01022027')],
     ['Arrows / Shift+arrows', t('Select / move desktop icons')],
     ['Delete', t('Remove a desktop icon or a Dock app')],
+    ['Arrows / Shift+←→ / Enter', t('In a calendar: move / select days / open')],
     ['Shift+arrows / Home', t('Move a panel (on its title) / put it back')],
     [`Alt+0 ${t('or')} Ctrl+K`, t('Dock settings: auto-hide, size, magnification')],
     ['Shift+F10', t('Options of an icon or app (as right-click)')],

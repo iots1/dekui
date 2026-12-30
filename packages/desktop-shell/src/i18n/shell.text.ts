@@ -2,6 +2,19 @@
 import { createTranslator, type Translate } from './i18n.util.ts';
 
 const THAI = {
+    'In a calendar: move / select days / open': 'ในปฏิทิน: เลื่อน / เลือกหลายวัน / เปิด',
+    'Arrows, Shift for small steps · Enter keeps · Esc cancels':
+        'ลูกศรย้ายหรือปรับ · Shift ขยับทีละน้อย · Enter ตกลง · Esc ยกเลิก',
+    'Arrows move · Shift for a week · Enter keeps · Esc cancels':
+        'ลูกศรปรับ · Shift ทีละสัปดาห์ · Enter ตกลง · Esc ยกเลิก',
+    Move: 'ย้าย',
+    'Change the end': 'เปลี่ยนวันสิ้นสุด',
+    'Nothing to show': 'ไม่มีข้อมูล',
+    free: 'ว่าง',
+    closed: 'ปิดใช้งาน',
+    'overlaps another': 'ชนกับรายการอื่น',
+    '{count} days': '{count} วัน',
+    '1 day': '1 วัน',
     or: 'หรือ',
     'Could not open this image': 'เปิดรูปนี้ไม่ได้',
     'Could not save the desktop: browser storage is full': 'บันทึกเดสก์ท็อปไม่ได้ พื้นที่เก็บของเบราว์เซอร์เต็ม',

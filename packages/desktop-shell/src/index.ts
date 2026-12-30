@@ -40,4 +40,11 @@ export { glyph } from './widgets/glyph.component.ts';
 export { openMenu, type MenuItem } from './widgets/menu.component.ts';
 export { createRecordList, type RecordList } from './widgets/record-list.component.ts';
 export { createSelect } from './widgets/select.component.ts';
+export {
+    createTimeline,
+    type Timeline,
+    type TimelineBar,
+    type TimelineRow,
+} from './widgets/timeline.component.ts';
+export type { TimelineSpan } from './widgets/timeline.util.ts';
 export { toast } from './widgets/toast.component.ts';

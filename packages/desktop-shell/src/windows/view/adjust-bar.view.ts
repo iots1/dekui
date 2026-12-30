@@ -1,4 +1,5 @@
 import { h } from '../../core/dom.util.ts';
+import { t } from '../../i18n/shell.text.ts';
 import type { Point } from '../domain/geometry.model.ts';
 
 const STEP = 40;
@@ -11,16 +12,27 @@ const ARROWS: Record<string, Point> = {
 };
 
 interface AdjustBarCallbacks {
-    step: (by: Point) => void;
+    step: (by: Point, isShift: boolean) => void;
     /** Called once, when the keys are given back. */
     done: (isKept: boolean) => void;
 }
 
-/**
- * Says what the arrows do and holds the keyboard until Enter or Escape. Losing the focus, such
- * as by a click, keeps what was done.
- */
-export function openAdjustBar(label: string, on: AdjustBarCallbacks): void {
+interface AdjustBarOptions {
+    /** What the keys do, when it is not what they do to a window. */
+    hint?: string;
+    /** Whether losing the focus, such as by a click, keeps what was done. */
+    keepsOnBlur?: boolean;
+}
+
+/** Says what the arrows do and holds the keyboard until Enter or Escape. */
+export function openAdjustBar(
+    label: string,
+    on: AdjustBarCallbacks,
+    {
+        hint = t('Arrows, Shift for small steps · Enter keeps · Esc cancels'),
+        keepsOnBlur = true,
+    }: AdjustBarOptions = {},
+): void {
     const previous = document.activeElement;
     let isOpen = true;
 
@@ -39,7 +51,7 @@ export function openAdjustBar(label: string, on: AdjustBarCallbacks): void {
             role: 'application',
             tabindex: -1,
             'aria-label': label,
-            onblur: () => finish(true),
+            onblur: () => finish(keepsOnBlur),
             onkeydown: (event) => {
                 if (event.ctrlKey || event.metaKey) return;
                 event.preventDefault();
@@ -49,12 +61,12 @@ export function openAdjustBar(label: string, on: AdjustBarCallbacks): void {
                     const arrow = ARROWS[event.key];
                     if (arrow === undefined) return;
                     const size = event.shiftKey ? FINE_STEP : STEP;
-                    on.step({ x: arrow.x * size, y: arrow.y * size });
+                    on.step({ x: arrow.x * size, y: arrow.y * size }, event.shiftKey);
                 }
             },
         },
         h('strong', {}, label),
-        h('span', {}, 'Arrows, Shift for small steps · Enter keeps · Esc cancels'),
+        h('span', {}, hint),
     );
     document.body.append(el);
     el.focus();
