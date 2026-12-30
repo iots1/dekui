@@ -1,0 +1,128 @@
+/** A month as whole weeks, entries stacked over the days they are on. */
+import { h } from '../core/dom.util.ts';
+import { t } from '../i18n/shell.text.ts';
+import { formatDateLong, formatWeekday, todayIso } from '../utils/date.util.ts';
+import type { Drawing, DrawState } from './calendar-draw.type.ts';
+import { entryElement, wordsOf } from './calendar-entry.component.ts';
+import type { CalendarEntry } from './calendar.type.ts';
+import { atOf, isBanner, lanesOf, touches, type LanePlace } from './calendar.util.ts';
+
+/** Entries shown in a day before "+n more". */
+const LANES = 3;
+
+function cellOf(state: DrawState, day: string, id: string): HTMLElement {
+    const own = state.entries.filter((entry) => touches(entry, day));
+    const selected = state.selection !== null && touches(state.selection, day);
+    const words = own.map(wordsOf).join(', ');
+    const classes = [
+        'calendar__cell',
+        day.slice(0, 7) === state.month.slice(0, 7) ? '' : 'calendar__cell--outside',
+        day === todayIso() ? 'calendar__cell--today' : '',
+        selected ? 'calendar__cell--selected' : '',
+        day === state.day ? 'calendar__cell--cursor' : '',
+    ];
+    return h(
+        'div',
+        {
+            id,
+            class: classes.filter(Boolean).join(' '),
+            role: 'gridcell',
+            'aria-selected': String(selected || day === state.day),
+            'aria-label': `${formatDateLong(day)}${words === '' ? '' : `, ${words}`}`,
+            dataset: { at: atOf(day), allDay: 'true' },
+        },
+        h('span', { class: 'calendar__date' }, String(Number(day.slice(8)))),
+    );
+}
+
+function placed(
+    state: DrawState,
+    place: LanePlace<CalendarEntry>,
+    isPreview: boolean,
+): HTMLElement {
+    const el = entryElement(
+        place.item,
+        state,
+        { shape: isBanner(place.item) ? 'bar' : 'dot', isPreview },
+        [
+            place.startsBefore ? 'calendar__entry--from-before' : '',
+            place.endsAfter ? 'calendar__entry--goes-on' : '',
+        ]
+            .filter(Boolean)
+            .join(' '),
+    );
+    el.style.gridColumn = `${place.column + 1} / span ${place.length}`;
+    el.style.gridRow = String(place.lane + 1);
+    return el;
+}
+
+function lanesElement(state: DrawState, week: string[]): HTMLElement {
+    const [first = ''] = week;
+    const places = lanesOf(state.entries, first, week.length);
+    // The one picked with Tab must be seen, so its week opens up.
+    const isHidden = places.some(
+        (place) => place.item.id === state.pickedId && place.lane >= LANES,
+    );
+    const limit = isHidden ? Number.POSITIVE_INFINITY : LANES;
+    const more = week.map((day, column) => {
+        const count = places.filter(
+            (p) => p.lane >= limit && p.column <= column && column < p.column + p.length,
+        ).length;
+        if (count === 0) return null;
+        const button = h(
+            'button',
+            {
+                type: 'button',
+                class: 'calendar__more',
+                tabindex: -1,
+                onmousedown: (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    state.onDayView(day);
+                },
+            },
+            t('+{count} more', { count }),
+        );
+        button.style.gridColumn = String(column + 1);
+        button.style.gridRow = String(LANES + 1);
+        return button;
+    });
+    const preview =
+        state.preview === null
+            ? []
+            : lanesOf([state.preview], first, week.length).map((place) =>
+                  placed(state, { ...place, lane: 0 }, true),
+              );
+    return h(
+        'div',
+        { class: 'calendar__lanes' },
+        ...places.filter((place) => place.lane < limit).map((place) => placed(state, place, false)),
+        ...more,
+        ...preview,
+    );
+}
+
+export function drawMonth(state: DrawState): Drawing {
+    let activeId: string | null = null;
+    const head = h(
+        'div',
+        { class: 'calendar__weekdays', role: 'row' },
+        (state.weeks[0] ?? []).map((day) => h('div', { role: 'columnheader' }, formatWeekday(day))),
+    );
+    const weeks = state.weeks.map((week, row) =>
+        h(
+            'div',
+            { class: 'calendar__week', role: 'row' },
+            ...week.map((day, column) => {
+                const id = `${state.id}-${row}-${column}`;
+                if (day === state.day) activeId = id;
+                const cell = cellOf(state, day, id);
+                // Placed by hand: the entries lie over the same row and would push it aside.
+                cell.style.gridColumn = String(column + 1);
+                return cell;
+            }),
+            lanesElement(state, week),
+        ),
+    );
+    return { nodes: [head, h('div', { class: 'calendar__weeks' }, weeks)], activeId };
+}

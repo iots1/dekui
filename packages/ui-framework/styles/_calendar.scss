@@ -1,0 +1,423 @@
+@use 'mixins' as *;
+@use 'config' as c;
+
+// Months as weeks, days on their hours, or a list. Entries lie over the cells and take the
+// pointer; the cells beneath carry what is said aloud.
+.calendar {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+
+    &__grid {
+        @include panel;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        user-select: none;
+    }
+
+    &__grid:focus-visible {
+        outline: 2px solid var(--color-accent-line);
+        outline-offset: -2px;
+    }
+
+    &__status {
+        min-height: 1.5em;
+        padding: var(--space-xs) var(--space-sm);
+        color: var(--color-muted);
+    }
+
+    &__empty {
+        padding: var(--space-lg);
+        color: var(--color-muted);
+    }
+
+    // --- month ---------------------------------------------------------------
+
+    &__weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        border-bottom: 1px solid var(--color-line);
+        color: var(--color-muted);
+        font-size: var(--text-xs);
+        text-align: center;
+
+        > * { padding-block: var(--space-xxs); }
+    }
+
+    &__weeks {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    &__week {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        flex: 1 0 auto;
+        min-height: 6.5rem;
+        border-bottom: 1px solid var(--color-line);
+
+        > .calendar__cell {
+            grid-row: 1;
+            padding: var(--space-xxs);
+            text-align: center;
+        }
+
+        > .calendar__lanes {
+            grid-area: 1 / 1 / 2 / -1;
+            padding-top: 1.75rem;
+            pointer-events: none;
+        }
+    }
+
+    &__cell {
+        min-width: 0;
+        border-right: 1px solid var(--color-line);
+    }
+
+    &__date {
+        display: inline-block;
+        min-width: 1.6em;
+        font-size: var(--text-sm);
+        border-radius: var(--radius-pill);
+    }
+
+    &__cell--outside { color: var(--color-muted); background: var(--color-hover); }
+
+    &__cell--today .calendar__date {
+        background: var(--color-primary);
+        color: var(--color-primary-text);
+        font-weight: 600;
+    }
+
+    &__cell--selected { background: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+
+    // Drawn over the entries, so the cursor is seen on a taken time too, without taking the pointer.
+    &__cell--cursor { position: relative; }
+
+    &__cell--cursor::after {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        content: '';
+        pointer-events: none;
+        outline: 2px solid var(--color-accent-line);
+        outline-offset: -2px;
+    }
+
+    &__lanes {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-auto-rows: min-content;
+        gap: 2px 0;
+        align-content: start;
+        pointer-events: none;
+
+        > * { pointer-events: auto; }
+    }
+
+    &__more {
+        padding: 0 var(--space-xs);
+        background: none;
+        border: 0;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        text-align: left;
+    }
+
+    // --- an entry ------------------------------------------------------------
+
+    &__entry {
+        display: flex;
+        gap: var(--space-xxs);
+        min-width: 0;
+        overflow: hidden;
+        font-size: var(--text-xs);
+        white-space: nowrap;
+        border-radius: var(--radius-control);
+        cursor: default;
+    }
+
+    &__entry--bar,
+    &__entry--dot {
+        align-items: center;
+        margin-inline: 2px;
+        padding: 1px var(--space-xs);
+    }
+
+    &__time { font-variant-numeric: tabular-nums; }
+
+    &__name { overflow: hidden; text-overflow: ellipsis; }
+
+    // A line of text with a mark of its colour before it.
+    &__entry--dot::before {
+        flex: none;
+        width: 0.6em;
+        height: 0.6em;
+        content: '';
+        border-radius: var(--radius-pill);
+    }
+
+    // Each colour is a token of the theme, on a filled entry or on its mark.
+    @each $name in 'blue', 'green', 'red', 'yellow', 'purple', 'grey' {
+        &__entry--#{$name}:is(.calendar__entry--bar, .calendar__entry--block),
+        &__entry--#{$name}.calendar__entry--dot::before,
+        &__dot.calendar__entry--#{$name} {
+            background: var(--color-event-#{$name});
+        }
+    }
+
+    &__entry--from-before { margin-left: 0; border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+    &__entry--goes-on { margin-right: 0; border-radius: var(--radius-control) 0 0 var(--radius-control); }
+    &__entry--faded { opacity: 0.55; text-decoration: line-through; }
+    &__entry--leaving { opacity: 0.35; }
+
+    &__entry--picked {
+        outline: 2px solid var(--color-text);
+        outline-offset: -2px;
+    }
+
+    &__entry--moving {
+        pointer-events: none;
+        border: 2px dashed var(--color-text);
+        box-shadow: var(--shadow-popup);
+    }
+
+    // --- week and day --------------------------------------------------------
+
+    // The header and the row of whole days give up the width a scrollbar takes below them.
+    &__days,
+    &__whole {
+        display: grid;
+        overflow-y: hidden;
+        scrollbar-gutter: stable;
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    &__days {
+        flex: none;
+        grid-template-columns: var(--size-gutter);
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+    }
+
+    &__day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-block: var(--space-xxs);
+
+        small { color: var(--color-muted); font-size: var(--text-xs); }
+    }
+
+    &__day--today strong {
+        min-width: 1.6em;
+        text-align: center;
+        background: var(--color-primary);
+        color: var(--color-primary-text);
+        border-radius: var(--radius-pill);
+    }
+
+    &__whole {
+        flex: none;
+        grid-template-columns: var(--size-gutter) minmax(0, 1fr);
+        max-height: 8rem;
+        overflow-y: auto;
+
+        > .calendar__gutter {
+            align-self: center;
+            color: var(--color-muted);
+            font-size: var(--text-xs);
+            text-align: center;
+        }
+    }
+
+    &__whole-days {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        min-height: 2rem;
+
+        > .calendar__cell { grid-row: 1; border-left: 1px solid var(--color-line); }
+        > .calendar__lanes { grid-row: 1; padding-block: 2px; }
+    }
+
+    &__hours {
+        display: grid;
+        flex: 1;
+        grid-template-columns: var(--size-gutter);
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+
+        > .calendar__gutter {
+            display: grid;
+            grid-template-rows: repeat(24, calc(2 * var(--size-slot)));
+            color: var(--color-muted);
+            font-size: var(--text-xs);
+            text-align: center;
+        }
+    }
+
+    &__column {
+        position: relative;
+        height: calc(48 * var(--size-slot));
+        border-left: 1px solid var(--color-line);
+
+        > .calendar__entry { position: absolute; }
+    }
+
+    &__cell--slot {
+        height: var(--size-slot);
+        border-right: 0;
+        border-bottom: 1px dotted var(--color-line);
+    }
+
+    &__cell--slot:nth-child(even) { border-bottom-style: solid; }
+
+    &__cell--whole { border-right: 0; }
+
+    &__entry--block {
+        flex-direction: column;
+        gap: 0;
+        padding: 0 var(--space-xs);
+        border: 1px solid var(--glass-solid);
+        line-height: 1.25;
+
+        small { overflow: hidden; text-overflow: ellipsis; }
+    }
+
+    &__entry--block.calendar__entry--moving { border: 2px dashed var(--color-text); }
+
+    // The end of a block, to be dragged.
+    &__handle {
+        position: absolute;
+        inset: auto 0 0;
+        height: 6px;
+        cursor: ns-resize;
+    }
+
+    // --- list ----------------------------------------------------------------
+
+    &__list {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    &__item {
+        display: grid;
+        grid-template-columns: var(--size-sidebar) minmax(0, 1fr);
+        padding-inline: var(--space-sm);
+    }
+
+    &__item--first { border-top: 1px solid var(--color-line); padding-top: var(--space-xxs); }
+
+    &__when { color: var(--color-muted); }
+    &__when--today { color: var(--color-text); font-weight: 600; }
+
+    &__line {
+        display: grid;
+        grid-template-columns: auto 7rem minmax(0, 1fr);
+        gap: var(--space-sm);
+        align-items: center;
+        padding: var(--space-xxs) var(--space-sm);
+        border-radius: var(--radius-control);
+    }
+
+    &__line:hover { background: var(--color-hover); }
+
+    &__line--cursor,
+    &__line--cursor:hover {
+        outline: 2px solid var(--color-accent-line);
+        outline-offset: -2px;
+    }
+
+    &__dot {
+        width: 0.8em;
+        height: 0.8em;
+        border-radius: var(--radius-pill);
+    }
+}
+
+@container (max-width: #{c.$breakpoint}) {
+    .calendar__item { grid-template-columns: minmax(0, 1fr); }
+    .calendar__week { min-height: 5rem; }
+}
+
+// --- the small month -----------------------------------------------------------
+
+.mini-month {
+    font-size: var(--text-xs);
+    text-align: center;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xxs);
+
+        strong { flex: 1; text-align: left; font-size: var(--text-sm); }
+    }
+
+    &__turn { padding: 0 var(--space-xs); }
+
+    &__row {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: center;
+
+        > span { color: var(--color-muted); }
+    }
+
+    &__day {
+        aspect-ratio: 1;
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: var(--radius-pill);
+
+        &:hover { background: var(--color-hover); }
+        &:focus-visible { @include focus-ring; }
+    }
+
+    &__day--outside { color: var(--color-muted); }
+    &__day--picked { background: var(--color-accent); color: var(--color-accent-text); }
+    &__day--today { background: var(--color-primary); color: var(--color-primary-text); font-weight: 600; }
+}
+
+// --- one of a few, side by side ------------------------------------------------
+
+.segmented {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--color-control);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+
+    &__button {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xxs);
+        padding: var(--space-xxs) var(--space-sm);
+        background: none;
+        border: 0;
+        border-radius: var(--radius-control);
+
+        &:hover { background: var(--color-hover); }
+        &:focus-visible { @include focus-ring; }
+
+        &[aria-pressed='true'] {
+            background: var(--color-accent);
+            color: var(--color-accent-text);
+            font-weight: 600;
+        }
+    }
+}

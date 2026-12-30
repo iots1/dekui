@@ -22,7 +22,13 @@
       "accent-line": "#9aa4f0",
       "danger-bg": "rgb(255 110 140 / 22%)",
       "hover-strong": "rgb(255 255 255 / 14%)",
-      "success-bg": "rgb(134 227 184 / 40%)"
+      "success-bg": "rgb(134 227 184 / 40%)",
+      "event-blue": "#2b4470",
+      "event-green": "#20553f",
+      "event-red": "#6e2c3d",
+      "event-yellow": "#665017",
+      "event-purple": "#4a3770",
+      "event-grey": "#454857"
     },
     "glass": {
       "bar": "rgb(28 30 42 / 58%)",

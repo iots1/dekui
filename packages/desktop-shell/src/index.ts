@@ -24,6 +24,8 @@ export {
     daysBetween,
     formatDate,
     formatDateLong,
+    formatMonth,
+    formatWeekday,
     parseDate,
     parseTime,
     todayIso,
@@ -36,6 +38,20 @@ export {
     type AttachedFile,
     type AttachmentList,
 } from './widgets/attachment-list.component.ts';
+export type * from './widgets/calendar.type.ts';
+export {
+    addMinutes,
+    addMonths,
+    atOf,
+    dayOf,
+    daysOf,
+    minutesBetween,
+    monthStart,
+    timeOf,
+    weekdayIndex,
+    weekStart,
+} from './widgets/calendar.util.ts';
+export { createCalendar, type Calendar } from './widgets/calendar.component.ts';
 export type { Option, OptionValue } from './widgets/combobox-match.util.ts';
 export { createCombobox } from './widgets/combobox.component.ts';
 export { createDataGrid, type Column, type DataGrid } from './widgets/data-grid.component.ts';
@@ -45,7 +61,9 @@ export { openFormDialog, type FormCheck } from './widgets/form-dialog.component.
 export { createForm, type Form, type FormSection } from './widgets/form.component.ts';
 export { glyph } from './widgets/glyph.component.ts';
 export { openMenu, type MenuItem } from './widgets/menu.component.ts';
+export { createMiniMonth, type MiniMonth } from './widgets/mini-month.component.ts';
 export { createRecordList, type RecordList } from './widgets/record-list.component.ts';
+export { createSegmented, type Segment, type Segmented } from './widgets/segmented.component.ts';
 export { createSelect } from './widgets/select.component.ts';
 export {
     createTimeline,

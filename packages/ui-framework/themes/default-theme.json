@@ -34,6 +34,12 @@
       "paper": "#ffffff",
       "hover-strong": "rgb(111 92 180 / 15%)",
       "success-bg": "#c9efdc",
+      "event-blue": "#cfe2ff",
+      "event-green": "#c3ecd3",
+      "event-red": "#ffd2d8",
+      "event-yellow": "#ffe8ab",
+      "event-purple": "#e4d4fb",
+      "event-grey": "#dedce6",
       "wallpaper-text": "#ffffff"
     },
     "glass": {
@@ -113,7 +119,9 @@
       "control-dot": "0.9rem",
       "dock-icon": "2.75rem",
       "dock-windows": "8rem",
-      "panel-min": "12rem"
+      "panel-min": "12rem",
+      "gutter": "3.5rem",
+      "slot": "1.4rem"
     },
     "filter": {
       "hover": "brightness(0.95)",

@@ -88,6 +88,25 @@ export function formatDateLong(iso: string | null | undefined, lang: Locale = lo
     return `${d} ${MONTHS[lang][m - 1] ?? ''} ${shownYear(y, lang)}`;
 }
 
+/** 2027-02-01 -> February 2027 */
+export function formatMonth(iso: string, lang: Locale = locale): string {
+    const [y, m] = partsOf(iso);
+    return `${MONTHS[lang][m - 1] ?? ''} ${shownYear(y, lang)}`;
+}
+
+/** 2027-02-01 -> Mon, or จ. */
+export function formatWeekday(
+    iso: string,
+    style: 'narrow' | 'short' | 'long' = 'short',
+    lang: Locale = locale,
+): string {
+    const [y, m, d] = partsOf(iso);
+    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', {
+        weekday: style,
+        timeZone: 'UTC',
+    });
+}
+
 export function addDays(iso: string, days: number): string {
     const [y, m, d] = partsOf(iso);
     return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
