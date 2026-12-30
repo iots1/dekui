@@ -5,7 +5,8 @@ import { ApiClient, ApiError } from '../src/api/api-client.service.ts';
 import type { IMockFiles } from '../src/mock/interfaces/mock-files.interface.ts';
 import { createMemoryFiles } from '../src/mock/mock-files.store.ts';
 import { createMockFetch } from '../src/mock/mock-server.service.ts';
-import { fileProblem, formatSize, MAX_FILE_BYTES } from '../src/utils/file.util.ts';
+import { MAX_FILE_BYTES } from '../src/utils/constants/file.constants.ts';
+import { fileProblem, formatSize } from '../src/utils/file.util.ts';
 
 interface Row {
     id: string;

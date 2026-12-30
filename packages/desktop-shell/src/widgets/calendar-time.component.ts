@@ -1,26 +1,25 @@
 /** Days side by side on their hours, whole days in a row above them. */
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
+import { DAY_MINUTES, SLOT_MINUTES } from '../utils/constants/time.constants.ts';
 import { formatDateLong, formatWeekday, todayIso } from '../utils/date.util.ts';
 import { entryElement, wordsOf } from './calendar-entry.component.ts';
 import {
     addMinutes,
     atOf,
     columnsOf,
-    DAY_MINUTES,
     isBanner,
     lanesOf,
-    SLOT_MINUTES,
     timeOf,
     touches,
 } from './calendar.util.ts';
+import { DAY_SLOTS } from './constants/calendar.constants.ts';
 import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
 import type { ICellSpot } from './interfaces/cell-spot.interface.ts';
 import type { IColumnPlace } from './interfaces/column-place.interface.ts';
 import type { IDrawState } from './interfaces/draw-state.interface.ts';
 import type { IDrawing } from './interfaces/drawing.interface.ts';
 
-const SLOTS = DAY_MINUTES / SLOT_MINUTES;
 const percent = (minutes: number): string => `${(minutes / DAY_MINUTES) * 100}%`;
 
 function headerOf(state: IDrawState): HTMLElement {
@@ -137,7 +136,7 @@ function columnOf(state: IDrawState, day: string, column: number): HTMLElement {
     return h(
         'div',
         { class: 'calendar__column' },
-        Array.from({ length: SLOTS }, (_, slot) =>
+        Array.from({ length: DAY_SLOTS }, (_, slot) =>
             cellOf(state, {
                 day,
                 minutes: slot * SLOT_MINUTES,

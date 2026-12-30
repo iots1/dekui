@@ -32,8 +32,8 @@ const textInput = (
 const orNull = (text: string): string | null => (text === '' ? null : text);
 const toText = (value: FieldValue | undefined): string => String(value ?? '');
 
-/** Field types. To add a type, add one entry here and its options in FieldTypes. */
-const TYPES: {
+/** Field types. To add a type, add one entry here and its options in IFieldTypes. */
+const fieldTypes: {
     [Type in FieldType]: <Values>(
         id: string,
         def: IFieldTypes<Values>[Type],
@@ -235,7 +235,7 @@ export function createField<Values>(def: FieldDef<Values>, form: IFormApi<Values
     const id = uid(def.name.replaceAll('.', '-'));
     const type = def.type ?? 'text';
     // `type` picks the entry that takes exactly this `def`, which the compiler cannot follow.
-    const create = TYPES[type] as (id: string, def: object, form: object) => IControl;
+    const create = fieldTypes[type] as (id: string, def: object, form: object) => IControl;
     const control = create(id, def, form);
     const hint = h('small', { class: 'field__hint' });
     const error = h('small', { class: 'field__error', id: `${id}-error` });

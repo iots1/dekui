@@ -2,10 +2,8 @@
  * Two languages on the wire: a table keeps `name_th` and `name_en`, an answer holds one
  * `name: { th, en }`, and a body may be written either way.
  */
+import { isRecord } from '../utils/object.util.ts';
 import type { IWarning } from './interfaces/warning.interface.ts';
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export function collapsed(row: Record<string, unknown>): Record<string, unknown> {
     const out: Record<string, unknown> = {};
@@ -27,7 +25,7 @@ export function flattened(
     const warnings: IWarning[] = [];
     for (const [key, value] of Object.entries(body)) {
         const isPair = columns.includes(`${key}_th`) && columns.includes(`${key}_en`);
-        if (!isPair || !isObject(value)) continue;
+        if (!isPair || !isRecord(value)) continue;
         Reflect.deleteProperty(out, key);
         for (const side of ['th', 'en']) {
             if (!(side in value)) continue;

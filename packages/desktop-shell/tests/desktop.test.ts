@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { createDesktopStore } from '../src/desktop/api/desktop.store.ts';
+import { DOCK_DEFAULTS } from '../src/desktop/constants/dock.constants.ts';
 import {
     defaultDock,
-    DOCK_DEFAULTS,
     dockSettings,
     findEntries,
     pin,

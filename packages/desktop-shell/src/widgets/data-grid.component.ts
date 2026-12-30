@@ -4,14 +4,11 @@ import type { ISort } from '../utils/interfaces/sort.interface.ts';
 import { paginate } from '../utils/paginate.util.ts';
 import { nextSort, sortParam, sortRows } from '../utils/sort.util.ts';
 import type { Direction } from '../utils/types/direction.type.ts';
+import { PLACEHOLDER_ROWS, SLOW_LOAD_MS } from './constants/data-grid.constants.ts';
 import type { IDataGridOptions } from './interfaces/data-grid-options.interface.ts';
 import type { IDataGrid } from './interfaces/data-grid.interface.ts';
 import { openMenu } from './menu.component.ts';
 import { createPagination } from './pagination.component.ts';
-
-/** A first load shorter than this shows nothing new, so the table does not flash. */
-const SLOW_LOAD_MS = 200;
-const PLACEHOLDER_ROWS = 6;
 
 /**
  * The one data table: driven from a search box, always paged.

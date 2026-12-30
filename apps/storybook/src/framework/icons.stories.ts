@@ -1,23 +1,7 @@
 import { glyph, h } from '@dekui/desktop-shell';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 
-const NAMES = [
-    'bed',
-    'calendar',
-    'chevron-down',
-    'dots',
-    'layout-grid-add',
-    'palette',
-    'search',
-    'settings',
-    'template',
-    'trash',
-    'user',
-    'user-circle',
-    'user-plus',
-    'users',
-    'x',
-];
+import { ICON_NAMES } from './constants/icons.constants.ts';
 
 const meta: Meta = { title: 'Framework/Icons' };
 export default meta;
@@ -27,6 +11,6 @@ export const All: StoryObj = {
         h(
             'ul',
             { class: 'alerts' },
-            NAMES.map((name) => h('li', { class: 'tag' }, glyph(name), ' ', name)),
+            ICON_NAMES.map((name) => h('li', { class: 'tag' }, glyph(name), ' ', name)),
         ),
 };

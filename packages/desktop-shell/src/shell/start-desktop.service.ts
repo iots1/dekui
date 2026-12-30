@@ -16,7 +16,7 @@ import { messageOf } from '../utils/error.util.ts';
 import { openDialog } from '../widgets/dialog.component.ts';
 import { openMenu } from '../widgets/menu.component.ts';
 import { toast } from '../widgets/toast.component.ts';
-import { SPACE_COUNT } from '../windows/domain/geometry.model.ts';
+import { SPACE_COUNT } from '../windows/domain/constants/spaces.constants.ts';
 import type { IWindowManager } from '../windows/presenter/interfaces/window-manager.interface.ts';
 import { createWindowManager } from '../windows/presenter/window-manager.presenter.ts';
 import { openWindowMenu } from '../windows/presenter/window-menu.presenter.ts';

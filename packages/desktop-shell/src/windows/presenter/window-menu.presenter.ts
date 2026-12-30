@@ -1,6 +1,6 @@
 import { t } from '../../i18n/shell.text.ts';
 import { openMenu } from '../../widgets/menu.component.ts';
-import { SPACE_COUNT } from '../domain/geometry.model.ts';
+import { SPACE_COUNT } from '../domain/constants/spaces.constants.ts';
 import type { IWindowManager } from './interfaces/window-manager.interface.ts';
 import { adjustWindow } from './window-adjust.presenter.ts';
 

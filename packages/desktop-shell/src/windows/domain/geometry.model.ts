@@ -1,4 +1,10 @@
 /** Where windows sit. Pure numbers in pixels. */
+import {
+    CASCADE_STEP_PX,
+    MIN_WINDOW_SIZE,
+    SNAP_EDGE_PX,
+    TITLE_GRIP_PX,
+} from './constants/geometry.constants.ts';
 import type { IPoint } from './interfaces/point.interface.ts';
 import type { IScreenRect } from './interfaces/screen-rect.interface.ts';
 import type { ISize } from './interfaces/size.interface.ts';
@@ -7,23 +13,17 @@ import type { Bounds } from './types/bounds.type.ts';
 import type { FlightFrame } from './types/flight-frame.type.ts';
 import type { Side } from './types/side.type.ts';
 
-export const SPACE_COUNT = 4;
-const MIN = { width: 360, height: 260 };
-const GRIP = 120; // how much of a title bar must stay reachable
-const EDGE = 12;
-const STEP = 28;
-
 const clamp = (value: number, low: number, high: number): number =>
     Math.min(Math.max(value, low), Math.max(low, high));
 
 /** New windows step down and right, so the one underneath stays visible. */
 export function cascade(index: number, area: ISize): Bounds {
-    const width = Math.max(MIN.width, Math.min(area.width * 0.82, 1180));
-    const height = Math.max(MIN.height, area.height * 0.9);
-    const offset = (index % 6) * STEP;
+    const width = Math.max(MIN_WINDOW_SIZE.width, Math.min(area.width * 0.82, 1180));
+    const height = Math.max(MIN_WINDOW_SIZE.height, area.height * 0.9);
+    const offset = (index % 6) * CASCADE_STEP_PX;
     return clampBounds(
         {
-            x: Math.max(0, (area.width - width) / 2 - STEP * 3) + offset,
+            x: Math.max(0, (area.width - width) / 2 - CASCADE_STEP_PX * 3) + offset,
             y: Math.max(0, (area.height - height) / 4) + offset,
             width,
             height,
@@ -33,11 +33,11 @@ export function cascade(index: number, area: ISize): Bounds {
 }
 
 export function clampBounds({ x, y, width, height }: Bounds, area: ISize): Bounds {
-    const w = clamp(width, MIN.width, area.width);
-    const h = clamp(height, MIN.height, area.height);
+    const w = clamp(width, MIN_WINDOW_SIZE.width, area.width);
+    const h = clamp(height, MIN_WINDOW_SIZE.height, area.height);
     return {
-        x: Math.round(clamp(x, GRIP - w, area.width - GRIP)),
-        y: Math.round(clamp(y, 0, area.height - GRIP / 3)),
+        x: Math.round(clamp(x, TITLE_GRIP_PX - w, area.width - TITLE_GRIP_PX)),
+        y: Math.round(clamp(y, 0, area.height - TITLE_GRIP_PX / 3)),
         width: Math.round(w),
         height: Math.round(h),
     };
@@ -59,9 +59,9 @@ export function halfOf(side: Side, area: ISize): Bounds {
 
 /** What dragging to an edge asks for; null when `x`, `y` is not at one. */
 export function snapZone({ x, y }: IPoint, area: ISize): Side | 'max' | null {
-    if (y <= EDGE / 2) return 'max';
-    if (x <= EDGE) return 'left';
-    if (x >= area.width - EDGE) return 'right';
+    if (y <= SNAP_EDGE_PX / 2) return 'max';
+    if (x <= SNAP_EDGE_PX) return 'left';
+    if (x >= area.width - SNAP_EDGE_PX) return 'right';
     return null;
 }
 

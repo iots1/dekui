@@ -3,15 +3,13 @@ import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
 import type { IPageInfo } from '../utils/interfaces/page-info.interface.ts';
 import { rangeText } from '../utils/paginate.util.ts';
+import { PAGE_SIZE_STORAGE_KEY, PAGE_SIZES } from './constants/pagination.constants.ts';
 import type { IPager } from './interfaces/pager.interface.ts';
 import type { IPaginationOptions } from './interfaces/pagination-options.interface.ts';
 import { createSelect } from './select.component.ts';
 
-export const PAGE_SIZES: number[] = [10, 20, 50, 100];
-const STORAGE_KEY = 'dekui.page-size';
-
 function savedSize(): number {
-    const saved = Number(localStorage.getItem(STORAGE_KEY));
+    const saved = Number(localStorage.getItem(PAGE_SIZE_STORAGE_KEY));
     return PAGE_SIZES.includes(saved) ? saved : 20;
 }
 
@@ -57,7 +55,7 @@ export function createPagination({ onPage, onSize, onDone }: IPaginationOptions)
     function resize(n: number): void {
         pageSize = n;
         size.set(n);
-        localStorage.setItem(STORAGE_KEY, String(n));
+        localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(n));
         onSize();
     }
 

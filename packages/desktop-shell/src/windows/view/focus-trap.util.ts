@@ -1,9 +1,9 @@
-const TABBABLE = 'a[href], button, input, select, textarea, [tabindex]';
+import { TABBABLE_SELECTOR } from './constants/focus.constants.ts';
 
 /** Tab stays inside the window it is in, as it would in a separate program. */
 export function trapTab(event: KeyboardEvent, container: HTMLElement): void {
     if (event.key !== 'Tab' || event.defaultPrevented) return;
-    const items = [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    const items = [...container.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)].filter(
         (el) =>
             el.tabIndex >= 0 &&
             !('disabled' in el && el.disabled === true) &&

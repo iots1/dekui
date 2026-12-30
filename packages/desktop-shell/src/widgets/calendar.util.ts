@@ -2,15 +2,16 @@
  * The arithmetic of a calendar: weeks of a month, moments of a day, and where entries lie beside
  * one another. A moment is `YYYY-MM-DDTHH:mm`, without a time zone: what a clock on the wall says.
  */
-import { addDays, dayOf, daysBetween, WEEK_DAYS } from '../utils/date.util.ts';
+import {
+    DAY_MINUTES,
+    HOUR_MINUTES,
+    SLOT_MINUTES,
+    WEEK_DAYS,
+} from '../utils/constants/time.constants.ts';
+import { addDays, dayOf, daysBetween } from '../utils/date.util.ts';
 import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
 import type { IColumnPlace } from './interfaces/column-place.interface.ts';
 import type { ILanePlace } from './interfaces/lane-place.interface.ts';
-
-export const HOUR_MINUTES = 60;
-export const DAY_MINUTES = 1440;
-/** The finest step of time on the grid. */
-export const SLOT_MINUTES = 30;
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 

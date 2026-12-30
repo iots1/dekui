@@ -1,10 +1,7 @@
-/** A press that moves less than this is a click, not a drag. */
 import { prefersReducedMotion } from '../../../utils/motion.util.ts';
-import { DRAG_SLACK } from '../drag.util.ts';
+import { DRAG_SLACK, GLIDE_MS } from '../constants/drag.constants.ts';
 import type { IOffset } from '../interfaces/offset.interface.ts';
 import type { IPointerDrag } from '../interfaces/pointer-drag.interface.ts';
-
-const GLIDE_MS = 160;
 
 const translate = ({ x, y }: IOffset): string => `translate(${x}px, ${y}px)`;
 

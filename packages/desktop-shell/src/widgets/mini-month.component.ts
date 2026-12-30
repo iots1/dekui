@@ -7,19 +7,11 @@ import {
     formatMonth,
     formatWeekday,
     todayIso,
-    WEEK_DAYS,
 } from '../utils/date.util.ts';
 import { addMonths, monthOf, monthWeeks } from './calendar.util.ts';
+import { ARROW_DAY_STEPS, PAGE_MONTH_STEPS } from './constants/mini-month.constants.ts';
 import type { IMiniMonthOptions } from './interfaces/mini-month-options.interface.ts';
 import type { IMiniMonth } from './interfaces/mini-month.interface.ts';
-
-const STEPS: Record<string, number> = {
-    ArrowLeft: -1,
-    ArrowRight: 1,
-    ArrowUp: -WEEK_DAYS,
-    ArrowDown: WEEK_DAYS,
-};
-const MONTH_STEPS: Record<string, number> = { PageUp: -1, PageDown: 1 };
 
 export function createMiniMonth({ label, onPick }: IMiniMonthOptions): IMiniMonth {
     const title = h('strong', { 'aria-live': 'polite' });
@@ -105,8 +97,8 @@ export function createMiniMonth({ label, onPick }: IMiniMonthOptions): IMiniMont
 
     body.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
-        const days = STEPS[event.key];
-        const months = MONTH_STEPS[event.key];
+        const days = ARROW_DAY_STEPS[event.key];
+        const months = PAGE_MONTH_STEPS[event.key];
         if (days !== undefined) cursor = addDays(cursor, days);
         else if (months !== undefined) cursor = addMonths(cursor, months);
         else return;

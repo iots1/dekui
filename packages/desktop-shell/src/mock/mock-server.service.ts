@@ -5,9 +5,11 @@
  * the routes of a presigned upload.
  */
 
+import { CODE_SPAN } from '../api/constants/status-code.constants.ts';
 import type { IResource } from '../api/interfaces/resource.interface.ts';
-import { CODE_SPAN } from '../api/status-code.util.ts';
 import type { Fetch } from '../api/types/fetch.type.ts';
+import { SERVER_COLUMNS } from './constants/columns.constants.ts';
+import { STORAGE_PATH } from './constants/upload.constants.ts';
 import type { IAnswer } from './interfaces/answer.interface.ts';
 import type { IAsked } from './interfaces/asked.interface.ts';
 import type { IMockFiles } from './interfaces/mock-files.interface.ts';
@@ -18,12 +20,11 @@ import type { IWarning } from './interfaces/warning.interface.ts';
 import { collapsed, flattened } from './localized.util.ts';
 import { createMockDb } from './mock-db.store.ts';
 import { createMemoryFiles } from './mock-files.store.ts';
-import { createLinks, refusalOf, STORAGE_PATH, storedFile } from './mock-upload.service.ts';
+import { createLinks, refusalOf, storedFile } from './mock-upload.service.ts';
 import { duplicate, invalid, notFound, Problem } from './problem.util.ts';
 import { listed } from './query.util.ts';
 import { uuidv7 } from './uuid.util.ts';
 
-const OWN_COLUMNS = ['id', 'created_at', 'updated_at'];
 const meta = (extra: object = {}): { timestamp: string } => ({
     ...extra,
     timestamp: new Date().toISOString(),
@@ -125,7 +126,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
     const { type } = resource;
 
     if (id === undefined && method === 'GET') {
-        const columns = [...OWN_COLUMNS, ...resource.columns];
+        const columns = [...SERVER_COLUMNS, ...resource.columns];
         const list = listed(live, url.searchParams, columns);
         const { page, page_size, total_pages, is_large_dataset } = list.pagination;
         const at = (number: number): string => `${path}?page=${number}&limit=${page_size}`;

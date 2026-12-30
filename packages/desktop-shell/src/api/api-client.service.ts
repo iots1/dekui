@@ -1,16 +1,14 @@
 /** The one way to the server. Hand it the mock's fetch, or the browser's for a real backend. */
 import { t } from '../i18n/shell.text.ts';
+import { REQUEST_PAGE_SIZE } from './constants/paging.constants.ts';
+import { CODE_SPAN } from './constants/status-code.constants.ts';
 import type { IApiClientOptions } from './interfaces/api-client-options.interface.ts';
 import type { IErrorBody } from './interfaces/error-body.interface.ts';
 import type { IErrorObject } from './interfaces/error-object.interface.ts';
 import type { IPagination } from './interfaces/pagination.interface.ts';
 import type { IResource } from './interfaces/resource.interface.ts';
 import type { ISuccessBody } from './interfaces/success-body.interface.ts';
-import { CODE_SPAN } from './status-code.util.ts';
 import type { Query } from './types/query.type.ts';
-
-/** Rows per request when a list has to be read page by page. */
-const PAGE_SIZE = 500;
 
 /** What the person at the screen is told. `detail` stays as the server wrote it. */
 function messageFor(error: IErrorObject | undefined, fallback: string): string {
@@ -96,7 +94,7 @@ export class ApiClient {
             rows = [];
             for (let page = 1; rows.length < pagination.total; page += 1) {
                 const next = await this.#request<IResource[]>('GET', path, {
-                    query: { ...query, page, limit: PAGE_SIZE },
+                    query: { ...query, page, limit: REQUEST_PAGE_SIZE },
                 });
                 if (next.data.length === 0) break;
                 rows = [...rows, ...next.data];

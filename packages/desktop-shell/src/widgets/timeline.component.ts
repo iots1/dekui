@@ -4,12 +4,14 @@
  * the arrows after adjust(). Paging the days and going to today belong to the page's keymap.
  */
 import { h, uid } from '../core/dom.util.ts';
-import { locale, LOCALE_TAGS } from '../i18n/i18n.util.ts';
+import { LOCALE_TAGS } from '../i18n/constants/locale.constants.ts';
+import { locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import { addDays, DAY_MS, formatDateLong, todayIso, WEEK_DAYS } from '../utils/date.util.ts';
+import { DAY_MS, WEEK_DAYS } from '../utils/constants/time.constants.ts';
+import { addDays, formatDateLong, todayIso } from '../utils/date.util.ts';
 import { joinFacts } from '../utils/text.util.ts';
 import { openAdjustBar } from '../windows/view/adjust-bar.view.ts';
-import { ARROWS } from './arrow-keys.util.ts';
+import { ARROW_DIRECTIONS } from './constants/arrow-keys.constants.ts';
 import type { IChange } from './interfaces/change.interface.ts';
 import type { ITimelineBar } from './interfaces/timeline-bar.interface.ts';
 import type { ITimelineOptions } from './interfaces/timeline-options.interface.ts';
@@ -324,7 +326,7 @@ export function createTimeline({
 
     grid.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
-        const direction = ARROWS[event.key];
+        const direction = ARROW_DIRECTIONS[event.key];
         if (direction !== undefined) move(direction, event.shiftKey);
         else if (event.key === 'Enter') open();
         // Only a selection is undone here; otherwise the key is the page's.

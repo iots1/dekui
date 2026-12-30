@@ -1,12 +1,10 @@
 /** The pretend database: each table is one entry of the browser's storage. */
 
+import { isRecord } from '../utils/object.util.ts';
 import type { IMockDb } from './interfaces/mock-db.interface.ts';
 import type { IMockResource } from './interfaces/mock-resource.interface.ts';
 import type { IMockRow } from './interfaces/mock-row.interface.ts';
 import { uuidv7 } from './uuid.util.ts';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export function createMockDb(
     storage: Pick<Storage, 'getItem' | 'setItem'>,

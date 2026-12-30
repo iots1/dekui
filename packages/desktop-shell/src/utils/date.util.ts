@@ -1,44 +1,13 @@
-import { locale, LOCALE_TAGS } from '../i18n/i18n.util.ts';
+import { LOCALE_TAGS } from '../i18n/constants/locale.constants.ts';
+import { locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import type { Locale } from '../i18n/types/locale.type.ts';
+import { BE_OFFSET, MONTH_NAMES } from './constants/date-format.constants.ts';
+import { DAY_MS } from './constants/time.constants.ts';
 import { thaiDigitsToArabic } from './digit-input.util.ts';
 import type { Parsed } from './types/parsed.type.ts';
 
-const MONTHS: Record<Locale, string[]> = {
-    en: [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December',
-    ],
-    th: [
-        'มกราคม',
-        'กุมภาพันธ์',
-        'มีนาคม',
-        'เมษายน',
-        'พฤษภาคม',
-        'มิถุนายน',
-        'กรกฎาคม',
-        'สิงหาคม',
-        'กันยายน',
-        'ตุลาคม',
-        'พฤศจิกายน',
-        'ธันวาคม',
-    ],
-};
-/** Thai screens count years in the Buddhist era; data stays in ISO dates. */
-const BE_OFFSET = 543;
 const shownYear = (year: number, lang: Locale): number => (lang === 'th' ? year + BE_OFFSET : year);
-export const DAY_MS = 86_400_000;
-export const WEEK_DAYS = 7;
 const pad = (n: number): string => String(n).padStart(2, '0');
 
 /** The date of a day or of a moment. */
@@ -88,13 +57,13 @@ export function formatDate(iso: string | null | undefined, lang: Locale = locale
 export function formatDateLong(iso: string | null | undefined, lang: Locale = locale): string {
     if (iso === null || iso === undefined || iso === '') return '';
     const [y, m, d] = partsOf(iso);
-    return `${d} ${MONTHS[lang][m - 1] ?? ''} ${shownYear(y, lang)}`;
+    return `${d} ${MONTH_NAMES[lang][m - 1] ?? ''} ${shownYear(y, lang)}`;
 }
 
 /** 2027-02-01 -> February 2027 */
 export function formatMonth(iso: string, lang: Locale = locale): string {
     const [y, m] = partsOf(iso);
-    return `${MONTHS[lang][m - 1] ?? ''} ${shownYear(y, lang)}`;
+    return `${MONTH_NAMES[lang][m - 1] ?? ''} ${shownYear(y, lang)}`;
 }
 
 /** 2027-02-01 -> Mon, or จ. */

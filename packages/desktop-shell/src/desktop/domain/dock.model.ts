@@ -2,6 +2,7 @@
  * What the user keeps in the dock and which panels they have put away. Both are lists of keys,
  * so a program or panel added later behaves as new: unpinned, and shown.
  */
+import { DOCK_DEFAULTS, DOCK_SIZES } from '../constants/dock.constants.ts';
 import type { IDockSettings } from './interfaces/dock-settings.interface.ts';
 import type { IProgram } from './interfaces/program.interface.ts';
 import { appShortcut, availableApps, isInUse } from './shortcuts.model.ts';
@@ -34,18 +35,6 @@ export function findEntries<Entry extends IProgram>(entries: Entry[], query: str
         [e.title, e.detail, e.mark].join(' ').toLowerCase().includes(wanted),
     );
 }
-
-export const DOCK_DEFAULTS: Readonly<IDockSettings> = {
-    is_auto_hidden: false,
-    has_magnification: false,
-    icon_size: 44,
-    dock_size: 8,
-};
-
-export const DOCK_SIZES: Record<DockSize, { min: number; max: number; step: number }> = {
-    icon_size: { min: 32, max: 72, step: 4 },
-    dock_size: { min: 2, max: 20, step: 2 },
-};
 
 /** Whatever was saved, made safe to use: unknown or broken entries fall back to the default. */
 export function dockSettings(saved: Record<string, unknown> = {}): IDockSettings {

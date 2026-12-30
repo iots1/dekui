@@ -1,6 +1,6 @@
 /** What the mock throws, shaped like the errors of the backend. */
+import { CODE_SPAN } from '../api/constants/status-code.constants.ts';
 import type { IErrorObject } from '../api/interfaces/error-object.interface.ts';
-import { CODE_SPAN } from '../api/status-code.util.ts';
 
 export class Problem extends Error {
     readonly status: number;

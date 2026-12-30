@@ -1,7 +1,7 @@
 import { h, uid } from '../../../core/dom.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { finishDialog, openDialog } from '../../../widgets/dialog.component.ts';
-import { DOCK_DEFAULTS, DOCK_SIZES } from '../../domain/dock.model.ts';
+import { DOCK_DEFAULTS, DOCK_SIZES } from '../../constants/dock.constants.ts';
 import type { IDockSettings } from '../../domain/interfaces/dock-settings.interface.ts';
 import type { DockSize } from '../../domain/types/dock-size.type.ts';
 import type { IChoice } from '../interfaces/choice.interface.ts';

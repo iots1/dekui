@@ -7,6 +7,7 @@
  * working while the keyboard is switched to Thai.
  */
 import type { IBinding } from '../core/interfaces/binding.interface.ts';
+import { KEEPS_ENTER_SELECTOR } from './constants/enter.constants.ts';
 import type { IKeyPress } from './interfaces/key-press.interface.ts';
 
 export const isMac: boolean =
@@ -39,13 +40,11 @@ export function findBinding(bindings: IBinding[], combo: string): IBinding | und
     return bindings.find((b) => b.keys.includes(combo) && (b.enabled?.() ?? true));
 }
 
-const KEEPS_ENTER = 'button, a[href], textarea, summary, [role="button"], [contenteditable="true"]';
-
 /** Enter belongs to what has the keyboard before it belongs to the page. */
 export function keepsEnter(target: EventTarget | null): boolean {
     // A target need not be an element: the document takes keys too.
     const element = target as Partial<Element> | null;
-    return (element?.closest?.(KEEPS_ENTER) ?? null) !== null;
+    return (element?.closest?.(KEEPS_ENTER_SELECTOR) ?? null) !== null;
 }
 
 export function isOverlayOpen(): boolean {

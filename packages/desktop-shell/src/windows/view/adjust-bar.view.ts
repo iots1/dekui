@@ -1,17 +1,12 @@
 import { h } from '../../core/dom.util.ts';
 import { t } from '../../i18n/shell.text.ts';
-import type { IPoint } from '../domain/interfaces/point.interface.ts';
+import {
+    ADJUST_ARROWS,
+    ADJUST_FINE_STEP_PX,
+    ADJUST_STEP_PX,
+} from './constants/adjust-bar.constants.ts';
 import type { IAdjustBarCallbacks } from './interfaces/adjust-bar-callbacks.interface.ts';
 import type { IAdjustBarOptions } from './interfaces/adjust-bar-options.interface.ts';
-
-const STEP = 40;
-const FINE_STEP = 8;
-const ARROWS: Record<string, IPoint> = {
-    ArrowLeft: { x: -1, y: 0 },
-    ArrowRight: { x: 1, y: 0 },
-    ArrowUp: { x: 0, y: -1 },
-    ArrowDown: { x: 0, y: 1 },
-};
 
 /** Says what the arrows do and holds the keyboard until Enter or Escape. */
 export function openAdjustBar(
@@ -47,9 +42,9 @@ export function openAdjustBar(
                 if (event.key === 'Enter') finish(true);
                 else if (event.key === 'Escape') finish(false);
                 else {
-                    const arrow = ARROWS[event.key];
+                    const arrow = ADJUST_ARROWS[event.key];
                     if (arrow === undefined) return;
-                    const size = event.shiftKey ? FINE_STEP : STEP;
+                    const size = event.shiftKey ? ADJUST_FINE_STEP_PX : ADJUST_STEP_PX;
                     on.step({ x: arrow.x * size, y: arrow.y * size }, event.shiftKey);
                 }
             },

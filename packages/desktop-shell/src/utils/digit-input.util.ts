@@ -1,16 +1,4 @@
-// Number row of the Thai Kedmanee layout, unshifted.
-const THAI_NUMBER_ROW: Record<string, string> = {
-    ๅ: '1',
-    '/': '2',
-    '-': '3',
-    ภ: '4',
-    ถ: '5',
-    'ุ': '6',
-    'ึ': '7',
-    ค: '8',
-    ต: '9',
-    จ: '0',
-};
+import { THAI_NUMBER_ROW } from './constants/thai-keyboard.constants.ts';
 
 /** "-" typed on a Thai keyboard meant "3". Only use where a number was expected. */
 export const thaiRowToDigits = (text: string): string =>

@@ -1,11 +1,14 @@
 import { h } from '../../../core/dom.util.ts';
-import { locale, LOCALE_TAGS } from '../../../i18n/i18n.util.ts';
+import { LOCALE_TAGS } from '../../../i18n/constants/locale.constants.ts';
+import { locale } from '../../../i18n/i18n.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { renderResult } from '../../../palette/command-palette.component.ts';
 import { glyph } from '../../../widgets/glyph.component.ts';
 import type { ISpot } from '../../domain/interfaces/spot.interface.ts';
 import { directionOf } from '../../domain/layout.model.ts';
-import { DRAG_SLACK, dragShortcut } from '../drag.util.ts';
+import { DRAG_SLACK } from '../constants/drag.constants.ts';
+import { PANEL_STEP_PX } from '../constants/panel.constants.ts';
+import { dragShortcut } from '../drag.util.ts';
 import type { IDrawnPanel } from '../interfaces/drawn-panel.interface.ts';
 import type { IFoundRecord } from '../interfaces/found-record.interface.ts';
 import type { IPanelStat } from '../interfaces/panel-stat.interface.ts';
@@ -13,8 +16,6 @@ import type { IWidgetsOptions } from '../interfaces/widgets-options.interface.ts
 import type { IWidgets } from '../interfaces/widgets.interface.ts';
 import { isMenuKey, menuPoint } from '../menu-key.util.ts';
 import type { PanelData } from '../types/panel-data.type.ts';
-
-const STEP = 24; // pixels per Shift+arrow
 
 /**
  * Today's numbers and lists. They stack down the right side until dragged by their title to
@@ -139,7 +140,7 @@ export function createWidgets({
                     else if (event.key === 'Home') onReturn(id);
                     else if (direction !== null) {
                         const [dx, dy] = direction;
-                        onPlace(id, moved(section, dx * STEP, dy * STEP));
+                        onPlace(id, moved(section, dx * PANEL_STEP_PX, dy * PANEL_STEP_PX));
                     } else return;
                     event.preventDefault();
                 },

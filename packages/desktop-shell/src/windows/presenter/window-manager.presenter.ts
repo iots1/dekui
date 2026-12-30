@@ -2,14 +2,8 @@ import type { IAppWindow } from '../../core/interfaces/app-window.interface.ts';
 import type { IPage } from '../../core/interfaces/page.interface.ts';
 import type { IRoute } from '../../core/interfaces/route.interface.ts';
 import type { Params } from '../../core/types/params.type.ts';
-import {
-    adjusted,
-    cascade,
-    clampBounds,
-    halfOf,
-    snapZone,
-    SPACE_COUNT,
-} from '../domain/geometry.model.ts';
+import { SPACE_COUNT } from '../domain/constants/spaces.constants.ts';
+import { adjusted, cascade, clampBounds, halfOf, snapZone } from '../domain/geometry.model.ts';
 import type { IWindowEntry } from '../domain/interfaces/window-entry.interface.ts';
 import type { Adjustment } from '../domain/types/adjustment.type.ts';
 import type { Bounds } from '../domain/types/bounds.type.ts';

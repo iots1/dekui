@@ -1,7 +1,8 @@
 /** Files attached to a record: a button that asks for one, and the list of those kept. */
 import { h } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import { FILE_TYPES, fileProblem, formatSize, MAX_FILE_BYTES } from '../utils/file.util.ts';
+import { FILE_TYPES, MAX_FILE_BYTES } from '../utils/constants/file.constants.ts';
+import { fileProblem, formatSize } from '../utils/file.util.ts';
 import type { IAttachedFile } from './interfaces/attached-file.interface.ts';
 import type { IAttachmentListOptions } from './interfaces/attachment-list-options.interface.ts';
 import type { IAttachmentList } from './interfaces/attachment-list.interface.ts';

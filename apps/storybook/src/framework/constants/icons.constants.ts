@@ -1,0 +1,17 @@
+export const ICON_NAMES: readonly string[] = [
+    'bed',
+    'calendar',
+    'chevron-down',
+    'dots',
+    'layout-grid-add',
+    'palette',
+    'search',
+    'settings',
+    'template',
+    'trash',
+    'user',
+    'user-circle',
+    'user-plus',
+    'users',
+    'x',
+];

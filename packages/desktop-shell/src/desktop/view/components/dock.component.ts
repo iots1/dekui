@@ -3,13 +3,12 @@ import { t } from '../../../i18n/shell.text.ts';
 import { glyph } from '../../../widgets/glyph.component.ts';
 import type { IDesktopShortcut } from '../../domain/interfaces/desktop-shortcut.interface.ts';
 import type { IProgramTile } from '../../domain/interfaces/program-tile.interface.ts';
+import { DOCK_ARROW_STEPS } from '../constants/dock-keys.constants.ts';
 import { dragDocked, dragShortcut, dropped } from '../drag.util.ts';
 import type { IDockCallbacks } from '../interfaces/dock-callbacks.interface.ts';
 import type { IDock } from '../interfaces/dock.interface.ts';
 import { isMenuKey, menuPoint } from '../menu-key.util.ts';
 import { mark } from './mark.component.ts';
-
-const STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 
 /**
  * The pinned programs, "more" for the rest, every open window, and a bin. ←→ move along it,
@@ -115,7 +114,7 @@ export function createDock(on: IDockCallbacks): IDock {
 
     el.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
-        const step = STEPS[event.key];
+        const step = DOCK_ARROW_STEPS[event.key];
         if (step === undefined) return;
         event.preventDefault();
         const list = items();

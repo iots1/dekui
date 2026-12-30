@@ -1,30 +1,16 @@
 /** The query parameters of a list, read and refused as the backend does. */
 
+import {
+    CAP_LIMIT,
+    DEFAULT_LIMIT,
+    IGNORE_LIMIT_CAP,
+    KNOWN_PARAMETERS,
+    MAX_LIMIT,
+    MAX_PAGE,
+} from './constants/query.constants.ts';
 import type { IListed } from './interfaces/listed.interface.ts';
 import type { IMockRow } from './interfaces/mock-row.interface.ts';
 import { badParameter } from './problem.util.ts';
-
-const DEFAULT_LIMIT = 10;
-/** More than this is refused. */
-const MAX_LIMIT = 2000;
-/** More than this is cut short, and flagged. */
-const CAP_LIMIT = 500;
-const MAX_PAGE = 10000;
-const IGNORE_LIMIT_CAP = 5000;
-const KNOWN = [
-    'page',
-    'offset',
-    'limit',
-    'sort',
-    's',
-    'filter',
-    'or',
-    'fields',
-    'exclude_ids',
-    'timezone',
-    'ignore_limit',
-    'get_count_only',
-];
 
 /** `name.th` names the same column as `name_th`. */
 function columnOf(field: string, parameter: string, columns: string[]): string {
@@ -43,7 +29,7 @@ const compare = (a: unknown, b: unknown): number =>
         ? a - b
         : textOf(a).localeCompare(textOf(b), undefined, { numeric: true });
 
-const OPERATORS: Record<string, (actual: unknown, value: string) => boolean> = {
+const operators: Record<string, (actual: unknown, value: string) => boolean> = {
     $eq: (a, v) => textOf(a) === v,
     $ne: (a, v) => textOf(a) !== v,
     $in: (a, v) => v.split(',').includes(textOf(a)),
@@ -61,7 +47,7 @@ const OPERATORS: Record<string, (actual: unknown, value: string) => boolean> = {
 function condition(text: string, parameter: string, columns: string[]): (row: IMockRow) => boolean {
     const [field = '', operator = '', value = ''] = text.split('||');
     const column = columnOf(field, parameter, columns);
-    const test = Object.hasOwn(OPERATORS, operator) ? OPERATORS[operator] : undefined;
+    const test = Object.hasOwn(operators, operator) ? operators[operator] : undefined;
     if (test === undefined) throw badParameter(parameter, `Unknown operator '${operator}'`);
     return (row) => test(row[column], value);
 }
@@ -97,7 +83,8 @@ function numberOf(query: URLSearchParams, name: string, fallback: number, max: n
 
 export function listed(all: IMockRow[], query: URLSearchParams, columns: string[]): IListed {
     for (const name of query.keys()) {
-        if (!KNOWN.includes(name)) throw badParameter(name, `property ${name} should not exist`);
+        if (!KNOWN_PARAMETERS.includes(name))
+            throw badParameter(name, `property ${name} should not exist`);
     }
     const filters = [
         ...query.getAll('filter').map((f) => condition(f, 'filter', columns)),

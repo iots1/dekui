@@ -4,13 +4,11 @@ import { t } from '../i18n/shell.text.ts';
 import { formatDateLong, formatWeekday, todayIso } from '../utils/date.util.ts';
 import { entryElement, wordsOf } from './calendar-entry.component.ts';
 import { atOf, isBanner, lanesOf, monthOf, touches } from './calendar.util.ts';
+import { MONTH_LANES } from './constants/calendar.constants.ts';
 import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
 import type { IDrawState } from './interfaces/draw-state.interface.ts';
 import type { IDrawing } from './interfaces/drawing.interface.ts';
 import type { ILanePlace } from './interfaces/lane-place.interface.ts';
-
-/** Entries shown in a day before "+n more". */
-const LANES = 3;
 
 function cellOf(state: IDrawState, day: string, id: string): HTMLElement {
     const own = state.entries.filter((entry) => touches(entry, day));
@@ -63,9 +61,9 @@ function lanesElement(state: IDrawState, week: string[]): HTMLElement {
     const places = lanesOf(state.entries, first, week.length);
     // The one picked with Tab must be seen, so its week opens up.
     const isHidden = places.some(
-        (place) => place.item.id === state.pickedId && place.lane >= LANES,
+        (place) => place.item.id === state.pickedId && place.lane >= MONTH_LANES,
     );
-    const limit = isHidden ? Number.POSITIVE_INFINITY : LANES;
+    const limit = isHidden ? Number.POSITIVE_INFINITY : MONTH_LANES;
     const more = week.map((day, column) => {
         const count = places.filter(
             (p) => p.lane >= limit && p.column <= column && column < p.column + p.length,
@@ -86,7 +84,7 @@ function lanesElement(state: IDrawState, week: string[]): HTMLElement {
             t('+{count} more', { count }),
         );
         button.style.gridColumn = String(column + 1);
-        button.style.gridRow = String(LANES + 1);
+        button.style.gridRow = String(MONTH_LANES + 1);
         return button;
     });
     const preview =

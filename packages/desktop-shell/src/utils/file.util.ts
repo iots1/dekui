@@ -1,13 +1,6 @@
 /** What may be attached, and how a size reads. */
+import { FILE_TYPES, KB_BYTES, MAX_FILE_BYTES, MB_BYTES } from './constants/file.constants.ts';
 import type { FileProblem } from './types/file-problem.type.ts';
-
-/** Nothing a browser would run as a page: a stored file is opened on the application's origin. */
-export const FILE_TYPES: readonly string[] = ['application/pdf', 'image/jpeg', 'image/png'];
-
-const KB = 1024;
-const MB = 1024 * KB;
-
-export const MAX_FILE_BYTES: number = 5 * MB;
 
 export function fileProblem({ type, size }: { type: string; size: number }): FileProblem | null {
     if (!FILE_TYPES.includes(type)) return 'TYPE';
@@ -16,7 +9,7 @@ export function fileProblem({ type, size }: { type: string; size: number }): Fil
 }
 
 export function formatSize(bytes: number): string {
-    if (bytes < KB) return `${bytes} B`;
-    if (bytes < MB) return `${Math.round(bytes / KB)} KB`;
-    return `${(bytes / MB).toFixed(1)} MB`;
+    if (bytes < KB_BYTES) return `${bytes} B`;
+    if (bytes < MB_BYTES) return `${Math.round(bytes / KB_BYTES)} KB`;
+    return `${(bytes / MB_BYTES).toFixed(1)} MB`;
 }

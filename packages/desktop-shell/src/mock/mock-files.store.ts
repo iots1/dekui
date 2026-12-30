@@ -1,3 +1,4 @@
+import { FILE_STORE } from './constants/upload.constants.ts';
 import type { IMockFiles } from './interfaces/mock-files.interface.ts';
 
 export function createMemoryFiles(): IMockFiles {
@@ -15,8 +16,6 @@ export function createMemoryFiles(): IMockFiles {
     };
 }
 
-const STORE = 'files';
-
 export function createIdbFiles(name: string): IMockFiles {
     let opening: Promise<IDBDatabase> | null = null;
 
@@ -24,7 +23,7 @@ export function createIdbFiles(name: string): IMockFiles {
         opening ??= new Promise<IDBDatabase>((resolve, reject) => {
             const request = indexedDB.open(name, 1);
             request.onupgradeneeded = (): void => {
-                request.result.createObjectStore(STORE);
+                request.result.createObjectStore(FILE_STORE);
             };
             request.onsuccess = (): void => resolve(request.result);
             request.onerror = (): void => {
@@ -41,8 +40,8 @@ export function createIdbFiles(name: string): IMockFiles {
         mode: IDBTransactionMode,
         act: (store: IDBObjectStore) => IDBRequest,
     ): Promise<unknown> {
-        const transaction = (await open()).transaction(STORE, mode);
-        const request = act(transaction.objectStore(STORE));
+        const transaction = (await open()).transaction(FILE_STORE, mode);
+        const request = act(transaction.objectStore(FILE_STORE));
         await new Promise<void>((resolve, reject) => {
             transaction.oncomplete = (): void => resolve();
             // A full disk shows up here, not on the request.

@@ -6,6 +6,7 @@
  */
 import { h, uid } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
+import { DAY_MINUTES, SLOT_MINUTES, WEEK_DAYS } from '../utils/constants/time.constants.ts';
 import {
     addDays,
     dayOf,
@@ -13,11 +14,9 @@ import {
     formatMonth,
     formatWeekday,
     todayIso,
-    WEEK_DAYS,
 } from '../utils/date.util.ts';
 import { joinFacts } from '../utils/text.util.ts';
 import { openAdjustBar } from '../windows/view/adjust-bar.view.ts';
-import { ARROWS } from './arrow-keys.util.ts';
 import { agendaRows, drawAgenda } from './calendar-agenda.component.ts';
 import { hoursOf, wordsOf } from './calendar-entry.component.ts';
 import { drawMonth } from './calendar-month.component.ts';
@@ -26,9 +25,7 @@ import {
     addMinutes,
     addMonths,
     atOf,
-    DAY_MINUTES,
     daysOf,
-    HOUR_MINUTES,
     inOrder,
     isBanner,
     lengthened,
@@ -37,10 +34,17 @@ import {
     monthWeeks,
     rangeOf,
     shifted,
-    SLOT_MINUTES,
     touches,
     weekStart,
 } from './calendar.util.ts';
+import { ARROW_DIRECTIONS } from './constants/arrow-keys.constants.ts';
+import {
+    AGENDA_DAYS,
+    FIRST_SHOWN_MINUTES,
+    MORNING_MINUTES,
+    NAMED_ENTRIES,
+    NEW_ENTRY_MINUTES,
+} from './constants/calendar.constants.ts';
 import type { ICalendarEntry } from './interfaces/calendar-entry.interface.ts';
 import type { ICalendarOptions } from './interfaces/calendar-options.interface.ts';
 import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
@@ -52,16 +56,6 @@ import type { CalendarSource } from './types/calendar-source.type.ts';
 import type { CalendarViewName } from './types/calendar-view-name.type.ts';
 import type { Direction } from './types/direction.type.ts';
 import type { PressKind } from './types/press-kind.type.ts';
-
-/** How far the list looks ahead. */
-const AGENDA_DAYS = 30;
-/** Where the cursor starts on the hours, and where they are scrolled to. */
-const MORNING = 9 * HOUR_MINUTES;
-const FIRST_SHOWN = 7 * HOUR_MINUTES;
-/** How many entries the status line names. */
-const NAMED = 3;
-/** How long a new entry is when only one slot is picked. */
-const NEW_MINUTES = HOUR_MINUTES;
 
 /** The cell beneath the pointer, however many entries lie over it. */
 function spotAt({ clientX, clientY }: MouseEvent): ISpot | null {
@@ -94,7 +88,7 @@ export function createCalendar({
     let view = firstView;
     let day = todayIso();
     let month = day;
-    let minutes = MORNING;
+    let minutes = MORNING_MINUTES;
     let isInAllDay = false;
     let anchor: string | null = null;
     let pickedId: string | null = null;
@@ -158,7 +152,11 @@ export function createCalendar({
         if (own !== null) return own;
         const start = cursorAt();
         const isAllDay = isWholeCursor();
-        return { start, end: addMinutes(start, isAllDay ? DAY_MINUTES : NEW_MINUTES), isAllDay };
+        return {
+            start,
+            end: addMinutes(start, isAllDay ? DAY_MINUTES : NEW_ENTRY_MINUTES),
+            isAllDay,
+        };
     }
 
     function title(): string {
@@ -193,8 +191,8 @@ export function createCalendar({
         const own = view === 'month' ? onDayOf(day) : atCursor();
         if (own.length === 0) return when;
         const count = own.length === 1 ? t('1 event') : t('{count} events', { count: own.length });
-        const names = own.slice(0, NAMED).map(wordsOf).join(', ');
-        const rest = own.length > NAMED ? ', …' : '';
+        const names = own.slice(0, NAMED_ENTRIES).map(wordsOf).join(', ');
+        const rest = own.length > NAMED_ENTRIES ? ', …' : '';
         return joinFacts([when, `${count}: ${names}${rest}`, t('Tab for the next event')]);
     }
 
@@ -234,7 +232,7 @@ export function createCalendar({
         const next = grid.querySelector<HTMLElement>('.calendar__hours');
         // A page not yet on screen has no height to scroll.
         if (next !== null && next.clientHeight > 0) {
-            next.scrollTop = scrolled ?? (FIRST_SHOWN / DAY_MINUTES) * next.scrollHeight;
+            next.scrollTop = scrolled ?? (FIRST_SHOWN_MINUTES / DAY_MINUTES) * next.scrollHeight;
             next.dataset['isPlaced'] = 'true';
         }
         const active = activeId === null ? null : grid.querySelector(`#${activeId}`);
@@ -541,7 +539,7 @@ export function createCalendar({
     }
 
     function gridKey(event: KeyboardEvent): boolean {
-        const direction = ARROWS[event.key];
+        const direction = ARROW_DIRECTIONS[event.key];
         if (direction !== undefined) move(direction, event.shiftKey);
         else if (event.key === 'Enter') enter();
         else if (event.key === 'Tab') return cycle(event.shiftKey ? -1 : 1);

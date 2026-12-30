@@ -2,19 +2,11 @@
  * The file half of the pretend backend, as presigned uploads work: ask for a ticket, PUT the bytes
  * to its URL, then create the record that names the object.
  */
-import { FILE_TYPES, fileProblem, MAX_FILE_BYTES } from '../utils/file.util.ts';
+import { fileProblem } from '../utils/file.util.ts';
+import { REFUSAL_DETAILS } from './constants/upload.constants.ts';
 import type { ILinks } from './interfaces/links.interface.ts';
 import type { IMockFiles } from './interfaces/mock-files.interface.ts';
 import { invalid, type Problem } from './problem.util.ts';
-
-/** The path under `basePath` that stands for the object storage. */
-export const STORAGE_PATH = '_storage';
-
-const DETAILS = {
-    TYPE: `content_type must be one of ${FILE_TYPES.join(', ')}`,
-    EMPTY: 'the file is empty',
-    SIZE: `size must not be greater than ${MAX_FILE_BYTES}`,
-} as const;
 
 /** The refusal of a file of this type and size, or null. */
 export function refusalOf(type: unknown, size: unknown): Problem | null {
@@ -24,7 +16,7 @@ export function refusalOf(type: unknown, size: unknown): Problem | null {
     });
     if (problem === null) return null;
     const field = problem === 'TYPE' ? 'content_type' : 'size';
-    return invalid([{ field, detail: DETAILS[problem] }]);
+    return invalid([{ field, detail: REFUSAL_DETAILS[problem] }]);
 }
 
 /** Stands for signed URLs. A link lives until its file is removed or the page is closed. */

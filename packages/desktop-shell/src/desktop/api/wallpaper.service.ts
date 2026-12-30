@@ -1,9 +1,7 @@
 import { assetUrl } from '@dekui/ui-framework/theme';
 
+import { WALLPAPER_MAX_PX } from './constants/wallpaper.constants.ts';
 import type { IWallpaperPreset } from './interfaces/wallpaper-preset.interface.ts';
-
-// A photo kept in browser storage has to be small; this is still sharp on a full screen.
-const MAX_SIDE = 1920;
 
 export async function loadWallpapers(): Promise<IWallpaperPreset[]> {
     const response = await fetch(assetUrl('wallpapers.json'));
@@ -15,7 +13,7 @@ export async function loadWallpapers(): Promise<IWallpaperPreset[]> {
 /** An image file -> a resized JPEG data URL. */
 export async function readImage(file: File): Promise<string> {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, WALLPAPER_MAX_PX / Math.max(bitmap.width, bitmap.height));
     const canvas = new OffscreenCanvas(
         Math.round(bitmap.width * scale),
         Math.round(bitmap.height * scale),

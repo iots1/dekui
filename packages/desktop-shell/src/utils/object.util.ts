@@ -1,6 +1,10 @@
-/** Objects and arrays alike: a path such as 'addresses.0.zipcode' goes through both. */
 import type { PathNode } from './types/path-node.type.ts';
 
+/** An object with keys: not null, not an array. */
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Objects and arrays alike: a path such as 'addresses.0.zipcode' goes through both. */
 export function getPath(object: object, path: string): unknown {
     return path.split('.').reduce<unknown>((node, key) => (node as PathNode)?.[key], object);
 }

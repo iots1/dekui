@@ -1,6 +1,7 @@
 import { h } from '../core/dom.util.ts';
 import type { IBinding } from '../core/interfaces/binding.interface.ts';
-import { locale, LOCALE_TAGS } from '../i18n/i18n.util.ts';
+import { LOCALE_TAGS } from '../i18n/constants/locale.constants.ts';
+import { locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
 import { formatDateLong, todayIso } from '../utils/date.util.ts';

@@ -1,6 +1,7 @@
 /**
  * Icons sit on a grid of cells. Like macOS, a column fills before the next one starts.
  */
+import { ARROW_CELL_DIRECTIONS } from './constants/grid.constants.ts';
 import type { IBox } from './interfaces/box.interface.ts';
 import type { ICell } from './interfaces/cell.interface.ts';
 import type { IGrid } from './interfaces/grid.interface.ts';
@@ -23,14 +24,7 @@ export const reachedBy =
         row * height < box.bottom &&
         (row + 1) * height > box.top;
 
-const DIRECTIONS: Record<string, Direction> = {
-    ArrowLeft: [-1, 0],
-    ArrowRight: [1, 0],
-    ArrowUp: [0, -1],
-    ArrowDown: [0, 1],
-};
-
-export const directionOf = (key: string): Direction | null => DIRECTIONS[key] ?? null;
+export const directionOf = (key: string): Direction | null => ARROW_CELL_DIRECTIONS[key] ?? null;
 
 const at = <Item extends ICell>(items: Item[], { col, row }: ICell): Item | null =>
     items.find((i) => i.col === col && i.row === row) ?? null;
