@@ -66,8 +66,10 @@ test('a generated application compiles, its tests included', async () => {
 
 test('it passes lint, format, the file names and the layer rules', async () => {
     const files = `${app}/{src,mock,tests}/**/*.ts`;
+    const styles = `${app}/styles/**/*.scss`;
     await run(join(bin, 'eslint'), ['--max-warnings', '0', files]);
-    await run(join(bin, 'prettier'), ['--config', '.prettierrc.cjs', '--check', files]);
+    await run(join(bin, 'prettier'), ['--config', '.prettierrc.cjs', '--check', files, styles]);
+    await run(join(bin, 'stylelint'), [styles]);
     assert.deepEqual(await badFileNames(app, ['src', 'mock', 'tests']), []);
     assert.deepEqual(layerViolations(app), []);
 });

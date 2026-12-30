@@ -22,8 +22,8 @@ so first if the kit really lacks something. `packages/` never imports from `apps
 
 Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost:5180),
 `pnpm storybook` (http://localhost:6006; `pnpm dev` starts it too), `pnpm check` (types, lint,
-format, file names, where interfaces, types and constants stand, repeated style values), `pnpm test`,
-`pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files), `pnpm gen` (generator).
+style order, format, file names, where interfaces, types and constants stand, repeated style values),
+`pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files), `pnpm gen` (generator).
 
 ## Adding a page
 
@@ -113,6 +113,8 @@ that only look alike today stay apart.
   `packages/ui-framework/styles/_mixins.scss` (an application takes it with
   `@use 'pkg:@dekui/ui-framework/mixins'`). What only one component repeats stays in its file.
 - One declaration made of a token, such as `color: var(--color-muted)`, is shared already.
+- In a rule, each `@include` comes first, then layout, box and appearance, an empty line between them.
+  `pnpm format` sorts them; the order is in `stylelint.config.mjs`.
 - In TypeScript, a constant is declared once, in `constants/`. A second inline copy compiles, and
   then drifts. Look for it before writing the value: a route is named in its module's
   `domain/constants/routes.constants.ts`, a key that means the same on every page in

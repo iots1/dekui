@@ -7,7 +7,15 @@ import tseslint from 'typescript-eslint';
 // The `strict` type-checked set of typescript-eslint, no warnings (only errors), and the same rules
 // for tests.
 export default tseslint.config(
-    { ignores: ['**/node_modules/**', '**/dist/**', 'eslint.config.mjs', '.prettierrc.cjs'] },
+    {
+        ignores: [
+            '**/node_modules/**',
+            '**/dist/**',
+            'eslint.config.mjs',
+            'stylelint.config.mjs',
+            '.prettierrc.cjs',
+        ],
+    },
     // A switched-off rule is a hole nobody sees.
     { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
     { files: ['**/*.ts'] },

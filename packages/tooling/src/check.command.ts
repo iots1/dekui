@@ -1,13 +1,13 @@
-// The rules of the project, without fixing anything: types, lint, format, file names, where
-// interfaces, types and constants stand, and repeated style values of the package it is started in.
-// What breaks one is printed and the command fails, so `pnpm build` and `git commit` stop there.
+// The rules of the project, without fixing anything: types, lint, style order, format, file names,
+// where interfaces, types and constants stand, and repeated style values of the package it is started
+// in. What breaks one is printed and the command fails, so `pnpm build` and `git commit` stop there.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { styleText } from 'node:util';
 
-import { LINTED_GLOB, SOURCE_FOLDERS } from './constants/source-folders.constants.ts';
+import { LINTED_GLOB, SOURCE_FOLDERS, STYLES_GLOB } from './constants/source-folders.constants.ts';
 import { misplacedDeclarations } from './declarations.util.ts';
 import { badFileNames } from './file-names.util.ts';
 import { repeatedStyles } from './repeated-styles.util.ts';
@@ -22,7 +22,24 @@ const steps: { name: string; command: string; args: string[] }[] = [
             args: ['--pretty', '-p', folder],
         })),
     { name: 'lint', command: 'eslint', args: ['--color', '--max-warnings', '0', LINTED_GLOB] },
-    { name: 'format', command: 'prettier', args: ['--check', '--log-level', 'warn', LINTED_GLOB] },
+    // Not every package has styles.
+    {
+        name: 'style order',
+        command: 'stylelint',
+        args: ['--color', '--allow-empty-input', STYLES_GLOB],
+    },
+    {
+        name: 'format',
+        command: 'prettier',
+        args: [
+            '--check',
+            '--log-level',
+            'warn',
+            '--no-error-on-unmatched-pattern',
+            LINTED_GLOB,
+            STYLES_GLOB,
+        ],
+    },
 ];
 
 /** Resolves to what the command printed, or to null when it found nothing wrong. */
@@ -78,7 +95,10 @@ export async function check(signal?: AbortSignal): Promise<boolean> {
     }
     console.log(
         failed.length === 0
-            ? styleText('green', '✔ types, lint, format, file names, declarations and style values')
+            ? styleText(
+                  'green',
+                  '✔ types, lint, style order, format, file names, declarations and style values',
+              )
             : styleText('red', `✖ ${failed.map(({ name }) => name).join(', ')}`),
     );
     return failed.length === 0;

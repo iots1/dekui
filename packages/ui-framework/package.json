@@ -33,7 +33,7 @@
     "check": "node ../tooling/src/check.command.ts",
     "typecheck": "tsc && tsc -p tests && tsc -p scripts",
     "lint": "eslint \"{src,tests,scripts}/**/*.ts\" --fix --max-warnings 0",
-    "format": "prettier --write \"{src,tests,scripts}/**/*.ts\""
+    "format": "prettier --write \"{src,tests,scripts}/**/*.ts\" \"styles/**/*.scss\" && stylelint --fix \"styles/**/*.scss\""
   },
   "devDependencies": {
     "@dekui/tooling": "workspace:*",

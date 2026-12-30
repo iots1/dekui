@@ -62,7 +62,7 @@ const packageJson = (app: string): string =>
             check: 'node ../../packages/tooling/src/check.command.ts',
             typecheck: 'tsc && tsc -p tests',
             lint: 'eslint "{src,mock,tests}/**/*.ts" --fix --max-warnings 0',
-            format: 'prettier --write "{src,mock,tests}/**/*.ts"',
+            format: 'prettier --write "{src,mock,tests}/**/*.ts" "styles/**/*.scss" && stylelint --fix "styles/**/*.scss"',
         },
         dependencies: {
             '@dekui/desktop-shell': 'workspace:*',

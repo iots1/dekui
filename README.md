@@ -47,11 +47,11 @@ it, builds the packages a workspace depends on first, and caches what has not ch
 | `pnpm storybook` | Storybook and the packages it uses |
 | `pnpm build` | checks, then builds `dist/` of every workspace |
 | `pnpm preview` | serves the built demo on <http://localhost:5180>; run `pnpm build` first |
-| `pnpm check` | types, lint, format, file names, where interfaces, types and constants stand, repeated style values; changes nothing |
+| `pnpm check` | types, lint, style order, format, file names, where interfaces, types and constants stand, repeated style values; changes nothing |
 | `pnpm typecheck` | types only |
 | `pnpm test` | the tests |
 | `pnpm lint` | ESLint, **rewriting files** to fix what it can |
-| `pnpm format` | Prettier, **rewriting files** |
+| `pnpm format` | Prettier, then Stylelint for the order of style declarations, **rewriting files** |
 | `pnpm gen` | the [generator](#generator-cli) |
 
 ### One workspace

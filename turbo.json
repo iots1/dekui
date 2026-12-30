@@ -2,7 +2,12 @@
     "$schema": "https://turborepo.com/schema.json",
     "ui": "stream",
     // What every package is checked with, besides its own files.
-    "globalDependencies": ["tsconfig.base.json", "eslint.config.mjs", ".prettierrc.cjs"],
+    "globalDependencies": [
+        "tsconfig.base.json",
+        "eslint.config.mjs",
+        "stylelint.config.mjs",
+        ".prettierrc.cjs"
+    ],
     "globalPassThroughEnv": ["PORT"],
     "tasks": {
         // `^build`: the packages this one uses are built first. Their hash is part of this one's, so

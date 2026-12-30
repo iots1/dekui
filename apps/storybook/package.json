@@ -9,7 +9,7 @@
         "check": "node ../../packages/tooling/src/check.command.ts",
         "typecheck": "tsc",
         "lint": "eslint \"{src,.storybook}/**/*.ts\" --fix --max-warnings 0",
-        "format": "prettier --write \"{src,.storybook}/**/*.ts\""
+        "format": "prettier --write \"{src,.storybook}/**/*.ts\" \"src/**/*.css\" && stylelint --fix \"src/**/*.css\""
     },
     "dependencies": {
         "@dekui/desktop-shell": "workspace:*",

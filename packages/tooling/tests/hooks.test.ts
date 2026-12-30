@@ -37,6 +37,7 @@ test('lints the TypeScript of a package or an app, not what is built from it', (
 test('verifies after a change to code or to what it is checked with, not to documents', () => {
     assert.equal(needsVerify(['docs/keyboard.md', 'apps/demo-hotel/styles/index.scss']), true);
     assert.equal(needsVerify(['tsconfig.base.json']), true);
+    assert.equal(needsVerify(['stylelint.config.mjs']), true);
     assert.equal(needsVerify(['docs/keyboard.md', 'README.md']), false);
 });
 

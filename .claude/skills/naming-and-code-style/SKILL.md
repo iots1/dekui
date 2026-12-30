@@ -21,7 +21,7 @@ the detail: the form of each name, why a rule exists, and **what checks it**.
 | Mark | Who notices |
 |---|---|
 | `lint` | ESLint, `eslint.config.mjs`. Part of `pnpm check`; the `type-guard` hook runs it on each file you write |
-| `check` | the other steps of `pnpm check`: types, format, file names, declarations, style values |
+| `check` | the other steps of `pnpm check`: types, style order, format, file names, declarations, style values |
 | `arch` | the application's `tests/architecture.test.ts`, in `pnpm test` |
 | `you` | nothing: get it right while writing |
 
