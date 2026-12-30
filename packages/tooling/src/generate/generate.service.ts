@@ -85,9 +85,12 @@ export class Plan {
     }
 }
 
+/** The desktop applications: apps/ also holds tools, such as Storybook, that have no registry. */
 export async function appsIn(root: string): Promise<string[]> {
     const entries = await readdir(join(root, APPS), { withFileTypes: true }).catch(() => []);
-    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+    return entries
+        .filter((e) => e.isDirectory() && existsSync(join(root, APPS, e.name, REGISTRY)))
+        .map((e) => e.name);
 }
 
 /** The app that was named, or the only one there is. */
@@ -106,7 +109,7 @@ async function appFolder(root: string, app: string | undefined): Promise<string>
 
 export async function planApp(root: string, app: string, title?: string): Promise<Plan> {
     assertKebab(app, 'The app name');
-    if ((await appsIn(root)).includes(app)) throw new CliError(`The app "${app}" already exists`);
+    if (existsSync(join(root, APPS, app))) throw new CliError(`The app "${app}" already exists`);
     const plan = new Plan(root);
     const files = appTemplates.appFiles({ app, title: title ?? sentence(app) });
     for (const [path, content] of Object.entries(files)) {

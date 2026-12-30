@@ -26,6 +26,9 @@ jobs:
             - run: pnpm check
             - run: pnpm test
             - run: pnpm build
+            # Storybook is published beside the application, under storybook/.
+            - if: github.event_name == 'push'
+              run: cp -r apps/storybook/dist "apps/$APP/dist/site/storybook"
             - if: github.event_name == 'push'
               uses: actions/upload-pages-artifact@v5
               with:

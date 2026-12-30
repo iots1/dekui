@@ -13,6 +13,7 @@ export const FILE_TYPES: readonly string[] = [
     'presenter',
     'service',
     'store',
+    'stories',
     'test',
     'text',
     'type',

@@ -1,0 +1,27 @@
+{
+    "name": "@dekui/storybook",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "storybook dev -p 6006 --exact-port --disable-telemetry",
+        "build": "storybook build -o dist --disable-telemetry",
+        "check": "node ../../packages/tooling/src/check.command.ts",
+        "typecheck": "tsc",
+        "lint": "eslint \"{src,.storybook}/**/*.ts\" --fix --max-warnings 0",
+        "format": "prettier --write \"{src,.storybook}/**/*.ts\""
+    },
+    "dependencies": {
+        "@dekui/desktop-shell": "workspace:*",
+        "@dekui/ui-framework": "workspace:*"
+    },
+    "devDependencies": {
+        "@dekui/tooling": "workspace:*",
+        "@storybook/addon-a11y": "^11.1.2",
+        "@storybook/addon-docs": "^11.1.2",
+        "@storybook/html-vite": "^11.1.2",
+        "storybook": "^11.1.2",
+        "typescript": "catalog:",
+        "vite": "^8.4.6"
+    }
+}

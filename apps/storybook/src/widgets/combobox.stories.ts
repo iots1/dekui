@@ -1,0 +1,28 @@
+import { createCombobox, h } from '@dekui/desktop-shell';
+import type { Meta, StoryObj } from '@storybook/html-vite';
+
+import { roomTypes } from '../sample.util.ts';
+import { t } from '../storybook.text.ts';
+
+interface ComboboxArgs {
+    allowFree: boolean;
+}
+
+const meta: Meta<ComboboxArgs> = {
+    title: 'Widgets/Combobox',
+    args: { allowFree: false },
+    render: ({ allowFree }) => {
+        const combobox = createCombobox({ id: 'room-type', getOptions: roomTypes, allowFree });
+        return h(
+            'div',
+            { class: 'field', style: 'max-width: 20rem; min-height: 12rem' },
+            h('label', { for: 'room-type' }, t('Room type')),
+            combobox.el,
+        );
+    },
+};
+export default meta;
+
+/** Type a code or part of the name, then Enter. ↓ opens the list. */
+export const RoomType: StoryObj<ComboboxArgs> = {};
+export const FreeText: StoryObj<ComboboxArgs> = { args: { allowFree: true } };

@@ -1,0 +1,10 @@
+/* The framework fills a window that never scrolls; a story and its docs page do. */
+html,
+body {
+    height: auto;
+    min-height: 100%;
+}
+
+body {
+    overflow: auto;
+}

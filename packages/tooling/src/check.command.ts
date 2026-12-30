@@ -11,7 +11,7 @@ import { badFileNames } from './file-names.util.ts';
 
 const BIN = fileURLToPath(new URL('../../../node_modules/.bin', import.meta.url));
 const FOLDERS = ['src', 'mock', 'tests', 'scripts'];
-const FILES = '{src,mock,tests,scripts}/**/*.ts';
+const FILES = '{src,mock,tests,scripts,.storybook}/**/*.ts';
 const STEPS: { name: string; command: string; args: string[] }[] = [
     ...['.', 'tests', 'scripts']
         .filter((folder) => existsSync(join(folder, 'tsconfig.json')))

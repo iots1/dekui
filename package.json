@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "turbo run dev",
+    "storybook": "turbo run dev --filter=@dekui/storybook...",
     "build": "turbo run build",
     "preview": "pnpm --filter demo-hotel preview",
     "test": "turbo run test",

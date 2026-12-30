@@ -97,6 +97,14 @@ test('a page that is already there is refused', async () => {
     await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'none' }), /no app "none"/);
 });
 
+test('a folder of apps/ without a registry is not an application', async () => {
+    await mkdir(join(workspace, 'apps/storybook'));
+    // Still one application, so --app may be left out.
+    await planPage(workspace, 'staff');
+    await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'storybook' }), /no app/);
+    await assert.rejects(planApp(workspace, 'storybook'), /already exists/);
+});
+
 test('one record is named for one of a page', () => {
     assert.deepEqual(['housekeepers', 'categories', 'boxes', 'staff'].map(singular), [
         'housekeeper',

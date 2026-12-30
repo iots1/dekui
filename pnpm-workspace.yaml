@@ -7,6 +7,8 @@ catalog:
   prettier: ^3.10.3
   sass: ^2.3.0
   typescript: ^5.9.3
-# @parcel/watcher (used by `sass --watch`) ships prebuilt binaries, so its build script is not needed.
+# @parcel/watcher (used by `sass --watch`) and esbuild (used by Storybook) ship prebuilt binaries,
+# so their build scripts are not needed.
 allowBuilds:
   '@parcel/watcher': false
+  esbuild: false

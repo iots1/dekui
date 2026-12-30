@@ -10,6 +10,7 @@ no framework, no runtime dependency, no bundler.
 | Folder | Holds | Change it when |
 |---|---|---|
 | `apps/<app>` | an application | building a feature: almost always here |
+| `apps/storybook` | a story for each widget and style of the kit; not an application | the kit gains or changes a widget |
 | `packages/desktop-shell` | windows, keymap, palette, widgets, storage | the kit itself lacks something |
 | `packages/ui-framework` | CSS framework, themes, icons, fonts | a style or token every app needs |
 | `packages/tooling` | check, dev server, build, generator | a convention changes |
@@ -20,8 +21,9 @@ so first if the kit really lacks something. `packages/` never imports from `apps
 ## Commands
 
 Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost:5180),
-`pnpm check` (types, lint, format, file names), `pnpm test`, `pnpm build`, `pnpm lint` and
-`pnpm format` (both rewrite files), `pnpm gen` (generator).
+`pnpm storybook` (http://localhost:6006; `pnpm dev` starts it too), `pnpm check` (types, lint,
+format, file names), `pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files),
+`pnpm gen` (generator).
 
 ## Adding a page
 
