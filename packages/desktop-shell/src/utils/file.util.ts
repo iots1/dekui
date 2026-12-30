@@ -1,8 +1,7 @@
 /** What may be attached, and how a size reads. */
-
-/** Nothing a browser would run as a page: a stored file is opened on the application's origin. */
 import type { FileProblem } from './types/file-problem.type.ts';
 
+/** Nothing a browser would run as a page: a stored file is opened on the application's origin. */
 export const FILE_TYPES: readonly string[] = ['application/pdf', 'image/jpeg', 'image/png'];
 
 const KB = 1024;

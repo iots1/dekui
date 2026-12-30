@@ -2,12 +2,11 @@
  * Column sorting. A table column is sortable when it has `sort`:
  * { value(row), fields }, `fields` being the data source's columns; a leading '-' runs that one backwards.
  */
-
-/** Choosing a column again reverses it; a third time returns the list's own order. */
 import type { ISort } from './interfaces/sort.interface.ts';
 import type { Direction } from './types/direction.type.ts';
 import type { SortValue } from './types/sort-value.type.ts';
 
+/** Choosing a column again reverses it; a third time returns the list's own order. */
 export function nextSort(current: ISort | null, column: number): ISort | null {
     if (current?.column !== column) return { column, direction: 'asc' };
     return current.direction === 'asc' ? { column, direction: 'desc' } : null;

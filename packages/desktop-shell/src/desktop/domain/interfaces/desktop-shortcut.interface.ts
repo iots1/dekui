@@ -1,6 +1,6 @@
 /**
  * A shortcut is plain data so it can be saved: it runs a `command`, or opens a `route`.
- * The same shape as Shortcut in core/app.ts, which domain code may not import.
+ * The same shape as IShortcut in core/interfaces/, which domain code may not import.
  */
 export interface IDesktopShortcut {
     key: string;

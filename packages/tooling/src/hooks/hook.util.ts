@@ -1,10 +1,9 @@
 /** What the Claude Code hooks decide, apart from the processes they start. */
-
-/** A rule the project does not switch on, because older code still breaks it. */
 import { LINTED_FOLDERS } from '../source-folders.util.ts';
 import type { IFinding } from './interfaces/finding.interface.ts';
 import type { IHookInput } from './interfaces/hook-input.interface.ts';
 
+/** A rule the project does not switch on, because older code still breaks it. */
 export const NEW_LINE_RULE = '@typescript-eslint/no-unsafe-type-assertion';
 
 /** How many times in a row a failing `verify` sends Claude back to fix it. */

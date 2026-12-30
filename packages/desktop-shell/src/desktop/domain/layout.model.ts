@@ -1,16 +1,16 @@
 /**
  * Icons sit on a grid of cells. Like macOS, a column fills before the next one starts.
  */
-/**
- * How many whole cells fit along a side. Counted from the lengths, not from the grid's tracks,
- * which include those made for an icon beyond the edge. The pixel allows for rounding.
- */
 import type { IBox } from './interfaces/box.interface.ts';
 import type { ICell } from './interfaces/cell.interface.ts';
 import type { IGrid } from './interfaces/grid.interface.ts';
 import type { IKeyed } from './interfaces/keyed.interface.ts';
 import type { Direction } from './types/direction.type.ts';
 
+/**
+ * How many whole cells fit along a side. Counted from the lengths, not from the grid's tracks,
+ * which include those made for an icon beyond the edge. The pixel allows for rounding.
+ */
 export const cellsIn = (length: number, cell: number): number =>
     Math.max(1, Math.floor((length + 1) / cell));
 
