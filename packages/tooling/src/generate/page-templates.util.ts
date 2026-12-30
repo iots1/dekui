@@ -307,6 +307,50 @@ export function create${Page}Presenter(ctx: PageContext): Page {
 }
 `;
 
+/** A page without a table of its own: the presenter fills the view with what it asks for. */
+export const blankView = ({ module, page, Page, title }: PageNames): string =>
+    `import { h } from '@dekui/desktop-shell';
+
+import { t } from '../${module}.text.ts';
+
+export interface ${Page}View {
+    el: HTMLElement;
+    focus: () => void;
+}
+
+/** Draws what it is given. Take callbacks (onOpen, onChange) to report what the user did. */
+export function create${Page}View(): ${Page}View {
+    const el = h(
+        'div',
+        { class: 'list-page', 'data-page': '${page}', tabindex: '-1' },
+        h('h1', {}, t(${title})),
+    );
+    return { el, focus: () => el.focus() };
+}
+`;
+
+export const blankPresenter = ({ module, page, Page }: PageNames): string =>
+    `import type { Page, PageContext } from '@dekui/desktop-shell';
+
+import { t } from '../${module}.text.ts';
+import { create${Page}View } from '../view/${page}.view.ts';
+
+export function create${Page}Presenter(ctx: PageContext): Page {
+    const view = create${Page}View();
+
+    return {
+        el: view.el,
+        keymap: [
+            { keys: ['Escape'], label: t('Close'), run: () => ctx.workspace.close(ctx.win) },
+        ],
+        focusDefault: view.focus,
+    };
+}
+`;
+
+/** The words of a page without a table. */
+export const BLANK_WORDS: Record<string, string> = { Close: 'ปิด' };
+
 /** The words every generated page shows, with their Thai. */
 export const WORDS: Record<string, string> = {
     Code: 'รหัส',

@@ -40,6 +40,12 @@ test('a layer that reaches where it may not is named', async () => {
     assert.ok(!found.some((line) => line.includes('fine.view.ts')));
 });
 
+test('a file outside the layers is named', async () => {
+    const path = 'src/modules/c/components/card.component.ts';
+    await write(path, '');
+    assert.ok(layerViolations(app).some((line) => line.startsWith(path)));
+});
+
 test('no package imports from an application', () => {
     assert.deepEqual(packageViolations(fileURLToPath(new URL('../../../', import.meta.url))), []);
 });

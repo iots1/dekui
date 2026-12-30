@@ -6,7 +6,8 @@ pnpm gen page housekeepers --title "Housekeepers" --title-th "แม่บ้า
 
 `--app <name>` picks the app when there is more than one. `pnpm gen page rooms/minibar` puts a
 second page into the `rooms` module. `--record <name>` names one row when it is not the singular of
-the page. `--dry-run` shows what would be written.
+the page. `--blank` makes only the view and the presenter, for a page that shows data the application
+already has. `--dry-run` shows what would be written.
 
 You get, in `src/modules/housekeepers/`:
 
