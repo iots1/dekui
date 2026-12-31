@@ -1,0 +1,503 @@
+/**
+ * What the pretend server refuses each demo session, on the application's own tables with a few rows
+ * of ours in them. It needs every context.
+ */
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import {
+    ApiClient,
+    createMemoryFiles,
+    createMockFetch,
+    guardOf,
+    isText,
+    listOf,
+    type Fetch,
+    type MockSession,
+} from '@dekui/desktop-shell';
+
+import { hotelTables } from '../mock/index.ts';
+import { CONTRACTS_PERMISSIONS as CONTRACTS } from '../src/modules/appointment-bc/contracts/domain/constants/permissions.constants.ts';
+import { ReservationService } from '../src/modules/appointment-bc/reservations/api/reservation.service.ts';
+import { RESERVATIONS_PERMISSIONS as STAYS } from '../src/modules/appointment-bc/reservations/domain/constants/permissions.constants.ts';
+import { EventService } from '../src/modules/calendar-bc/calendar/api/event.service.ts';
+import { CALENDAR_PERMISSIONS as CALENDAR } from '../src/modules/calendar-bc/calendar/domain/constants/permissions.constants.ts';
+import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
+import { GuestService } from '../src/modules/guest-bc/guests/api/guest.service.ts';
+import { GUESTS_PERMISSIONS as GUESTS } from '../src/modules/guest-bc/guests/domain/constants/permissions.constants.ts';
+import { RoomService } from '../src/modules/property-bc/rooms/api/room.service.ts';
+import { ROOMS_PERMISSIONS as ROOMS } from '../src/modules/property-bc/rooms/domain/constants/permissions.constants.ts';
+import { RoomDeskOperationsService } from '../src/operations/room-desk/api/room-desk-operations.service.ts';
+import { writeThenReload } from '../src/shared/presenter/page-data.util.ts';
+
+const TODAY = '2027-03-10';
+const LATER = '2027-03-12';
+const REFUSED = 'You have no permission to do this';
+
+const stay = (id: string, status: string): object => ({
+    id,
+    guest_id: 'g1',
+    room_id: 'r1',
+    arrival_date: TODAY,
+    departure_date: LATER,
+    status,
+});
+
+const contract = (id: string, status: string, reservation_id: string | null): object => ({
+    id,
+    contract_number: id,
+    status,
+    guest_id: 'g1',
+    room_id: 'r1',
+    start_date: TODAY,
+    months: 1,
+    reservation_id,
+});
+
+const scan = (id: string, contract_id: string): object => ({
+    id,
+    contract_id,
+    object_key: `contract-attachments/${id}`,
+    file_name: `${id}.pdf`,
+    content_type: 'application/pdf',
+    size: 8,
+});
+
+const event = (id: string, extra: object = {}): object => ({
+    id,
+    calendar_id: 'k1',
+    title_th: 'ประชุม',
+    title_en: 'Meeting',
+    description: null,
+    location: null,
+    room_id: null,
+    is_all_day: false,
+    starts_at: `${TODAY}T09:00`,
+    ends_at: `${TODAY}T10:00`,
+    recurrence_rule: null,
+    recurring_event_id: null,
+    original_starts_at: null,
+    status: 'CONFIRMED',
+    attendees: [{ name: 'Hana', response: 'NEEDS_ACTION' }],
+    reminder_minutes: [],
+    ...extra,
+});
+
+const ROWS: Record<string, object[]> = {
+    guests: [{ id: 'g1', name_th: 'ฮานะ', name_en: 'Hana', phone: '1' }],
+    rooms: [
+        { id: 'r1', number: '101', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'READY' },
+        { id: 'r2', number: '102', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'CLEANING' },
+    ],
+    reservations: [
+        stay('booked', 'BOOKED'),
+        stay('in', 'CHECKED_IN'),
+        stay('gone', 'CHECKED_OUT'),
+        stay('off', 'CANCELLED'),
+    ],
+    contracts: [
+        contract('draft', 'DRAFT', null),
+        contract('to-come', 'SIGNED', 'booked'),
+        contract('lived-in', 'SIGNED', 'in'),
+        contract('left', 'SIGNED', 'gone'),
+        contract('called-off', 'SIGNED', 'off'),
+    ],
+    'contract-attachments': ['to-come', 'lived-in', 'left', 'called-off'].map((id) => scan(id, id)),
+    calendars: [{ id: 'k1', code: 'MEETINGS', name_th: 'ประชุม', color: 'green' }],
+    events: [
+        event('single'),
+        event('series', { recurrence_rule: 'FREQ=DAILY' }),
+        event('one-of-series', { recurring_event_id: 'series', original_starts_at: TODAY }),
+    ],
+};
+
+const sessionRows: unknown = JSON.parse(
+    await readFile(new URL('../data/sessions.json', import.meta.url), 'utf8'),
+);
+
+/** The rows of `data/sessions.json`, as much of them as a request is judged by. */
+const isDemoSession = guardOf<Required<MockSession> & { roles: string[] }>({
+    roles: listOf(isText),
+    permissions: listOf(isText),
+    conditional_permissions: listOf(isText),
+});
+
+function sessionOf(role: string): Required<MockSession> {
+    assert.ok(listOf(isDemoSession)(sessionRows));
+    const found = sessionRows.find(({ roles }) => roles.includes(role));
+    assert.ok(found !== undefined, role);
+    return found;
+}
+
+const ROLES = ['FRONT_DESK', 'HOUSEKEEPER', 'MANAGER', 'ADMIN'];
+
+interface Server {
+    /** Asks as the session does. */
+    fetch: Fetch;
+    api: ApiClient;
+    /** The rows as they are stored, whoever is asking. */
+    rowsOf: (type: string) => Promise<unknown>;
+}
+
+async function server(user: MockSession | undefined): Promise<Server> {
+    const stored = new Map<string, string>();
+    const files = createMemoryFiles();
+    for (const id of ['to-come', 'lived-in', 'left', 'called-off']) {
+        const bytes = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+        await files.put(`contract-attachments/${id}`, bytes);
+    }
+    const options = {
+        resources: hotelTables.map((resource) => ({
+            ...resource,
+            seed: (): Promise<unknown> =>
+                Promise.resolve(
+                    resource.type === 'sessions' ? sessionRows : (ROWS[resource.type] ?? []),
+                ),
+        })),
+        storage: {
+            getItem: (key: string): string | null => stored.get(key) ?? null,
+            setItem: (key: string, value: string): void => {
+                stored.set(key, value);
+            },
+        },
+        files,
+        prefix: '',
+        basePath: '/api',
+    };
+    const fetch = createMockFetch({ ...options, session: () => user });
+    const unasked = createMockFetch(options);
+    return {
+        fetch,
+        api: new ApiClient({ baseUrl: '/api', fetch }),
+        rowsOf: async (type): Promise<unknown> => {
+            const answer = await unasked(`/api/${type}?ignore_limit=true`, {});
+            const rows: unknown = await answer.json();
+            return rows;
+        },
+    };
+}
+
+const statusOf = async (
+    { fetch }: Server,
+    method: string,
+    path: string,
+    body?: object,
+): Promise<number> => {
+    const sent = body === undefined ? {} : { body: JSON.stringify(body) };
+    return (await fetch(`/api${path}`, { method, ...sent })).status;
+};
+
+interface Write {
+    name: string;
+    method: 'POST' | 'PUT' | 'DELETE';
+    path: string;
+    body?: object;
+    /** Holding one of them is enough. */
+    needs: string[];
+}
+
+const booking = {
+    guest_id: 'g1',
+    room_id: 'r2',
+    arrival_date: LATER,
+    departure_date: '2027-03-13',
+    status: 'BOOKED',
+};
+
+const WRITES: Write[] = [
+    {
+        name: 'add a guest',
+        method: 'POST',
+        path: '/guests',
+        body: { name_th: 'ใหม่', phone: '2' },
+        needs: [GUESTS.create],
+    },
+    {
+        name: 'change a guest',
+        method: 'PUT',
+        path: '/guests/g1',
+        body: { phone: '9' },
+        needs: [GUESTS.update],
+    },
+    { name: 'delete a guest', method: 'DELETE', path: '/guests/g1', needs: [GUESTS.delete] },
+    {
+        name: 'mark a room ready',
+        method: 'PUT',
+        path: '/rooms/r2',
+        body: { status: 'READY' },
+        needs: [ROOMS.markReady],
+    },
+    {
+        name: 'leave a room for cleaning',
+        method: 'PUT',
+        path: '/rooms/r1',
+        body: { status: 'CLEANING' },
+        needs: [ROOMS.markForCleaning, STAYS.checkOut],
+    },
+    {
+        name: 'close a room',
+        method: 'PUT',
+        path: '/rooms/r1',
+        body: { status: 'MAINTENANCE' },
+        needs: [ROOMS.closeForMaintenance],
+    },
+    { name: 'book', method: 'POST', path: '/reservations', body: booking, needs: [STAYS.create] },
+    {
+        name: 'check in',
+        method: 'PUT',
+        path: '/reservations/booked',
+        body: { status: 'CHECKED_IN' },
+        needs: [STAYS.checkIn],
+    },
+    {
+        name: 'check out',
+        method: 'PUT',
+        path: '/reservations/in',
+        body: { status: 'CHECKED_OUT' },
+        needs: [STAYS.checkOut],
+    },
+    {
+        name: 'cancel',
+        method: 'PUT',
+        path: '/reservations/booked',
+        body: { status: 'CANCELLED' },
+        needs: [STAYS.cancel],
+    },
+    {
+        name: 'move a stay',
+        method: 'PUT',
+        path: '/reservations/booked',
+        body: { room_id: 'r2', arrival_date: TODAY, departure_date: LATER },
+        needs: [STAYS.reschedule],
+    },
+    {
+        name: 'write a contract',
+        method: 'POST',
+        path: '/contracts',
+        body: { ...contract('new', 'DRAFT', null), id: undefined },
+        needs: [CONTRACTS.create],
+    },
+    {
+        name: 'change a draft',
+        method: 'PUT',
+        path: '/contracts/draft',
+        body: { months: 2, status: 'DRAFT' },
+        needs: [CONTRACTS.update],
+    },
+    {
+        name: 'sign a contract',
+        method: 'PUT',
+        path: '/contracts/draft',
+        body: { status: 'SIGNED' },
+        needs: [CONTRACTS.sign],
+    },
+    {
+        name: 'end a contract',
+        method: 'PUT',
+        path: '/contracts/to-come',
+        body: { status: 'ENDED' },
+        needs: [CONTRACTS.end],
+    },
+    {
+        name: 'delete a draft',
+        method: 'DELETE',
+        path: '/contracts/draft',
+        needs: [CONTRACTS.delete],
+    },
+    {
+        name: 'attach a scan',
+        method: 'POST',
+        path: '/contract-attachments/presign',
+        body: { contract_id: 'to-come', content_type: 'application/pdf', size: 8 },
+        needs: [CONTRACTS.attachFile],
+    },
+    {
+        name: 'remove a scan',
+        method: 'DELETE',
+        path: '/contract-attachments/to-come',
+        needs: [CONTRACTS.removeFile],
+    },
+    {
+        name: 'hide a calendar',
+        method: 'PUT',
+        path: '/calendars/k1',
+        body: { is_visible: false },
+        needs: [CALENDAR.main],
+    },
+    {
+        name: 'add an event',
+        method: 'POST',
+        path: '/events',
+        body: event('new'),
+        needs: [CALENDAR.create],
+    },
+    {
+        name: 'change an event',
+        method: 'PUT',
+        path: '/events/single',
+        body: { location: 'Lobby' },
+        needs: [CALENDAR.update],
+    },
+    {
+        name: 'answer an invitation',
+        method: 'PUT',
+        path: '/events/single',
+        body: { attendees: [{ name: 'Hana', response: 'ACCEPTED' }] },
+        needs: [CALENDAR.answer],
+    },
+    {
+        name: 'cancel one occurrence',
+        method: 'POST',
+        path: '/events',
+        body: event('new', { recurring_event_id: 'series', status: 'CANCELLED' }),
+        needs: [CALENDAR.delete],
+    },
+    {
+        name: 'cancel a changed occurrence',
+        method: 'PUT',
+        path: '/events/one-of-series',
+        body: { status: 'CANCELLED' },
+        needs: [CALENDAR.delete],
+    },
+    {
+        name: 'drop the single change of a series',
+        method: 'DELETE',
+        path: '/events/one-of-series',
+        needs: [CALENDAR.update, CALENDAR.delete],
+    },
+    { name: 'delete an event', method: 'DELETE', path: '/events/single', needs: [CALENDAR.delete] },
+];
+
+test('every write is refused to a session without its permission, and done for one with it', async () => {
+    for (const role of ROLES) {
+        const { permissions } = sessionOf(role);
+        for (const { name, method, path, body, needs } of WRITES) {
+            const hotel = await server(sessionOf(role));
+            const table = path.split('/')[1] ?? '';
+            const before = await hotel.rowsOf(table);
+            const status = await statusOf(hotel, method, path, body);
+            const label = `${role}: ${name}`;
+            if (needs.some((need) => permissions.includes(need))) {
+                assert.ok(status < 300, `${label} -> ${status}`);
+                continue;
+            }
+            assert.equal(status, 403, label);
+            const after = await hotel.rowsOf(table);
+            assert.deepEqual(dataOf(after), dataOf(before), label);
+        }
+    }
+});
+
+/** An answer without the time it was given at. */
+function dataOf(answer: unknown): unknown {
+    assert.ok(typeof answer === 'object' && answer !== null && 'data' in answer);
+    return answer.data;
+}
+
+test('every action that a session can hold is tried above', () => {
+    const tried = new Set(WRITES.flatMap(({ needs }) => needs));
+    const untried = sessionOf('ADMIN').permissions.filter(
+        (permission) =>
+            !permission.startsWith('page:') &&
+            permission !== CONTRACTS.readFile &&
+            !tried.has(permission),
+    );
+    assert.deepEqual(untried, []);
+});
+
+test('each role reads the tables its pages show, and nobody signed in only the sessions', async () => {
+    const refusedOf = async (user: MockSession | undefined): Promise<string[]> => {
+        const hotel = await server(user);
+        const refused: string[] = [];
+        for (const { type } of hotelTables) {
+            if ((await statusOf(hotel, 'GET', `/${type}`)) === 403) refused.push(type);
+        }
+        return refused.sort();
+    };
+    assert.deepEqual(await refusedOf(sessionOf('FRONT_DESK')), []);
+    assert.deepEqual(await refusedOf(sessionOf('MANAGER')), []);
+    assert.deepEqual(await refusedOf(sessionOf('ADMIN')), []);
+    // The calendar and the room plan read stays and guests, so a housekeeper's session does too.
+    assert.deepEqual(await refusedOf(sessionOf('HOUSEKEEPER')), [
+        'contract-attachments',
+        'contracts',
+    ]);
+    assert.deepEqual(
+        await refusedOf(undefined),
+        hotelTables
+            .map(({ type }) => type)
+            .filter((type) => type !== 'sessions')
+            .sort(),
+    );
+});
+
+test('the front desk opens the scan of a contract only while its stay keeps the room', async () => {
+    const opened = async (role: string): Promise<string[]> => {
+        const hotel = await server(sessionOf(role));
+        const found: string[] = [];
+        for (const id of ['to-come', 'lived-in', 'left', 'called-off']) {
+            const path = `/contract-attachments/${id}/download-url`;
+            if ((await statusOf(hotel, 'GET', path)) === 200) found.push(id);
+        }
+        return found;
+    };
+    const every = ['to-come', 'lived-in', 'left', 'called-off'];
+    assert.deepEqual(await opened('FRONT_DESK'), ['to-come', 'lived-in']);
+    assert.deepEqual(await opened('MANAGER'), every);
+    assert.deepEqual(await opened('ADMIN'), every);
+    assert.deepEqual(await opened('HOUSEKEEPER'), []);
+});
+
+test('the front desk and the manager check out at the room, which is left for cleaning', async () => {
+    for (const role of ['FRONT_DESK', 'MANAGER']) {
+        const { api } = await server(sessionOf(role));
+        const rooms = new RoomService({ api });
+        const desk = new RoomDeskOperationsService(
+            rooms,
+            new ReservationService({ api }),
+            new GuestService({ api }),
+        );
+        const outcome = await desk.checkOut('r1', TODAY);
+        assert.equal(outcome?.result?.status, 'CLEANING', role);
+    }
+});
+
+test('the answer the calendar writes is taken as an answer, and another change is not', async () => {
+    const { api } = await server({ permissions: [CALENDAR.main, CALENDAR.answer] });
+    const events = new EventService({ api });
+    const single = (await events.findAll()).find(({ id }) => id === 'single');
+    assert.ok(single !== undefined);
+    const draft = draftOf(single);
+    const attendees = [{ name: 'Hana', response: 'ACCEPTED' as const }];
+    await events.apply({
+        create: [],
+        update: [{ id: 'single', draft: { ...draft, attendees } }],
+        remove: [],
+    });
+    await assert.rejects(
+        events.apply({
+            create: [],
+            update: [{ id: 'single', draft: { ...draft, title_th: 'ใหม่' } }],
+            remove: [],
+        }),
+        { status: 403, message: REFUSED },
+    );
+});
+
+test('a refused write is told in words, and the page reads again', async () => {
+    const { api } = await server(sessionOf('HOUSEKEEPER'));
+    const guests = new GuestService({ api });
+    const told: string[] = [];
+    let reads = 0;
+    await writeThenReload(
+        { toast: (text, tone) => told.push(`${tone}: ${text}`) },
+        () => guests.remove('g1'),
+        'Deleted',
+        () => {
+            reads += 1;
+            return Promise.resolve();
+        },
+    );
+    assert.deepEqual(told, [`error: ${REFUSED}`]);
+    assert.equal(reads, 1);
+});

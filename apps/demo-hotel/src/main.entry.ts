@@ -9,7 +9,7 @@ import {
     type IUser,
 } from '@dekui/desktop-shell';
 
-import { mockResources } from '../mock/index.ts';
+import { hotelTables } from '../mock/index.ts';
 import { APP_ID } from './constants/app.constants.ts';
 import { createSessionChoiceStore } from './modules/auth-bc/session/api/session-choice.store.ts';
 import { SessionService } from './modules/auth-bc/session/api/session.service.ts';
@@ -20,16 +20,20 @@ import { modules } from './registry.config.ts';
 const root = document.getElementById('app');
 if (root === null) throw new Error('index.html has no #app');
 
+/** Who the mock is asked by: nobody until the session has been read. */
+const signedIn: { user?: IUser } = {};
+
 // For a real backend, give its address as `baseUrl` and
 // `fetch: (url, init) => window.fetch(url, init)`, then delete each mock/.
 const api = new ApiClient({
     baseUrl: '/api',
     fetch: createMockFetch({
-        resources: mockResources,
+        resources: hotelTables,
         storage: window.localStorage,
         files: createIdbFiles(`${APP_ID}.files`),
         prefix: `${APP_ID}.mock.`,
         basePath: '/api',
+        session: () => signedIn.user,
     }),
 });
 
@@ -57,6 +61,7 @@ const user = await signedInUser().catch((error: unknown) => {
     root.replaceChildren(h('p', { role: 'alert' }, text));
     throw error;
 });
+signedIn.user = user;
 
 await startDesktop({
     root,

@@ -1,6 +1,13 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
 import { seedFrom, todayIso, type IMockResource } from '@dekui/desktop-shell';
 
+import { CALENDAR_PERMISSIONS } from '../calendar/domain/constants/permissions.constants.ts';
+import {
+    calendarUpdateNeedOf,
+    eventCreateNeedOf,
+    eventDeleteNeedOf,
+    eventUpdateNeedOf,
+} from './access.util.ts';
 import type { ISeedEvent } from './interfaces/seed-event.interface.ts';
 import { onCalendar } from './seed.util.ts';
 
@@ -13,6 +20,7 @@ export const mockResources: IMockResource[] = [
         required: ['code', 'name_th', 'color'],
         unique: ['code'],
         seed: seedFrom('data/calendars.json'),
+        permissions: { read: CALENDAR_PERMISSIONS.main, update: calendarUpdateNeedOf },
     },
     {
         type: 'events',
@@ -35,5 +43,11 @@ export const mockResources: IMockResource[] = [
         ],
         required: ['calendar_id', 'title_th', 'starts_at', 'ends_at', 'status'],
         seed: async () => onCalendar((await events()) as ISeedEvent[], todayIso()),
+        permissions: {
+            read: CALENDAR_PERMISSIONS.main,
+            create: eventCreateNeedOf,
+            update: eventUpdateNeedOf,
+            delete: eventDeleteNeedOf,
+        },
     },
 ];

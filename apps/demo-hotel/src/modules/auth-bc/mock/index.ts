@@ -1,5 +1,5 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
-import { seedFrom, type IMockResource } from '@dekui/desktop-shell';
+import { MOCK_ANYONE, seedFrom, type IMockResource } from '@dekui/desktop-shell';
 
 export const mockResources: IMockResource[] = [
     {
@@ -16,5 +16,7 @@ export const mockResources: IMockResource[] = [
         required: ['user_id', 'username', 'roles', 'permissions', 'conditional_permissions'],
         unique: ['user_id', 'username'],
         seed: seedFrom('data/sessions.json'),
+        // Read before anybody is signed in: it is how the application learns who is.
+        permissions: { read: MOCK_ANYONE },
     },
 ];

@@ -1,6 +1,9 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
 import { seedFrom, type IMockResource } from '@dekui/desktop-shell';
 
+import { ROOMS_PERMISSIONS } from '../rooms/domain/constants/permissions.constants.ts';
+import { roomUpdateNeedOf } from './access.util.ts';
+
 export const mockResources: IMockResource[] = [
     {
         type: 'rooms',
@@ -8,5 +11,6 @@ export const mockResources: IMockResource[] = [
         required: ['number', 'status'],
         unique: ['number'],
         seed: seedFrom('data/rooms.json'),
+        permissions: { read: ROOMS_PERMISSIONS.plan, update: roomUpdateNeedOf },
     },
 ];

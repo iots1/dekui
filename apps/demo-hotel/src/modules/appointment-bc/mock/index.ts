@@ -1,6 +1,15 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
 import { seedFrom, todayIso, type IMockResource } from '@dekui/desktop-shell';
 
+import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
+import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
+import {
+    contractCreateNeedOf,
+    contractUpdateNeedOf,
+    hasActiveStay,
+    stayCreateNeedOf,
+    stayUpdateNeedOf,
+} from './access.util.ts';
 import type { ISeedContract } from './interfaces/seed-contract.interface.ts';
 import type { ISeedStay } from './interfaces/seed-stay.interface.ts';
 import { onToday, startingFrom } from './seed.util.ts';
@@ -15,6 +24,16 @@ export const mockResources: IMockResource[] = [
         required: ['guest_id', 'room_id', 'arrival_date', 'departure_date', 'status'],
         // A file of this application, not something a user can change.
         seed: async () => onToday((await reservations()) as ISeedStay[], todayIso()),
+        permissions: {
+            read: [
+                RESERVATIONS_PERMISSIONS.list,
+                RESERVATIONS_PERMISSIONS.calendar,
+                // Signing and ending a contract look at the stays of the room.
+                CONTRACTS_PERMISSIONS.document,
+            ],
+            create: stayCreateNeedOf,
+            update: stayUpdateNeedOf,
+        },
     },
     {
         type: 'contracts',
@@ -51,11 +70,24 @@ export const mockResources: IMockResource[] = [
         required: ['contract_number', 'status', 'guest_id', 'room_id', 'start_date', 'months'],
         unique: ['contract_number'],
         seed: async () => startingFrom((await contracts()) as ISeedContract[], todayIso()),
+        permissions: {
+            read: [CONTRACTS_PERMISSIONS.list, CONTRACTS_PERMISSIONS.document],
+            create: contractCreateNeedOf,
+            update: contractUpdateNeedOf,
+            delete: CONTRACTS_PERMISSIONS.delete,
+        },
     },
     {
         type: 'contract-attachments',
         columns: ['contract_id', 'object_key', 'file_name', 'content_type', 'size'],
         required: ['contract_id', 'object_key', 'file_name'],
         holdsFiles: true,
+        permissions: {
+            read: CONTRACTS_PERMISSIONS.document,
+            create: CONTRACTS_PERMISSIONS.attachFile,
+            delete: CONTRACTS_PERMISSIONS.removeFile,
+            download: CONTRACTS_PERMISSIONS.readFile,
+        },
+        conditions: { [CONTRACTS_PERMISSIONS.readFile]: hasActiveStay },
     },
 ];
