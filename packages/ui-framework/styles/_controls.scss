@@ -39,7 +39,7 @@ kbd {
     border-radius: var(--radius-keycap);
 
     background: var(--color-keycap);
-    color: var(--color-text);
+    color: inherit; // it may stand on an accent, where the text of a dark theme is not read
     font: 500 0.75rem/1.6 var(--font-family);
     text-align: center;
     box-shadow: var(--shadow-control);
@@ -56,6 +56,7 @@ kbd {
     border: $line;
     border-radius: var(--radius-control);
 
+    color: var(--color-text);
     white-space: nowrap;
 
     &:hover:not(:disabled) {

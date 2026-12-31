@@ -99,3 +99,18 @@ test('a select takes the font of the page, so it is as tall as the fields beside
     const selectors = /([^{}]*)\{[^{}]*\bfont: inherit;/.exec(css)?.[1] ?? '';
     assert.match(selectors, /\bselect\b/);
 });
+
+test('what is picked in a row of choices has its words and its background from one rule', () => {
+    // A theme sets --color-accent and --color-accent-text to be read on each other.
+    const picked = [...css.matchAll(/([^{}]*segmented[^{}]*\[aria-pressed=true\])\s*\{([^}]*)\}/g)];
+    assert.equal(picked.length, 1, picked.map(([, selector]) => selector).join());
+    assert.match(
+        picked[0]?.[2] ?? '',
+        /background: var\(--color-accent\);\s*color: var\(--color-accent-text\)/,
+    );
+});
+
+test('a key cap can be read on whatever colour it stands on', () => {
+    // The text of a dark theme is as light as the accent under a button.
+    assert.match(rule('kbd'), /(?<!-)color: inherit/);
+});

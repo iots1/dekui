@@ -36,19 +36,22 @@
     }
 }
 
+// One of a few, side by side, such as the views of a page.
 .segmented {
     display: flex;
     gap: var(--space-hair);
 
     margin-left: auto;
     padding: var(--space-hair);
+    border: $line;
     border-radius: var(--radius-control);
 
     background: var(--color-hover);
 
-    button {
+    &__button {
         @include bare;
         display: flex;
+        align-items: center;
         gap: var(--space-sm);
 
         padding: var(--space-xxs) var(--space-md);
@@ -59,9 +62,13 @@
         &:hover {
             background: var(--color-hover);
         }
+        &:focus-visible {
+            @include focus-ring;
+        }
 
         &[aria-pressed='true'] {
-            @include raised;
+            @include selected;
+            font-weight: var(--font-weight-strong);
         }
     }
 }
