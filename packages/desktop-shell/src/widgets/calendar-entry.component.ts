@@ -21,7 +21,7 @@ export const wordsOf = (entry: ICalendarEntry): string =>
 export function entryElement(
     entry: ICalendarEntry,
     state: IDrawState,
-    { shape, isShort = false, isPreview = false }: IEntryLook,
+    { shape, isShort = false, isPreview = false, clear = 1 }: IEntryLook,
     extra: string = '',
 ): HTMLElement {
     const classes = [
@@ -37,14 +37,18 @@ export function entryElement(
     ];
     const name = h('span', { class: 'calendar__name' }, entry.title);
     // On the hours the place says when it starts, so what it is comes first, then until when.
+    const words = h(
+        'div',
+        { class: 'calendar__words' },
+        name,
+        h('span', { class: 'calendar__time' }, isShort ? timeOf(entry.start) : hoursOf(entry)),
+        entry.detail === undefined ? null : h('small', {}, entry.detail),
+    );
+    words.style.height = `${clear * 100}%`;
     const parts = {
         bar: [name],
         dot: [h('span', { class: 'calendar__time' }, timeOf(entry.start)), name],
-        block: [
-            name,
-            h('span', { class: 'calendar__time' }, isShort ? timeOf(entry.start) : hoursOf(entry)),
-            entry.detail === undefined ? null : h('small', {}, entry.detail),
-        ],
+        block: [words],
     }[shape];
     const el = h(
         'div',

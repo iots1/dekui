@@ -9,6 +9,7 @@ import {
     WEEK_DAYS,
 } from '../utils/constants/time.constants.ts';
 import { addDays, dayOf, daysBetween } from '../utils/date.util.ts';
+import { WORDS_MINUTES } from './constants/calendar.constants.ts';
 import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
 import type { IColumnPlace } from './interfaces/column-place.interface.ts';
 import type { ILanePlace } from './interfaces/lane-place.interface.ts';
@@ -112,6 +113,25 @@ export function lanesOf<Item extends ICalendarRange>(
     });
 }
 
+/**
+ * Widens each entry of a cluster to the right. One that starts at least WORDS_MINUTES later is not in
+ * the way: it is drawn over, below the words.
+ */
+function widen<Item>(cluster: IColumnPlace<Item>[], columns: number): void {
+    for (const place of cluster) {
+        const beside = cluster.filter(
+            (other) =>
+                other.column > place.column && other.top < place.bottom && place.top < other.bottom,
+        );
+        const inTheWay = beside.filter((other) => other.top < place.top + WORDS_MINUTES);
+        const until = Math.min(columns, ...inTheWay.map((other) => other.column));
+        const over = beside.filter((other) => other.column < until);
+        place.columns = columns;
+        place.span = until - place.column;
+        place.clear = Math.min(place.bottom, ...over.map((other) => other.top)) - place.top;
+    }
+}
+
 /** What has hours on `day`, side by side where the hours cross. */
 export function columnsOf<Item extends ICalendarRange>(
     items: Item[],
@@ -129,7 +149,7 @@ export function columnsOf<Item extends ICalendarRange>(
     let cluster: IColumnPlace<Item>[] = [];
     let ends: number[] = [];
     const close = (): void => {
-        for (const place of cluster) place.columns = ends.length;
+        widen(cluster, ends.length);
         places.push(...cluster);
         cluster = [];
         ends = [];
@@ -139,7 +159,7 @@ export function columnsOf<Item extends ICalendarRange>(
         let column = ends.findIndex((end) => end <= span.top);
         if (column < 0) column = ends.length;
         ends[column] = span.bottom;
-        cluster.push({ ...span, column, columns: 1 });
+        cluster.push({ ...span, column, columns: 1, span: 1, clear: span.bottom - span.top });
     }
     close();
     return places;

@@ -385,14 +385,24 @@ $week-columns: repeat(7, minmax(0, 1fr));
         border-right: 0;
     }
 
-    // What it is, from when to when, and where: as many of the lines as its hours have room for.
     &__entry--block {
+        border: $hairline solid var(--glass-solid);
+    }
+
+    &__entry--block.calendar__entry--moving {
+        border: $ghost-line;
+    }
+
+    // What it is, from when to when, and where: as many of the lines as its hours have room for,
+    // above what may lie over the rest of the block.
+    &__words {
+        display: flex;
+        flex: 1;
         flex-direction: column;
-        gap: 0;
         container: entry / size;
 
+        min-width: 0;
         padding: 0 var(--space-xs);
-        border: $hairline solid var(--glass-solid);
 
         line-height: 1.25;
 
@@ -409,11 +419,7 @@ $week-columns: repeat(7, minmax(0, 1fr));
         }
     }
 
-    &__entry--block.calendar__entry--moving {
-        border: $ghost-line;
-    }
-
-    &__entry--block.calendar__entry--short {
+    &__entry--short .calendar__words {
         flex-direction: row;
         gap: var(--space-xs);
 

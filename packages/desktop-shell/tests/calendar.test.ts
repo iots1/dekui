@@ -109,6 +109,39 @@ test('hours that cross stand side by side, and only they narrow each other', () 
     );
 });
 
+test('an entry is as wide as it can be, with its words clear of what lies over it', () => {
+    const day = '2027-01-04';
+    const widths = (
+        ...hours: [string, string][]
+    ): [column: number, span: number, clear: number][] =>
+        columnsOf(
+            hours.map(([start, end]) => timed(`${day}T${start}`, `${day}T${end}`)),
+            day,
+        ).map(({ column, span, clear }) => [column, span, clear]);
+
+    // Alone; then side by side, where the second starts too soon to leave room for the words.
+    assert.deepEqual(widths(['09:00', '10:00']), [[0, 1, 60]]);
+    assert.deepEqual(widths(['09:00', '11:00'], ['09:30', '10:00']), [
+        [0, 1, 120],
+        [1, 1, 30],
+    ]);
+    // The second starts an hour later: the first goes on beneath it.
+    assert.deepEqual(widths(['07:00', '09:00'], ['08:30', '08:45']), [
+        [0, 2, 90],
+        [1, 1, 30],
+    ]);
+    // Three columns, for the hours at nine. The last entry meets only the first, and takes the rest.
+    assert.deepEqual(
+        widths(['09:00', '12:00'], ['09:00', '10:00'], ['09:00', '10:00'], ['11:00', '12:00']),
+        [
+            [0, 1, 180],
+            [1, 1, 60],
+            [2, 1, 60],
+            [1, 2, 60],
+        ],
+    );
+});
+
 test('a selection includes both ends, in either direction', () => {
     assert.deepEqual(
         rangeOf('2027-01-04T10:00', '2027-01-04T09:00', false),

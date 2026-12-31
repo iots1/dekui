@@ -125,11 +125,16 @@ function blockOf(
     isPreview: boolean,
 ): HTMLElement {
     const isShort = place.bottom - place.top <= SLOT_MINUTES;
-    const el = entryElement(place.item, state, { shape: 'block', isShort, isPreview });
+    const el = entryElement(place.item, state, {
+        shape: 'block',
+        isShort,
+        isPreview,
+        clear: place.clear / (place.bottom - place.top),
+    });
     el.style.top = percent(place.top);
     el.style.height = percent(place.bottom - place.top);
     el.style.left = percent((place.column / place.columns) * DAY_MINUTES);
-    el.style.width = percent(DAY_MINUTES / place.columns);
+    el.style.width = percent((place.span / place.columns) * DAY_MINUTES);
     return el;
 }
 

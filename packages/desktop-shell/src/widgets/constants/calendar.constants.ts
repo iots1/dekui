@@ -11,4 +11,6 @@ export const NAMED_ENTRIES = 3;
 export const NEW_ENTRY_MINUTES: number = HOUR_MINUTES;
 /** Entries shown in a day before "+n more". */
 export const MONTH_LANES = 3;
+/** The hours a block needs for all of its words: a title, its hours and its place. */
+export const WORDS_MINUTES: number = HOUR_MINUTES;
 export const DAY_SLOTS: number = DAY_MINUTES / SLOT_MINUTES;
