@@ -4,6 +4,7 @@ export type { Query } from './api/types/query.type.ts';
 export type * from './api/interfaces/status.interface.ts';
 export type * from './api/interfaces/error-object.interface.ts';
 export type * from './api/interfaces/pagination.interface.ts';
+export type * from './api/interfaces/paged-rows.interface.ts';
 export type * from './api/interfaces/resource.interface.ts';
 export type * from './api/interfaces/meta.interface.ts';
 export type * from './api/interfaces/links.interface.ts';

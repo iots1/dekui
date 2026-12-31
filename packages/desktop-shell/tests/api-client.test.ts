@@ -20,6 +20,17 @@ const meta = { timestamp: '2027-01-01T00:00:00.000Z' };
 const links = { self: '/api/items' };
 const resource = (attributes: object, id = '1'): object => ({ type: 'items', id, attributes });
 const success = (data: unknown): object => ({ status, data, meta, links });
+const pageOf = (data: unknown[]): object => {
+    const size = data.length;
+    const pagination = {
+        page: 1,
+        page_size: size,
+        total: size,
+        total_records: size,
+        total_pages: 1,
+    };
+    return { status, data, meta: { ...meta, pagination }, links };
+};
 
 /** A server that gives these answers, one request after another. */
 function answering(code: number, ...bodies: unknown[]): { api: ApiClient; asked: string[] } {
@@ -80,7 +91,14 @@ test('api: a record with a field missing or of another kind is refused by every 
         await assert.rejects(one().update('/items/1', isItem, {}), isUnreadable(200));
         const list = answering(200, success([resource({ qty: 1 }), data])).api;
         await assert.rejects(list.findAll('/items', isItem), isUnreadable(200));
+        const paged = answering(200, pageOf([resource({ qty: 1 }), data])).api;
+        await assert.rejects(paged.findPage('/items', isItem), isUnreadable(200));
     }
+});
+
+test('api: a page without its pagination is not a page', async () => {
+    const { api } = answering(200, success([resource({ qty: 1 })]));
+    await assert.rejects(api.findPage('/items', isItem), isUnreadable(200));
 });
 
 test('api: a pagination that lacks a field is not read past', async () => {

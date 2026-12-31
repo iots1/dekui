@@ -14,6 +14,7 @@ import {
 import type { IApiClientOptions } from './interfaces/api-client-options.interface.ts';
 import type { IErrorBody } from './interfaces/error-body.interface.ts';
 import type { IErrorObject } from './interfaces/error-object.interface.ts';
+import type { IPagedRows } from './interfaces/paged-rows.interface.ts';
 import type { IResource } from './interfaces/resource.interface.ts';
 import type { IStatus } from './interfaces/status.interface.ts';
 import type { ISuccessBody } from './interfaces/success-body.interface.ts';
@@ -139,6 +140,24 @@ export class ApiClient {
             }
         }
         return rows.map((row) => itemOf(row, isItem, first.status));
+    }
+
+    /**
+     * One page of a list, with the total of all that match. `query` takes `page` and `limit`; the
+     * server sends ten rows unless `limit` says otherwise, and may send fewer than a large one asks.
+     */
+    async findPage<Item>(
+        path: string,
+        isItem: Guard<Item>,
+        query: Query = {},
+    ): Promise<IPagedRows<Item>> {
+        const answer = await this.#request('GET', path, listOf(isResource), { query });
+        const { pagination } = answer.meta;
+        if (pagination === undefined) throw unreadable(Math.floor(answer.status.code / CODE_SPAN));
+        return {
+            rows: answer.data.map((row) => itemOf(row, isItem, answer.status)),
+            pagination,
+        };
     }
 
     findOne<Item>(path: string, isItem: Guard<Item>): Promise<Item> {

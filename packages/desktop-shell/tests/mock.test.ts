@@ -140,6 +140,33 @@ test('a limit over 500 is cut short and flagged, and findAll reads the other pag
     assert.equal((await api.findAll('/room-items', isRow)).length, 1100);
 });
 
+test('findPage reads one page of the rows that match, with the total of all of them', async () => {
+    const { api } = server();
+    const isCoded: Guard<{ id: string; code: string }> = guardOf<{ id: string; code: string }>({
+        id: isText,
+        code: isText,
+    });
+    const { rows, pagination } = await api.findPage('/room-items', isCoded, {
+        filter: ['qty||$gt||10'],
+        sort: 'qty:desc',
+        page: 2,
+        limit: 3,
+    });
+    assert.deepEqual(
+        rows.map(({ code }) => code),
+        ['I022', 'I021', 'I020'],
+    );
+    assert.deepEqual(pagination, {
+        page: 2,
+        page_size: 3,
+        total: 15,
+        total_records: 15,
+        total_pages: 5,
+    });
+    const none = await api.findPage('/room-items', isCoded, { filter: ['code||$eq||nothing'] });
+    assert.deepEqual([none.rows, none.pagination.total], [[], 0]);
+});
+
 test('a body is written flat or nested, and a flat key wins', async () => {
     const { send } = server(0);
     const created = await send<ISuccessBody<IResource>>('POST', '/room-items', {
