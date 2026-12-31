@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
 
 import { EventService } from '../calendar/api/event.service.ts';
+import { reminderLeadOf, rulePartsOf } from '../calendar/domain/describe.usecase.ts';
 import { checkForm, draftFromForm, formOf } from '../calendar/domain/event-form.usecase.ts';
 import { draftOf } from '../calendar/domain/event.model.ts';
 import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
@@ -62,6 +63,32 @@ test('calendar: a rule reads back as it was written', () => {
     }
     assert.equal(parseRule(null), null);
     assert.equal(parseRule('FREQ=HOURLY'), null);
+});
+
+test('calendar: a rule is told by its parts, weekdays only when it is weekly', () => {
+    assert.equal(rulePartsOf(null), null);
+    assert.equal(rulePartsOf('FREQ=HOURLY'), null);
+    assert.deepEqual(rulePartsOf('FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=20270301'), {
+        freq: 'WEEKLY',
+        interval: 2,
+        byDay: [1, 3],
+        until: '2027-03-01',
+        count: null,
+    });
+    assert.deepEqual(rulePartsOf('FREQ=MONTHLY;BYDAY=MO;COUNT=3'), {
+        freq: 'MONTHLY',
+        interval: 1,
+        byDay: [],
+        until: null,
+        count: 3,
+    });
+});
+
+test('calendar: a reminder an hour or a day before is told by that, others by their minutes', () => {
+    assert.deepEqual(reminderLeadOf(0), { code: 'AT_START' });
+    assert.deepEqual(reminderLeadOf(60), { code: 'ONE_HOUR' });
+    assert.deepEqual(reminderLeadOf(1440), { code: 'ONE_DAY' });
+    assert.deepEqual(reminderLeadOf(30), { code: 'MINUTES', count: 30 });
 });
 
 test('calendar: weekdays, intervals, a count and an end day shape a series', () => {
