@@ -24,6 +24,7 @@ import type { Query } from './types/query.type.ts';
 function messageFor(error: IErrorObject | undefined, fallback: string): string {
     if (error === undefined) return fallback;
     if (error.code === 'NOT_FOUND') return t('Record not found');
+    if (error.code === 'FORBIDDEN') return t('You have no permission to do this');
     if (error.code === '23505') return t('This value is already used');
     if (error.code === 'VALIDATION_ERROR') return `${t('Check what you typed')}: ${error.detail}`;
     return error.detail;

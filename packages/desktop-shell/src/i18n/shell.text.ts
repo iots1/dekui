@@ -170,6 +170,7 @@ const THAI = {
     'Window: {title}': 'หน้าต่าง: {title}',
     Workspace: 'พื้นที่ทำงาน',
     Workspaces: 'พื้นที่ทำงาน',
+    'You have no permission to do this': 'คุณไม่มีสิทธิ์ทำรายการนี้',
     'You have no permission to open {title}': 'คุณไม่มีสิทธิ์เปิด {title}',
     '{count} rows': '{count} แถว',
     '{first}–{last} of {total}': '{first}–{last} จาก {total} รายการ',

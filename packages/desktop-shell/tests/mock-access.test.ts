@@ -1,0 +1,256 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { ApiClient, ApiError } from '../src/api/api-client.service.ts';
+import { isErrorBody, isResource, successBodyOf } from '../src/api/envelope.util.ts';
+import type { IResource } from '../src/api/interfaces/resource.interface.ts';
+import { createTranslator } from '../src/i18n/i18n.util.ts';
+import { MOCK_ANYONE } from '../src/mock/constants/access.constants.ts';
+import type { IMockResource } from '../src/mock/interfaces/mock-resource.interface.ts';
+import type { IMockRow } from '../src/mock/interfaces/mock-row.interface.ts';
+import { createMemoryFiles } from '../src/mock/mock-files.store.ts';
+import { createMockFetch } from '../src/mock/mock-server.service.ts';
+import type { MockRowsOf } from '../src/mock/types/mock-rows-of.type.ts';
+import type { MockSession } from '../src/mock/types/mock-session.type.ts';
+import { guardOf, isText, listOf } from '../src/utils/guard.util.ts';
+import type { Guard } from '../src/utils/types/guard.type.ts';
+
+interface Sent {
+    status: number;
+    code: number;
+    error: string | undefined;
+    rows: IResource[];
+}
+
+type Send = (method: string, path: string, body?: object) => Promise<Sent>;
+
+const isAnswer = successBodyOf(
+    (data: unknown): data is IResource | IResource[] =>
+        isResource(data) || listOf(isResource)(data),
+);
+
+const seed = (): Promise<unknown> =>
+    Promise.resolve([
+        { id: 'a', code: 'A', status: 'OPEN', owner: 'mine' },
+        { id: 'b', code: 'B', status: 'OPEN', owner: 'theirs' },
+    ]);
+
+const tasks: IMockResource = {
+    type: 'tasks',
+    columns: ['code', 'status', 'owner'],
+    required: ['code'],
+    seed,
+    permissions: {
+        read: ['task:read', 'task:audit'],
+        create: 'task:create',
+        // One PUT, two actions: closing a task is not the same right as changing it.
+        update: ({ values, changed }) =>
+            changed.includes('status') && values['status'] === 'CLOSED'
+                ? 'task:close'
+                : 'task:update',
+        delete: ({ row }) => (row?.['owner'] === 'mine' ? 'task:delete' : []),
+    },
+};
+
+/** A mock over one storage, and the same tables asked by somebody with no restrictions. */
+function server(
+    user: MockSession | undefined,
+    resources: IMockResource[] = [tasks],
+): { send: Send; all: Send; api: ApiClient; stored: Map<string, string> } {
+    const stored = new Map<string, string>();
+    const files = createMemoryFiles();
+    const storage = {
+        getItem: (key: string): string | null => stored.get(key) ?? null,
+        setItem: (key: string, value: string): void => {
+            stored.set(key, value);
+        },
+    };
+    const options = { resources, storage, files, prefix: '', basePath: '/api' };
+    const fetch = createMockFetch({ ...options, session: () => user });
+    const sendBy =
+        (answer: typeof fetch): Send =>
+        async (method, path, body) => {
+            const response = await answer(`/api${path}`, {
+                method,
+                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            });
+            const { status } = response;
+            const json: unknown = await response.json();
+            if (isErrorBody(json)) {
+                const [first] = json.errors;
+                return { status, code: json.status.code, error: first?.code, rows: [] };
+            }
+            assert.ok(isAnswer(json));
+            return { status, code: json.status.code, error: undefined, rows: [json.data].flat() };
+        };
+    return {
+        send: sendBy(fetch),
+        all: sendBy(createMockFetch(options)),
+        api: new ApiClient({ baseUrl: '/api', fetch }),
+        stored,
+    };
+}
+
+const holding = (...permissions: string[]): MockSession => ({ permissions });
+
+const attributesOf = async (send: Send, path: string): Promise<unknown> =>
+    (await send('GET', path)).rows[0]?.attributes;
+
+const writes = [
+    { method: 'POST', path: '/tasks', body: { code: 'C' }, need: 'task:create' },
+    { method: 'PUT', path: '/tasks/a', body: { code: 'Z' }, need: 'task:update' },
+    { method: 'PUT', path: '/tasks/a', body: { status: 'CLOSED' }, need: 'task:close' },
+    { method: 'DELETE', path: '/tasks/a', body: undefined, need: 'task:delete' },
+];
+
+test('a write without its permission answers 403 and changes nothing', async () => {
+    for (const { method, path, body, need } of writes) {
+        const others = writes.map((write) => write.need).filter((other) => other !== need);
+        const { send, all } = server(holding('task:read', ...others));
+        const before = (await all('GET', '/tasks')).rows;
+        const answer = await send(method, path, body);
+        assert.deepEqual([answer.status, answer.code, answer.error], [403, 403000, 'FORBIDDEN']);
+        assert.deepEqual((await all('GET', '/tasks')).rows, before, `${method} ${need}`);
+    }
+});
+
+test('a write with its permission is done', async () => {
+    for (const { method, path, body, need } of writes) {
+        const answer = await server(holding(need)).send(method, path, body);
+        assert.ok(answer.status < 300, `${method} ${need}`);
+    }
+});
+
+test('a rule is told the stored row, and may allow nobody', async () => {
+    const answer = await server(holding('task:delete')).send('DELETE', '/tasks/b');
+    assert.equal(answer.status, 403);
+});
+
+test('reading needs one of the permissions named, for the list and for a row', async () => {
+    for (const permission of ['task:read', 'task:audit']) {
+        const { send } = server(holding(permission));
+        assert.equal((await send('GET', '/tasks')).rows.length, 2);
+        assert.equal((await send('GET', '/tasks/a')).status, 200);
+    }
+    const { send } = server(holding('task:create'));
+    assert.equal((await send('GET', '/tasks')).status, 403);
+    assert.equal((await send('GET', '/tasks/a')).status, 403);
+});
+
+test('a permission is asked for before the values are looked at', async () => {
+    const answer = await server(holding()).send('POST', '/tasks', {});
+    assert.equal(answer.status, 403);
+});
+
+test('what names no permission is closed to a session that has a list', async () => {
+    const open: IMockResource = { type: 'notes', columns: ['code'], seed };
+    const readOnly: IMockResource = { ...open, type: 'memos', permissions: { read: 'memo:read' } };
+    const { send } = server(holding('memo:read'), [open, readOnly]);
+    assert.equal((await send('GET', '/notes')).status, 403);
+    assert.equal((await send('POST', '/notes', { code: 'C' })).status, 403);
+    assert.equal((await send('GET', '/memos')).status, 200);
+    assert.equal((await send('PUT', '/memos/a', { code: 'C' })).status, 403);
+});
+
+test('a user without a permissions list has no access control', async () => {
+    const { send } = server({});
+    assert.equal((await send('GET', '/tasks')).status, 200);
+    assert.equal((await send('DELETE', '/tasks/b')).status, 200);
+});
+
+test('a mock that is not told who is asking lets everything through', async () => {
+    const { all } = server(undefined);
+    assert.equal((await all('GET', '/tasks')).status, 200);
+    assert.equal((await all('DELETE', '/tasks/b')).status, 200);
+});
+
+test('before anybody is signed in, only what anyone may do is answered', async () => {
+    const notices: IMockResource = {
+        type: 'notices',
+        columns: ['code'],
+        seed,
+        permissions: { read: MOCK_ANYONE },
+    };
+    const { send } = server(undefined, [tasks, notices]);
+    assert.equal((await send('GET', '/notices')).status, 200);
+    assert.equal((await send('GET', '/tasks')).status, 403);
+    assert.equal((await send('POST', '/notices', { code: 'C' })).status, 403);
+});
+
+const conditional: MockSession = {
+    permissions: [],
+    conditional_permissions: ['task:read', 'task:update'],
+};
+
+test('a permission held under a condition counts where the table gives no condition', async () => {
+    const { send } = server(conditional);
+    assert.equal((await send('GET', '/tasks')).rows.length, 2);
+    assert.equal((await send('PUT', '/tasks/b', { code: 'Z' })).status, 200);
+});
+
+test('a condition is weighed for each row, and may read other tables', async () => {
+    const owners: IMockResource = {
+        type: 'owners',
+        columns: ['code'],
+        seed: () => Promise.resolve([{ id: 'me', code: 'mine' }]),
+    };
+    const isMine: IMockResource = {
+        ...tasks,
+        conditions: Object.fromEntries(
+            ['task:read', 'task:update'].map((permission) => [
+                permission,
+                async (row: IMockRow, rowsOf: MockRowsOf): Promise<boolean> =>
+                    (await rowsOf('owners')).some(({ code }) => code === row['owner']),
+            ]),
+        ),
+    };
+    const { send, all } = server(conditional, [isMine, owners]);
+    const listed = (await send('GET', '/tasks')).rows.map(({ id }) => id);
+    assert.deepEqual(listed, ['a']);
+    assert.equal((await send('GET', '/tasks/b')).status, 403);
+    assert.equal((await send('PUT', '/tasks/a', { code: 'Z' })).status, 200);
+    const before = await attributesOf(all, '/tasks/b');
+    assert.equal((await send('PUT', '/tasks/b', { code: 'Z' })).status, 403);
+    assert.deepEqual(await attributesOf(all, '/tasks/b'), before);
+});
+
+test('files: a refused ticket, link or removal leaves the file where it was', async () => {
+    const scans: IMockResource = {
+        type: 'scans',
+        columns: ['object_key', 'file_name', 'content_type', 'size'],
+        holdsFiles: true,
+        permissions: {
+            read: 'scan:read',
+            create: 'scan:create',
+            delete: 'scan:delete',
+            download: 'scan:open',
+        },
+    };
+    const user: MockSession = { permissions: ['scan:read', 'scan:create'] };
+    const { api, send } = server(user, [scans]);
+    const isScan: Guard<{ id: string }> = guardOf<{ id: string }>({ id: isText });
+    const file = new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf' });
+    const { id } = await api.upload('/scans', isScan, file);
+    await assert.rejects(api.downloadUrl(`/scans/${id}`), { status: 403 });
+    await assert.rejects(api.remove(`/scans/${id}`), { status: 403 });
+    assert.equal((await send('GET', '/scans')).rows.length, 1);
+    user.permissions = ['scan:open'];
+    assert.match(await api.downloadUrl(`/scans/${id}`), /^blob:/);
+    await assert.rejects(api.upload('/scans', isScan, file), { status: 403 });
+});
+
+test('a refusal is told as a sentence in both languages', async () => {
+    const { api } = server(holding());
+    await assert.rejects(
+        api.remove('/tasks/a'),
+        (error) =>
+            error instanceof ApiError &&
+            error.status === 403 &&
+            error.message === 'You have no permission to do this',
+    );
+    const thai = { 'You have no permission to do this': 'คุณไม่มีสิทธิ์ทำรายการนี้' };
+    assert.equal(
+        createTranslator(thai, 'th')('You have no permission to do this'),
+        'คุณไม่มีสิทธิ์ทำรายการนี้',
+    );
+});

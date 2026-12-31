@@ -1,3 +1,6 @@
+import type { MockCondition } from '../types/mock-condition.type.ts';
+import type { IMockPermissions } from './mock-permissions.interface.ts';
+
 /** A table of the pretend backend. */
 export interface IMockResource {
     /** Plural kebab-case: the path and the JSON:API `type`. */
@@ -13,4 +16,11 @@ export interface IMockResource {
     holdsFiles?: boolean;
     /** The rows to start with. Asked for only while nothing is stored. */
     seed?: () => Promise<unknown>;
+    /** Who may ask for what. Looked at only when the mock is told who is asking. */
+    permissions?: IMockPermissions;
+    /**
+     * By permission: whether it counts for a row, for a user who holds it only under a condition.
+     * A permission without one counts as held.
+     */
+    conditions?: Readonly<Record<string, MockCondition>>;
 }

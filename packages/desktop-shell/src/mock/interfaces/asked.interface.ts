@@ -1,3 +1,5 @@
+import type { MockRowsOf } from '../types/mock-rows-of.type.ts';
+import type { MockSession } from '../types/mock-session.type.ts';
 import type { ILinks } from './links.interface.ts';
 import type { IMockDb } from './mock-db.interface.ts';
 import type { IMockFiles } from './mock-files.interface.ts';
@@ -12,4 +14,6 @@ export interface IAsked {
     id: string | undefined;
     url: URL;
     sent: RequestInit['body'];
+    session: (() => MockSession | undefined) | undefined;
+    rowsOf: MockRowsOf;
 }

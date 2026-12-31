@@ -20,6 +20,11 @@ export const notFound = (what: string): Problem =>
         { code: 'NOT_FOUND', title: 'Not Found', detail: `${what} not found` },
     ]);
 
+export const forbidden = (what: string): Problem =>
+    new Problem(403000, 'Forbidden', [
+        { code: 'FORBIDDEN', title: 'Forbidden', detail: `You may not do this to ${what}` },
+    ]);
+
 export const badParameter = (parameter: string, detail: string): Problem =>
     new Problem(400002, 'Invalid Parameter', [
         { code: 'INVALID_PARAMETER', title: 'Invalid Parameter', detail, source: { parameter } },
