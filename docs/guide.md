@@ -166,6 +166,10 @@ A rule is a permission, a list of which one is enough, or a function of the writ
 a permission only in `conditional_permissions`, `conditions[permission]` of the table says whether it
 counts for a row, and may read other tables; without a condition it counts.
 
+The bytes of a file are taken as a signed URL takes them: once, for a ticket that was handed out, within
+five minutes; anything else is a bare `403`. A record names an upload that no record has named yet, so
+nobody can read a file by putting its key in a record of their own.
+
 A table of a context names the permissions of its own pages and actions. What a page of another context
 reads or writes of it is added in the application's `mock/`, which may import them all.
 

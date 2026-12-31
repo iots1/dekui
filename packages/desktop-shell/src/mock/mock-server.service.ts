@@ -17,12 +17,13 @@ import type { IMockOptions } from './interfaces/mock-options.interface.ts';
 import type { IMockResource } from './interfaces/mock-resource.interface.ts';
 import type { IMockRow } from './interfaces/mock-row.interface.ts';
 import type { IMockWrite } from './interfaces/mock-write.interface.ts';
+import type { ITickets } from './interfaces/tickets.interface.ts';
 import type { IWarning } from './interfaces/warning.interface.ts';
 import { collapsed, flattened } from './localized.util.ts';
 import { grantOf, writeOf } from './mock-access.util.ts';
 import { createMockDb } from './mock-db.store.ts';
 import { createMemoryFiles } from './mock-files.store.ts';
-import { createLinks, refusalOf, storedFile } from './mock-upload.service.ts';
+import { createLinks, createTickets, refusalOf, storedFile } from './mock-upload.service.ts';
 import { duplicate, forbidden, invalid, notFound, Problem } from './problem.util.ts';
 import { listed } from './query.util.ts';
 import type { MockAction } from './types/mock-action.type.ts';
@@ -158,7 +159,7 @@ function changes(
 }
 
 async function answer(asked: IAsked): Promise<IAnswer> {
-    const { db, files, links, resource, method, id, url, sent } = asked;
+    const { db, files, links, tickets, resource, method, id, url, sent } = asked;
     const rows = await db.table(resource);
     const live = rows.filter((row) => row['is_deleted'] !== true);
     const path = url.pathname;
@@ -192,7 +193,9 @@ async function answer(asked: IAsked): Promise<IAnswer> {
         await permit(asked, 'create', { ...values, id: '' }, writeOf(values, undefined));
         check(resource, rows, values, undefined);
         const about =
-            resource.holdsFiles === true ? await storedFile(files, type, values['object_key']) : {};
+            resource.holdsFiles === true
+                ? await storedFile(files, tickets, type, values['object_key'])
+                : {};
         const blank = Object.fromEntries(resource.columns.map((column) => [column, null]));
         const row: IMockRow = {
             ...blank,
@@ -243,13 +246,14 @@ async function answer(asked: IAsked): Promise<IAnswer> {
 
 /** POST /<type>/presign: where to PUT the bytes. */
 async function ticketFor(asked: IAsked, basePath: string): Promise<IAnswer> {
-    const { resource, sent, url } = asked;
+    const { resource, sent, url, tickets } = asked;
     const body = bodyOf(sent);
     const { values } = writtenBy(resource, body);
     await permit(asked, 'create', { ...values, id: '' }, writeOf(values, undefined));
     const refusal = refusalOf(body['content_type'], body['size']);
     if (refusal !== null) throw refusal;
     const key = `${resource.type}/${uuidv7()}`;
+    tickets.issue(key);
     const ticket = { upload_url: `${basePath}/${STORAGE_PATH}/${key}`, object_key: key };
     return success(
         201000,
@@ -276,12 +280,19 @@ async function linkTo(asked: IAsked): Promise<IAnswer> {
     );
 }
 
-/** The object storage's own answer to a PUT: no envelope. */
-async function store(files: IMockFiles, key: string, sent: RequestInit['body']): Promise<Response> {
+/** The object storage's own answer to a PUT: no envelope. It takes what a signed URL would. */
+async function store(
+    files: IMockFiles,
+    tickets: ITickets,
+    key: string,
+    sent: RequestInit['body'],
+): Promise<Response> {
     if (!(sent instanceof Blob) || refusalOf(sent.type, sent.size) !== null) {
         return new Response(null, { status: 400 });
     }
+    if (!tickets.take(key)) return new Response(null, { status: 403 });
     await files.put(key, sent);
+    tickets.keep(key);
     return new Response(null, { status: 200 });
 }
 
@@ -330,6 +341,7 @@ export function createMockFetch({
 }: IMockOptions): Fetch {
     const db = createMockDb(storage, prefix, version);
     const links = createLinks();
+    const tickets = createTickets();
     const rowsOf: MockRowsOf = async (type) => {
         const resource = resources.find((candidate) => candidate.type === type);
         const rows = resource === undefined ? [] : await db.table(resource);
@@ -340,7 +352,7 @@ export function createMockFetch({
         const url = new URL(address, 'http://mock.local');
         const [type, id, ...rest] = url.pathname.slice(basePath.length + 1).split('/');
         if (type === STORAGE_PATH && method === 'PUT') {
-            return store(files, [id, ...rest].join('/'), body);
+            return store(files, tickets, [id, ...rest].join('/'), body);
         }
         const resource = resources.find((r) => r.type === type);
         let result: IAnswer;
@@ -350,6 +362,7 @@ export function createMockFetch({
                 db,
                 files,
                 links,
+                tickets,
                 resource,
                 method,
                 id,

@@ -395,6 +395,25 @@ function dataOf(answer: unknown): unknown {
     return answer.data;
 }
 
+test('a scan is attached by who may attach one, and opened by who may read it', async () => {
+    const isScan = guardOf<{ id: string }>({ id: isText });
+    for (const role of ROLES) {
+        const { permissions, conditional_permissions } = sessionOf(role);
+        const { api } = await server(sessionOf(role));
+        const file = new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf' });
+        const attach = (): Promise<{ id: string }> =>
+            api.upload('/contract-attachments', isScan, file, { contract_id: 'lived-in' });
+        if (!permissions.includes(CONTRACTS.attachFile)) {
+            await assert.rejects(attach(), { status: 403 }, role);
+            continue;
+        }
+        const { id } = await attach();
+        // Held under a condition too: the guest of this contract is in the room.
+        if (![...permissions, ...conditional_permissions].includes(CONTRACTS.readFile)) continue;
+        assert.match(await api.downloadUrl(`/contract-attachments/${id}`), /^blob:/, role);
+    }
+});
+
 test('every action that a session can hold is tried above', () => {
     const tried = new Set(WRITES.flatMap(({ needs }) => needs));
     const untried = sessionOf('ADMIN').permissions.filter(

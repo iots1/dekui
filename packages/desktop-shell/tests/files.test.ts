@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { ApiClient, ApiError } from '../src/api/api-client.service.ts';
+import { isUploadTicket } from '../src/api/envelope.util.ts';
+import type { Fetch } from '../src/api/types/fetch.type.ts';
+import { STORAGE_PATH, TICKET_LIFETIME_MS } from '../src/mock/constants/upload.constants.ts';
 import type { IMockFiles } from '../src/mock/interfaces/mock-files.interface.ts';
 import { createMemoryFiles } from '../src/mock/mock-files.store.ts';
 import { createMockFetch } from '../src/mock/mock-server.service.ts';
@@ -28,7 +31,7 @@ const isRow: Guard<Row> = guardOf<Row>({
     owner_id: isText,
 });
 
-function server(): { api: ApiClient; files: IMockFiles } {
+function server(): { api: ApiClient; files: IMockFiles; fetch: Fetch } {
     const map = new Map<string, string>();
     const files = createMemoryFiles();
     const fetch = createMockFetch({
@@ -50,7 +53,7 @@ function server(): { api: ApiClient; files: IMockFiles } {
         prefix: 't.',
         basePath: '/api',
     });
-    return { api: new ApiClient({ baseUrl: '/api', fetch }), files };
+    return { api: new ApiClient({ baseUrl: '/api', fetch }), files, fetch };
 }
 
 const pdf = (text = '%PDF-1.7 scan'): File =>
@@ -95,6 +98,62 @@ test('files: a record cannot point at a file that was never uploaded', async () 
     const { api } = server();
     const body = { owner_id: 'c1', object_key: 'attachments/none', file_name: 'a.pdf' };
     await assert.rejects(api.create('/attachments', isRow, body), ApiError);
+});
+
+const ticketOf = (api: ApiClient): Promise<{ upload_url: string; object_key: string }> =>
+    api.create('/attachments/presign', isUploadTicket, {
+        content_type: 'application/pdf',
+        size: pdf().size,
+    });
+
+const put = async (fetch: Fetch, url: string, body: File = pdf()): Promise<number> =>
+    (await fetch(url, { method: 'PUT', body })).status;
+
+test('files: bytes are not taken for a key that no ticket named', async () => {
+    const { api, files, fetch } = server();
+    const { object_key } = await ticketOf(api);
+    for (const key of ['attachments/made-up', `${object_key}x`, 'other/made-up', '']) {
+        assert.equal(await put(fetch, `/api/${STORAGE_PATH}/${key}`), 403, key);
+        assert.equal(await files.get(key), null, key);
+    }
+});
+
+test('files: a ticket takes bytes once', async () => {
+    const { api, files, fetch } = server();
+    const { upload_url, object_key } = await ticketOf(api);
+    assert.equal(await put(fetch, upload_url, pdf('%PDF-1.7 first')), 200);
+    assert.equal(await put(fetch, upload_url, pdf('%PDF-1.7 second')), 403);
+    assert.equal(await (await files.get(object_key))?.text(), '%PDF-1.7 first');
+});
+
+test('files: a file the storage refuses does not spend the ticket', async () => {
+    const { api, fetch } = server();
+    const { upload_url } = await ticketOf(api);
+    const html = new File(['<p></p>'], 'a.html', { type: 'text/html' });
+    assert.equal(await put(fetch, upload_url, html), 400);
+    assert.equal(await put(fetch, upload_url), 200);
+});
+
+test('files: a ticket is good for a short time', async (context) => {
+    context.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+    const { api, files, fetch } = server();
+    const early = await ticketOf(api);
+    const late = await ticketOf(api);
+    context.mock.timers.tick(TICKET_LIFETIME_MS - 1);
+    assert.equal(await put(fetch, early.upload_url), 200);
+    context.mock.timers.tick(1);
+    assert.equal(await put(fetch, late.upload_url), 403);
+    assert.equal(await files.get(late.object_key), null);
+});
+
+test('files: an upload is named by one record, so its key alone reads nothing', async () => {
+    const { api, fetch } = server();
+    const row = await api.upload('/attachments', isRow, pdf(), { owner_id: 'c1' });
+    const borrowed = { owner_id: 'c2', object_key: row.object_key, file_name: 'a.pdf' };
+    await assert.rejects(api.create('/attachments', isRow, borrowed), { field: 'object_key' });
+    assert.equal((await api.findAll('/attachments', isRow)).length, 1);
+    // The storage has no route that answers for a key.
+    assert.equal((await fetch(`/api/${STORAGE_PATH}/${row.object_key}`, {})).status, 404);
 });
 
 test('files: the limits and the size on screen', () => {

@@ -239,6 +239,28 @@ test('files: a refused ticket, link or removal leaves the file where it was', as
     await assert.rejects(api.upload('/scans', isScan, file), { status: 403 });
 });
 
+test('files: a right to download one record does not reach the file of another', async () => {
+    const scans: IMockResource = {
+        type: 'scans',
+        columns: ['owner', 'object_key', 'file_name', 'content_type', 'size'],
+        holdsFiles: true,
+        permissions: { read: 'scan:read', create: 'scan:create', download: 'scan:open' },
+        conditions: {
+            'scan:open': (row: IMockRow): Promise<boolean> =>
+                Promise.resolve(row['owner'] === 'mine'),
+        },
+    };
+    const user: MockSession = { permissions: ['scan:read', 'scan:create'] };
+    const { api } = server(user, [scans]);
+    const isScan = guardOf<{ id: string; object_key: string }>({ id: isText, object_key: isText });
+    const file = new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf' });
+    const theirs = await api.upload('/scans', isScan, file, { owner: 'theirs' });
+    user.conditional_permissions = ['scan:open'];
+    await assert.rejects(api.downloadUrl(`/scans/${theirs.id}`), { status: 403 });
+    const borrowed = { owner: 'mine', object_key: theirs.object_key, file_name: 'a.pdf' };
+    await assert.rejects(api.create('/scans', isScan, borrowed), { field: 'object_key' });
+});
+
 test('a read-only table is read from its seed every time, never stored, never written', async () => {
     let rows = [{ id: 'a', code: 'A' }];
     const shipped: IMockResource = {
