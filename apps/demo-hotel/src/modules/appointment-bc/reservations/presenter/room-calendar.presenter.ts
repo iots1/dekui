@@ -21,15 +21,15 @@ import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import { t } from '../reservations.text.ts';
-import { createCalendarView } from '../view/calendar.view.ts';
+import { createRoomCalendarView } from '../view/room-calendar.view.ts';
 import { STAY_TONES } from './constants/tones.constants.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
 import { createStayActions, readStayData } from './stay-actions.presenter.ts';
 
-export function createCalendarPresenter(ctx: IPageContext): IPage {
+export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
     let data: IStayData | null = null;
 
-    const view = createCalendarView({
+    const view = createRoomCalendarView({
         onOpen: (span, bar) => open(span, bar),
         onChange: (bar, next) =>
             void actions.reschedule(bar.id, {

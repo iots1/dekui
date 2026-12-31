@@ -2,7 +2,7 @@ import type { createTimeline, ISegment } from '@dekui/desktop-shell';
 
 import type { PageView } from '../../../../../shared/domain/types/page-view.type.ts';
 
-export interface ICalendarViewOptions {
+export interface IRoomCalendarViewOptions {
     onOpen: Parameters<typeof createTimeline>[0]['onOpen'];
     onChange: NonNullable<Parameters<typeof createTimeline>[0]['onChange']>;
     onBook: () => void;

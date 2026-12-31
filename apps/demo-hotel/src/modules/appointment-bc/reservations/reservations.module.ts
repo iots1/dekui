@@ -77,7 +77,9 @@ const reservations: IAppModule = {
             path: 'room-calendar',
             title: t('Room calendar'),
             create: async (ctx) =>
-                (await import('./presenter/calendar.presenter.ts')).createCalendarPresenter(ctx),
+                (
+                    await import('./presenter/room-calendar.presenter.ts')
+                ).createRoomCalendarPresenter(ctx),
         },
         {
             name: RESERVATIONS_ROUTES.list,

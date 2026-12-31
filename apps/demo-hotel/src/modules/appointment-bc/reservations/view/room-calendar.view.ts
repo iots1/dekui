@@ -3,17 +3,17 @@ import { createSegmented, createTimeline, formatCombo, h } from '@dekui/desktop-
 import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../reservations.text.ts';
-import type { ICalendarViewOptions } from './interfaces/calendar-view-options.interface.ts';
-import type { ICalendarView } from './interfaces/calendar-view.interface.ts';
+import type { IRoomCalendarViewOptions } from './interfaces/room-calendar-view-options.interface.ts';
+import type { IRoomCalendarView } from './interfaces/room-calendar-view.interface.ts';
 
-export function createCalendarView({
+export function createRoomCalendarView({
     onOpen,
     onChange,
     onBook,
     onToday,
     views,
     onView,
-}: ICalendarViewOptions): ICalendarView {
+}: IRoomCalendarViewOptions): IRoomCalendarView {
     const timeline = createTimeline({
         label: t('Room calendar'),
         lengthOf: (nights) =>
