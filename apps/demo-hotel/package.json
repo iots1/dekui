@@ -17,6 +17,7 @@
         "@dekui/desktop-shell": "workspace:*",
         "@dekui/ui-framework": "workspace:*",
         "@demo-hotel/appointment-bc": "workspace:*",
+        "@demo-hotel/auth-bc": "workspace:*",
         "@demo-hotel/calendar-bc": "workspace:*",
         "@demo-hotel/guest-bc": "workspace:*",
         "@demo-hotel/operations": "workspace:*",

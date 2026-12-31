@@ -2,11 +2,18 @@ import {
     ApiClient,
     createIdbFiles,
     createMockFetch,
+    h,
     locale,
+    messageOf,
     startDesktop,
+    type IUser,
 } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
+import { APP_ID } from './constants/app.constants.ts';
+import { SessionService } from './modules/auth-bc/session/api/session.service.ts';
+import { demoSessionOf, userOf } from './modules/auth-bc/session/domain/session.model.ts';
+import { t } from './modules/auth-bc/session/session.text.ts';
 import { modules } from './registry.config.ts';
 
 const root = document.getElementById('app');
@@ -19,17 +26,41 @@ const api = new ApiClient({
     fetch: createMockFetch({
         resources: mockResources,
         storage: window.localStorage,
-        files: createIdbFiles('demo-hotel.files'),
-        prefix: 'demo-hotel.mock.',
+        files: createIdbFiles(`${APP_ID}.files`),
+        prefix: `${APP_ID}.mock.`,
         basePath: '/api',
     }),
 });
 
+/** Read before anything is drawn: what the desktop offers depends on who is signed in. */
+async function signedInUser(): Promise<IUser> {
+    // The modules' services are built with the desktop, which needs the user first. This one is
+    // for this one question, and keeps nothing.
+    const sessions = await new SessionService({ api }).findAll();
+    const session = demoSessionOf(sessions, null);
+    if (session === undefined) throw new Error(t('No demo user to sign in as'));
+    return userOf(session);
+}
+
+// Without a session the application does not start: a user with no permissions list would be
+// offered everything.
+const user = await signedInUser().catch((error: unknown) => {
+    const text = t(
+        'Cannot start: who is signed in could not be read. {reason}. Press F5 to try again.',
+        {
+            reason: messageOf(error),
+        },
+    );
+    document.documentElement.lang = locale;
+    root.replaceChildren(h('p', { role: 'alert' }, text));
+    throw error;
+});
+
 await startDesktop({
     root,
-    id: 'demo-hotel',
+    id: APP_ID,
     name: locale === 'th' ? 'ระบบโรงแรม' : 'Hotel Desk',
-    user: { id: 'front-desk', fullname: locale === 'th' ? 'พนักงานต้อนรับ' : 'Front desk' },
+    user,
     modules,
     api,
 });

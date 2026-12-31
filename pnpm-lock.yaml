@@ -254,6 +254,9 @@ importers:
       '@demo-hotel/appointment-bc':
         specifier: workspace:*
         version: link:src/modules/appointment-bc
+      '@demo-hotel/auth-bc':
+        specifier: workspace:*
+        version: link:src/modules/auth-bc
       '@demo-hotel/calendar-bc':
         specifier: workspace:*
         version: link:src/modules/calendar-bc
@@ -297,6 +300,22 @@ importers:
       '@demo-hotel/shared':
         specifier: workspace:*
         version: link:../../shared
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../../../packages/tooling
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/src/modules/auth-bc:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../../../packages/desktop-shell
     devDependencies:
       '@dekui/tooling':
         specifier: workspace:*
