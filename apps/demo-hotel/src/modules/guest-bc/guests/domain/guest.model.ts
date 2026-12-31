@@ -24,6 +24,7 @@ export const toGuestForm = ({ name, phone, email, address }: IGuest): IGuestDraf
     address,
 });
 
+/** People type a phone number with dashes, spaces or neither. */
 const digits = (text: string): string => text.replace(/\D/g, '');
 
 /** By name in either language, by e-mail, or by the digits of a phone number. */
