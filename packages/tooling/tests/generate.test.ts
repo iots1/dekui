@@ -24,9 +24,17 @@ let workspace = '';
 let app = '';
 
 /** Fails with what the tool printed. */
-async function run(command: string, args: string[], cwd: string = repository): Promise<void> {
+async function run(command: string, args: string[], cwd: string = repository): Promise<string> {
+    // `node --test` sets this for the file it runs. A test run started with it skips every test and
+    // exits 0.
+    const env = { ...process.env, NODE_TEST_CONTEXT: undefined };
     try {
-        await exec(command, args, { cwd, shell: process.platform === 'win32' });
+        const { stdout } = await exec(command, args, {
+            cwd,
+            env,
+            shell: process.platform === 'win32',
+        });
+        return stdout;
     } catch (error) {
         const { stdout, stderr } = error as { stdout?: string; stderr?: string };
         assert.fail(`${command} ${args.join(' ')}\n${stdout ?? ''}${stderr ?? ''}`);
@@ -78,8 +86,12 @@ test('it passes lint, format, the file names and the layer rules', async () => {
 });
 
 test('its tests pass as written', async () => {
-    await run(process.execPath, ['--test', 'tests/**/*.test.ts'], app);
-    await run(process.execPath, ['--test', 'tests/**/*.test.ts'], join(app, CONTEXT));
+    for (const folder of [app, join(app, CONTEXT)]) {
+        const args = ['--test', '--test-reporter=tap', 'tests/**/*.test.ts'];
+        const printed = await run(process.execPath, args, folder);
+        // A run that found or ran nothing exits 0 too.
+        assert.match(printed, /^# pass [1-9]/m, folder);
+    }
 });
 
 test('a context is a workspace that names what it uses, and the application names it', async () => {
