@@ -36,9 +36,9 @@ export function isRoomFree(
 /** What the front desk asks for during a day. A late guest is still an arrival, or a departure. */
 export function staysOf(stays: IReservation[], view: StayView, today: string): IReservation[] {
     const wanted: Record<StayView, (stay: IReservation) => boolean> = {
-        arrivals: (s) => s.status === 'BOOKED' && s.arrival_date <= today,
-        'in-house': (s) => s.status === 'CHECKED_IN',
-        departures: (s) => s.status === 'CHECKED_IN' && s.departure_date <= today,
+        arrivals: (stay) => stay.status === 'BOOKED' && stay.arrival_date <= today,
+        'in-house': (stay) => stay.status === 'CHECKED_IN',
+        departures: (stay) => stay.status === 'CHECKED_IN' && stay.departure_date <= today,
         all: () => true,
     };
     return stays.filter(wanted[view]);

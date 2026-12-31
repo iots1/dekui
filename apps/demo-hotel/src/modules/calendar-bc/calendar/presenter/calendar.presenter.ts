@@ -76,7 +76,11 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     function entriesOf(from: string, to: string): ICalendarEntry[] {
         if (data === null) return [];
-        const shown = new Map(data.calendars.filter((c) => c.is_visible).map((c) => [c.id, c]));
+        const shown = new Map(
+            data.calendars
+                .filter(({ is_visible }) => is_visible)
+                .map((eventCalendar) => [eventCalendar.id, eventCalendar]),
+        );
         const own = occurrencesOf(data.events, from, to).flatMap((occurrence): ICalendarEntry[] => {
             const { event, key, starts_at, ends_at } = occurrence;
             const info = shown.get(event.calendar_id);
@@ -99,15 +103,19 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                     canMove: true,
                     canResize: true,
                     isFaded:
-                        attendees.length > 0 && attendees.every((a) => a.response === 'DECLINED'),
+                        attendees.length > 0 &&
+                        attendees.every(({ response }) => response === 'DECLINED'),
                 },
             ];
         });
-        const stayCalendar = [...shown.values()].find((c) => c.code === STAYS_CODE);
+        const stayCalendar = [...shown.values()].find(({ code }) => code === STAYS_CODE);
         if (stayCalendar === undefined) return own;
         const booked = data.stays
             .filter(
-                (s) => s.status !== 'CANCELLED' && s.arrival_date < to && s.departure_date > from,
+                (stay) =>
+                    stay.status !== 'CANCELLED' &&
+                    stay.arrival_date < to &&
+                    stay.departure_date > from,
             )
             .map((stay): ICalendarEntry => {
                 const id = `stay:${stay.id}`;
@@ -132,11 +140,11 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         calendar.show(entriesOf);
         view.refresh();
         view.showCalendars(
-            (data?.calendars ?? []).map((c) => ({
-                id: c.id,
-                name: localized(c.name),
-                color: c.color,
-                isVisible: c.is_visible,
+            (data?.calendars ?? []).map((eventCalendar) => ({
+                id: eventCalendar.id,
+                name: localized(eventCalendar.name),
+                color: eventCalendar.color,
+                isVisible: eventCalendar.is_visible,
             })),
         );
     }
@@ -221,7 +229,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         calendar.goTo(day);
         calendar.focus();
         const found = occurrencesOf(data?.events ?? [], day, addDays(day, 1)).find(
-            (o) => o.event.id === id,
+            ({ event }) => event.id === id,
         );
         if (found !== undefined) calendar.pick(found.key);
     }

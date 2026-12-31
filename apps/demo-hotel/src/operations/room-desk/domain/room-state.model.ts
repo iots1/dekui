@@ -14,7 +14,8 @@ export function roomState(
     const inside = own.find((stay) => stay.status === 'CHECKED_IN');
     if (inside !== undefined) return { state: 'occupied', stay: inside };
     const due = own.find(
-        (s) => s.status === 'BOOKED' && s.arrival_date <= today && s.departure_date > today,
+        (stay) =>
+            stay.status === 'BOOKED' && stay.arrival_date <= today && stay.departure_date > today,
     );
     if (room.status !== 'READY') {
         const state = room.status === 'CLEANING' ? 'cleaning' : 'maintenance';

@@ -71,7 +71,7 @@ export function createStayActions(
 
     function find(id: string | undefined): { stay: IReservation; room: IRoom } | null {
         const known = data();
-        const stay = known?.stays.find((s) => s.id === id);
+        const stay = known?.stays.find((stay) => stay.id === id);
         const room = stay === undefined ? undefined : known?.rooms.get(stay.room_id);
         return stay === undefined || room === undefined ? null : { stay, room };
     }
@@ -153,7 +153,9 @@ export function createStayActions(
             }
             const today = todayIso();
             const freeRooms = ({ arrival_date, nights }: Partial<IBookingRequest>): IRoom[] => {
-                const all = [...known.rooms.values()].filter((r) => r.status !== 'MAINTENANCE');
+                const all = [...known.rooms.values()].filter(
+                    (room) => room.status !== 'MAINTENANCE',
+                );
                 if (arrival_date === undefined || nights === undefined || !(nights >= 1)) {
                     return all;
                 }
@@ -190,7 +192,7 @@ export function createStayActions(
 
         async reschedule(id, place): Promise<void> {
             const known = data();
-            const stay = known?.stays.find((s) => s.id === id);
+            const stay = known?.stays.find((stay) => stay.id === id);
             const room = known?.rooms.get(place.room_id);
             if (known === null || stay === undefined || room === undefined) return;
             const context = { stays: known.stays, room, today: todayIso() };

@@ -13,7 +13,7 @@ export function findEvents(events: ICalendarEvent[], keyword: string, today: str
             event.title.en,
             event.location,
             event.description,
-            ...(event.attendees ?? []).map((a) => a.name),
+            ...(event.attendees ?? []).map(({ name }) => name),
         ]
             .join(' ')
             .toLowerCase();

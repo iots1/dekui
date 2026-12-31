@@ -45,7 +45,7 @@ export function attendeesOf(text: string, before: IAttendee[] | null = null): IA
         .filter((name) => name !== '');
     return [...new Set(names)].map((name) => ({
         name,
-        response: before?.find((a) => a.name === name)?.response ?? 'NEEDS_ACTION',
+        response: before?.find((attendee) => attendee.name === name)?.response ?? 'NEEDS_ACTION',
     }));
 }
 

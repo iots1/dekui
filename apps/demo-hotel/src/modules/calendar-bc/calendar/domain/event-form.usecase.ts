@@ -39,7 +39,7 @@ export function formOf(draft: IEventDraft): Partial<IEventForm> {
         count: rule?.count ?? 10,
         location: draft.location ?? '',
         room_id: draft.room_id ?? '',
-        attendees: (draft.attendees ?? []).map((a) => a.name).join('\n'),
+        attendees: (draft.attendees ?? []).map(({ name }) => name).join('\n'),
         description: draft.description ?? '',
     };
     for (const day of WEEKDAYS) form[`is_on_${day}`] = byDay.includes(day);

@@ -72,12 +72,10 @@ export function createEventActions(
     ctx: IPageContext,
     { data, redraw, reload }: IEventActionsDeps,
 ): IEventActions {
-    const { calendar } = ctx.services;
-
     /** Writes, then reads again. */
     async function change(changes: IChanges, done: string): Promise<void> {
         try {
-            await calendar.apply(changes);
+            await ctx.services.calendar.apply(changes);
             ctx.toast(done, 'success');
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
@@ -121,11 +119,11 @@ export function createEventActions(
             title,
             values: formOf(draft),
             calendars: (known?.calendars ?? [])
-                .filter((c) => c.code !== STAYS_CODE)
-                .map((c, index) => ({
-                    value: c.id,
+                .filter(({ code }) => code !== STAYS_CODE)
+                .map((calendar, index) => ({
+                    value: calendar.id,
                     code: String(index + 1),
-                    label: localized(c.name),
+                    label: localized(calendar.name),
                 })),
             rooms: byFloor(known?.rooms ?? []).flatMap(({ rooms }) =>
                 rooms.map((room) => ({
@@ -185,9 +183,9 @@ export function createEventActions(
         const attendees = before.attendees ?? [];
         const chosen = await askChoice(
             t('Who is answering?'),
-            attendees.map((a) => ({
-                title: joinFacts([a.name, ANSWERS[a.response]]),
-                value: a.name,
+            attendees.map(({ name, response }) => ({
+                title: joinFacts([name, ANSWERS[response]]),
+                value: name,
             })),
         );
         if (chosen === null) return;
@@ -201,14 +199,18 @@ export function createEventActions(
         if (given === null) return;
         await write(occurrence, {
             ...before,
-            attendees: attendees.map((a) => (a.name === chosen ? { ...a, response: given } : a)),
+            attendees: attendees.map((attendee) =>
+                attendee.name === chosen ? { ...attendee, response: given } : attendee,
+            ),
         });
     }
 
     return {
         async add(range): Promise<void> {
             const known = data();
-            const home = known?.calendars.find((c) => c.code !== STAYS_CODE && c.is_visible);
+            const home = known?.calendars.find(
+                (calendar) => calendar.code !== STAYS_CODE && calendar.is_visible,
+            );
             const values = await fill(t('New event'), {
                 calendar_id: home?.id ?? '',
                 title_th: '',
@@ -233,8 +235,8 @@ export function createEventActions(
         async open(occurrence): Promise<void> {
             const { event, series } = occurrence;
             const known = data();
-            const info = known?.calendars.find((c) => c.id === event.calendar_id);
-            const room = known?.rooms.find((r) => r.id === event.room_id);
+            const info = known?.calendars.find(({ id }) => id === event.calendar_id);
+            const room = known?.rooms.find(({ id }) => id === event.room_id);
             const attendees = event.attendees ?? [];
             const chosen = await ctx.dialog<'edit' | 'delete' | 'answer'>({
                 title: localized(event.title),
@@ -247,7 +249,7 @@ export function createEventActions(
                     {
                         label: t('People invited'),
                         value: attendees
-                            .map((a) => `${a.name} (${ANSWERS[a.response]})`)
+                            .map(({ name, response }) => `${name} (${ANSWERS[response]})`)
                             .join(', '),
                     },
                     {

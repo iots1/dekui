@@ -94,8 +94,12 @@ export const numberPrefixOf = (year: string): string => `L-${year}-`;
 export function nextNumber(contracts: Pick<Contract, 'contract_number'>[], year: string): string {
     const prefix = numberPrefixOf(year);
     const highest = contracts
-        .filter((c) => c.contract_number.startsWith(prefix))
-        .reduce((max, c) => Math.max(max, Number(c.contract_number.slice(prefix.length))), 0);
+        .filter(({ contract_number }) => contract_number.startsWith(prefix))
+        .reduce(
+            (max, { contract_number }) =>
+                Math.max(max, Number(contract_number.slice(prefix.length))),
+            0,
+        );
     return `${prefix}${String(highest + 1).padStart(4, '0')}`;
 }
 

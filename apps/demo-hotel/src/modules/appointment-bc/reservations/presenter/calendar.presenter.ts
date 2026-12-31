@@ -134,7 +134,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             else void bookSelection();
             return;
         }
-        const stay = data?.stays.find((s) => s.id === bar.id);
+        const stay = data?.stays.find(({ id }) => id === bar.id);
         if (stay === undefined) return;
         const items: IMenuItem[] = [];
         if (stay.status === 'BOOKED') {

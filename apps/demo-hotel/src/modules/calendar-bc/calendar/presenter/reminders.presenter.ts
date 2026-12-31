@@ -5,7 +5,7 @@ import { t } from '../calendar.text.ts';
 import { dueReminders } from '../domain/reminder.usecase.ts';
 import { FIRST_REMINDER_CHECK_MS, REMINDER_CHECK_MS } from './constants/reminders.constants.ts';
 
-const pad = (n: number): string => String(n).padStart(2, '0');
+const pad = (timePart: number): string => String(timePart).padStart(2, '0');
 
 const nowAt = (now: Date = new Date()): string =>
     `${todayIso(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;

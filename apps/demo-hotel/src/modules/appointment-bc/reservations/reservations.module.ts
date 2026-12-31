@@ -53,7 +53,8 @@ async function dashboard(app: IApp): Promise<IDashboard> {
             { label: t('Departures'), value: staysOf(inHouse, 'departures', today).length },
             {
                 label: t('Ready rooms'),
-                value: rooms.filter((r) => r.status === 'READY' && !taken.has(r.id)).length,
+                value: rooms.filter((room) => room.status === 'READY' && !taken.has(room.id))
+                    .length,
             },
         ],
         lists: [

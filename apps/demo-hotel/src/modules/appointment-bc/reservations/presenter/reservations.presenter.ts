@@ -52,8 +52,8 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
         if (known === null) return;
         const needle = view.keyword.trim().toLowerCase();
         const rows = staysOf(known.stays, view.filter, todayIso())
-            .filter((s) => ofGuest === undefined || s.guest_id === ofGuest)
-            .filter((s) => ofRoom === undefined || s.room_id === ofRoom)
+            .filter((stay) => ofGuest === undefined || stay.guest_id === ofGuest)
+            .filter((stay) => ofRoom === undefined || stay.room_id === ofRoom)
             .sort((a, b) => a.arrival_date.localeCompare(b.arrival_date))
             .map((stay) => toRow(stay, known))
             .filter((row) => `${row.guest}\n${row.room}`.toLowerCase().includes(needle));

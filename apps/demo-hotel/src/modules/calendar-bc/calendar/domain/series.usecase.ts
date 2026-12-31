@@ -17,7 +17,10 @@ const exceptionsOf = (
     seriesId: string,
     from: string = '',
 ): ICalendarEvent[] =>
-    events.filter((e) => e.recurring_event_id === seriesId && (e.original_starts_at ?? '') >= from);
+    events.filter(
+        (event) =>
+            event.recurring_event_id === seriesId && (event.original_starts_at ?? '') >= from,
+    );
 
 /** The series as it was, ending the day before `start`. */
 function endedBefore(series: ICalendarEvent, start: string): IEventDraft {
@@ -79,7 +82,7 @@ function whole(
     return {
         create: [],
         update: [{ id: series.id, draft: next }],
-        remove: isRearranged ? exceptionsOf(events, series.id).map((e) => e.id) : [],
+        remove: isRearranged ? exceptionsOf(events, series.id).map(({ id }) => id) : [],
     };
 }
 
@@ -108,7 +111,7 @@ export function changeOccurrence(
     return {
         create: [{ ...draft, recurrence_rule, recurring_event_id: null, original_starts_at: null }],
         update: [{ id: series.id, draft: endedBefore(series, originalStart) }],
-        remove: exceptionsOf(events, series.id, originalStart).map((e) => e.id),
+        remove: exceptionsOf(events, series.id, originalStart).map(({ id }) => id),
     };
 }
 
@@ -129,11 +132,14 @@ export function removeOccurrence(
         return alone(occurrence, series, gone, none());
     }
     if (scope === 'all' || originalStart === series.starts_at) {
-        return { ...none(), remove: [...exceptionsOf(events, series.id), series].map((e) => e.id) };
+        return {
+            ...none(),
+            remove: [...exceptionsOf(events, series.id), series].map(({ id }) => id),
+        };
     }
     return {
         create: [],
         update: [{ id: series.id, draft: endedBefore(series, originalStart) }],
-        remove: exceptionsOf(events, series.id, originalStart).map((e) => e.id),
+        remove: exceptionsOf(events, series.id, originalStart).map(({ id }) => id),
     };
 }

@@ -13,10 +13,10 @@ export function askEvent({
     rooms,
     check,
 }: IEventDialogOptions): Promise<Partial<IEventForm> | null> {
-    const isTimed = (v: Partial<IEventForm>): boolean => v.is_all_day !== true;
-    const isRepeating = (v: Partial<IEventForm>): boolean =>
-        v.repeat !== undefined && v.repeat !== 'NONE';
-    const isWeekly = (v: Partial<IEventForm>): boolean => v.repeat === 'WEEKLY';
+    const isTimed = (values: Partial<IEventForm>): boolean => values.is_all_day !== true;
+    const isRepeating = (values: Partial<IEventForm>): boolean =>
+        values.repeat !== undefined && values.repeat !== 'NONE';
+    const isWeekly = (values: Partial<IEventForm>): boolean => values.repeat === 'WEEKLY';
 
     return openFormDialog<IEventForm>({
         title,
@@ -119,13 +119,14 @@ export function askEvent({
                                 name: 'until',
                                 label: t('Until'),
                                 type: 'date',
-                                isVisible: (v) => isRepeating(v) && v.ends === 'ON',
+                                isVisible: (values) => isRepeating(values) && values.ends === 'ON',
                             },
                             {
                                 name: 'count',
                                 label: t('Times'),
                                 type: 'number',
-                                isVisible: (v) => isRepeating(v) && v.ends === 'AFTER',
+                                isVisible: (values) =>
+                                    isRepeating(values) && values.ends === 'AFTER',
                             },
                         ],
                     },

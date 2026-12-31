@@ -65,7 +65,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
 
     /** A signed contract is a paper someone holds: it is read, not rewritten. */
     function draftAt(row: IContractRow | null): Contract | null {
-        const contract = all.find((c) => c.id === row?.id);
+        const contract = all.find(({ id }) => id === row?.id);
         if (contract === undefined) return null;
         if (contract.status === 'DRAFT') return contract;
         ctx.toast(t('A signed contract cannot be changed'), 'error');

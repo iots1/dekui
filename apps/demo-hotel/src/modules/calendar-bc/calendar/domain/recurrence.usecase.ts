@@ -105,11 +105,13 @@ const keyOf = (id: string, originalStart: string | null): string =>
 export function occurrencesOf(events: ICalendarEvent[], from: string, to: string): IOccurrence[] {
     const begin = atOf(from);
     const end = atOf(to);
-    const series = new Map(events.filter((e) => e.recurrence_rule !== null).map((e) => [e.id, e]));
+    const series = new Map(
+        events.filter((event) => event.recurrence_rule !== null).map((event) => [event.id, event]),
+    );
     const replaced = new Set(
         events
-            .filter((e) => e.recurring_event_id !== null)
-            .map((e) => keyOf(e.recurring_event_id ?? '', e.original_starts_at)),
+            .filter((event) => event.recurring_event_id !== null)
+            .map((event) => keyOf(event.recurring_event_id ?? '', event.original_starts_at)),
     );
 
     return events.flatMap((event): IOccurrence[] => {
