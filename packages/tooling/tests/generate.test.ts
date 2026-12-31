@@ -114,6 +114,17 @@ test('the pages are wired into the module and the registry', async () => {
     );
     assert.match(routes, /list: 'housekeepers\.list'/);
     assert.match(routes, /rounds: 'housekeepers\.rounds'/);
+    // Under access control a page that names no permission is closed: the route and its command do.
+    const permissions = await readFile(
+        join(
+            app,
+            'src/modules/housekeeping-bc/housekeepers/domain/constants/permissions.constants.ts',
+        ),
+        'utf8',
+    );
+    assert.match(permissions, /list: 'page:view_housekeepers'/);
+    assert.match(permissions, /board: 'page:view_board'/);
+    assert.equal(module.match(/permission: HOUSEKEEPERS_PERMISSIONS\.rounds\b/g)?.length, 2);
     const tables = await readFile(join(app, CONTEXT, 'mock/index.ts'), 'utf8');
     assert.match(tables, /type: 'housekeepers'[^]*type: 'rounds'/);
     // The second table of a context leaves the application as it is.

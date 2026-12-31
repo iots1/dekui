@@ -16,4 +16,7 @@ export interface IPageNames {
     /** The module's table of routes, and this page's place in it. */
     routes: string;
     routeKey: string;
+    /** The module's table of permissions, and what the server calls the right to open this page. */
+    permissions: string;
+    permission: string;
 }

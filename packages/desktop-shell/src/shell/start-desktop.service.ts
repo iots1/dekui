@@ -11,6 +11,16 @@ import { changeLocale, locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { initKeyboard, isOverlayOpen } from '../keymap/keyboard.service.ts';
 import { openCommandPalette } from '../palette/command-palette.component.ts';
+import {
+    isAllowed,
+    isCommandRefused,
+    isRouteAllowed,
+    offeredBindings,
+    offeredDashboards,
+    offeredItems,
+    offeredLauncher,
+    offeredResults,
+} from '../utils/access.util.ts';
 import { messageOf } from '../utils/error.util.ts';
 import { openDialog } from '../widgets/dialog.component.ts';
 import { openMenu } from '../widgets/menu.component.ts';
@@ -38,7 +48,9 @@ export async function startDesktop({
     document.title = name;
     const storageKey = (key: string): string => `${id}.${key}`;
     const services = buildServices(modules, { api });
-    const routes = new Map(modules.flatMap((m) => m.routes ?? []).map((r) => [r.name, r]));
+    const routes = new Map(
+        modules.flatMap((appModule) => appModule.routes ?? []).map((route) => [route.name, route]),
+    );
 
     // Before anything is drawn. Without it the app still works on the CSS fallbacks.
     const themes = await createThemeManager({ storageKey: storageKey('theme') }).catch(
@@ -52,16 +64,26 @@ export async function startDesktop({
         toast(messageOf(error), 'error');
     }
 
+    function refuse(title: string): void {
+        toast(t('You have no permission to open {title}', { title }), 'error');
+    }
+
     const app: IApp = {
         id,
         services,
-        launcher: modules.flatMap((m) => m.launcher ?? []),
-        dashboards: () =>
-            answersOf(
-                modules.flatMap((m) => m.dashboard?.(app) ?? []),
-                reportError,
+        launcher: modules.flatMap((appModule) => appModule.launcher ?? []),
+        dashboards: async () =>
+            offeredDashboards(
+                user,
+                await answersOf(
+                    modules.flatMap((appModule) => appModule.dashboard?.(app) ?? []),
+                    reportError,
+                ),
+                routes,
+                allCommands(),
             ),
         user,
+        isAllowed: (permission) => isAllowed(user, permission),
         toast,
         dialog: openDialog,
         // These two are made further down, out of what is here.
@@ -73,55 +95,63 @@ export async function startDesktop({
         },
         /** Records found across modules, for the desktop's search box and the command palette. */
         search: async (query) =>
-            (
-                await answersOf(
-                    modules.flatMap((m) => m.search?.(query, app) ?? []),
-                    reportError,
-                )
-            ).flat(),
-        commands: () => [
-            {
-                id: 'desktop.show',
-                title: t('Desktop'),
-                detail: t('Workspace'),
-                keys: ['Alt+H'],
-                run: (): void => workspace.toggleDesktop(),
-            },
-            {
-                id: 'dock.settings',
-                title: t('Dock settings'),
-                detail: t('Auto-hide, icon size, magnification'),
-                run: (): void => desktop.editDock(),
-            },
-            {
-                id: 'apps.all',
-                title: t('All apps'),
-                detail: t('Open, pin to the Dock or put on the desktop'),
-                keys: ['Alt+L'],
-                run: (): void => desktop.openApps(),
-            },
-            {
-                id: 'language',
-                title: t('Language'),
-                detail: locale === 'th' ? 'English' : 'ภาษาไทย',
-                run: (): void => changeLocale(locale === 'th' ? 'en' : 'th'),
-            },
-            {
-                id: 'window.menu',
-                title: t('Window menu'),
-                detail: t('Move, resize, maximise, change workspace'),
-                keys: ['Alt+O'],
-                run: (): void => openWindowMenu(workspace),
-            },
-            ...modules.flatMap((m) => m.commands?.(app) ?? []),
-            ...userMenu().map((item) => ({ ...item, detail: t('User menu') })),
-            ...themeCommands(),
-        ],
+            offeredResults(
+                user,
+                (
+                    await answersOf(
+                        modules.flatMap((appModule) => appModule.search?.(query, app) ?? []),
+                        reportError,
+                    )
+                ).flat(),
+                routes,
+                allCommands(),
+            ),
+        commands: () => offeredItems(user, allCommands()),
     };
 
-    const userMenu = (): IUserMenuItem[] =>
+    /** Every command, those the user is not offered included. */
+    const allCommands = (): ICommand[] => [
+        {
+            id: 'desktop.show',
+            title: t('Desktop'),
+            detail: t('Workspace'),
+            keys: ['Alt+H'],
+            run: (): void => workspace.toggleDesktop(),
+        },
+        {
+            id: 'dock.settings',
+            title: t('Dock settings'),
+            detail: t('Auto-hide, icon size, magnification'),
+            run: (): void => desktop.editDock(),
+        },
+        {
+            id: 'apps.all',
+            title: t('All apps'),
+            detail: t('Open, pin to the Dock or put on the desktop'),
+            keys: ['Alt+L'],
+            run: (): void => desktop.openApps(),
+        },
+        {
+            id: 'language',
+            title: t('Language'),
+            detail: locale === 'th' ? 'English' : 'ภาษาไทย',
+            run: (): void => changeLocale(locale === 'th' ? 'en' : 'th'),
+        },
+        {
+            id: 'window.menu',
+            title: t('Window menu'),
+            detail: t('Move, resize, maximise, change workspace'),
+            keys: ['Alt+O'],
+            run: (): void => openWindowMenu(workspace),
+        },
+        ...modules.flatMap((appModule) => appModule.commands?.(app) ?? []),
+        ...allUserMenu().map((item) => ({ ...item, detail: t('User menu') })),
+        ...themeCommands(),
+    ];
+
+    const allUserMenu = (): IUserMenuItem[] =>
         [
-            ...modules.flatMap((m) => m.userMenu?.(app) ?? []),
+            ...modules.flatMap((appModule) => appModule.userMenu?.(app) ?? []),
             {
                 id: 'desktop.wallpaper',
                 order: 30,
@@ -135,7 +165,8 @@ export async function startDesktop({
                 run: (): void => desktop.editDock(),
             },
         ].sort((a, b) => a.order - b.order);
-    const openUserMenu = (): void => void openMenu({ title: user.fullname, items: userMenu() });
+    const openUserMenu = (): void =>
+        void openMenu({ title: user.fullname, items: offeredItems(user, allUserMenu()) });
 
     const shell = createShell(root, {
         appName: name,
@@ -151,6 +182,8 @@ export async function startDesktop({
     const workspace: IWindowManager = createWindowManager({
         screen: shell.screen,
         routes,
+        canOpen: (route) => isRouteAllowed(user, route),
+        onRefused: (route) => refuse(route.title),
         dockSlot: (slot) => desktop.slotOf(slot),
         onChange() {
             const { list, space } = workspace;
@@ -216,16 +249,14 @@ export async function startDesktop({
         })),
     ];
     // Page bindings come first so a page can override a global key.
-    const bindings = (): IBinding[] => [
-        ...((workspace.active?.page ?? desktop).keymap ?? []),
-        ...globalKeys(),
-    ];
+    const bindings = (): IBinding[] =>
+        offeredBindings(user, (workspace.active?.page ?? desktop).keymap ?? [], globalKeys());
     const renderStatus = (): void => shell.renderStatus(bindings());
 
     // Reference data must be there before any form is built.
     shell.showMessage(t('Loading…'));
     try {
-        await Promise.all(modules.flatMap((m) => m.init?.(app) ?? []));
+        await Promise.all(modules.flatMap((appModule) => appModule.init?.(app) ?? []));
     } catch (error) {
         shell.showMessage(
             t('Could not start: {reason}. Press F5 to try again.', { reason: messageOf(error) }),
@@ -233,8 +264,19 @@ export async function startDesktop({
         throw error;
     }
     shell.showMessage('');
+    // Commands may need what the modules have just started with.
+    app.launcher = offeredLauncher(user, app.launcher, allCommands());
 
-    const desktop: IDesktop = createDesktop(app, workspace);
+    /** For a saved icon: runs its command, or says why not. */
+    function runCommand(id: string, title: string): void {
+        if (isCommandRefused(user, allCommands(), id)) refuse(title);
+        else
+            app.commands()
+                .find((command) => command.id === id)
+                ?.run();
+    }
+
+    const desktop: IDesktop = createDesktop(app, workspace, runCommand);
     shell.mount(desktop.el, desktop.dockEl);
     // Clicking or tabbing to the desktop gives it the keyboard.
     for (const type of ['pointerdown', 'focusin']) {

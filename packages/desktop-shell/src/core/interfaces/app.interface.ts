@@ -13,9 +13,11 @@ export interface IApp {
     /** Prefix of everything the application keeps in the browser's storage. */
     id: string;
     services: Services;
-    /** The programs of every module. */
+    /** The programs of every module; once the modules have started, those the user is offered. */
     launcher: ILauncherEntry[];
     user: IUser;
+    /** Whether to offer the user what names this permission. A courtesy: the server refuses. */
+    isAllowed: (permission?: string) => boolean;
     workspace: IWorkspace;
     desktop: { pin: (shortcut: IShortcut) => void };
     toast: (message: string, tone?: ToastTone) => void;

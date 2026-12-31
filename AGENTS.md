@@ -35,8 +35,9 @@ pnpm gen page housekeeping-bc/housekeepers --title "Housekeepers" --title-th "�
 ```
 
 It writes a working list page in both languages with search, sorting, paging, add, edit and
-delete, its service, mock table, sample data and test, and wires them in. A new module says its
-bounded context; a page of a module that exists is `<module>/<page>`. Then:
+delete, its service, mock table, sample data and test, and wires them in, its page permission
+included ("Who may do what"). A new module says its bounded context; a page of a module that exists
+is `<module>/<page>`. Then:
 
 1. Replace the sample fields `code` and `name`, in the module and in `mock/index.ts` of its context. See [docs/recipes/add-a-field.md](docs/recipes/add-a-field.md).
 2. Put rules in `domain/` and test them.
@@ -201,6 +202,27 @@ Every word on screen is in Thai and English.
 - Give every page a `focusDefault`, and keep focus visible.
 - Whatever the mouse can do, the keyboard must be able to do.
 - `Ctrl+N`, `Ctrl+T` and `Ctrl+W` belong to the browser. See [docs/keyboard.md](docs/keyboard.md).
+
+## Who may do what
+
+A server decides. At sign-in it resolves a user's roles and policies into three flat lists on
+`IUser`: `roles`, to show and never to decide by; `permissions`, held outright; and
+`conditional_permissions`, held under a condition that it weighs for each request, so the control is
+offered and the server answers. A permission is `resource:action` in lower snake case, such as
+`reservation:check_in`; a page is `page:view_<page>`. The browser sees no policy.
+
+**Hiding in the UI is a courtesy, not security: the server refuses.** A user without a `permissions`
+list has no access control, and everything is offered.
+
+- A route, command, keymap binding, user menu item and search result take `permission`. A constant of
+  it stands in `<module>/domain/constants/permissions.constants.ts`.
+- **A route that names no permission is closed** to a user who has a list. Anything else that names
+  none is offered.
+- A command that opens a page names what the page names. A launcher, dock or desktop entry follows
+  its command, so it names nothing.
+- What a module offers by itself (a button, a menu item, a row's action, a dashboard number) and what
+  it reads for a search, a dashboard or `init` it first asks `ctx.isAllowed(…)`, `app.isAllowed(…)` in
+  a manifest. A view is told by a boolean.
 
 ## Before calling a change done
 

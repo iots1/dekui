@@ -31,6 +31,7 @@ import {
     screaming,
     sentence,
     singular,
+    snake,
 } from './names.util.ts';
 import * as templates from './page-templates.util.ts';
 import { sharedFiles } from './shared-templates.util.ts';
@@ -249,6 +250,8 @@ export async function planPage(
         route: `${module}.${page === module ? 'list' : page}`,
         routes: `${screaming(module)}_ROUTES`,
         routeKey: page === module ? 'list' : camel(page),
+        permissions: `${screaming(module)}_PERMISSIONS`,
+        permission: `page:view_${snake(page)}`,
     };
     await refuseClashes(plan, modules, folder, {
         route: names.route,
@@ -284,6 +287,7 @@ export async function planPage(
     }
 
     await planRoute(plan, base, names);
+    await planPermission(plan, base, names);
 
     const manifest = manifestOf(folder, at);
     if (!modules.includes(at)) {
@@ -323,6 +327,18 @@ async function planRoute(plan: Plan, base: string, names: IPageNames): Promise<v
         }
         return addToConst(code, routes, `${routeKey}: ${quote(route)}`);
     });
+}
+
+/** Names the right to open the page, unless the module already has one under that key. */
+async function planPermission(plan: Plan, base: string, names: IPageNames): Promise<void> {
+    const { permissions, routeKey, permission } = names;
+    const path = `${base}/domain/constants/permissions.constants.ts`;
+    if (!plan.exists(path)) plan.create(path, templates.permissions(names));
+    await plan.update(path, (code) =>
+        keysOfConst(code, permissions).includes(routeKey)
+            ? code
+            : addToConst(code, permissions, `${routeKey}: ${quote(permission)}`),
+    );
 }
 
 /** The files of a page with a table of its own. */
@@ -414,15 +430,20 @@ function addWords(code: string, words: Record<string, string>): string {
 
 function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boolean }): string {
     const { module, page, record, Page, Record, serviceKey, routes, routeKey, title } = names;
+    const { permissions } = names;
     const route = `${routes}.${routeKey}`;
+    const permission = `${permissions}.${routeKey}`;
     const Service = `${Record}Service`;
     const open = `run: () => app.workspace.open(${route})`;
     const words = `import { t } from './${module}.text.ts';`;
     const table = `import { ${routes} } from './domain/constants/routes.constants.ts';`;
+    const rights = `import { ${permissions} } from './domain/constants/permissions.constants.ts';`;
     const steps: ((code: string) => string)[] = [
         (c): string => (c.includes(`./${module}.text.ts`) ? c : addImport(c, words)),
         (c): string =>
             c.includes('./domain/constants/routes.constants.ts') ? c : addImport(c, table),
+        (c): string =>
+            c.includes('./domain/constants/permissions.constants.ts') ? c : addImport(c, rights),
         (c): string =>
             isBlank ? c : addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
         (c): string =>
@@ -439,14 +460,14 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
                 c,
                 'routes',
                 // The page is fetched when it is first opened, not when the application starts.
-                `{ name: ${route}, path: '${page}', title: t(${title}), create: async (ctx) => (await import('./presenter/${page}.presenter.ts')).create${Page}Presenter(ctx) }`,
+                `{ name: ${route}, path: '${page}', title: t(${title}), permission: ${permission}, create: async (ctx) => (await import('./presenter/${page}.presenter.ts')).create${Page}Presenter(ctx) }`,
                 (item) => `routes: [${item}]`,
             ),
         (c): string =>
             addToProperty(
                 c,
                 'commands',
-                `{ id: ${route}, title: t(${title}), ${open} }`,
+                `{ id: ${route}, title: t(${title}), permission: ${permission}, ${open} }`,
                 (item) => `commands: (app) => [${item}]`,
             ),
         (c): string =>

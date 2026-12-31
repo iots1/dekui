@@ -18,8 +18,8 @@ dev server as the browser asks for them, and by `tsc` for `pnpm build`.
 const housekeepers: IAppModule = {
     id: 'housekeepers',
     services: (deps): IHousekeepersServices => ({ housekeepers: new HousekeeperService(deps) }),
-    routes: [{ name: HOUSEKEEPERS_ROUTES.list, path: 'housekeepers', title: 'Housekeepers', create }],
-    commands: (app) => [{ id: HOUSEKEEPERS_ROUTES.list, title: 'Housekeepers', run }],
+    routes: [{ name: HOUSEKEEPERS_ROUTES.list, path: 'housekeepers', title: 'Housekeepers', permission, create }],
+    commands: (app) => [{ id: HOUSEKEEPERS_ROUTES.list, title: 'Housekeepers', permission, run }],
     launcher: [{ icon: 'template', mark: 'Ho', title: 'Housekeepers', detail: '', command }],
 };
 ```
@@ -44,8 +44,44 @@ the others in place. `IAppModule` in
 ## A page
 
 `create(ctx)` returns `{ el, keymap?, focusDefault?, onActivate?, isDirty?, canClose? }`.
-`ctx` has the services, `toast`, `dialog`, `workspace`, the route's `params` and `setTitle`.
+`ctx` has the services, `toast`, `dialog`, `workspace`, the route's `params`, `setTitle` and
+`isAllowed`.
 Each page opens in its own window; do not rely on global ids.
+
+## Who may do what
+
+The server decides, and refuses what a user may not do. The kit only leaves it out of the screen, which
+is a courtesy and not security. The `user` given to `startDesktop` carries what the server resolved at
+sign-in:
+
+```ts
+{
+    id: 'u1',
+    fullname: 'A. Clerk',
+    roles: ['FRONT_DESK'],                              // to show; nothing is decided by it
+    permissions: ['page:view_reservations', 'reservation:create'],
+    conditional_permissions: ['reservation:check_in'],  // offered; the server weighs the condition
+}
+```
+
+Without `permissions` there is no access control. With it, even an empty one:
+
+| What | Without the permission it names | When it names none |
+|---|---|---|
+| route | opens no window, by any way in; a toast says so | **the same: a page is closed until it names one** |
+| command, user menu item | not listed; a saved desktop icon of it says so | offered |
+| launcher, dock and All apps entry | follows its command: not listed | follows its command |
+| keymap binding | not in the status bar or F1; the key does nothing | offered |
+| search result, dashboard list item | not listed; so is one whose shortcut leads to what is refused | offered |
+
+`workspace.open` answers `null` for a refused route, and `replace` leaves the window as it was. A
+refused key of a page does not fall back to the shell's use of it; the browser may still have one of
+its own for it.
+
+The kit filters only what it is handed. Buttons, menus and dialogs that a page builds, numbers on the
+dashboard and what a module reads are its own: it asks `ctx.isAllowed(permission)` first. The same
+check is exported as `isAllowed(user, permission)`. The permissions of a user are read once: a change
+takes a reload.
 
 ## Data
 

@@ -40,9 +40,20 @@ A URL from data can be `javascript:`. Check its scheme against the few that are 
 
 ## Something only some users may do
 
-The application has no permissions: `IUser` is an id and a name. When a request says "only managers", stop and ask where
-that right comes from. Do not invent a `role`, and do not hide a button, route or command and call it access control:
-hiding is a courtesy, the server refuses.
+A server decides what a user may do, and refuses the rest. The session only tells the browser what to leave out:
+`permissions` and `conditional_permissions` on `IUser`, strings such as `reservation:check_in`. **Hiding is a courtesy,
+the server refuses:** do not call it access control or security, in a comment or in a report.
+
+- **Declare it** as AGENTS.md, "Who may do what", says: `permission` on the route and on its command, and on each key,
+  menu item and search result that does it. The string is a constant in `domain/constants/permissions.constants.ts`.
+- **What you draw yourself is yours to leave out.** The shell filters what it is handed; a button, a row's action or a
+  dialog's action is not. The presenter asks `ctx.isAllowed(…)` and tells the view.
+- **Read nothing that would be refused.** A search, a dashboard or an `init` asks `app.isAllowed(…)` before the server,
+  or the user gets an error for what they never asked for. An `init` that fails stops the application.
+- **Do not invent a role or a permission, and never decide by a role.** When a request says "only managers", ask which
+  permission the server gives for that. `roles` is there to be shown.
+- **The session is from outside:** guard it. A `permissions` list that is missing switches all hiding off, so the guard
+  of a session that has access control requires the list, empty when there is nothing.
 
 ## One failure stays small
 

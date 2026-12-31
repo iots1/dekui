@@ -9,6 +9,9 @@ import type { IWindowScreen } from './window-screen.interface.ts';
 export interface IWindowManagerOptions {
     screen: IWindowScreen;
     routes: Map<string, IRoute>;
+    canOpen: (route: IRoute) => boolean;
+    /** Somebody asked for a route that `canOpen` refuses. */
+    onRefused: (route: IRoute) => void;
     makeContext: (win: IAppWindow, params: Params) => IPageContext;
     onChange: () => void;
     /** The desktop got the keyboard. */

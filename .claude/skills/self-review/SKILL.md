@@ -79,7 +79,7 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 | 3 writes | is there a second write in the same action, or a loop of them? | it is one; or it stands once, with its comment, and is in your report |
 | 4 whole tables | does the table grow with time? | the house bounds it |
 | 5 second instance | why is the built one not used? | never |
-| 6 what a user may do | may every user do this? Did the request say otherwise? | every user may; else ask first |
+| 6 what a user may do | may every user do this? If not, is its `permission` named wherever it is offered: route, command, key, button? | every user may; or the request or the server gave the permission; else ask first |
 | 7a all or nothing | if one fails, is the rest still worth showing? | no: the result needs each part |
 | 7b action not pinned | which commit is it? | never |
 | 8a, 8b, 8c names, and what 7a unpacks into | must a reader go back to know what it is? | two names clash, or a key changes its case |

@@ -585,6 +585,14 @@ function firstAmount(rows: IInvoice[]): number {
 <h3><span lang="th">คีย์บอร์ด</span><span lang="en">Keyboard</span></h3>
 <p lang="th">ปุ่มลัดของหน้าเป็นข้อมูลใน <code>keymap</code> ไม่ใช่ <code>addEventListener</code> บน document ทุกหน้ามี <code>focusDefault</code> และอะไรที่เมาส์ทำได้ คีย์บอร์ดต้องทำได้ <kbd>Ctrl+N</kbd> <kbd>Ctrl+T</kbd> <kbd>Ctrl+W</kbd> เป็นของเบราว์เซอร์</p>
 <p lang="en">A page’s shortcuts are data in <code>keymap</code>, not listeners on the document. Every page has a <code>focusDefault</code>, and whatever the mouse can do the keyboard can do. <kbd>Ctrl+N</kbd>, <kbd>Ctrl+T</kbd> and <kbd>Ctrl+W</kbd> belong to the browser.</p>
+<h3><span lang="th">สิทธิ์ของผู้ใช้</span><span lang="en">Permissions</span></h3>
+<p lang="th">server เป็นคนตัดสินและเป็นคนปฏิเสธ หน้าจอแค่ไม่แสดงสิ่งที่จะถูกปฏิเสธ ซึ่งเป็นความสะดวกของผู้ใช้ ไม่ใช่ความปลอดภัย ตอน sign-in session ได้ <code>permissions</code> กับ <code>conditional_permissions</code> (สิทธิ์แบบมีเงื่อนไข) เป็นข้อความ <code>resource:action</code> เช่น <code>reservation:check_in</code> ถ้าผู้ใช้ไม่มีรายการ <code>permissions</code> ก็ไม่มีการจำกัดสิทธิ์</p>
+<p lang="en">The server decides, and the server refuses. The screen only leaves out what would be refused: a courtesy, not security. At sign-in the session is given <code>permissions</code> and <code>conditional_permissions</code>, strings of <code>resource:action</code> such as <code>reservation:check_in</code>. A user without a <code>permissions</code> list has no access control.</p>
+<ul>
+<li><span lang="th">route, command, ปุ่มใน <code>keymap</code>, เมนูผู้ใช้ และผลค้นหา ใส่ <code>permission</code> ได้ launcher กับ Dock ตาม command ของมัน</span><span lang="en">A route, a command, a <code>keymap</code> binding, a user menu item and a search result take <code>permission</code>. The launcher and the Dock follow their command.</span></li>
+<li><span lang="th">เมื่อมีการจำกัดสิทธิ์ <strong>route ที่ไม่ระบุ <code>permission</code> จะเปิดไม่ได้</strong> generator จึงใส่ <code>page:view_&lt;page&gt;</code> ให้หน้าใหม่</span><span lang="en">Under access control <strong>a route that names no <code>permission</code> is closed</strong>, so the generator gives a new page <code>page:view_&lt;page&gt;</code>.</span></li>
+<li><span lang="th">ปุ่มและเมนูที่หน้าสร้างเอง ให้ถาม <code>ctx.isAllowed()</code> ก่อน</span><span lang="en">For the buttons and menus a page builds itself, ask <code>ctx.isAllowed()</code> first.</span></li>
+</ul>
 </section>
 <section aria-labelledby="commands">
 <h2 id="commands"><span lang="th">คำสั่งที่ใช้บ่อย</span><span lang="en">Commands</span></h2>

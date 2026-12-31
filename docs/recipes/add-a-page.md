@@ -20,6 +20,7 @@ You get, in `src/modules/housekeeping-bc/housekeepers/`:
 | `api/housekeeper.service.ts` | requests to `/housekeepers` |
 | `domain/interfaces/`, `view/interfaces/` | the shapes of the record and of the view |
 | `domain/constants/routes.constants.ts` | the name each page of the module opens by |
+| `domain/constants/permissions.constants.ts` | who may open each page: `page:view_<page>` |
 | `api/constants/`, `view/constants/` | the path of the API, the fields of the form |
 | `view/index.view.ts` | search box and table |
 | `view/components/housekeeper-dialog.component.ts` | the add and edit form |
@@ -36,3 +37,7 @@ error and the search box that list pages share.
 You also get its table in `src/modules/housekeeping-bc/mock/index.ts`, `data/housekeepers.json` and
 `src/modules/housekeeping-bc/tests/housekeepers.test.ts`. The page already works: `Alt+A`
 adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.
+
+The route and its command name `page:view_<page>`. It counts only for a user whose session lists
+`permissions`, and then the server has to grant it. Adding, editing and deleting name nothing: give
+them the server's permissions when some users may not ([guide](../guide.md#who-may-do-what)).

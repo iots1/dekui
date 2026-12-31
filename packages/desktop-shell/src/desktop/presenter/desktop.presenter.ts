@@ -53,7 +53,11 @@ import type { IDesktop } from './interfaces/desktop.interface.ts';
  * The first screen and the user's own workspace: shortcuts, dock and side panels they arrange,
  * their wallpaper, today's numbers. Work opens in windows on top of it.
  */
-export function createDesktop(app: IApp, workspace: IWindowManager): IDesktop {
+export function createDesktop(
+    app: IApp,
+    workspace: IWindowManager,
+    runCommand: (id: string, title: string) => void,
+): IDesktop {
     const store = createDesktopStore(window.localStorage, `${app.id}.desktop.${app.user.id}`);
     const entries = app.launcher;
     const saved = store.load();
@@ -309,14 +313,9 @@ export function createDesktop(app: IApp, workspace: IWindowManager): IDesktop {
         });
     }
 
-    function open({ command, route, params }: IDesktopShortcut): void {
-        if (command !== undefined) {
-            app.commands()
-                .find((c) => c.id === command)
-                ?.run();
-        } else if (route !== undefined) {
-            workspace.open(route, params);
-        }
+    function open({ command, route, params, title }: IDesktopShortcut): void {
+        if (command !== undefined) runCommand(command, title);
+        else if (route !== undefined) workspace.open(route, params);
     }
 
     function iconMenu(item: DesktopItem, at: IPoint): void {

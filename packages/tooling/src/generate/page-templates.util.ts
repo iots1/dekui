@@ -23,6 +23,14 @@ export const routes = ({ routes }: IPageNames): string =>
 export const ${routes} = {} as const;
 `;
 
+export const permissions = ({ permissions }: IPageNames): string =>
+    `/**
+ * Who may open each page of the module, as the server names it. It counts only for a user whose
+ * session lists \`permissions\`, and hiding is a courtesy: the server refuses.
+ */
+export const ${permissions} = {} as const;
+`;
+
 /** Where the API keeps the records of a page. */
 export const path = ({ page }: IPageNames): string =>
     `export const ${screaming(page)}_PATH = '/${page}';

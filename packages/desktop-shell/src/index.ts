@@ -81,6 +81,7 @@ export {
 export { DAY_MINUTES, HOUR_MINUTES, WEEK_DAYS } from './utils/constants/time.constants.ts';
 export { joinFacts } from './utils/text.util.ts';
 export { messageOf } from './utils/error.util.ts';
+export { isAllowed } from './utils/access.util.ts';
 export { isOpenableUrl } from './utils/url.util.ts';
 export { FILE_TYPES, MAX_FILE_BYTES } from './utils/constants/file.constants.ts';
 export { fileProblem, formatSize } from './utils/file.util.ts';

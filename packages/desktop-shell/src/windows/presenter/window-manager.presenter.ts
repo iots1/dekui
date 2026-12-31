@@ -23,6 +23,8 @@ import type { IWindowManager } from './interfaces/window-manager.interface.ts';
 export function createWindowManager({
     screen,
     routes,
+    canOpen,
+    onRefused,
     makeContext,
     onChange,
     onDesktop,
@@ -41,6 +43,14 @@ export function createWindowManager({
         const route = routes.get(name);
         if (route === undefined) throw new Error(`No route is called "${name}"`);
         return route;
+    }
+
+    /** The route of that name, or null after saying that the user may not open it. */
+    function openable(name: string): IRoute | null {
+        const route = routeOf(name);
+        if (canOpen(route)) return route;
+        onRefused(route);
+        return null;
     }
 
     const buildPath = (route: IRoute, params: Params): string =>
@@ -104,6 +114,12 @@ export function createWindowManager({
         });
     }
 
+    /** The address says which window has the keyboard. */
+    function showAddress(): void {
+        const address = active === null ? location.pathname + location.search : `#/${active.path}`;
+        history.replaceState(null, '', address);
+    }
+
     function focusPage({ lastFocus, page, view }: IManagedWindow): void {
         const isThere = lastFocus?.isConnected === true && lastFocus.closest('[hidden]') === null;
         if (isThere) lastFocus.focus();
@@ -138,7 +154,7 @@ export function createWindowManager({
             depth += 1;
             win.depth = depth;
             active = win;
-            history.replaceState(null, '', `#/${win.path}`);
+            showAddress();
         }
         render();
         if (wasMinimized) fly(win, { isLeaving: false });
@@ -150,7 +166,7 @@ export function createWindowManager({
     function focusDesktop({ isByPointer = false }: IFocusOptions = {}): void {
         if (active === null && isByPointer) return;
         active = null;
-        history.replaceState(null, '', location.pathname + location.search);
+        showAddress();
         render();
         onDesktop({ isByPointer });
     }
@@ -271,8 +287,9 @@ export function createWindowManager({
         return win;
     }
 
-    function open(name: string, params: Params = {}): IAppWindow {
-        const route = routeOf(name);
+    function open(name: string, params: Params = {}): IAppWindow | null {
+        const route = openable(name);
+        if (route === null) return null;
         const path = buildPath(route, params);
         let win = windows.find((w) => w.path === path);
         if (win === undefined) {
@@ -303,7 +320,8 @@ export function createWindowManager({
     function replace(target: IAppWindow, name: string, params: Params = {}): void {
         const win = managed(target);
         if (win === undefined) return; // closed while its page was saving
-        const route = routeOf(name);
+        const route = openable(name);
+        if (route === null) return;
         const path = buildPath(route, params);
         if (windows.some((w) => w.path === path)) {
             remove(win);
@@ -420,7 +438,9 @@ export function createWindowManager({
         },
         openPath(path): void {
             const found = match(path);
-            if (found !== null && active?.path !== path) open(found.name, found.params);
+            if (found === null || active?.path === path) return;
+            // A refused path was typed into the address: take it back out.
+            if (open(found.name, found.params) === null) showAddress();
         },
         refreshTitles: render,
         hasDirty: () => windows.some((w) => w.page.isDirty?.() === true),
