@@ -83,3 +83,5 @@ delete a draft. On the paper:
   AZERTY or Dvorak a shortcut is where the letter would be on QWERTY.
 - A browser keeps some keys for itself, such as `Ctrl/⌘+N`, `T` and `W`.
 - On a Mac, `F1` may need `Fn`.
+- While an input method composes a word (Japanese, Chinese, Korean), `Enter` and `Esc` belong to it,
+  not to the application.

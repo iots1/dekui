@@ -52,12 +52,34 @@ export function isOverlayOpen(): boolean {
 }
 
 /**
+ * While an input method composes a word, Enter picks a candidate and Escape drops it: neither is
+ * for the application. Only Escape is default-prevented: a browser may still cancel an open dialog
+ * for it, and the input method has had the key by the time the page sees it.
+ */
+export function stopComposingKey(
+    event: Pick<
+        KeyboardEvent,
+        'key' | 'isComposing' | 'preventDefault' | 'stopImmediatePropagation'
+    >,
+): void {
+    if (!event.isComposing) return;
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') event.preventDefault();
+}
+
+/** In the capture phase, so that no widget sees such a key and none has to ask for itself. */
+export function initComposingGuard(): void {
+    document.addEventListener('keydown', stopComposingKey, { capture: true });
+}
+
+/**
  * Document-level dispatcher. Widgets handle their own keys first and call
  * preventDefault(); anything they leave alone is matched against getBindings().
+ * Keys of a word being composed never get here: see initComposingGuard().
  */
 export function initKeyboard(getBindings: () => IBinding[]): void {
     document.addEventListener('keydown', (event) => {
-        if (event.defaultPrevented || event.isComposing || isOverlayOpen()) return;
+        if (event.defaultPrevented || isOverlayOpen()) return;
         const combo = comboFromEvent(event);
         const isEnter = combo === 'Enter' || combo === 'Shift+Enter';
         if (isEnter && keepsEnter(event.target)) return;

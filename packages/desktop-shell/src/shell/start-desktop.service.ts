@@ -9,7 +9,7 @@ import { createDesktop } from '../desktop/presenter/desktop.presenter.ts';
 import type { IDesktop } from '../desktop/presenter/interfaces/desktop.interface.ts';
 import { changeLocale, locale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import { initKeyboard, isOverlayOpen } from '../keymap/keyboard.service.ts';
+import { initComposingGuard, initKeyboard, isOverlayOpen } from '../keymap/keyboard.service.ts';
 import { openCommandPalette } from '../palette/command-palette.component.ts';
 import {
     isAllowed,
@@ -168,6 +168,8 @@ export async function startDesktop({
     const openUserMenu = (): void =>
         void openMenu({ title: user.fullname, items: offeredItems(user, allUserMenu()) });
 
+    // Before the menu bar is drawn: it opens the palette while the modules are still starting.
+    initComposingGuard();
     const shell = createShell(root, {
         appName: name,
         userName: user.fullname,
