@@ -116,6 +116,8 @@ export function createLeaseDocumentView({
         onRemove: onRemoveFile,
     });
     files.el.classList.add('lease-page__files');
+    // The kit's list always draws the button that asks for a file, so it is hidden from here.
+    const attachButton = files.el.querySelector<HTMLButtonElement>(':scope > button');
 
     return {
         el: h(
@@ -138,8 +140,9 @@ export function createLeaseDocumentView({
             // One cell of the page's grid: the toolbar is the other.
             h('div', { class: 'lease-page__body' }, files.el, scroller),
         ),
-        show(data, { message, canSign, canEnd, hasFiles }): void {
+        show(data, { message, canSign, canEnd, hasFiles, canAttach }): void {
             files.el.hidden = !hasFiles;
+            if (attachButton !== null) attachButton.hidden = !canAttach;
             scroller.replaceChildren(paper(data));
             state.textContent = message;
             signButton.hidden = !canSign;

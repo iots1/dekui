@@ -11,6 +11,7 @@ const THAI = {
     'Remove the file': 'ลบไฟล์',
     'Keep it': 'เก็บไว้',
     'File removed': 'ลบไฟล์แล้ว',
+    'You have no permission to open {name}': 'คุณไม่มีสิทธิ์เปิด {name}',
     'Scans of the signed contract': 'ไฟล์สแกนสัญญาที่ลงนาม',
     'Attach a scan': 'แนบไฟล์สแกน',
     'Sign the contract before attaching a scan': 'ต้องลงนามสัญญาก่อนแนบไฟล์สแกน',

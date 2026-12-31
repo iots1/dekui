@@ -7,7 +7,12 @@ import { t } from '../guests.text.ts';
 import type { IGuestsViewOptions } from './interfaces/guests-view-options.interface.ts';
 import type { IGuestsView } from './interfaces/guests-view.interface.ts';
 
-export function createGuestsView({ onFilter, onOpen, onAdd }: IGuestsViewOptions): IGuestsView {
+export function createGuestsView({
+    canAdd,
+    onFilter,
+    onOpen,
+    onAdd,
+}: IGuestsViewOptions): IGuestsView {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -45,12 +50,14 @@ export function createGuestsView({ onFilter, onOpen, onAdd }: IGuestsViewOptions
                 'div',
                 { class: 'toolbar' },
                 input,
-                h(
-                    'button',
-                    { type: 'button', class: 'btn btn--primary', onclick: onAdd },
-                    t('New guest'),
-                    h('kbd', {}, KEYS.add),
-                ),
+                canAdd
+                    ? h(
+                          'button',
+                          { type: 'button', class: 'btn btn--primary', onclick: onAdd },
+                          t('New guest'),
+                          h('kbd', {}, KEYS.add),
+                      )
+                    : null,
             ),
             grid.el,
         ),

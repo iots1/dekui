@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { GUESTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { searchGuests, toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
@@ -17,9 +18,14 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     const { guests, guestStays } = ctx.services;
     let rows: IGuest[] | null = null;
 
+    const canUpdate = ctx.isAllowed(GUESTS_PERMISSIONS.update);
+
     const view = createGuestsView({
+        canAdd: ctx.isAllowed(GUESTS_PERMISSIONS.create),
         onFilter: () => render({ shouldReset: true }),
-        onOpen: (row) => void edit(row),
+        onOpen: (row) => {
+            if (canUpdate) void edit(row);
+        },
         onAdd: () => void edit(),
     });
     const render = (options?: { shouldReset?: boolean }): void => {
@@ -71,9 +77,24 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.add, 'Enter'], label: t('New guest'), run: () => edit() },
-            { keys: ['Alt+B'], label: t('Reservations of guest'), run: openReservations },
-            { keys: [KEYS.remove], label: t('Delete'), run: remove },
+            {
+                keys: [KEYS.add, 'Enter'],
+                label: t('New guest'),
+                permission: GUESTS_PERMISSIONS.create,
+                run: () => edit(),
+            },
+            {
+                keys: ['Alt+B'],
+                label: t('Reservations of guest'),
+                permission: guestStays.pagePermission,
+                run: openReservations,
+            },
+            {
+                keys: [KEYS.remove],
+                label: t('Delete'),
+                permission: GUESTS_PERMISSIONS.delete,
+                run: remove,
+            },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],

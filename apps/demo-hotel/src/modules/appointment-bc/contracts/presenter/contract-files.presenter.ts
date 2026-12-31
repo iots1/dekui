@@ -3,6 +3,7 @@ import { messageOf, type IPageContext } from '@dekui/desktop-shell';
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
+import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import type { IContractFilesView } from './interfaces/contract-files-view.interface.ts';
 import type { IContractFiles } from './interfaces/contract-files.interface.ts';
 
@@ -41,12 +42,20 @@ export function createContractFiles(
             }),
         open: (file) =>
             guarded(async () => {
+                // The row is there to show what is kept; opening it is a right of its own.
+                if (!ctx.isAllowed(CONTRACTS_PERMISSIONS.readFile)) {
+                    const name = file.file_name;
+                    ctx.toast(t('You have no permission to open {name}', { name }), 'error');
+                    return;
+                }
                 if (!view().openLink(await contractFiles.linkTo(file.id))) {
                     ctx.toast(t('The browser did not open a new tab'), 'error');
                 }
             }),
         remove: (file) =>
             guarded(async () => {
+                // As with a refused shortcut, Delete on the row does nothing.
+                if (!ctx.isAllowed(CONTRACTS_PERMISSIONS.removeFile)) return;
                 const isConfirmed = await ctx.dialog({
                     title: t('Remove this file?'),
                     body: t('{name} cannot be brought back.', { name: file.file_name }),

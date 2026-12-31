@@ -10,9 +10,11 @@ import {
     type ISearchResult,
 } from '@dekui/desktop-shell';
 
+import { ROOMS_PERMISSIONS } from '../../property-bc/rooms/domain/constants/permissions.constants.ts';
 import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { ReservationService } from './api/reservation.service.ts';
 import { DASHBOARD_ARRIVALS } from './constants/dashboard.constants.ts';
+import { RESERVATIONS_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { RESERVATIONS_ROUTES } from './domain/constants/routes.constants.ts';
 import { STATUS_LABELS } from './domain/constants/status.constants.ts';
 import type { IReservation } from './domain/interfaces/reservation.interface.ts';
@@ -33,29 +35,38 @@ async function results(stays: IReservation[], rooms: IRoom[], app: IApp): Promis
         return {
             title: t('{guest} · room {room}', { guest, room }),
             detail: joinFacts([formatDate(stay.arrival_date), STATUS_LABELS[stay.status]]),
+            permission: RESERVATIONS_PERMISSIONS.list,
             run: () => app.workspace.open(RESERVATIONS_ROUTES.guest, { guest: stay.guest_id }),
         };
     });
 }
 
+/** The numbers of the stays, and of the rooms, each only for who may open their page. */
 async function dashboard(app: IApp): Promise<IDashboard> {
+    const canViewStays = app.isAllowed(RESERVATIONS_PERMISSIONS.list);
+    const canViewRooms = app.isAllowed(ROOMS_PERMISSIONS.plan);
+    if (!canViewStays && !canViewRooms) return {};
     const today = todayIso();
+    // Who is in the house says which rooms are taken, as the room plan reads it too.
     const [arrivals, inHouse, rooms] = await Promise.all([
-        app.services.reservations.findArrivals(today, DASHBOARD_ARRIVALS),
+        canViewStays
+            ? app.services.reservations.findArrivals(today, DASHBOARD_ARRIVALS)
+            : Promise.resolve(null),
         app.services.reservations.findInHouse(),
         app.services.rooms.findAll(),
     ]);
     const taken = new Set(inHouse.map(({ room_id }) => room_id));
+    const readyRooms = {
+        label: t('Ready rooms'),
+        value: rooms.filter((room) => room.status === 'READY' && !taken.has(room.id)).length,
+    };
+    if (arrivals === null) return { stats: [readyRooms] };
     return {
         stats: [
             { label: t('Arrivals'), value: arrivals.pagination.total },
             { label: t('In house'), value: taken.size },
             { label: t('Departures'), value: staysOf(inHouse, 'departures', today).length },
-            {
-                label: t('Ready rooms'),
-                value: rooms.filter((room) => room.status === 'READY' && !taken.has(room.id))
-                    .length,
-            },
+            ...(canViewRooms ? [readyRooms] : []),
         ],
         lists: [
             {
@@ -74,6 +85,7 @@ const reservations: IAppModule = {
     routes: [
         {
             name: RESERVATIONS_ROUTES.calendar,
+            permission: RESERVATIONS_PERMISSIONS.calendar,
             path: 'room-calendar',
             title: t('Room calendar'),
             create: async (ctx) =>
@@ -83,6 +95,7 @@ const reservations: IAppModule = {
         },
         {
             name: RESERVATIONS_ROUTES.list,
+            permission: RESERVATIONS_PERMISSIONS.list,
             path: 'reservations',
             title: t('Reservations'),
             create: async (ctx) =>
@@ -92,6 +105,7 @@ const reservations: IAppModule = {
         },
         {
             name: RESERVATIONS_ROUTES.guest,
+            permission: RESERVATIONS_PERMISSIONS.list,
             path: 'guests/:guest/reservations',
             title: t('Reservations'),
             create: async (ctx) =>
@@ -101,6 +115,7 @@ const reservations: IAppModule = {
         },
         {
             name: RESERVATIONS_ROUTES.room,
+            permission: RESERVATIONS_PERMISSIONS.list,
             path: 'rooms/:room/reservations',
             title: t('Reservations'),
             create: async (ctx) =>
@@ -113,11 +128,13 @@ const reservations: IAppModule = {
         {
             id: RESERVATIONS_ROUTES.calendar,
             title: t('Room calendar'),
+            permission: RESERVATIONS_PERMISSIONS.calendar,
             run: () => app.workspace.open(RESERVATIONS_ROUTES.calendar),
         },
         {
             id: RESERVATIONS_ROUTES.list,
             title: t('Reservations'),
+            permission: RESERVATIONS_PERMISSIONS.list,
             run: () => app.workspace.open(RESERVATIONS_ROUTES.list),
         },
     ],

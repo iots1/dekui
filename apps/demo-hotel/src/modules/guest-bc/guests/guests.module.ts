@@ -3,6 +3,7 @@ import { localized, type IApp, type IAppModule, type ISearchResult } from '@deku
 
 import { GuestService } from './api/guest.service.ts';
 import { GUEST_SEARCH_LIMIT } from './constants/search.constants.ts';
+import { GUESTS_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { GUESTS_ROUTES } from './domain/constants/routes.constants.ts';
 import { t } from './guests.text.ts';
 import type { IGuestsNeeds } from './interfaces/guests-needs.interface.ts';
@@ -13,10 +14,13 @@ declare module '@dekui/desktop-shell' {
 }
 
 async function search(keyword: string, app: IApp): Promise<ISearchResult[]> {
+    if (!app.isAllowed(GUESTS_PERMISSIONS.list)) return [];
     const found = await app.services.guests.search(keyword, GUEST_SEARCH_LIMIT);
     return found.map((guest) => ({
         title: localized(guest.name),
         detail: t('Guest · {phone}', { phone: guest.phone }),
+        // What it opens is the guest's stays, which is a page of its own.
+        permission: app.services.guestStays.pagePermission,
         run: (): void => {
             const { route, params } = app.services.guestStays.linkTo(guest.id);
             app.workspace.open(route, params);
@@ -32,6 +36,7 @@ const guests: IAppModule = {
             name: GUESTS_ROUTES.list,
             path: 'guests',
             title: t('Guests'),
+            permission: GUESTS_PERMISSIONS.list,
             create: async (ctx) =>
                 (await import('./presenter/guests.presenter.ts')).createGuestsPresenter(ctx),
         },
@@ -40,6 +45,7 @@ const guests: IAppModule = {
         {
             id: GUESTS_ROUTES.list,
             title: t('Guests'),
+            permission: GUESTS_PERMISSIONS.list,
             run: () => app.workspace.open(GUESTS_ROUTES.list),
         },
     ],

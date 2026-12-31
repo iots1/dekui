@@ -94,7 +94,7 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
                 h(
                     'aside',
                     { class: 'calendar-page__side' },
-                    button(t('New event'), 'C', onNew, 'btn--primary'),
+                    options.canCreate ? button(t('New event'), 'C', onNew, 'btn--primary') : null,
                     mini.el,
                     h(
                         'div',

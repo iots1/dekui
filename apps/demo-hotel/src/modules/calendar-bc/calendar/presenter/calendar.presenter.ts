@@ -1,6 +1,5 @@
 /** The calendar: the stays of the hotel and what the staff put beside them. */
 import {
-    formatDateLong,
     messageOf,
     todayIso,
     type CalendarViewName,
@@ -14,25 +13,23 @@ import { VIEWS } from '../../../../shared/domain/constants/views.constants.ts';
 import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { RESERVATIONS_PERMISSIONS } from '../../../appointment-bc/reservations/domain/constants/permissions.constants.ts';
 import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/constants/routes.constants.ts';
-import { STATUS_LABELS } from '../../../appointment-bc/reservations/domain/constants/status.constants.ts';
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import { nightsOf } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
 import { t } from '../calendar.text.ts';
+import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
 import { isCalendarView } from '../domain/view.model.ts';
-import { detailBody } from '../view/components/event-detail.component.ts';
 import { createCalendarView } from '../view/index.view.ts';
 import {
     calendarEntriesOf,
     calendarItemsOf,
-    guestNameOf,
     searchOptionsOf,
     searchPickOf,
-    stayTitleOf,
 } from './calendar-entries.util.ts';
 import { createEventActions } from './event-actions.presenter.ts';
 import type { ICalendarPageData } from './interfaces/calendar-page-data.interface.ts';
+import { askStayPage } from './stay-detail.presenter.ts';
 
 /** Plain letters are keys of this page, but not while they are being typed somewhere. */
 const isNotTyping = (): boolean =>
@@ -45,11 +42,18 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     const occurrencesByEntryId = new Map<string, IOccurrence>();
     const staysByEntryId = new Map<string, IReservation>();
 
+    const canCreate = ctx.isAllowed(CALENDAR_PERMISSIONS.create);
+    const canUpdate = ctx.isAllowed(CALENDAR_PERMISSIONS.update);
+    const canOpenRooms = ctx.isAllowed(RESERVATIONS_PERMISSIONS.calendar);
+    // The rooms view is a page of the stays: not offered to who may not open it.
+    const views = VIEWS.filter(({ value }) => value !== 'rooms' || canOpenRooms);
+
     const asked = ctx.params['view'];
     const first: CalendarViewName = isCalendarView(asked) ? asked : 'month';
     const view = createCalendarView({
         view: ctx.params['day'] === undefined ? first : 'day',
-        views: VIEWS,
+        views,
+        canCreate,
         onView: showView,
         onToday: today,
         onTurn: turn,
@@ -58,7 +62,9 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         events: () => searchOptionsOf(data?.events ?? [], todayIso()),
         onFind: find,
         onOpen: (entry) => void open(entry),
-        onCreate: (range) => void actions.add(range),
+        onCreate: (range) => {
+            if (canCreate) void actions.add(range);
+        },
         onChange: (entry, to) => {
             const occurrence = occurrencesByEntryId.get(entry.id);
             if (occurrence !== undefined) void actions.move(occurrence, to);
@@ -75,7 +81,13 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         }
         for (const [entryId, stay] of calendarEntries.staysByEntryId)
             staysByEntryId.set(entryId, stay);
-        return calendarEntries.entries;
+        if (canUpdate) return calendarEntries.entries;
+        // Neither dragged nor adjusted by who may not change an event.
+        return calendarEntries.entries.map((entry) => ({
+            ...entry,
+            canMove: false,
+            canResize: false,
+        }));
     }
 
     function draw(): void {
@@ -156,27 +168,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     async function openStay(stay: IReservation): Promise<void> {
         if (data === null) return;
-        const guestName = guestNameOf(data.guests, stay.guest_id);
-        const chosen = await ctx.dialog<'list' | 'rooms'>({
-            title: stayTitleOf(data, stay),
-            body: detailBody([
-                { label: t('Guest'), value: guestName },
-                {
-                    label: t('When'),
-                    value: t('{from} to {to}', {
-                        from: formatDateLong(stay.arrival_date),
-                        to: formatDateLong(stay.departure_date),
-                    }),
-                },
-                { label: t('Nights'), value: String(nightsOf(stay)) },
-                { label: t('Status'), value: STATUS_LABELS[stay.status] },
-            ]),
-            actions: [
-                { label: t('Reservations'), value: 'list', key: 'G', isPrimary: true },
-                { label: t('Rooms'), value: 'rooms', key: 'R' },
-                { label: t('Close'), value: null },
-            ],
-        });
+        const chosen = await askStayPage(ctx, data, stay);
         if (chosen === 'list') {
             ctx.workspace.open(RESERVATIONS_ROUTES.guest, { guest: stay.guest_id });
         } else if (chosen === 'rooms') showView('rooms');
@@ -216,12 +208,21 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.add], label: t('New event'), run: create, isHidden: true },
-            letter('C', t('New event'), () => {
-                void create();
-            }),
+            {
+                keys: [KEYS.add],
+                label: t('New event'),
+                permission: CALENDAR_PERMISSIONS.create,
+                run: create,
+                isHidden: true,
+            },
+            {
+                ...letter('C', t('New event'), () => {
+                    void create();
+                }),
+                permission: CALENDAR_PERMISSIONS.create,
+            },
             letter('T', t('Today'), today),
-            ...VIEWS.map(({ value, title, keys }) =>
+            ...views.map(({ value, title, keys }) =>
                 letter(
                     keys,
                     title,
@@ -244,6 +245,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             {
                 keys: ['Alt+M'],
                 label: t('Move'),
+                permission: CALENDAR_PERMISSIONS.update,
                 run: (): void => {
                     adjust('move');
                 },
@@ -251,6 +253,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             {
                 keys: [KEYS.edit],
                 label: t('Change the end'),
+                permission: CALENDAR_PERMISSIONS.update,
                 run: (): void => {
                     adjust('resize');
                 },
@@ -258,6 +261,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             {
                 keys: ['Delete', KEYS.remove],
                 label: t('Delete'),
+                permission: CALENDAR_PERMISSIONS.delete,
                 run: remove,
                 isEnabled: isNotTyping,
             },

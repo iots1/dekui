@@ -16,6 +16,7 @@ import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.in
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { t } from '../contracts.text.ts';
 import { bahtText, formatAmount } from '../domain/baht.util.ts';
+import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { canHoldScan } from '../domain/contract-file.model.ts';
 import { endDateOf } from '../domain/contract.model.ts';
 import { partiesOf, sign } from '../domain/signing.usecase.ts';
@@ -97,9 +98,10 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             },
             {
                 message: standingOf(contract),
-                canSign: contract.status === 'DRAFT',
-                canEnd: contract.status === 'SIGNED',
+                canSign: contract.status === 'DRAFT' && ctx.isAllowed(CONTRACTS_PERMISSIONS.sign),
+                canEnd: contract.status === 'SIGNED' && ctx.isAllowed(CONTRACTS_PERMISSIONS.end),
                 hasFiles: canHoldScan(contract),
+                canAttach: ctx.isAllowed(CONTRACTS_PERMISSIONS.attachFile),
             },
         );
     }
@@ -194,10 +196,30 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         el: view.el,
         keymap: [
             { keys: ['Mod+P'], label: t('Print'), run: view.print },
-            { keys: ['Alt+S'], label: t('Mark as signed'), run: markSigned },
-            { keys: [KEYS.edit], label: t('Edit'), run: edit },
-            { keys: ['Alt+X'], label: t('End the contract'), run: end },
-            { keys: ['Alt+U'], label: t('Attach a scan'), run: attach },
+            {
+                keys: ['Alt+S'],
+                label: t('Mark as signed'),
+                permission: CONTRACTS_PERMISSIONS.sign,
+                run: markSigned,
+            },
+            {
+                keys: [KEYS.edit],
+                label: t('Edit'),
+                permission: CONTRACTS_PERMISSIONS.update,
+                run: edit,
+            },
+            {
+                keys: ['Alt+X'],
+                label: t('End the contract'),
+                permission: CONTRACTS_PERMISSIONS.end,
+                run: end,
+            },
+            {
+                keys: ['Alt+U'],
+                label: t('Attach a scan'),
+                permission: CONTRACTS_PERMISSIONS.attachFile,
+                run: attach,
+            },
             closeKey(ctx),
         ],
         focusDefault: view.focus,

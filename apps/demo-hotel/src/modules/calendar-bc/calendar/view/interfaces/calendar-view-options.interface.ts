@@ -9,6 +9,8 @@ import type {
 import type { PageView } from '../../../../../shared/domain/types/page-view.type.ts';
 
 export interface ICalendarViewOptions {
+    /** Whether to offer a button for a new event. */
+    canCreate: boolean;
     view: CalendarViewName;
     views: ISegment<PageView>[];
     onView: (view: PageView) => void;

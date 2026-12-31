@@ -1,5 +1,6 @@
 /** The rooms and their stays, for the room plan: property-bc does not know appointment-bc. */
 import type { ReservationService } from '../../../modules/appointment-bc/reservations/api/reservation.service.ts';
+import { RESERVATIONS_PERMISSIONS } from '../../../modules/appointment-bc/reservations/domain/constants/permissions.constants.ts';
 import { RESERVATIONS_ROUTES } from '../../../modules/appointment-bc/reservations/domain/constants/routes.constants.ts';
 import type { IReservation } from '../../../modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import {
@@ -11,12 +12,18 @@ import type { RoomService } from '../../../modules/property-bc/rooms/api/room.se
 import type { IRoomToday } from '../../../modules/property-bc/rooms/domain/interfaces/room-today.interface.ts';
 import type { IRoom } from '../../../modules/property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { DeskRefusal } from '../../../modules/property-bc/rooms/domain/types/desk-refusal.type.ts';
+import type { IRoomDeskPermissions } from '../../../modules/property-bc/rooms/interfaces/room-desk-permissions.interface.ts';
 import type { IRoomDesk } from '../../../modules/property-bc/rooms/interfaces/room-desk.interface.ts';
 import type { IPageLink } from '../../../shared/domain/interfaces/page-link.interface.ts';
 import type { Outcome } from '../../../shared/domain/types/outcome.type.ts';
 import { roomState } from '../domain/room-state.model.ts';
 
 export class RoomDeskOperationsService implements IRoomDesk {
+    readonly permissions: IRoomDeskPermissions = {
+        checkIn: RESERVATIONS_PERMISSIONS.checkIn,
+        checkOut: RESERVATIONS_PERMISSIONS.checkOut,
+        staysPage: RESERVATIONS_PERMISSIONS.list,
+    };
     readonly #rooms: RoomService;
     readonly #reservations: ReservationService;
     readonly #guests: GuestService;

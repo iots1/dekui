@@ -15,6 +15,7 @@ import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
+import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { describeReminder, describeRule } from '../domain/describe.usecase.ts';
 import { checkForm, draftFromForm, formOf } from '../domain/event-form.usecase.ts';
 import { draftOf } from '../domain/event.model.ts';
@@ -259,11 +260,22 @@ export function createEventActions(
                     { label: t('Description'), value: event.description ?? '' },
                 ]),
                 actions: [
-                    { label: t('Edit'), value: 'edit', key: 'E', isPrimary: true },
-                    ...(attendees.length > 0
+                    ...(ctx.isAllowed(CALENDAR_PERMISSIONS.update)
+                        ? [
+                              {
+                                  label: t('Edit'),
+                                  value: 'edit' as const,
+                                  key: 'E',
+                                  isPrimary: true,
+                              },
+                          ]
+                        : []),
+                    ...(attendees.length > 0 && ctx.isAllowed(CALENDAR_PERMISSIONS.answer)
                         ? [{ label: t('Answers'), value: 'answer' as const, key: 'R' }]
                         : []),
-                    { label: t('Delete'), value: 'delete', key: 'D' },
+                    ...(ctx.isAllowed(CALENDAR_PERMISSIONS.delete)
+                        ? [{ label: t('Delete'), value: 'delete' as const, key: 'D' }]
+                        : []),
                     { label: t('Close'), value: null },
                 ],
             });

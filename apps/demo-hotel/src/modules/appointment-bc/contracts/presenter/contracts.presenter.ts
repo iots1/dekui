@@ -9,6 +9,7 @@ import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import { t } from '../contracts.text.ts';
+import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { CONTRACTS_ROUTES } from '../domain/constants/routes.constants.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import { searchContracts } from '../domain/contract.model.ts';
@@ -26,6 +27,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
         ctx.workspace.open(CONTRACTS_ROUTES.document, { contract: id });
     };
     const view = createContractsView({
+        canAdd: ctx.isAllowed(CONTRACTS_PERMISSIONS.create),
         onFilter: () => render({ shouldReset: true }),
         onOpen: (row) => open(row.id),
         onAdd: () => void edit(),
@@ -101,9 +103,24 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.add], label: t('New contract'), run: () => edit() },
-            { keys: [KEYS.edit], label: t('Edit'), run: editCurrent },
-            { keys: [KEYS.remove], label: t('Delete'), run: remove },
+            {
+                keys: [KEYS.add],
+                label: t('New contract'),
+                permission: CONTRACTS_PERMISSIONS.create,
+                run: () => edit(),
+            },
+            {
+                keys: [KEYS.edit],
+                label: t('Edit'),
+                permission: CONTRACTS_PERMISSIONS.update,
+                run: editCurrent,
+            },
+            {
+                keys: [KEYS.remove],
+                label: t('Delete'),
+                permission: CONTRACTS_PERMISSIONS.delete,
+                run: remove,
+            },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],

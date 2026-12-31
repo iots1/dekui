@@ -10,6 +10,7 @@ import type { IReservationsViewOptions } from './interfaces/reservations-view-op
 import type { IReservationsView } from './interfaces/reservations-view.interface.ts';
 
 export function createReservationsView({
+    canAdd,
     filter,
     onFilter,
     onOpen,
@@ -71,12 +72,14 @@ export function createReservationsView({
                 { class: 'toolbar' },
                 input,
                 select.el,
-                h(
-                    'button',
-                    { type: 'button', class: 'btn btn--primary', onclick: onAdd },
-                    t('New reservation'),
-                    h('kbd', {}, KEYS.add),
-                ),
+                canAdd
+                    ? h(
+                          'button',
+                          { type: 'button', class: 'btn btn--primary', onclick: onAdd },
+                          t('New reservation'),
+                          h('kbd', {}, KEYS.add),
+                      )
+                    : null,
             ),
             grid.el,
         ),

@@ -8,6 +8,7 @@ import type { IContractsViewOptions } from './interfaces/contracts-view-options.
 import type { IContractsView } from './interfaces/contracts-view.interface.ts';
 
 export function createContractsView({
+    canAdd,
     onFilter,
     onOpen,
     onAdd,
@@ -65,12 +66,14 @@ export function createContractsView({
                 'div',
                 { class: 'toolbar' },
                 input,
-                h(
-                    'button',
-                    { type: 'button', class: 'btn btn--primary', onclick: onAdd },
-                    t('New contract'),
-                    h('kbd', {}, KEYS.add),
-                ),
+                canAdd
+                    ? h(
+                          'button',
+                          { type: 'button', class: 'btn btn--primary', onclick: onAdd },
+                          t('New contract'),
+                          h('kbd', {}, KEYS.add),
+                      )
+                    : null,
             ),
             grid.el,
         ),

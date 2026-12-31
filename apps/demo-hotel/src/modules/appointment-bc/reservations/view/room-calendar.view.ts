@@ -7,6 +7,7 @@ import type { IRoomCalendarViewOptions } from './interfaces/room-calendar-view-o
 import type { IRoomCalendarView } from './interfaces/room-calendar-view.interface.ts';
 
 export function createRoomCalendarView({
+    canBook,
     onOpen,
     onChange,
     onBook,
@@ -54,7 +55,7 @@ export function createRoomCalendarView({
                 button(t('Today'), 'T', onToday),
                 button(t('Week before'), formatCombo('PageUp'), back),
                 button(t('Week after'), formatCombo('PageDown'), forward),
-                button(t('New reservation'), KEYS.add, onBook, 'btn--primary'),
+                canBook ? button(t('New reservation'), KEYS.add, onBook, 'btn--primary') : null,
                 switcher.el,
             ),
             timeline.el,

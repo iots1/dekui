@@ -4,6 +4,7 @@ import type { IAppModule } from '@dekui/desktop-shell';
 import { ContractFileService } from './api/contract-file.service.ts';
 import { ContractService } from './api/contract.service.ts';
 import { t } from './contracts.text.ts';
+import { CONTRACTS_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { CONTRACTS_ROUTES } from './domain/constants/routes.constants.ts';
 import type { IContractsServices } from './interfaces/contracts-services.interface.ts';
 
@@ -22,6 +23,7 @@ const contracts: IAppModule = {
             name: CONTRACTS_ROUTES.list,
             path: 'contracts',
             title: t('Rental contracts'),
+            permission: CONTRACTS_PERMISSIONS.list,
             create: async (ctx) =>
                 (await import('./presenter/contracts.presenter.ts')).createContractsPresenter(ctx),
         },
@@ -29,6 +31,7 @@ const contracts: IAppModule = {
             name: CONTRACTS_ROUTES.document,
             path: 'contracts/:contract',
             title: t('Rental contract'),
+            permission: CONTRACTS_PERMISSIONS.document,
             create: async (ctx) =>
                 (await import('./presenter/lease.presenter.ts')).createLeasePresenter(ctx),
         },
@@ -37,6 +40,7 @@ const contracts: IAppModule = {
         {
             id: CONTRACTS_ROUTES.list,
             title: t('Rental contracts'),
+            permission: CONTRACTS_PERMISSIONS.list,
             run: () => app.workspace.open(CONTRACTS_ROUTES.list),
         },
     ],

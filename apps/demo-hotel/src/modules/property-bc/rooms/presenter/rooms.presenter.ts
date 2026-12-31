@@ -11,6 +11,7 @@ import {
 import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { ROOMS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import type { IRoomToday } from '../domain/interfaces/room-today.interface.ts';
 import type { IRoom } from '../domain/interfaces/room.interface.ts';
 import { byFloor } from '../domain/room.model.ts';
@@ -20,6 +21,8 @@ import { t } from '../rooms.text.ts';
 import { createRoomsView } from '../view/index.view.ts';
 import { ROOM_STATE_LABELS } from './constants/room-state.constants.ts';
 import { deskRefusalTextOf } from './desk-refusal.util.ts';
+import { offeredRoomActions } from './offered-room-actions.util.ts';
+import type { RoomAction } from './types/room-action.type.ts';
 
 export function createRoomsPresenter(ctx: IPageContext): IPage {
     const { rooms, roomDesk } = ctx.services;
@@ -111,42 +114,53 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
     function openActions(id: string): void {
         const found = find(id);
         if (found === null) return;
-        const { room, stay } = found;
-        const items: IMenuItem[] = [];
-        if (stay === 'DUE') {
-            items.push({ title: t('Check in'), run: () => doCheckIn(id) });
-        }
-        if (stay === 'IN_HOUSE') {
-            items.push({ title: t('Check out'), run: () => doCheckOut(id) });
-        }
-        if (room.status !== 'READY') {
-            items.push({ title: t('Mark ready'), run: () => setStatus(id, 'READY') });
-        }
-        if (room.status !== 'CLEANING') {
-            items.push({ title: t('Mark for cleaning'), run: () => setStatus(id, 'CLEANING') });
-        }
-        if (room.status !== 'MAINTENANCE' && stay === null) {
-            const run = (): Promise<void> => setStatus(id, 'MAINTENANCE');
-            items.push({ title: t('Close for maintenance'), run });
-        }
-        items.push({
-            title: t('Reservations of this room'),
-            run: (): void => {
-                const { route, params } = roomDesk.linkToStays(id);
-                ctx.workspace.open(route, params);
+        const { room } = found;
+        const itemsByAction: Record<RoomAction, IMenuItem> = {
+            'check-in': { title: t('Check in'), run: () => doCheckIn(id) },
+            'check-out': { title: t('Check out'), run: () => doCheckOut(id) },
+            'mark-ready': { title: t('Mark ready'), run: () => setStatus(id, 'READY') },
+            'mark-for-cleaning': {
+                title: t('Mark for cleaning'),
+                run: () => setStatus(id, 'CLEANING'),
             },
-        });
+            'close-for-maintenance': {
+                title: t('Close for maintenance'),
+                run: () => setStatus(id, 'MAINTENANCE'),
+            },
+            stays: {
+                title: t('Reservations of this room'),
+                run: (): void => {
+                    const { route, params } = roomDesk.linkToStays(id);
+                    ctx.workspace.open(route, params);
+                },
+            },
+        };
+        const items = offeredRoomActions(found, roomDesk.permissions, ctx.isAllowed).map(
+            (action) => itemsByAction[action],
+        );
+        if (items.length === 0) return;
         void openMenu({ title: t('Room {room}', { room: room.number }), items });
     }
 
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.checkIn], label: t('Check in'), run: () => doCheckIn(view.current) },
-            { keys: [KEYS.checkOut], label: t('Check out'), run: () => doCheckOut(view.current) },
+            {
+                keys: [KEYS.checkIn],
+                label: t('Check in'),
+                permission: roomDesk.permissions.checkIn,
+                run: () => doCheckIn(view.current),
+            },
+            {
+                keys: [KEYS.checkOut],
+                label: t('Check out'),
+                permission: roomDesk.permissions.checkOut,
+                run: () => doCheckOut(view.current),
+            },
             {
                 keys: ['Alt+Y'],
                 label: t('Mark ready'),
+                permission: ROOMS_PERMISSIONS.markReady,
                 run: () => setStatus(view.current, 'READY'),
             },
             closeKey(ctx),

@@ -18,18 +18,29 @@ import type { PageView } from '../../../../shared/domain/types/page-view.type.ts
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
+import { RESERVATIONS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import { t } from '../reservations.text.ts';
 import { createRoomCalendarView } from '../view/room-calendar.view.ts';
 import { STAY_TONES } from './constants/tones.constants.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
+import { offeredStayActions } from './offered-stay-actions.util.ts';
 import { createStayActions, readStayData } from './stay-actions.presenter.ts';
+import type { StayAction } from './types/stay-action.type.ts';
 
 export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
     let data: IStayData | null = null;
+    const { calendarViews } = ctx.services;
+    const canBook = ctx.isAllowed(RESERVATIONS_PERMISSIONS.create);
+    const canReschedule = ctx.isAllowed(RESERVATIONS_PERMISSIONS.reschedule);
+    // The other views are pages of the calendar: not offered to who may not open them.
+    const views = VIEWS.filter(
+        ({ value }) => value === 'rooms' || ctx.isAllowed(calendarViews.pagePermission),
+    );
 
     const view = createRoomCalendarView({
+        canBook,
         onOpen: (span, bar) => open(span, bar),
         onChange: (bar, next) =>
             void actions.reschedule(bar.id, {
@@ -39,7 +50,7 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
             }),
         onBook: () => void bookSelection(),
         onToday: () => today(),
-        views: VIEWS,
+        views,
         onView: (next) => showView(next),
     });
     const { timeline } = view;
@@ -65,8 +76,9 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
                     to: stay.departure_date,
                     label: joinFacts([guest, STATUS_LABELS[stay.status]]),
                     tone,
-                    canMove: stay.status === 'BOOKED',
-                    canResize: stay.status === 'BOOKED' || stay.status === 'CHECKED_IN',
+                    canMove: canReschedule && stay.status === 'BOOKED',
+                    canResize:
+                        canReschedule && (stay.status === 'BOOKED' || stay.status === 'CHECKED_IN'),
                 },
             ];
         });
@@ -97,7 +109,7 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
             timeline.focus();
             return;
         }
-        const { route, params } = ctx.services.calendarViews.linkTo(next);
+        const { route, params } = calendarViews.linkTo(next);
         ctx.workspace.replace(ctx.win, route, params);
     }
 
@@ -130,38 +142,33 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
 
     function open(span: ITimelineSpan, bar: ITimelineBar | null): void {
         if (bar === null) {
+            if (!canBook) return;
             if (span.from < todayIso()) ctx.toast(t('The arrival day has passed'), 'error');
             else void bookSelection();
             return;
         }
         const stay = data?.stays.find(({ id }) => id === bar.id);
         if (stay === undefined) return;
-        const items: IMenuItem[] = [];
-        if (stay.status === 'BOOKED') {
-            items.push({ title: t('Check in'), run: () => actions.checkIn(bar.id) });
-            items.push({
+        const itemsByAction: Record<StayAction, IMenuItem> = {
+            'check-in': { title: t('Check in'), run: () => actions.checkIn(bar.id) },
+            'check-out': { title: t('Check out'), run: () => actions.checkOut(bar.id) },
+            cancel: { title: t('Cancel reservation'), run: () => actions.cancel(bar.id) },
+            move: {
                 title: t('Move to other nights or room'),
                 run: (): void => {
                     adjust('move');
                 },
-            });
-            items.push({
+            },
+            'change-departure': {
                 title: t('Change the departure day'),
                 run: (): void => {
                     adjust('resize');
                 },
-            });
-            items.push({ title: t('Cancel reservation'), run: () => actions.cancel(bar.id) });
-        }
-        if (stay.status === 'CHECKED_IN') {
-            items.push({ title: t('Check out'), run: () => actions.checkOut(bar.id) });
-            items.push({
-                title: t('Change the departure day'),
-                run: (): void => {
-                    adjust('resize');
-                },
-            });
-        }
+            },
+        };
+        const items = offeredStayActions(stay.status, ctx.isAllowed).map(
+            (action) => itemsByAction[action],
+        );
         if (items.length === 0) {
             const status = STATUS_LABELS[stay.status].toLowerCase();
             ctx.toast(t('This stay is {status}', { status }));
@@ -173,10 +180,16 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.add], label: t('New reservation'), run: bookSelection },
+            {
+                keys: [KEYS.add],
+                label: t('New reservation'),
+                permission: RESERVATIONS_PERMISSIONS.create,
+                run: bookSelection,
+            },
             {
                 keys: [KEYS.checkIn],
                 label: t('Check in'),
+                permission: RESERVATIONS_PERMISSIONS.checkIn,
                 run: (): void => {
                     withStay(actions.checkIn);
                 },
@@ -184,6 +197,7 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
             {
                 keys: [KEYS.checkOut],
                 label: t('Check out'),
+                permission: RESERVATIONS_PERMISSIONS.checkOut,
                 run: (): void => {
                     withStay(actions.checkOut);
                 },
@@ -191,6 +205,7 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
             {
                 keys: ['Alt+X'],
                 label: t('Cancel stay'),
+                permission: RESERVATIONS_PERMISSIONS.cancel,
                 run: (): void => {
                     withStay(actions.cancel);
                 },
@@ -198,6 +213,7 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
             {
                 keys: ['Alt+M'],
                 label: t('Move'),
+                permission: RESERVATIONS_PERMISSIONS.reschedule,
                 run: (): void => {
                     adjust('move');
                 },
@@ -205,19 +221,22 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
             {
                 keys: [KEYS.edit],
                 label: t('Change nights'),
+                permission: RESERVATIONS_PERMISSIONS.reschedule,
                 run: (): void => {
                     adjust('resize');
                 },
             },
             { keys: ['Home', 'T'], label: t('Today'), run: today },
-            ...VIEWS.filter(({ value }) => value !== 'rooms').map(({ value, title, keys }) => ({
-                keys: [keys],
-                label: title,
-                isHidden: true,
-                run: (): void => {
-                    showView(value);
-                },
-            })),
+            ...views
+                .filter(({ value }) => value !== 'rooms')
+                .map(({ value, title, keys }) => ({
+                    keys: [keys],
+                    label: title,
+                    isHidden: true,
+                    run: (): void => {
+                        showView(value);
+                    },
+                })),
             { keys: ['PageDown'], label: t('Week after'), run: (): void => timeline.turn(1) },
             { keys: ['PageUp'], label: t('Week before'), run: (): void => timeline.turn(-1) },
             closeKey(ctx),

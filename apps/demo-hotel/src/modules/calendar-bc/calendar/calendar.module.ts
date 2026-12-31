@@ -12,6 +12,7 @@ import { CalendarListService } from './api/calendar-list.service.ts';
 import { EventService } from './api/event.service.ts';
 import { t } from './calendar.text.ts';
 import { MAX_SEARCH_RESULTS } from './constants/search.constants.ts';
+import { CALENDAR_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { CALENDAR_ROUTES } from './domain/constants/routes.constants.ts';
 import { findEvents } from './domain/search.usecase.ts';
 import type { ICalendarServices } from './interfaces/calendar-services.interface.ts';
@@ -28,7 +29,8 @@ const calendar: IAppModule = {
         calendarLists: new CalendarListService(deps),
     }),
     init: (app) => {
-        watchReminders(app);
+        // Reminders read the events: not for somebody the server would refuse.
+        if (app.isAllowed(CALENDAR_PERMISSIONS.main)) watchReminders(app);
         return Promise.resolve();
     },
     routes: [
@@ -36,6 +38,7 @@ const calendar: IAppModule = {
             name: CALENDAR_ROUTES.main,
             path: 'calendar',
             title: t('Calendar'),
+            permission: CALENDAR_PERMISSIONS.main,
             create: async (ctx) =>
                 (await import('./presenter/calendar.presenter.ts')).createCalendarPresenter(ctx),
         },
@@ -43,6 +46,7 @@ const calendar: IAppModule = {
             name: CALENDAR_ROUTES.day,
             path: 'calendar/day/:day',
             title: t('Calendar'),
+            permission: CALENDAR_PERMISSIONS.main,
             create: async (ctx) =>
                 (await import('./presenter/calendar.presenter.ts')).createCalendarPresenter(ctx),
         },
@@ -51,6 +55,7 @@ const calendar: IAppModule = {
         {
             id: 'calendar.open',
             title: t('Calendar'),
+            permission: CALENDAR_PERMISSIONS.main,
             run: () => app.workspace.open(CALENDAR_ROUTES.main),
         },
     ],
@@ -64,12 +69,14 @@ const calendar: IAppModule = {
         },
     ],
     search: async (keyword, app) => {
+        if (!app.isAllowed(CALENDAR_PERMISSIONS.main)) return [];
         const events = await app.services.calendar.findMatching(keyword);
         return findEvents(events, keyword, todayIso())
             .slice(0, MAX_SEARCH_RESULTS)
             .map(({ event, starts_at }) => ({
                 title: localized(event.title),
                 detail: joinFacts([t('Calendar'), formatDate(starts_at)]),
+                permission: CALENDAR_PERMISSIONS.main,
                 run: () => app.workspace.open(CALENDAR_ROUTES.day, { day: dayOf(starts_at) }),
             }));
     },

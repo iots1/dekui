@@ -10,6 +10,7 @@ import {
 import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { RESERVATIONS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
@@ -19,7 +20,9 @@ import { t } from '../reservations.text.ts';
 import { createReservationsView } from '../view/index.view.ts';
 import type { IReservationRow } from '../view/interfaces/reservation-row.interface.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
+import { offeredStayActions } from './offered-stay-actions.util.ts';
 import { createStayActions, readStayData } from './stay-actions.presenter.ts';
+import type { StayAction } from './types/stay-action.type.ts';
 
 export function createReservationsPresenter(ctx: IPageContext): IPage {
     // Opened for one guest or one room, the list starts with everything about them.
@@ -29,6 +32,7 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     let data: IStayData | null = null;
 
     const view = createReservationsView({
+        canAdd: ctx.isAllowed(RESERVATIONS_PERMISSIONS.create),
         filter: start,
         onFilter: () => render({ shouldReset: true }),
         onOpen: (row) => openActions(row),
@@ -84,14 +88,14 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
 
     function openActions(row: IReservationRow): void {
         const stay = stayOf(row);
-        const items: IMenuItem[] = [];
-        if (stay?.status === 'BOOKED') {
-            items.push({ title: t('Check in'), run: () => actions.checkIn(row.id) });
-            items.push({ title: t('Cancel reservation'), run: () => actions.cancel(row.id) });
-        }
-        if (stay?.status === 'CHECKED_IN') {
-            items.push({ title: t('Check out'), run: () => actions.checkOut(row.id) });
-        }
+        // Nights and rooms are changed on the room calendar, not from this list.
+        const itemsByAction: Partial<Record<StayAction, IMenuItem>> = {
+            'check-in': { title: t('Check in'), run: () => actions.checkIn(row.id) },
+            'check-out': { title: t('Check out'), run: () => actions.checkOut(row.id) },
+            cancel: { title: t('Cancel reservation'), run: () => actions.cancel(row.id) },
+        };
+        const offered = stay === undefined ? [] : offeredStayActions(stay.status, ctx.isAllowed);
+        const items = offered.flatMap((action) => itemsByAction[action] ?? []);
         if (items.length === 0) {
             ctx.toast(t('This stay is {status}', { status: row.status.toLowerCase() }));
             return;
@@ -112,18 +116,30 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.add, 'Enter'], label: t('New reservation'), run: add },
+            {
+                keys: [KEYS.add, 'Enter'],
+                label: t('New reservation'),
+                permission: RESERVATIONS_PERMISSIONS.create,
+                run: add,
+            },
             {
                 keys: [KEYS.checkIn],
                 label: t('Check in'),
+                permission: RESERVATIONS_PERMISSIONS.checkIn,
                 run: () => actions.checkIn(current()?.id),
             },
             {
                 keys: [KEYS.checkOut],
                 label: t('Check out'),
+                permission: RESERVATIONS_PERMISSIONS.checkOut,
                 run: () => actions.checkOut(current()?.id),
             },
-            { keys: ['Alt+X'], label: t('Cancel stay'), run: () => actions.cancel(current()?.id) },
+            {
+                keys: ['Alt+X'],
+                label: t('Cancel stay'),
+                permission: RESERVATIONS_PERMISSIONS.cancel,
+                run: () => actions.cancel(current()?.id),
+            },
             { keys: ['Alt+V'], label: t('Change view'), run: view.focusFilter },
             ...gridKeys(view.grid),
             closeKey(ctx),
