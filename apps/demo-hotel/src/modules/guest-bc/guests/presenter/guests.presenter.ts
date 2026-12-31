@@ -6,9 +6,10 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
+import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUESTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import { searchGuests, toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
+import { toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
 import { editGuest } from '../view/components/guest-dialog.component.ts';
@@ -16,32 +17,33 @@ import { createGuestsView } from '../view/index.view.ts';
 
 export function createGuestsPresenter(ctx: IPageContext): IPage {
     const { guests, guestStays } = ctx.services;
-    let rows: IGuest[] | null = null;
 
+    const canAdd = ctx.isAllowed(GUESTS_PERMISSIONS.create);
     const canUpdate = ctx.isAllowed(GUESTS_PERMISSIONS.update);
 
     const view = createGuestsView({
-        canAdd: ctx.isAllowed(GUESTS_PERMISSIONS.create),
-        onFilter: () => render({ shouldReset: true }),
+        canAdd,
+        onFilter: () => list.search(),
+        onPage: (page) => list.turn(page),
+        onSort: () => list.resort(),
+        onSearchKey: (event) => list.hold(event),
         onOpen: (row) => {
             if (canUpdate) void edit(row);
         },
         onAdd: () => void edit(),
     });
-    const render = (options?: { shouldReset?: boolean }): void => {
-        // Until the list is here, a filter has nothing to say about it.
-        if (rows !== null) view.show(searchGuests(rows, view.keyword), options);
-    };
-
-    async function load(): Promise<void> {
-        view.grid.showLoading();
-        try {
-            rows = await guests.findAll();
-            render();
-        } catch (error) {
-            showLoadError(ctx, view.grid, error, load);
-        }
-    }
+    const list = createPagedList({
+        grid: view.grid,
+        keyword: () => view.keyword,
+        read: (query) => guests.findListPage(query),
+        show: ({ rows, pagination }, shouldReset) => {
+            view.show(rows, { meta: pagination, shouldReset });
+        },
+        onError: (error) => showLoadError(ctx, view.grid, error, list.reload),
+        onNothing: () => {
+            if (canAdd) void edit();
+        },
+    });
 
     async function edit(row?: IGuest): Promise<void> {
         const values = await editGuest(row === undefined ? undefined : toGuestForm(row));
@@ -50,7 +52,7 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
             ctx,
             () => guests.save(toGuestDraft(values), row?.id),
             t('Guest saved'),
-            load,
+            list.reload,
         );
     }
 
@@ -64,7 +66,12 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
         }
         const isConfirmed = await confirmDelete(ctx, t('Delete this guest?'), localized(row.name));
         if (isConfirmed)
-            await writeThenReload(ctx, () => guests.remove(row.id), t('Guest deleted'), load);
+            await writeThenReload(
+                ctx,
+                () => guests.remove(row.id),
+                t('Guest deleted'),
+                list.reload,
+            );
     }
 
     function openReservations(): void {
@@ -87,18 +94,22 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
                 keys: ['Alt+B'],
                 label: t('Reservations of guest'),
                 permission: guestStays.pagePermission,
-                run: openReservations,
+                run: (): void => {
+                    list.whenShown(openReservations);
+                },
             },
             {
                 keys: [KEYS.remove],
                 label: t('Delete'),
                 permission: GUESTS_PERMISSIONS.delete,
-                run: remove,
+                run: (): void => {
+                    list.whenShown(() => void remove());
+                },
             },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],
         focusDefault: view.focus,
-        onActivate: load,
+        onActivate: list.reload,
     };
 }

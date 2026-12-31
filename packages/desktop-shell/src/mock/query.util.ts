@@ -29,12 +29,16 @@ const compare = (a: unknown, b: unknown): number =>
         ? a - b
         : textOf(a).localeCompare(textOf(b), undefined, { numeric: true });
 
+const digitsOf = (text: string): string => text.replace(/\D/g, '');
+
 const operators: Record<string, (actual: unknown, value: string) => boolean> = {
     $eq: (a, v) => textOf(a) === v,
     $ne: (a, v) => textOf(a) !== v,
     $in: (a, v) => v.split(',').includes(textOf(a)),
     $cont: (a, v) => textOf(a).toLowerCase().includes(v.toLowerCase()),
     $starts: (a, v) => textOf(a).toLowerCase().startsWith(v.toLowerCase()),
+    // A phone number is stored with dashes or spaces that nobody types.
+    $digits: (a, v) => digitsOf(v) !== '' && digitsOf(textOf(a)).includes(digitsOf(v)),
     $gt: (a, v) => compare(a, typeof a === 'number' ? Number(v) : v) > 0,
     $gte: (a, v) => compare(a, typeof a === 'number' ? Number(v) : v) >= 0,
     $lt: (a, v) => compare(a, typeof a === 'number' ? Number(v) : v) < 0,

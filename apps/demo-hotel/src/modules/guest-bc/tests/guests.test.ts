@@ -3,8 +3,7 @@ import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
 import { GuestService } from '../guests/api/guest.service.ts';
-import { searchGuests, toGuestDraft } from '../guests/domain/guest.model.ts';
-import type { IGuest } from '../guests/domain/interfaces/guest.interface.ts';
+import { toGuestDraft } from '../guests/domain/guest.model.ts';
 import { mockResources } from '../mock/index.ts';
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
@@ -26,25 +25,6 @@ function service(rows: object[] = []): GuestService {
     const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
     return new GuestService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
-
-const guest = (id: string, th: string, en: string, phone: string): IGuest => ({
-    id,
-    name: { th, en },
-    phone,
-    email: `${en.split(' ')[0]?.toLowerCase() ?? ''}@example.com`,
-    address: null,
-});
-
-test('a guest is found by name in either language, e-mail or the digits of a phone number', () => {
-    const hana = guest('1', 'ฮานะ ซาโตะ', 'Hana Sato', '088-901-2308');
-    const wei = guest('2', 'เฉิน เหว่ย', 'Chen Wei', '083 456 7803');
-    const rows = [hana, wei];
-    assert.deepEqual(searchGuests(rows, ' hana '), [hana]);
-    assert.deepEqual(searchGuests(rows, 'เหว่ย'), [wei]);
-    assert.deepEqual(searchGuests(rows, 'CHEN@'), [wei]);
-    assert.deepEqual(searchGuests(rows, '0834567'), [wei]);
-    assert.deepEqual(searchGuests(rows), rows);
-});
 
 test('typed text is trimmed, and an optional field left empty is null', () => {
     assert.deepEqual(toGuestDraft({ name_th: ' ก ', name_en: '  ', phone: ' 1 ' }), {
@@ -100,34 +80,69 @@ test('the guests of some ids are those, however many are asked for', async () =>
     assert.deepEqual(await guests.findByIds(['g1,g2']), []);
 });
 
-test('a search by the server finds what searching every guest found', async () => {
-    const guests = service([
-        row('hana', 'ฮานะ ซาโตะ', 'Hana Sato', '088-901-2308'),
-        row('wei', 'เฉิน เหว่ย', 'Chen Wei', '083 456 7803'),
-        row('mai', 'ใหม่', null, '083-000-1111'),
-        ...Array.from({ length: 12 }, (_, i) => row(`x${i}`, 'ซ้ำ', 'Same Name', `09${i}`)),
-    ]);
-    const all = await guests.findAll();
-    const keywords = [
-        '',
-        ' hana ',
-        'SATO',
-        'เหว่ย',
-        'wei@',
-        '0834567',
-        '083',
-        '+66 (0)',
-        'same name',
-        'ใหม่',
-        'null',
-        'nobody',
-        'hana||x',
+const PEOPLE = [
+    row('hana', 'ฮานะ ซาโตะ', 'Hana Sato', '088-901-2308'),
+    row('wei', 'เฉิน เหว่ย', 'Chen Wei', '083 456 7803'),
+    row('mai', 'ใหม่', null, '083-000-1111'),
+    ...Array.from({ length: 12 }, (_, i) => row(`x${i}`, 'ซ้ำ', 'Same Name', `09${i}`)),
+];
+
+test('a guest is found by name in either language, e-mail or the digits of a phone number', async () => {
+    const guests = service(PEOPLE);
+    const all = (await guests.findAll()).map(({ id }) => id);
+    const cases: [string, string[]][] = [
+        ['', all],
+        [' hana ', ['hana']],
+        ['SATO', ['hana']],
+        ['เหว่ย', ['wei']],
+        ['wei@', ['wei']],
+        ['0834567', ['wei']],
+        ['083', ['wei', 'mai']],
+        ['+ ()', []],
+        ['same name', all.slice(3)],
+        ['ใหม่', ['mai']],
+        ['null', []],
+        ['nobody', []],
+        ['hana||x', []],
     ];
-    for (const keyword of keywords) {
+    for (const [keyword, expected] of cases) {
+        const found = await guests.search(keyword, 100);
         assert.deepEqual(
-            await guests.search(keyword, 8),
-            searchGuests(all, keyword).slice(0, 8),
+            found.map(({ id }) => id),
+            expected,
             keyword,
         );
     }
+    assert.equal((await guests.search('same', 8)).length, 8);
+});
+
+test('a list page is one page of what the search finds, in the order asked for', async () => {
+    const guests = service(PEOPLE);
+    const { rows, pagination } = await guests.findListPage({
+        page: 2,
+        limit: 5,
+        sort: 'email:desc',
+        search: 'same',
+    });
+    assert.equal(pagination.total, 12);
+    const emails = Array.from({ length: 12 }, (_, i) => `x${i}@example.com`);
+    emails.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    assert.deepEqual(
+        rows.map(({ email }) => email),
+        emails.slice(5, 10),
+    );
+});
+
+test('the guests named so, for a list of another table that searches by their ids', async () => {
+    const guests = service(PEOPLE);
+    const named = async (keyword: string): Promise<string[]> =>
+        (await guests.findByName(keyword)).rows.map(({ id }) => id);
+    assert.deepEqual(await named('hana'), ['hana']);
+    assert.deepEqual(await named('เฉิน'), ['wei']);
+    // By name alone: an e-mail or a phone number names nobody.
+    assert.deepEqual(await named('@example'), []);
+    assert.deepEqual(await named('083'), []);
+    const many = service(Array.from({ length: 101 }, (_, i) => row(`g${i}`, 'ซ้ำ', 'Same', `${i}`)));
+    const first = await many.findByName('same');
+    assert.deepEqual([first.rows.length, first.pagination.total], [100, 101]);
 });

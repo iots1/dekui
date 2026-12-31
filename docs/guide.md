@@ -107,6 +107,13 @@ at. `remove` also takes a success with no body, such as `204 No Content`, as don
 that grows with time, a service has a method named for the question and sends a `filter`, such as
 `reservations.findInHouse()`. `findPage` answers one page of the matches with the total of all of them.
 
+A list page of such a table asks the server for the page it shows: `page`, `limit`, `sort`, and the search as
+`or` filters. The data grid takes the answer's `pagination` as `meta` and reports `onPage` and `onSort`;
+`src/shared/presenter/paged-list.util.ts` asks after typing pauses, shows only the answer to the latest
+question, and holds `Enter` until the rows it was meant for are there. A column of another table is read by
+the ids of the rows shown, and is not sortable. Besides `$eq`, `$in`, `$cont` and the like, the mock has
+`$digits`, which matches a phone number by its digits; a real server has to provide it too.
+
 Every call that returns a record takes its guard, `findOne(path, isRoom)`, built with `guardOf` in the module's
 `domain/`. An envelope or a record of another shape is an `ApiError` too, so a type is never taken on trust.
 

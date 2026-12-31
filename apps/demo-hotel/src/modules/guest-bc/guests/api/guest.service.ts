@@ -1,12 +1,20 @@
 /** /guests */
-import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 
-import { isGuest, isPhoneKeyword, searchGuests } from '../domain/guest.model.ts';
+import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
+import { isGuest, isPhoneKeyword } from '../domain/guest.model.ts';
 import type { IGuestDraft } from '../domain/interfaces/guest-draft.interface.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { GUESTS_PATH } from './constants/guests-path.constants.ts';
 import { IDS_PER_REQUEST } from './constants/ids-per-request.constants.ts';
-import { SEARCHED_COLUMNS } from './constants/searched-columns.constants.ts';
+import { NAME_COLUMNS, SEARCHED_COLUMNS } from './constants/searched-columns.constants.ts';
+
+/** `||` separates the parts of a filter, so a run of bars that was typed counts as one. */
+const asValue = (keyword: string): string => keyword.trim().replace(/\|{2,}/g, '|');
+
+/** A filter for each column, of which one has to hold. */
+const containing = (columns: readonly string[], needle: string): string[] =>
+    columns.map((column) => `${column}||$cont||${needle}`);
 
 export class GuestService {
     readonly #api: ApiClient;
@@ -35,17 +43,27 @@ export class GuestService {
         return found.flat();
     }
 
-    /** The first guests that the keyword finds, as `searchGuests` does. */
+    /** One page of the guests found by name, e-mail or the digits of a phone number. */
+    findListPage({ page, limit, sort, search }: IListQuery): Promise<IPagedRows<IGuest>> {
+        const needle = asValue(search);
+        const or = needle === '' ? [] : containing(SEARCHED_COLUMNS, needle);
+        if (isPhoneKeyword(needle)) or.push(`phone||$digits||${needle}`);
+        return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or });
+    }
+
+    /**
+     * The first guests named so in either language, with how many there are: a list of another
+     * table is searched by their ids, and no more of them go in one request.
+     */
+    findByName(keyword: string): Promise<IPagedRows<IGuest>> {
+        const or = containing(NAME_COLUMNS, asValue(keyword));
+        return this.#api.findPage(GUESTS_PATH, isGuest, { or, limit: IDS_PER_REQUEST });
+    }
+
+    /** The first guests that the list page would find for the keyword. */
     async search(keyword: string, limit: number): Promise<IGuest[]> {
-        const needle = keyword.trim();
-        // A server cannot match digits across the dashes of a stored number: read them all.
-        if (isPhoneKeyword(needle)) {
-            return searchGuests(await this.findAll(), needle).slice(0, limit);
-        }
-        const or = SEARCHED_COLUMNS.map((column) => `${column}||$cont||${needle}`);
-        const { rows } = await this.#api.findPage(GUESTS_PATH, isGuest, { or, limit });
-        // The server splits a filter at `||`: a keyword that holds it is checked again here.
-        return searchGuests(rows, needle);
+        const query = { page: 1, limit, sort: undefined, search: keyword };
+        return (await this.findListPage(query)).rows;
     }
 
     save(draft: IGuestDraft, id?: string): Promise<IGuest> {

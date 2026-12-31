@@ -167,6 +167,23 @@ test('findPage reads one page of the rows that match, with the total of all of t
     assert.deepEqual([none.rows, none.pagination.total], [[], 0]);
 });
 
+test('$digits matches a number by its digits, however either side is punctuated', async () => {
+    const { send } = server(0);
+    for (const code of ['088-901 2308', '(083) 456', 'none'])
+        await send('POST', '/room-items', { code });
+    const found = async (value: string): Promise<unknown[]> => {
+        const query = new URLSearchParams({ filter: `code||$digits||${value}` });
+        const { body } = await send('GET', `/room-items?${query.toString()}`);
+        return body.data.map((row) => row.attributes['code']);
+    };
+    assert.deepEqual(await found('8890123'), ['088-901 2308']);
+    assert.deepEqual(await found('083-4'), ['(083) 456']);
+    assert.deepEqual(await found('999'), []);
+    // Without a digit there is nothing to look for, so nothing is found, not everything.
+    assert.deepEqual(await found('+ ()'), []);
+    assert.deepEqual(await found(''), []);
+});
+
 test('a body is written flat or nested, and a flat key wins', async () => {
     const { send } = server(0);
     const created = await send<ISuccessBody<IResource>>('POST', '/room-items', {
