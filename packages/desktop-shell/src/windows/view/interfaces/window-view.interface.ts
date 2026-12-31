@@ -4,6 +4,7 @@ import type { IWindowTitle } from './window-title.interface.ts';
 
 export interface IWindowView {
     el: HTMLElement;
+    /** In the place of what the window held before. */
     mount: (pageEl: HTMLElement) => void;
     /** Takes the keyboard itself, when nothing in the page has it: a page still loading. */
     holdFocus: () => void;

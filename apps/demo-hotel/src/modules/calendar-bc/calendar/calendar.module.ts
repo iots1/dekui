@@ -15,7 +15,6 @@ import { MAX_SEARCH_RESULTS } from './constants/search.constants.ts';
 import { CALENDAR_ROUTES } from './domain/constants/routes.constants.ts';
 import { findEvents } from './domain/search.usecase.ts';
 import type { ICalendarServices } from './interfaces/calendar-services.interface.ts';
-import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { watchReminders } from './presenter/reminders.presenter.ts';
 
 declare module '@dekui/desktop-shell' {
@@ -37,13 +36,15 @@ const calendar: IAppModule = {
             name: CALENDAR_ROUTES.main,
             path: 'calendar',
             title: t('Calendar'),
-            create: createCalendarPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/calendar.presenter.ts')).createCalendarPresenter(ctx),
         },
         {
             name: CALENDAR_ROUTES.day,
             path: 'calendar/day/:day',
             title: t('Calendar'),
-            create: createCalendarPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/calendar.presenter.ts')).createCalendarPresenter(ctx),
         },
     ],
     commands: (app) => [

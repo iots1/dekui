@@ -6,8 +6,6 @@ import { ContractService } from './api/contract.service.ts';
 import { t } from './contracts.text.ts';
 import { CONTRACTS_ROUTES } from './domain/constants/routes.constants.ts';
 import type { IContractsServices } from './interfaces/contracts-services.interface.ts';
-import { createContractsPresenter } from './presenter/contracts.presenter.ts';
-import { createLeasePresenter } from './presenter/lease.presenter.ts';
 
 declare module '@dekui/desktop-shell' {
     interface Services extends IContractsServices {}
@@ -24,13 +22,15 @@ const contracts: IAppModule = {
             name: CONTRACTS_ROUTES.list,
             path: 'contracts',
             title: t('Rental contracts'),
-            create: createContractsPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/contracts.presenter.ts')).createContractsPresenter(ctx),
         },
         {
             name: CONTRACTS_ROUTES.document,
             path: 'contracts/:contract',
             title: t('Rental contract'),
-            create: createLeasePresenter,
+            create: async (ctx) =>
+                (await import('./presenter/lease.presenter.ts')).createLeasePresenter(ctx),
         },
     ],
     commands: (app) => [

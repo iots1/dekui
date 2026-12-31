@@ -47,7 +47,8 @@ bounded context; a page of a module that exists is `<module>/<page>`. Then:
 
 A module stands in the folder of its bounded context: `apps/<app>/src/modules/<context>-bc/<module>/`.
 It has four layers (MVP with a passive view) and one manifest, `<module>.module.ts`, which declares
-services, routes, commands and dock entries.
+services, routes, commands and dock entries. A route takes its page with `import()`, as the generator
+writes it, so the page is fetched when it is first opened: a manifest imports no page at the top.
 
 | Layer | Holds | May import |
 |---|---|---|

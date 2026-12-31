@@ -119,7 +119,7 @@ export function createWindowView(on: IWindowCallbacks): IWindowView {
 
     return {
         el,
-        mount: (pageEl) => holder.append(pageEl),
+        mount: (pageEl) => holder.replaceChildren(pageEl),
         holdFocus(): void {
             if (!el.contains(document.activeElement)) el.focus();
         },

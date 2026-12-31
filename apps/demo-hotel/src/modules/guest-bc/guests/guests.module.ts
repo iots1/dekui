@@ -8,7 +8,6 @@ import { searchGuests } from './domain/guest.model.ts';
 import { t } from './guests.text.ts';
 import type { IGuestsNeeds } from './interfaces/guests-needs.interface.ts';
 import type { IGuestsServices } from './interfaces/guests-services.interface.ts';
-import { createGuestsPresenter } from './presenter/guests.presenter.ts';
 
 declare module '@dekui/desktop-shell' {
     interface Services extends IGuestsServices, IGuestsNeeds {}
@@ -36,7 +35,8 @@ const guests: IAppModule = {
             name: GUESTS_ROUTES.list,
             path: 'guests',
             title: t('Guests'),
-            create: createGuestsPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/guests.presenter.ts')).createGuestsPresenter(ctx),
         },
     ],
     commands: (app) => [

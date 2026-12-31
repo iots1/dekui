@@ -5,7 +5,6 @@ import { RoomService } from './api/room.service.ts';
 import { ROOMS_ROUTES } from './domain/constants/routes.constants.ts';
 import type { IRoomsNeeds } from './interfaces/rooms-needs.interface.ts';
 import type { IRoomsServices } from './interfaces/rooms-services.interface.ts';
-import { createRoomsPresenter } from './presenter/rooms.presenter.ts';
 import { t } from './rooms.text.ts';
 
 declare module '@dekui/desktop-shell' {
@@ -20,7 +19,8 @@ const rooms: IAppModule = {
             name: ROOMS_ROUTES.plan,
             path: 'rooms',
             title: t('Room plan'),
-            create: createRoomsPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/rooms.presenter.ts')).createRoomsPresenter(ctx),
         },
     ],
     commands: (app) => [

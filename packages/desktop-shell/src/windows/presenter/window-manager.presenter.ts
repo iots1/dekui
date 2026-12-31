@@ -2,6 +2,7 @@ import type { IAppWindow } from '../../core/interfaces/app-window.interface.ts';
 import type { IPage } from '../../core/interfaces/page.interface.ts';
 import type { IRoute } from '../../core/interfaces/route.interface.ts';
 import type { Params } from '../../core/types/params.type.ts';
+import { t } from '../../i18n/shell.text.ts';
 import { SPACE_COUNT } from '../domain/constants/spaces.constants.ts';
 import { adjusted, cascade, clampBounds, halfOf, snapZone } from '../domain/geometry.model.ts';
 import type { IWindowEntry } from '../domain/interfaces/window-entry.interface.ts';
@@ -9,6 +10,7 @@ import type { Adjustment } from '../domain/types/adjustment.type.ts';
 import type { Bounds } from '../domain/types/bounds.type.ts';
 import type { Side } from '../domain/types/side.type.ts';
 import { createWindowView } from '../view/index.view.ts';
+import { createLoadingView } from '../view/loading.view.ts';
 import type { IAdjuster } from './interfaces/adjuster.interface.ts';
 import type { IFocusOptions } from './interfaces/focus-options.interface.ts';
 import type { IManagedWindow } from './interfaces/managed-window.interface.ts';
@@ -234,7 +236,37 @@ export function createWindowManager({
             },
         };
         screen.el.append(view.el);
-        page = route.create(makeContext(win, params));
+        const made = route.create(makeContext(win, params));
+        if (made instanceof Promise) {
+            const loading = createLoadingView();
+            const waiting: IPage = {
+                el: loading.el,
+                // A page that never arrives brings no key of its own to close it with.
+                keymap: [{ keys: ['Escape'], label: t('Close window'), run: () => close(win) }],
+            };
+            page = waiting;
+            made.then(
+                (loaded) => {
+                    // Closed, or replaced by another page, while its code was on the way.
+                    if (!windows.includes(win)) return;
+                    page = loaded;
+                    view.mount(loaded.el);
+                    render();
+                    if (active !== win) return;
+                    loaded.onActivate?.();
+                    // Until now the window itself held the keyboard.
+                    win.lastFocus = null;
+                    focusPage(win);
+                },
+                (error: unknown) => {
+                    loading.fail();
+                    // Still reaches the console, as it did when a page was made at once.
+                    throw error;
+                },
+            );
+        } else {
+            page = made;
+        }
         view.mount(page.el);
         return win;
     }

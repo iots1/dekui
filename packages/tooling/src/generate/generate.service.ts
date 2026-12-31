@@ -426,11 +426,6 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
         (c): string =>
             isBlank ? c : addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
         (c): string =>
-            addImport(
-                c,
-                `import { create${Page}Presenter } from './presenter/${page}.presenter.ts';`,
-            ),
-        (c): string =>
             isBlank
                 ? c
                 : addService(c, {
@@ -443,7 +438,8 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
             addToProperty(
                 c,
                 'routes',
-                `{ name: ${route}, path: '${page}', title: t(${title}), create: create${Page}Presenter }`,
+                // The page is fetched when it is first opened, not when the application starts.
+                `{ name: ${route}, path: '${page}', title: t(${title}), create: async (ctx) => (await import('./presenter/${page}.presenter.ts')).create${Page}Presenter(ctx) }`,
                 (item) => `routes: [${item}]`,
             ),
         (c): string =>

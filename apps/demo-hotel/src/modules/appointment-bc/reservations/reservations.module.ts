@@ -17,8 +17,6 @@ import type { IReservation } from './domain/interfaces/reservation.interface.ts'
 import { staysOf } from './domain/reservation.model.ts';
 import type { IReservationsNeeds } from './interfaces/reservations-needs.interface.ts';
 import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';
-import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
-import { createReservationsPresenter } from './presenter/reservations.presenter.ts';
 import { t } from './reservations.text.ts';
 
 declare module '@dekui/desktop-shell' {
@@ -78,25 +76,35 @@ const reservations: IAppModule = {
             name: RESERVATIONS_ROUTES.calendar,
             path: 'room-calendar',
             title: t('Room calendar'),
-            create: createCalendarPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/calendar.presenter.ts')).createCalendarPresenter(ctx),
         },
         {
             name: RESERVATIONS_ROUTES.list,
             path: 'reservations',
             title: t('Reservations'),
-            create: createReservationsPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/reservations.presenter.ts')).createReservationsPresenter(
+                    ctx,
+                ),
         },
         {
             name: RESERVATIONS_ROUTES.guest,
             path: 'guests/:guest/reservations',
             title: t('Reservations'),
-            create: createReservationsPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/reservations.presenter.ts')).createReservationsPresenter(
+                    ctx,
+                ),
         },
         {
             name: RESERVATIONS_ROUTES.room,
             path: 'rooms/:room/reservations',
             title: t('Reservations'),
-            create: createReservationsPresenter,
+            create: async (ctx) =>
+                (await import('./presenter/reservations.presenter.ts')).createReservationsPresenter(
+                    ctx,
+                ),
         },
     ],
     commands: (app) => [

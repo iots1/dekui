@@ -102,6 +102,12 @@ test('the pages are wired into the module and the registry', async () => {
     for (const part of ['HOUSEKEEPERS_ROUTES.list', 'HOUSEKEEPERS_ROUTES.rounds', 'RoundService']) {
         assert.ok(module.includes(part), part);
     }
+    // A page arrives when it is opened: the manifest imports no presenter at the start.
+    assert.match(
+        module,
+        /await import\('\.\/presenter\/rounds\.presenter\.ts'\)\)\.createRoundsPresenter\(ctx\)/,
+    );
+    assert.doesNotMatch(module, /^import .*presenter/m);
     const routes = await readFile(
         join(app, 'src/modules/housekeeping-bc/housekeepers/domain/constants/routes.constants.ts'),
         'utf8',
