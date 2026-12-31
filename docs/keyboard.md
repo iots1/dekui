@@ -17,6 +17,9 @@
 After **Move** or **Resize** in the window menu the arrows act on the window (`Shift` for small
 steps), `Enter` keeps the result and `Esc` puts it back.
 
+A menu that has to read its entries first opens at once and keeps the keyboard. The first number
+typed meanwhile picks that entry when it arrives; `Esc` closes the menu.
+
 ## The calendar
 
 The cursor is a day in the month, and half an hour of a day in the week and day views.

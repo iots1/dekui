@@ -3,6 +3,7 @@ import type { IAppModule } from '@dekui/desktop-shell';
 
 import { SessionService } from './api/session.service.ts';
 import type { ISessionServices } from './interfaces/session-services.interface.ts';
+import { askSignInAs } from './presenter/sign-in-as.presenter.ts';
 import { t } from './session.text.ts';
 
 declare module '@dekui/desktop-shell' {
@@ -17,7 +18,8 @@ const session: IAppModule = {
             id: 'session.sign-in-as',
             order: 10,
             title: t('Sign in as…'),
-            run: async () => (await import('./presenter/sign-in-as.presenter.ts')).askSignInAs(app),
+            // Imported at the top: while an import() is fetched, keys would go to the page.
+            run: () => askSignInAs(app),
         },
     ],
 };

@@ -45,6 +45,7 @@ const THAI = {
     'This cannot be undone.': 'ย้อนกลับไม่ได้',
     'Open a dialog': 'เปิดกล่องโต้ตอบ',
     'Open a menu': 'เปิดเมนู',
+    'Open a menu that reads first': 'เปิดเมนูที่ต้องอ่านข้อมูลก่อน',
     'Show a message': 'แสดงข้อความ',
     'Guests arriving today': 'แขกที่เข้าพักวันนี้',
     'No one arrives today': 'วันนี้ไม่มีแขกเข้าพัก',
