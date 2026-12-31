@@ -296,18 +296,22 @@ export const ${screaming(record)}_FORM: readonly IFormSection<I${Record}Draft>[]
 `;
 
 export const dialog = ({ module, record, Record }: IPageNames): string =>
-    `import { openFormDialog } from '@dekui/desktop-shell';
+    `import { openFormDialog, type FormSave } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
 import { t } from '../../${module}.text.ts';
 import { ${screaming(record)}_FORM } from '../constants/${record}-form.constants.ts';
 
-/** Takes what is being edited -> the form values, or null when cancelled. */
-export const edit${Record} = (values?: I${Record}Draft): Promise<Partial<I${Record}Draft> | null> =>
+/** Takes what is being edited and how it is written -> what was saved, or null when cancelled. */
+export const edit${Record} = <Saved>(
+    values: I${Record}Draft | undefined,
+    save: FormSave<I${Record}Draft, Saved>,
+): Promise<Saved | null> =>
     openFormDialog({
         title: values === undefined ? t('Add') : t('Edit'),
         schema: ${screaming(record)}_FORM,
         values,
+        save,
     });
 `;
 
@@ -327,6 +331,7 @@ export const presenter = ({
 
 import {
     confirmDelete,
+    readAgainOnRefusal,
     showLoadError,
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
@@ -371,14 +376,17 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
     });
 
     async function edit(row?: I${Record}): Promise<void> {
-        const values = await edit${Record}(row === undefined ? undefined : to${Record}Form(row));
-        if (values === null) return;
-        await writeThenReload(
-            ctx,
-            () => ${serviceKey}.save(to${Record}Draft(values), row?.id),
-            t('Saved'),
-            list.reload,
+        const saved = await edit${Record}(
+            row === undefined ? undefined : to${Record}Form(row),
+            // The form stays open until the server has answered, with what was typed if it refuses.
+            readAgainOnRefusal(
+                (values) => ${serviceKey}.save(to${Record}Draft(values), row?.id),
+                list.reload,
+            ),
         );
+        if (saved === null) return;
+        ctx.toast(t('Saved'), 'success');
+        await list.reload();
     }
 
     async function remove(): Promise<void> {

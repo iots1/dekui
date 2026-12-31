@@ -41,6 +41,8 @@ fails.
 You also get its table in `src/modules/housekeeping-bc/mock/index.ts`, `data/housekeepers.json` and
 `src/modules/housekeeping-bc/tests/housekeepers.test.ts`. The page already works: `Alt+A`
 adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.
+The dialog of add and edit stays open until the server has answered, and a refused save keeps what was
+typed ([guide](../guide.md#a-form-that-saves)).
 
 The server searches, sorts and pages the list, so it is never read whole. A column that is to be
 searched goes into `api/constants/housekeepers-searched-columns.constants.ts`; one that is to be sorted
