@@ -482,6 +482,29 @@ test('the front desk and the manager check out at the room, which is left for cl
     }
 });
 
+test('who may check out may do so again after only the room was written', async () => {
+    const roles = ROLES.filter((role) => sessionOf(role).permissions.includes(STAYS.checkOut));
+    assert.deepEqual(roles, ['FRONT_DESK', 'MANAGER', 'ADMIN']);
+    for (const role of roles) {
+        const { api } = await server(sessionOf(role));
+        const rooms = new RoomService({ api });
+        const reservations = new ReservationService({ api });
+        const desk = new RoomDeskOperationsService(rooms, reservations, new GuestService({ api }));
+        await rooms.setStatus('r1', 'CLEANING');
+        assert.equal((await desk.checkOut('r1', TODAY))?.result?.status, 'CLEANING', role);
+        assert.equal((await reservations.findById('in'))?.status, 'CHECKED_OUT', role);
+    }
+});
+
+test('who may sign a contract may cancel the stay that a half done signing leaves', () => {
+    for (const role of ROLES) {
+        const { permissions } = sessionOf(role);
+        if (!permissions.includes(CONTRACTS.sign)) continue;
+        assert.ok(permissions.includes(STAYS.cancel), role);
+        assert.ok(permissions.includes(STAYS.list), role);
+    }
+});
+
 test('the answer the calendar writes is taken as an answer, and another change is not', async () => {
     const { api } = await server({ permissions: [CALENDAR.main, CALENDAR.answer] });
     const events = new EventService({ api });

@@ -14,6 +14,7 @@ import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import { writeCheckOut } from '../domain/check-out.usecase.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
 import { isBookingRequest, isRoomFree } from '../domain/reservation.model.ts';
@@ -89,11 +90,10 @@ export function createStayActions(
                 ctx.toast(stayRefusalTextOf(outcome.error), 'error');
                 return;
             }
-            const { result } = outcome;
             await change(
                 async () => {
-                    await reservations.setStatus(stay.id, result.stay.status);
-                    await rooms.setStatus(room.id, result.room.status);
+                    const { error } = await writeCheckOut(outcome.result, { reservations, rooms });
+                    if (error !== undefined) throw new Error(stayRefusalTextOf(error));
                 },
                 t('Checked out. Room {room} needs cleaning', { room: room.number }),
             );

@@ -53,6 +53,10 @@ const THAI = {
     'The arrival day has passed': 'วันเข้าพักผ่านไปแล้ว',
     'A stay is at least one night': 'ต้องพักอย่างน้อยหนึ่งคืน',
     'The room is taken on those nights': 'ห้องไม่ว่างในคืนที่เลือก',
+    'Room {room} is marked for cleaning, but the stay is still checked in. Check out again. ({reason})':
+        'ห้อง {room} ถูกส่งทำความสะอาดแล้ว แต่การเข้าพักยังไม่ได้เช็กเอาต์ กรุณาเช็กเอาต์อีกครั้ง ({reason})',
+    'Guest not found': 'ไม่พบผู้เข้าพัก',
+    'Room not found': 'ไม่พบห้อง',
     'Reservations of {name}': 'การจองของ {name}',
     'Reservations of room {room}': 'การจองของห้อง {room}',
     'Checked out. Room {room} needs cleaning': 'เช็กเอาต์แล้ว ห้อง {room} รอทำความสะอาด',

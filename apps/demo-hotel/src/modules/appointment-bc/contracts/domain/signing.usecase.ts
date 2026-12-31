@@ -8,7 +8,9 @@ import { isRoomFree } from '../../reservations/domain/reservation.model.ts';
 import { LESSOR } from './constants/lessor.constants.ts';
 import { checkTerms, departureOf, termsOf } from './contract.model.ts';
 import type { IParties } from './interfaces/parties.interface.ts';
+import type { ISigningWriters } from './interfaces/signing-writers.interface.ts';
 import type { ISigning } from './interfaces/signing.interface.ts';
+import type { BookedNotSigned } from './types/booked-not-signed.type.ts';
 import type { Contract } from './types/contract.type.ts';
 import type { SigningRefusal } from './types/signing-refusal.type.ts';
 
@@ -26,6 +28,22 @@ export function partiesOf(contract: Contract, guest: IGuest | undefined): IParti
         frozen[field] = contract[field] ?? '';
     }
     return frozen;
+}
+
+/** Writes what `sign` answered: the stay, then the contract that names it. */
+export async function writeSigning(
+    contractId: string,
+    { contract, stay }: ISigning,
+    { reservations, contracts }: ISigningWriters,
+): Promise<Outcome<null, BookedNotSigned>> {
+    // A server does both in one transaction.
+    const { id } = await reservations.create(stay);
+    try {
+        await contracts.saveSigned(contractId, contract, id);
+    } catch (error) {
+        return { error: { code: 'BOOKED_NOT_SIGNED', cause: error } };
+    }
+    return { result: null };
 }
 
 export function sign(

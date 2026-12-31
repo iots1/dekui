@@ -115,7 +115,7 @@ test('contracts: a signed paper does not follow later edits of the tenant', () =
 });
 
 test('contracts: no signing without an address, a free room or a start to come', () => {
-    const can = { guest, room, stays: [], today: TODAY };
+    const can: Parameters<typeof sign>[1] = { guest, room, stays: [], today: TODAY };
     const refused = (over: Partial<typeof can>, terms = contract): string | undefined =>
         sign(terms, { ...can, ...over }).error?.code;
     assert.equal(refused({ guest: { ...guest, address: null } }), 'NO_TENANT_ADDRESS');
@@ -127,7 +127,7 @@ test('contracts: no signing without an address, a free room or a start to come',
         departure_date: '2027-12-03',
         status: 'BOOKED',
     };
-    assert.equal(refused({ stays: [taken] as never[] }), 'ROOM_TAKEN');
+    assert.equal(refused({ stays: [taken] }), 'ROOM_TAKEN');
     assert.equal(refused({ room: { ...room, status: 'MAINTENANCE' } }), 'ROOM_CLOSED');
     assert.equal(refused({}, { ...contract, start_date: '2027-03-09' }), 'START_PASSED');
     assert.equal(refused({}, { ...contract, status: 'SIGNED' }), 'ALREADY_SIGNED');
@@ -137,6 +137,9 @@ test('contracts: numbers count on within a year', () => {
     assert.equal(nextNumber([], '2027'), 'L-2027-0001');
     const before = [{ contract_number: 'L-2027-0009' }, { contract_number: 'L-2026-0040' }];
     assert.equal(nextNumber(before, '2027'), 'L-2027-0010');
+    // A number written by hand elsewhere, such as a revision, is not counted.
+    const typed = [...before, { contract_number: 'L-2027-0009-R1' }];
+    assert.equal(nextNumber(typed, '2027'), 'L-2027-0010');
 });
 
 test('contracts: amounts are written out in Thai', () => {

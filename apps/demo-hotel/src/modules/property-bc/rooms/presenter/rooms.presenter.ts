@@ -75,13 +75,14 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
     ): Promise<void> {
         try {
             const outcome = id === null ? null : await ask(id);
-            if (outcome === null) ctx.toast(nobody);
-            else if (outcome.error !== undefined)
-                ctx.toast(deskRefusalTextOf(outcome.error), 'error');
-            else {
-                ctx.toast(done(outcome.result), 'success');
-                await load();
+            if (outcome === null) {
+                ctx.toast(nobody);
+                return;
             }
+            if (outcome.error !== undefined) ctx.toast(deskRefusalTextOf(outcome.error), 'error');
+            else ctx.toast(done(outcome.result), 'success');
+            // After a refusal too: a check-out may be half done.
+            await load();
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
             // A refusal of the server: the screen must show what is really there.

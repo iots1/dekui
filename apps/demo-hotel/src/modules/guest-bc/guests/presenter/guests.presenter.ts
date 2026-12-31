@@ -15,6 +15,7 @@ import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
 import { editGuest } from '../view/components/guest-dialog.component.ts';
 import { createGuestsView } from '../view/index.view.ts';
+import { mayDelete } from './guest-delete.util.ts';
 
 export function createGuestsPresenter(ctx: IPageContext): IPage {
     const { guests, guestStays } = ctx.services;
@@ -61,13 +62,12 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     async function remove(): Promise<void> {
         const row = view.grid.current;
         if (row === null) return;
-        const stays = await reading(() => holdKeyboard(guestStays.hasAny(row.id)));
-        if (stays === undefined || stays === null) return;
-        if (stays.value) {
-            const name = localized(row.name);
-            ctx.toast(t('{name} has reservations and cannot be deleted', { name }), 'error');
-            return;
-        }
+        const hasStays = async (id: string): Promise<boolean | undefined> => {
+            // Both are null or missing when there is no answer to act on.
+            const stays = await reading(() => holdKeyboard(guestStays.hasAny(id)));
+            return stays?.value;
+        };
+        if (!(await mayDelete(row, { hasStays, toast: ctx.toast }))) return;
         const isConfirmed = await confirmDelete(ctx, t('Delete this guest?'), localized(row.name));
         if (isConfirmed)
             await writeThenReload(

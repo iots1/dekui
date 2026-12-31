@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { ApiClient, createMockFetch, type Fetch } from '@dekui/desktop-shell';
 
 import { mockResources as appointmentBc } from '../../modules/appointment-bc/mock/index.ts';
 import { ReservationService } from '../../modules/appointment-bc/reservations/api/reservation.service.ts';
@@ -60,6 +60,8 @@ function hotel(reservationRows?: unknown[]): {
     desk: RoomDeskOperationsService;
     guestStays: GuestStaysOperationsService;
     reservations: ReservationService;
+    /** The next write of that path does not reach the server. */
+    failNext: (path: string) => void;
 } {
     const saved = new Map<string, string>();
     const storage = {
@@ -77,7 +79,15 @@ function hotel(reservationRows?: unknown[]): {
                     : (ROWS[resource.type] ?? []),
             ),
     }));
-    const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
+    const server = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
+    let failing: string | null = null;
+    const fetch: Fetch = (url, init) => {
+        if (failing === null || init.method !== 'PUT' || !url.endsWith(failing)) {
+            return server(url, init);
+        }
+        failing = null;
+        return Promise.reject(new Error('The server is away'));
+    };
     const deps = { api: new ApiClient({ baseUrl: '/api', fetch }) };
     const reservations = new ReservationService(deps);
     return {
@@ -88,6 +98,9 @@ function hotel(reservationRows?: unknown[]): {
         ),
         guestStays: new GuestStaysOperationsService(reservations),
         reservations,
+        failNext: (path): void => {
+            failing = path;
+        },
     };
 }
 
@@ -116,6 +129,32 @@ test('a guest checks in and out at the room, which is then left for cleaning', a
     assert.deepEqual([room?.state, room?.stay], ['cleaning', null]);
     const stay = (await reservations.findAll()).find(({ id }) => id === 's1');
     assert.equal(stay?.status, 'CHECKED_OUT');
+});
+
+test('a check-out that fails at either write is put right by checking out again', async () => {
+    for (const path of ['/rooms/r1', '/reservations/s1']) {
+        const { desk, reservations, failNext } = hotel();
+        await desk.checkIn('r1', TODAY);
+        failNext(path);
+        await desk.checkOut('r1', TODAY).catch(() => undefined);
+        const again = await desk.checkOut('r1', TODAY);
+        assert.equal(again?.result?.status, 'CLEANING', path);
+        const stay = (await reservations.findAll()).find(({ id }) => id === 's1');
+        assert.equal(stay?.status, 'CHECKED_OUT', path);
+        assert.equal((await desk.findPlan(TODAY))[0]?.state, 'cleaning', path);
+    }
+});
+
+test('a check-out half done is told as such, and the room is not left ready', async () => {
+    const { desk, failNext } = hotel();
+    await desk.checkIn('r1', TODAY);
+    failNext('/reservations/s1');
+    const outcome = await desk.checkOut('r1', TODAY);
+    assert.ok(outcome?.error?.code === 'STAY_STILL_IN');
+    assert.equal(outcome.error.room, '101');
+    assert.match(String(outcome.error.cause), /Cannot reach the server/);
+    const [room] = await desk.findPlan(TODAY);
+    assert.deepEqual([room?.room.status, room?.stay], ['CLEANING', 'IN_HOUSE']);
 });
 
 test('a refusal says why, and a room nobody is due in answers null', async () => {

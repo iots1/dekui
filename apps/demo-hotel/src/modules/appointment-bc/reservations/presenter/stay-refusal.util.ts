@@ -1,4 +1,6 @@
 /** Why a stay rule refused, in words. */
+import { messageOf } from '@dekui/desktop-shell';
+
 import type { StayRefusal } from '../domain/types/stay-refusal.type.ts';
 import { t } from '../reservations.text.ts';
 
@@ -30,5 +32,10 @@ export function stayRefusalTextOf(refusal: StayRefusal): string {
             return t('The departure day has passed');
         case 'ROOM_CLOSED':
             return t('Room {room} is closed for maintenance', { room: refusal.room });
+        case 'STAY_STILL_IN':
+            return t(
+                'Room {room} is marked for cleaning, but the stay is still checked in. Check out again. ({reason})',
+                { room: refusal.room, reason: messageOf(refusal.cause) },
+            );
     }
 }
