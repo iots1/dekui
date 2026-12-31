@@ -43,6 +43,8 @@ export function grantOf(
     write: IMockWrite,
     session: (() => MockSession | undefined) | undefined,
 ): MockCondition | null {
+    const isReading = action === 'read' || action === 'download';
+    if (resource.isReadOnly === true && !isReading) return null;
     if (session === undefined) return everyRow;
     const needs = needsOf(resource, action, write);
     if (needs.includes(MOCK_ANYONE)) return everyRow;

@@ -23,4 +23,9 @@ export interface IMockResource {
      * A permission without one counts as held.
      */
     conditions?: Readonly<Record<string, MockCondition>>;
+    /**
+     * Rows that the application ships and nobody edits: asked of `seed` on every request, never
+     * stored, and no write is taken. Give each row its `id`.
+     */
+    isReadOnly?: boolean;
 }

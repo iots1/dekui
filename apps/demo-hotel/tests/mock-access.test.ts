@@ -20,6 +20,7 @@ import { hotelTables } from '../mock/index.ts';
 import { CONTRACTS_PERMISSIONS as CONTRACTS } from '../src/modules/appointment-bc/contracts/domain/constants/permissions.constants.ts';
 import { ReservationService } from '../src/modules/appointment-bc/reservations/api/reservation.service.ts';
 import { RESERVATIONS_PERMISSIONS as STAYS } from '../src/modules/appointment-bc/reservations/domain/constants/permissions.constants.ts';
+import { SessionService } from '../src/modules/auth-bc/session/api/session.service.ts';
 import { EventService } from '../src/modules/calendar-bc/calendar/api/event.service.ts';
 import { CALENDAR_PERMISSIONS as CALENDAR } from '../src/modules/calendar-bc/calendar/domain/constants/permissions.constants.ts';
 import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
@@ -500,4 +501,28 @@ test('a refused write is told in words, and the page reads again', async () => {
     );
     assert.deepEqual(told, [`error: ${REFUSED}`]);
     assert.equal(reads, 1);
+});
+
+test('the sessions come from the data file every time, not from what was stored', async () => {
+    const stored = new Map([['demo-hotel.mock.sessions', '[]']]);
+    const resources = hotelTables
+        .filter(({ type }) => type === 'sessions')
+        .map((resource) => ({
+            ...resource,
+            seed: (): Promise<unknown> => Promise.resolve(sessionRows),
+        }));
+    const fetch = createMockFetch({
+        resources,
+        storage: {
+            getItem: (key) => stored.get(key) ?? null,
+            setItem: (key, value): void => {
+                stored.set(key, value);
+            },
+        },
+        prefix: 'demo-hotel.mock.',
+        basePath: '/api',
+    });
+    const sessions = new SessionService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    assert.equal((await sessions.findAll()).length, ROLES.length);
+    assert.equal(stored.get('demo-hotel.mock.sessions'), '[]');
 });

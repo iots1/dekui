@@ -239,6 +239,32 @@ test('files: a refused ticket, link or removal leaves the file where it was', as
     await assert.rejects(api.upload('/scans', isScan, file), { status: 403 });
 });
 
+test('a read-only table is read from its seed every time, never stored, never written', async () => {
+    let rows = [{ id: 'a', code: 'A' }];
+    const shipped: IMockResource = {
+        type: 'shipped',
+        columns: ['code'],
+        isReadOnly: true,
+        seed: () => Promise.resolve(rows),
+    };
+    const { all, stored } = server(undefined, [shipped]);
+    stored.set('shipped', JSON.stringify([{ id: 'a', code: 'STALE' }]));
+    const codes = async (): Promise<unknown[]> =>
+        (await all('GET', '/shipped')).rows.map(({ attributes }) => attributes['code']);
+    assert.deepEqual(await codes(), ['A']);
+    rows = [{ id: 'a', code: 'B' }];
+    assert.deepEqual(await codes(), ['B']);
+    for (const [method, path] of [
+        ['POST', '/shipped'],
+        ['PUT', '/shipped/a'],
+        ['DELETE', '/shipped/a'],
+    ] as const) {
+        assert.equal((await all(method, path, { code: 'C' })).status, 403, method);
+    }
+    assert.deepEqual(await codes(), ['B']);
+    assert.equal(stored.get('shipped'), JSON.stringify([{ id: 'a', code: 'STALE' }]));
+});
+
 test('a refusal is told as a sentence in both languages', async () => {
     const { api } = server(holding());
     await assert.rejects(

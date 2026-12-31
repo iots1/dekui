@@ -16,6 +16,8 @@ export const mockResources: IMockResource[] = [
         required: ['user_id', 'username', 'roles', 'permissions', 'conditional_permissions'],
         unique: ['user_id', 'username'],
         seed: seedFrom('data/sessions.json'),
+        // Nobody edits them: a returning visitor gets the lists of today's file, not a stored copy.
+        isReadOnly: true,
         // Read before anybody is signed in: it is how the application learns who is.
         permissions: { read: MOCK_ANYONE },
     },

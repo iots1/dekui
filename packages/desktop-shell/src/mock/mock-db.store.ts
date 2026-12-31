@@ -15,7 +15,7 @@ export function createMockDb(
     };
     const seeding = new Map<string, Promise<IMockRow[]>>();
 
-    async function seed(resource: IMockResource): Promise<IMockRow[]> {
+    async function seeded(resource: IMockResource): Promise<IMockRow[]> {
         const given = (await resource.seed?.()) ?? [];
         const now = new Date().toISOString();
         const rows = (Array.isArray(given) ? given.filter(isRecord) : []).map((row): IMockRow => ({
@@ -25,6 +25,11 @@ export function createMockDb(
             ...row,
             id: typeof row['id'] === 'string' ? row['id'] : uuidv7(),
         }));
+        return rows;
+    }
+
+    async function seed(resource: IMockResource): Promise<IMockRow[]> {
+        const rows = await seeded(resource);
         save(resource, rows);
         return rows;
     }
@@ -32,6 +37,8 @@ export function createMockDb(
     return {
         save,
         async table(resource): Promise<IMockRow[]> {
+            // A copy kept in storage would stay as it was when the seed changes.
+            if (resource.isReadOnly === true) return seeded(resource);
             const stored = storage.getItem(prefix + resource.type);
             if (stored !== null) return JSON.parse(stored) as IMockRow[];
             // Two requests at once must not both write the seed.
