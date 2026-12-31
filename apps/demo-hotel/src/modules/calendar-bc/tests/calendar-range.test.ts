@@ -71,6 +71,9 @@ const EVENTS: ICalendarEvent[] = [
     event('later', '2027-04-05T14:00', '2027-04-05T15:00', rule('FREQ=WEEKLY')),
     standIn('brought', 'later', '2027-04-05T14:00', '2027-03-08T14:00', '2027-03-08T15:00'),
 
+    // A stand-in that names no start of the occurrence it replaces: it takes nothing away.
+    event('unplaced', '2027-03-10T13:00', '2027-03-10T14:00', { recurring_event_id: 'old' }),
+
     // Its series is gone.
     standIn('orphan', 'nobody', '2027-03-10T09:00', '2027-03-10T11:00', '2027-03-10T12:00'),
 
@@ -164,7 +167,14 @@ test('a stand-in brings its series with it, and one moved away comes for what it
     }
     // The retreat of the 26th was moved to May: on the 27th nothing of it is left.
     assert.ok((await idsBetween('2027-03-27', '2027-03-28')).includes('moved-out'));
+    // The same for a rule that cannot be read: its one day brings what stands in for it.
+    assert.ok((await idsBetween('2027-04-07', '2027-04-08')).includes('odd-brought'));
     assert.ok(!(await shownBetween('2027-03-27', '2027-03-28')).includes('retreat'));
+});
+
+test('a stand-in with no original start is asked for by the days it is on, and only those', async () => {
+    assert.ok((await shownBetween('2027-03-10', '2027-03-11')).includes('unplaced'));
+    assert.ok(!(await idsBetween('2027-03-22', '2027-03-29')).includes('unplaced'));
 });
 
 test('deleting a whole series leaves no stand-in on days that were not read', async () => {
