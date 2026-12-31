@@ -24,7 +24,7 @@ import {
 } from './constants/placement.constants.ts';
 import { contextCycles } from './context-cycles.util.ts';
 import { declarationProblems } from './declarations.util.ts';
-import { filesIn, importsOf } from './imports.util.ts';
+import { filesIn, importsOf, unfollowedImportsOf } from './imports.util.ts';
 import type { IPlace } from './interfaces/place.interface.ts';
 import type { IRule } from './interfaces/rule.interface.ts';
 import {
@@ -155,6 +155,22 @@ function manifestProblems(source: string, file: string, own: IPlace): string[] {
         );
 }
 
+/** A second `new` of one class in the manifest that builds it. */
+function rebuildProblems(file: string): string[] {
+    const built = new Set<string>();
+    return servicesBuiltIn(file).flatMap(({ name, from }) => {
+        const service = `${name} ${from === null ? '' : resolve(dirname(file), from)}`;
+        const isSecond = built.has(service);
+        built.add(service);
+        return isSecond
+            ? [
+                  `builds ${name} again: a service is built once. Keep the first one in a ` +
+                      'const, and give that to what needs it',
+              ]
+            : [];
+    });
+}
+
 /** A service built by what is no manifest, the session's in the entry point aside. */
 function buildProblems(source: string, file: string): string[] {
     const isEntry = file === join(source, ENTRY_FILE);
@@ -174,16 +190,33 @@ function buildProblems(source: string, file: string): string[] {
 /** A test, and what helps it, builds what it needs. */
 const isAmongTests = (path: string): boolean => path.split(sep).includes(TESTS_FOLDER);
 
-/** A second instance of a service, anywhere in the sources of an application but its tests. */
-function instanceProblems(appRoot: string, source: string): string[] {
+/**
+ * A computed `import()` slips past every rule that reads what a file imports: the layers, the
+ * manifests and the circles of contexts.
+ */
+function unfollowedProblems(file: string): string[] {
+    return unfollowedImportsOf(file).map(
+        (path) =>
+            `imports ${path}: a path the check cannot follow. Write the path out, one import() ` +
+            'for each file it may be',
+    );
+}
+
+/**
+ * What any source of an application may do wrong, its tests aside: a path the check cannot follow,
+ * and a second instance of a service.
+ */
+function sourceProblems(appRoot: string, source: string): string[] {
     return (existsSync(source) ? filesIn(source) : [])
         .filter((file) => !TEST_FILE.test(file) && !isAmongTests(relative(source, file)))
         .flatMap((file) => {
             const own = placeOf(source, file);
             const found = isManifest(own)
-                ? manifestProblems(source, file, own)
+                ? [...manifestProblems(source, file, own), ...rebuildProblems(file)]
                 : buildProblems(source, file);
-            return found.map((why) => `${relative(appRoot, file)} ${why}`);
+            return [...unfollowedProblems(file), ...found].map(
+                (why) => `${relative(appRoot, file)} ${why}`,
+            );
         });
 }
 
@@ -220,7 +253,7 @@ export function layerViolations(appRoot: string): string[] {
         ...contextCycles(appRoot),
         ...unnamedLinks(appRoot),
         ...sharedProblems(source),
-        ...instanceProblems(appRoot, source),
+        ...sourceProblems(appRoot, source),
     ];
     for (const { root, problemWith } of roots) {
         for (const file of existsSync(root) ? filesIn(root) : []) {

@@ -397,3 +397,89 @@ test('the entry point builds the service of the session, and no other', async ()
     assert.match(problems, /src\/other\.entry\.ts builds SessionService/);
     assert.equal(layerViolations(app).length, before + 2, problems);
 });
+
+test('a template without ${} is a path like a quoted one', async () => {
+    const module = 'src/modules/x-bc/templates';
+    const before = layerViolations(app).length;
+    await write(
+        `${module}/presenter/fine.presenter.ts`,
+        'const load = () => import(`../view/fine.view.ts`);\n',
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        `${module}/view/reaches.view.ts`,
+        'const load = () => import(`../api/a.service.ts`);\n',
+    );
+    await write(
+        `${module}/templates.module.ts`,
+        'const load = () => import(`../../q-bc/h/api/h.service.ts`);\n',
+    );
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /reaches\.view\.ts imports '\.\.\/api\/a\.service\.ts': view\/ may not/);
+    assert.match(problems, /templates\.module\.ts imports .*h\.service\.ts.*deps\.services/);
+    assert.equal(layerViolations(app).length, before + 2, problems);
+});
+
+test('an import() whose path is worked out is one the check cannot follow', async () => {
+    const module = 'src/modules/x-bc/computed';
+    const before = layerViolations(app).length;
+    await write(`${module}/view/fine.view.ts`, "const load = () => import('./other.view.ts');\n");
+    await write(
+        'src/modules/x-bc/tests/loads.test.ts',
+        'const load = (name: string) => import(name);\n',
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    const files = {
+        [`${module}/view/a.view.ts`]: 'const load = (name) => import(`./${name}.view.ts`);',
+        [`${module}/domain/a.model.ts`]: "const load = (name) => import('./' + name);",
+        [`${module}/presenter/a.presenter.ts`]: 'const load = (path) => import(path);',
+        [`${module}/computed.module.ts`]: 'const load = (name) => import(`./view/${name}.ts`);',
+        'src/shared/presenter/loads.util.ts': 'const load = (path) => import(path);',
+    };
+    for (const [path, code] of Object.entries(files)) await write(path, code);
+    const problems = layerViolations(app);
+    for (const path of Object.keys(files)) {
+        assert.ok(
+            problems.some(
+                (line) => line.startsWith(`${path} imports `) && line.includes('cannot follow'),
+            ),
+            `${path}\n${problems.join('\n')}`,
+        );
+    }
+    assert.equal(problems.length, before + Object.keys(files).length, problems.join('\n'));
+});
+
+test('the manifest of a module builds each of its services once', async () => {
+    const manifest = 'src/modules/p-bc/twice/twice.module.ts';
+    const own =
+        "import { TService } from './api/t.service.ts';\n" +
+        "import { UService } from './api/u.service.ts';\n";
+    const before = layerViolations(app).length;
+    await write(
+        manifest,
+        `${own}const services = () => ({ t: new TService(), u: new UService() });\n`,
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    const second = {
+        'the same name': `${own}const a = new TService();\nconst b = () => new TService();`,
+        'another name': `${own}import { TService as T } from './api/t.service.ts';
+new TService();
+new T();`,
+        'a namespace': `${own}import * as api from './api/t.service.ts';
+new TService();
+new api.TService();`,
+    };
+    for (const [form, code] of Object.entries(second)) {
+        await write(manifest, code);
+        const problems = layerViolations(app);
+        assert.equal(problems.length, before + 1, `${form}\n${problems.join('\n')}`);
+        assert.ok(
+            problems.some((line) => line.startsWith(`${manifest} builds TService again: `)),
+            form,
+        );
+    }
+    await write(manifest, '');
+});

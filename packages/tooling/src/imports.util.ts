@@ -34,6 +34,30 @@ function takesAll(node: ts.ImportDeclaration | ts.ExportDeclaration): boolean {
     );
 }
 
+const isImportCall = (node: ts.Node): node is ts.CallExpression =>
+    ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword;
+
+/**
+ * The path of each `import()` that is worked out when it runs, as it is written: nothing can say what
+ * it reaches. A template without `${…}` is a path like a quoted one.
+ */
+export function unfollowedImportsOf(file: string): string[] {
+    const code = readFileSync(file, 'utf8');
+    const source = ts.createSourceFile(file, code, ts.ScriptTarget.ESNext, true);
+    const found: string[] = [];
+    const visit = (node: ts.Node): void => {
+        if (isImportCall(node)) {
+            const [argument] = node.arguments;
+            if (argument !== undefined && !ts.isStringLiteralLike(argument)) {
+                found.push(argument.getText(source));
+            }
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(source);
+    return found;
+}
+
 /** `import`, `export … from` and `import()` of one file. */
 export const importsOf = (file: string): IImported[] => importsIn(file, readFileSync(file, 'utf8'));
 
@@ -76,12 +100,9 @@ export function importsIn(file: string, code: string): IImported[] {
                       ...whole,
                   ];
             found.push({ from: node.moduleSpecifier.text, values, names });
-        } else if (
-            ts.isCallExpression(node) &&
-            node.expression.kind === ts.SyntaxKind.ImportKeyword
-        ) {
+        } else if (isImportCall(node)) {
             const [argument] = node.arguments;
-            if (argument !== undefined && ts.isStringLiteral(argument)) {
+            if (argument !== undefined && ts.isStringLiteralLike(argument)) {
                 found.push({ from: argument.text, values: [WHOLE_MODULE], names: [WHOLE_MODULE] });
             }
         }
