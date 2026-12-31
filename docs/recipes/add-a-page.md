@@ -33,6 +33,6 @@ The first page of a context also makes the context a workspace, with a `package.
 The first page of an application also writes `src/shared/`: the keys, the delete question, the load
 error and the search box that list pages share.
 
-You also get its table in `mock/index.ts`, `data/housekeepers.json` and
+You also get its table in `src/modules/housekeeping-bc/mock/index.ts`, `data/housekeepers.json` and
 `src/modules/housekeeping-bc/tests/housekeepers.test.ts`. The page already works: `Alt+A`
 adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.

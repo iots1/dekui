@@ -50,11 +50,11 @@ It unwraps the envelope and throws `ApiError`, whose `field` names the input a r
 
 `createMockFetch` answers in that shape from `localStorage`, with soft delete,
 validation (`400001`), unique clashes (`409000`), unknown parameters (`400002`) and pagination.
-Tables are declared in `apps/<app>/mock/index.ts`. A seed file is read only while nothing is stored,
+Tables are declared in `mock/index.ts` of the context that owns them, which `apps/<app>/mock/index.ts` lists. A seed file is read only while nothing is stored,
 so to see a changed seed remove the `<app>.mock.<type>` entry from the browser's storage.
 
 For a real server, give `ApiClient` its `baseUrl`, the browser's `fetch` and a `headers` function,
-and delete `mock/`.
+and delete each `mock/`.
 
 ## Two languages
 

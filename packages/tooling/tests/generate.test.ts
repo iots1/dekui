@@ -63,7 +63,7 @@ after(async () => {
 test('a generated application compiles, its tests included', async () => {
     await run(join(bin, 'tsc'), ['-p', app]);
     await run(join(bin, 'tsc'), ['-p', join(app, 'tests')]);
-    for (const part of ['mock', 'src/shared', CONTEXT, `${CONTEXT}/tests`])
+    for (const part of ['src/shared', CONTEXT, `${CONTEXT}/tests`])
         await run(join(bin, 'tsc'), ['-p', join(app, part)]);
 });
 
@@ -84,11 +84,11 @@ test('its tests pass as written', async () => {
 
 test('a context is a workspace that names what it uses, and the application names it', async () => {
     const context = await readFile(join(app, CONTEXT, 'package.json'), 'utf8');
-    for (const part of ['"@sample/housekeeping-bc"', '"@sample/shared"', '"@sample/mock"'])
+    for (const part of ['"@sample/housekeeping-bc"', '"@sample/shared"'])
         assert.ok(context.includes(part), part);
     assert.match(context, /"typecheck": "tsc && tsc -p tests"/);
     const own = await readFile(join(app, 'package.json'), 'utf8');
-    for (const name of ['housekeeping-bc', 'mock', 'shared'])
+    for (const name of ['housekeeping-bc', 'shared'])
         assert.ok(own.includes(`"@sample/${name}": "workspace:*"`), name);
     // A second page of the context changes neither.
     assert.equal(own.match(/housekeeping-bc/g)?.length, 1);
@@ -108,8 +108,12 @@ test('the pages are wired into the module and the registry', async () => {
     );
     assert.match(routes, /list: 'housekeepers\.list'/);
     assert.match(routes, /rounds: 'housekeepers\.rounds'/);
+    const tables = await readFile(join(app, CONTEXT, 'mock/index.ts'), 'utf8');
+    assert.match(tables, /type: 'housekeepers'[^]*type: 'rounds'/);
+    // The second table of a context leaves the application as it is.
     const mock = await readFile(join(app, 'mock/index.ts'), 'utf8');
-    assert.match(mock, /type: 'rounds'/);
+    assert.match(mock, /mockResources: IMockResource\[\] = \[\.\.\.housekeepingBc\]/);
+    assert.equal(mock.match(/housekeepingBc/g)?.length, 2);
     const words = await readFile(
         join(app, 'src/modules/housekeeping-bc/housekeepers/housekeepers.text.ts'),
         'utf8',

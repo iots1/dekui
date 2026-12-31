@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../../../../mock/index.ts';
 import { GuestService } from '../guests/api/guest.service.ts';
 import { searchGuests, toGuestDraft } from '../guests/domain/guest.model.ts';
 import type { IGuest } from '../guests/domain/interfaces/guest.interface.ts';
+import { mockResources } from '../mock/index.ts';
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map<string, string>();

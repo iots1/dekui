@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../../../mock/index.ts';
+import { mockResources as appointmentBc } from '../../modules/appointment-bc/mock/index.ts';
 import { ReservationService } from '../../modules/appointment-bc/reservations/api/reservation.service.ts';
 import { RESERVATIONS_ROUTES } from '../../modules/appointment-bc/reservations/domain/constants/routes.constants.ts';
 import { GuestService } from '../../modules/guest-bc/guests/api/guest.service.ts';
+import { mockResources as guestBc } from '../../modules/guest-bc/mock/index.ts';
+import { mockResources as propertyBc } from '../../modules/property-bc/mock/index.ts';
 import { RoomService } from '../../modules/property-bc/rooms/api/room.service.ts';
 import { GuestStaysOperationsService } from '../guest-stays/api/guest-stays-operations.service.ts';
 import { RoomDeskOperationsService } from '../room-desk/api/room-desk-operations.service.ts';
@@ -57,7 +59,7 @@ function hotel(): {
             saved.set(key, value);
         },
     };
-    const resources = mockResources.map((resource) => ({
+    const resources = [...guestBc, ...propertyBc, ...appointmentBc].map((resource) => ({
         ...resource,
         seed: (): Promise<unknown> => Promise.resolve(ROWS[resource.type] ?? []),
     }));

@@ -19,7 +19,7 @@ const links = (app: string, names: string[]): Record<string, string> =>
     Object.fromEntries(names.map((name) => [workspaceName(app, name), 'workspace:*']));
 
 export function workspaceFiles(options: IWorkspaceOptions): Record<string, string> {
-    const { app, name, folder, uses, testUses } = options;
+    const { app, name, folder, uses } = options;
     const root = toRoot(folder);
     return {
         'package.json': json({
@@ -37,7 +37,6 @@ export function workspaceFiles(options: IWorkspaceOptions): Record<string, strin
             dependencies: { '@dekui/desktop-shell': 'workspace:*', ...links(app, uses) },
             devDependencies: {
                 '@dekui/tooling': 'workspace:*',
-                ...links(app, testUses),
                 '@types/node': 'catalog:',
                 typescript: 'catalog:',
             },

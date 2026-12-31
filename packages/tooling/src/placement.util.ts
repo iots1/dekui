@@ -5,6 +5,7 @@
  */
 import {
     ANY_LAYER_TYPES,
+    BESIDE_MODULES,
     DECLARATION_FOLDERS,
     LAYER_TYPES,
     MODULE_HOME,
@@ -69,7 +70,7 @@ export function placementProblem(path: string): string | null {
     const [context = '', module, folder, ...rest] = path.split('/');
     if (module === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
     if (!isContext(context)) return `${context}/ is not a bounded context: use ${MODULE_HOME}`;
-    if (module === TESTS_FOLDER) return null;
+    if (BESIDE_MODULES.includes(module)) return null;
     if (folder === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
     return moduleFileProblem(module, folder, rest);
 }

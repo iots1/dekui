@@ -167,7 +167,7 @@ export interface IRoomTile { … }   // ✓ rooms/view/interfaces/room-tile.inte
 
 - An interface describes an object. A union, a tuple, a function or a type made from another is an alias.
 - `Services` has no `I`: modules add to it by that name through `declare module` in `<module>.module.ts`.
-- `check` looks in `src/` only. `mock/` follows the same form by hand; a test may declare the shape it
+- `check` looks in `src/` only, the `mock/` of a context included; a test may declare the shape it
   needs inside itself.
 
 ## 5. A constant has a file of its own — `check`, `arch`

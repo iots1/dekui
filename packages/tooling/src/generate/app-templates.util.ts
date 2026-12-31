@@ -88,7 +88,7 @@ const root = document.getElementById('app');
 if (root === null) throw new Error('index.html has no #app');
 
 // For a real backend, give its address as \`baseUrl\` and
-// \`fetch: (url, init) => window.fetch(url, init)\`, then delete mock/, and its line in each package.json.
+// \`fetch: (url, init) => window.fetch(url, init)\`, then delete each mock/.
 const api = new ApiClient({
     baseUrl: '/api',
     fetch: createMockFetch({
@@ -109,7 +109,7 @@ await startDesktop({
 });
 `;
 
-const mock = `/** The pretend backend of this application: its tables, and what each one accepts. */
+const mock = `/** The pretend backend of this application: the tables of every context, each in its own mock/. */
 import type { IMockResource } from '@dekui/desktop-shell';
 
 export const mockResources: IMockResource[] = [];
@@ -146,7 +146,7 @@ export const appFiles = ({
     'tsconfig.json': json({
         extends: '../../tsconfig.base.json',
         include: ['src', 'mock'],
-        exclude: ['mock/tests', 'src/**/tests'],
+        exclude: ['src/**/tests'],
     }),
     'tsconfig.build.json': json({
         extends: './tsconfig.json',

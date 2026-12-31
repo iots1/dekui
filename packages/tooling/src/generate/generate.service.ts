@@ -156,12 +156,6 @@ export async function planApp(root: string, app: string, title?: string): Promis
     for (const [path, content] of Object.entries(files)) {
         plan.create(`${APPS_FOLDER}/${app}/${path}`, content);
     }
-    await planWorkspace(plan, `${APPS_FOLDER}/${app}`, {
-        name: 'mock',
-        folder: 'mock',
-        uses: [],
-        testUses: [],
-    });
     return plan.formatted();
 }
 
@@ -267,14 +261,11 @@ export async function planPage(
         name: 'shared',
         folder: 'src/shared',
         uses: [],
-        testUses: [],
     });
     await planWorkspace(plan, folder, {
         name: at.context,
         folder: `${MODULES_FOLDER}/${at.context}`,
         uses: ['shared'],
-        // An application on a real backend has no mock/ for its tests to ask.
-        testUses: plan.exists(`${folder}/mock/package.json`) ? ['mock'] : [],
     });
     if (isBlank) {
         plan.create(`${base}/view/${names.viewName}.view.ts`, templates.blankView(names));
@@ -354,18 +345,33 @@ async function planTable(plan: Plan, folder: string, names: IPageNames): Promise
     plan.create(`${base}/view/components/${record}-dialog.component.ts`, templates.dialog(names));
     plan.create(`${base}/presenter/${page}.presenter.ts`, templates.presenter(names));
     // An application on a real backend has no mock/ to keep a table in.
-    const mock = `${folder}/mock/index.ts`;
-    const hasMock = plan.exists(mock);
+    const hasMock = plan.exists(`${folder}/mock/index.ts`);
+    const context = `${folder}/${MODULES_FOLDER}/${names.context}`;
     if (hasMock) {
         plan.create(`${folder}/data/${page}.json`, templates.seed());
-        await plan.update(mock, (code) => addResource(code, names));
+        await planMock(plan, folder, names.context);
+        await plan.update(`${context}/mock/index.ts`, (code) => addResource(code, names));
     }
-    const context = `${folder}/${MODULES_FOLDER}/${names.context}`;
     if (!plan.exists(`${context}/tests/tsconfig.json`)) {
         plan.create(`${context}/tests/tsconfig.json`, testsConfig);
         await plan.update(`${context}/package.json`, withTests);
     }
     plan.create(`${context}/tests/${page}.test.ts`, templates.test(names, { hasMock }));
+}
+
+/** The tables of a context, which the application adds to its own list. */
+async function planMock(plan: Plan, folder: string, context: string): Promise<void> {
+    const path = `${MODULES_FOLDER}/${context}/mock/index.ts`;
+    if (plan.exists(`${folder}/${path}`)) return;
+    plan.create(`${folder}/${path}`, templates.contextMock);
+    const name = camel(context);
+    await plan.update(`${folder}/mock/index.ts`, (code) =>
+        addToConst(
+            addImport(code, `import { mockResources as ${name} } from '../${path}';`),
+            'mockResources',
+            `...${name}`,
+        ),
+    );
 }
 
 /** The services of a module, as `ctx.services` knows them. */

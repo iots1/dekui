@@ -1,5 +1,5 @@
 /** Which new files the generator makes, so that nobody starts one by hand. */
-import { MODULES_FOLDER, TESTS_FOLDER } from '../constants/placement.constants.ts';
+import { BESIDE_MODULES, MODULES_FOLDER } from '../constants/placement.constants.ts';
 import { placementProblem } from '../placement.util.ts';
 import { APP_FILE_PATH } from './constants/scaffold.constants.ts';
 
@@ -19,7 +19,7 @@ export function scaffoldProblem(path: string, exists: (path: string) => boolean)
     const [context = '', module = ''] = inModules.split('/');
     const misplaced = placementProblem(inModules);
     if (misplaced !== null) return `${path}: ${misplaced}.`;
-    if (module === TESTS_FOLDER) return null;
+    if (BESIDE_MODULES.includes(module)) return null;
     if (!exists(`apps/${app}/${MODULES_FOLDER}/${context}/${module}/${module}.module.ts`)) {
         return [
             `There is no module "${module}" in ${context}. First decide which bounded context owns the`,

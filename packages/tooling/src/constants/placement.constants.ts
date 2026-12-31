@@ -32,4 +32,10 @@ export const MODULES_FOLDER = 'src/modules';
 /** The tests of a workspace, beside its modules. */
 export const TESTS_FOLDER = 'tests';
 
+/** The tables of a context in the pretend backend: for its tests, and for the start of the application. */
+export const MOCK_FOLDER = 'mock';
+
+/** What stands in a context beside its modules. */
+export const BESIDE_MODULES: readonly string[] = [MOCK_FOLDER, TESTS_FOLDER];
+
 export const MODULE_HOME = 'modules/<context>-bc/<module>/';

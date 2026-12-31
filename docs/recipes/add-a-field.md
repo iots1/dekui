@@ -11,7 +11,7 @@ To give a housekeeper a `phone`:
    order, and `span` is out of 12.
    `{ name: 'phone', label: t('Phone'), maxLength: 30, span: 6 }`
 4. `housekeepers.text.ts`: add `Phone: 'โทรศัพท์'`.
-5. `mock/index.ts`: add `'phone'` to the table's `columns` (and to `required` if it must be filled).
+5. `mock/index.ts` of the context: add `'phone'` to the table's `columns` (and to `required` if it must be filled).
 6. `data/housekeepers.json` and the test: add the value.
 
 A field in two languages is two columns, `title_th` and `title_en`, that arrive as

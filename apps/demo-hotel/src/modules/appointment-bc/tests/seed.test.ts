@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { onToday } from '../seed.util.ts';
+import { onToday } from '../mock/seed.util.ts';
 
 const TODAY = '2027-03-10';
 

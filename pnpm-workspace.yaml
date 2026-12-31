@@ -1,7 +1,6 @@
 packages:
   - apps/*
   # The parts of an application: Turborepo tests each by itself, when it or what it uses has changed.
-  - apps/*/mock
   - apps/*/src/shared
   - apps/*/src/operations
   - apps/*/src/modules/*

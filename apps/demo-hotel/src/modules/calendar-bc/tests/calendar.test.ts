@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../../../../mock/index.ts';
 import { EventService } from '../calendar/api/event.service.ts';
 import { checkForm, draftFromForm, formOf } from '../calendar/domain/event-form.usecase.ts';
 import { draftOf } from '../calendar/domain/event.model.ts';
@@ -18,6 +17,7 @@ import {
 import { dueReminders } from '../calendar/domain/reminder.usecase.ts';
 import { findEvents } from '../calendar/domain/search.usecase.ts';
 import { changeOccurrence, removeOccurrence } from '../calendar/domain/series.usecase.ts';
+import { mockResources } from '../mock/index.ts';
 
 const rule = (text: string): IRule => {
     const parsed = parseRule(text);

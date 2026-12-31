@@ -64,7 +64,7 @@ test('an import of another workspace that package.json does not name is reported
 });
 
 test('a workspace sees the manifests of the contexts it uses, from wherever it stands', () => {
-    const part = { app: 'app', uses: ['property-bc', 'shared'], testUses: [] };
+    const part = { app: 'app', uses: ['property-bc', 'shared'] };
     const context = workspaceFiles({ ...part, name: 'stay-bc', folder: STAYS });
     assert.match(context['tsconfig.json'] ?? '', /"\.\.\/property-bc\/\*\/\*\.module\.ts"/);
     const facades = workspaceFiles({ ...part, name: 'operations', folder: 'src/operations' });

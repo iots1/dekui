@@ -13,7 +13,7 @@ const root = document.getElementById('app');
 if (root === null) throw new Error('index.html has no #app');
 
 // For a real backend, give its address as `baseUrl` and
-// `fetch: (url, init) => window.fetch(url, init)`, then delete mock/.
+// `fetch: (url, init) => window.fetch(url, init)`, then delete each mock/.
 const api = new ApiClient({
     baseUrl: '/api',
     fetch: createMockFetch({

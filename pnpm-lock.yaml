@@ -260,9 +260,6 @@ importers:
       '@demo-hotel/guest-bc':
         specifier: workspace:*
         version: link:src/modules/guest-bc
-      '@demo-hotel/mock':
-        specifier: workspace:*
-        version: link:mock
       '@demo-hotel/operations':
         specifier: workspace:*
         version: link:src/operations
@@ -286,22 +283,6 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
-  apps/demo-hotel/mock:
-    dependencies:
-      '@dekui/desktop-shell':
-        specifier: workspace:*
-        version: link:../../../packages/desktop-shell
-    devDependencies:
-      '@dekui/tooling':
-        specifier: workspace:*
-        version: link:../../../packages/tooling
-      '@types/node':
-        specifier: 'catalog:'
-        version: 22.20.8
-      typescript:
-        specifier: 'catalog:'
-        version: 5.9.3
-
   apps/demo-hotel/src/modules/appointment-bc:
     dependencies:
       '@dekui/desktop-shell':
@@ -320,9 +301,6 @@ importers:
       '@dekui/tooling':
         specifier: workspace:*
         version: link:../../../../../packages/tooling
-      '@demo-hotel/mock':
-        specifier: workspace:*
-        version: link:../../../mock
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -351,9 +329,6 @@ importers:
       '@dekui/tooling':
         specifier: workspace:*
         version: link:../../../../../packages/tooling
-      '@demo-hotel/mock':
-        specifier: workspace:*
-        version: link:../../../mock
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -373,9 +348,6 @@ importers:
       '@dekui/tooling':
         specifier: workspace:*
         version: link:../../../../../packages/tooling
-      '@demo-hotel/mock':
-        specifier: workspace:*
-        version: link:../../../mock
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -395,9 +367,6 @@ importers:
       '@dekui/tooling':
         specifier: workspace:*
         version: link:../../../../../packages/tooling
-      '@demo-hotel/mock':
-        specifier: workspace:*
-        version: link:../../../mock
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -429,9 +398,6 @@ importers:
       '@dekui/tooling':
         specifier: workspace:*
         version: link:../../../../packages/tooling
-      '@demo-hotel/mock':
-        specifier: workspace:*
-        version: link:../../mock
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8

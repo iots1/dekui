@@ -38,7 +38,7 @@ It writes a working list page in both languages with search, sorting, paging, ad
 delete, its service, mock table, sample data and test, and wires them in. A new module says its
 bounded context; a page of a module that exists is `<module>/<page>`. Then:
 
-1. Replace the sample fields `code` and `name`, in the module and in `mock/index.ts`. See [docs/recipes/add-a-field.md](docs/recipes/add-a-field.md).
+1. Replace the sample fields `code` and `name`, in the module and in `mock/index.ts` of its context. See [docs/recipes/add-a-field.md](docs/recipes/add-a-field.md).
 2. Put rules in `domain/` and test them.
 3. Run `pnpm check && pnpm test`.
 4. Run `pnpm dev` and do the whole task in a browser with the keyboard only. Check the console.
@@ -91,8 +91,8 @@ context is opened by an `IPageLink` that the facade gives.
 
 ### Each context is a workspace
 
-A context, `src/shared/`, `src/operations/` and `mock/` each have a `package.json`, named `@<app>/<name>`,
-and a context has its own `tests/`. Turborepo checks and tests again only those that a change reaches, here
+A context, `src/shared/` and `src/operations/` each have a `package.json`, named `@<app>/<name>`, and a context
+has its own `tests/` and `mock/`. Turborepo checks and tests again only those that a change reaches, here
 and in CI. It knows that from `package.json` alone, so:
 
 - An import of another workspace is relative, and its name stands in `dependencies` (`devDependencies` when only
@@ -100,6 +100,8 @@ and in CI. It knows that from `package.json` alone, so:
 - When a context starts to use another, add `../<context>-bc/*/*.module.ts` to `include` in its
   `tsconfig.json`, so that it sees the services of that context.
 - A test stands with the context it tests. The application's `tests/` holds only what needs all of them.
+- A file that every context uses makes every change a full run. Read
+  [.claude/rules/keep-changes-small.md](.claude/rules/keep-changes-small.md) before adding one to `shared/`.
 
 ## Code rules
 
@@ -154,8 +156,9 @@ that only look alike today stay apart.
 ## Data
 
 - A module reads and writes only through `ApiClient`, in `api/`. In the demo the answers come from
-  a mock in `apps/<app>/mock/`, which behaves like the real server: register a table there with its
-  `columns`, `required` and `unique`, and put its rows in `data/`.
+  a mock, which behaves like the real server: register a table in `mock/index.ts` of its context with its
+  `columns`, `required` and `unique`, and put its rows in the application's `data/`. The application's own
+  `mock/index.ts` only lists the contexts.
 - The wire format is JSON:API: `{ status: { code, message }, data | errors, meta, links }`, with a
   six-digit `status.code` (HTTP × 1000 + serial). Lists take `page`, `limit`, `sort`, `filter`,
   `or`, `s`. Keep the mock and a real server alike.

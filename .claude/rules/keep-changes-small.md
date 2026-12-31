@@ -1,0 +1,36 @@
+# Keep what a change reaches small
+
+A context is checked and tested again when it, or a workspace it uses, has changed. That keeps CI fast only
+while few files are used by everyone. A file that every context uses makes every change a full run, however many
+workspaces there are. How the workspaces are set up is in AGENTS.md, "Each context is a workspace".
+
+## Before putting a file where everyone uses it
+
+| Place | Runs again after a change | Put here |
+|---|---|---|
+| `src/modules/<context>-bc/` | the context and those that use it | everything that belongs to one context: this is the default |
+| `src/operations/` | the facades and the application | work that needs two contexts |
+| `src/shared/` | every context | what more than two contexts show or do alike, and that names none of them |
+| `packages/` | everything | what every application needs; say so first |
+
+- **No API code, record, status or rule of a context in `shared/`**, even when two contexts want it. It stays with
+  its owner, and the other takes it from the owner's `domain/`, or through a facade.
+- **A table of the mock stands in `<context>-bc/mock/`**, not in the application's `mock/index.ts`, which only
+  lists the contexts. A test takes the tables of its own context; only a facade's test takes those of several.
+- **No new file that every page has to add a line to**, besides the registry and that list. Let each context
+  hold its part, and let the application put the parts together.
+- A context depends on another only when it has to: each arrow makes the one behind it run again.
+
+## CI
+
+- Do not use `--affected` or `--filter` in `ci.yml`. The kept cache does the same work, and a context that failed in
+  the last push is not in it, so it runs again. `--affected` would pass over it.
+- A task that reads a file outside its workspace names it in `inputs` in `turbo.json`, or a stale result is taken
+  from the cache.
+- To see what a change reaches: `pnpm exec turbo run check test --dry`. What says `Cached (Local) = false` runs again.
+
+## What enforces this
+
+`tests/architecture.test.ts` reports an import that `package.json` does not name, and `shared/` importing a module.
+`pnpm analyze:circular` reports a circle. Nothing notices code of one context written straight into `shared/`, nor a
+file that everyone starts to use: that is yours to see.

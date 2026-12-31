@@ -19,7 +19,6 @@
         "@demo-hotel/appointment-bc": "workspace:*",
         "@demo-hotel/calendar-bc": "workspace:*",
         "@demo-hotel/guest-bc": "workspace:*",
-        "@demo-hotel/mock": "workspace:*",
         "@demo-hotel/operations": "workspace:*",
         "@demo-hotel/property-bc": "workspace:*",
         "@demo-hotel/shared": "workspace:*"

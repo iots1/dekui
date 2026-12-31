@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../../../../mock/index.ts';
+import { mockResources } from '../mock/index.ts';
 import { RoomService } from '../rooms/api/room.service.ts';
 import type { IRoom } from '../rooms/domain/interfaces/room.interface.ts';
 import { byFloor } from '../rooms/domain/room.model.ts';

@@ -401,6 +401,13 @@ export const seed = (): string =>
 ]
 `;
 
+/** The tables of a context, before the first one. */
+export const contextMock: string = `/** The tables of this context in the pretend backend, and what each one accepts. */
+import { seedFrom, type IMockResource } from '@dekui/desktop-shell';
+
+export const mockResources: IMockResource[] = [];
+`;
+
 /** The table the pretend backend keeps for the page. */
 export const resource = ({ page }: IPageNames): string =>
     `{
@@ -445,7 +452,7 @@ test('${page}: typed text is trimmed, and an empty optional field is null', () =
     if (!hasMock) return `${imports}\n${rules}`;
     return `${imports}import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../../../../mock/index.ts';
+import { mockResources } from '../mock/index.ts';
 import { ${Record}Service } from '../${module}/api/${record}.service.ts';
 ${rules}
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {

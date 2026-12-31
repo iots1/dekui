@@ -31,6 +31,8 @@ test('what the generator does not make is written by hand', () => {
         'apps/hotel/src/modules/property-bc/rooms/domain/pricing.usecase.ts',
         'apps/hotel/src/modules/property-bc/rooms/presenter/room-actions.presenter.ts',
         'apps/hotel/tests/pricing.test.ts',
+        'apps/hotel/src/modules/property-bc/mock/seed.util.ts',
+        'apps/hotel/src/modules/property-bc/tests/rooms.test.ts',
         'packages/desktop-shell/src/widgets/new.component.ts',
         'docs/guide.md',
     ]) {

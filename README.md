@@ -115,10 +115,10 @@ dekui/
 │   │   ├── src/
 │   │   │   ├── main.entry.ts       starts the desktop
 │   │   │   ├── registry.config.ts  the list of modules
-│   │   │   ├── modules/            a workspace for each bounded context: its modules and tests
+│   │   │   ├── modules/            a workspace for each bounded context: its modules, mock tables and tests
 │   │   │   ├── operations/         facades: work that needs two contexts
 │   │   │   └── shared/             what more than two places use
-│   │   ├── mock/               the pretend backend
+│   │   ├── mock/               the pretend backend: the tables of every context together
 │   │   ├── data/               its sample rows
 │   │   ├── styles/             styles only this application needs
 │   │   └── tests/              what needs the whole application: its architecture and registry

@@ -226,7 +226,7 @@ footer a { margin-left: auto; }
 <li><code class="" style="--d:0">apps/demo-hotel/</code><span class="note"><span lang="th">แอปหนึ่งตัว</span><span lang="en">one application</span></span></li>
 <li><code class="" style="--d:1">src/main.entry.ts</code><span class="note"><span lang="th">จุดเริ่ม เลือก mock หรือ server</span><span lang="en">the start: mock or server</span></span></li>
 <li><code class="" style="--d:1">src/registry.config.ts</code><span class="note"><span lang="th">รายชื่อ module, generator เติมให้</span><span lang="en">the list of modules; the generator adds to it</span></span></li>
-<li><code class="" style="--d:1">src/modules/appointment-bc/</code><span class="note"><span lang="th">workspace ละ 1 bounded context มี <code>package.json</code> และ <code>tests/</code> ของตัวเอง</span><span lang="en">a workspace for each bounded context, with its own <code>package.json</code> and <code>tests/</code></span></span></li>
+<li><code class="" style="--d:1">src/modules/appointment-bc/</code><span class="note"><span lang="th">workspace ละ 1 bounded context มี <code>package.json</code>, <code>mock/</code> และ <code>tests/</code> ของตัวเอง</span><span lang="en">a workspace for each bounded context, with its own <code>package.json</code>, <code>mock/</code> and <code>tests/</code></span></span></li>
 <li><code class="" style="--d:2">reservations/</code><span class="note"><span lang="th">module หนึ่งใน context นั้น</span><span lang="en">one module of that context</span></span></li>
 <li><code class="domain" style="--d:3">domain/</code><span class="note"><span lang="th">กติกาและ use case</span><span lang="en">rules and use cases</span></span></li>
 <li><code class="api" style="--d:3">api/</code><span class="note"><span lang="th">ที่เดียวที่คุยกับ server</span><span lang="en">the only code that asks the server</span></span></li>
@@ -237,7 +237,7 @@ footer a { margin-left: auto; }
 <li><code class="" style="--d:3">reservations.text.ts</code><span class="note"><span lang="th">ทุกคำบนจอ พร้อมคำแปลไทย</span><span lang="en">every word on screen, with its Thai</span></span></li>
 <li><code class="" style="--d:1">src/operations/</code><span class="note"><span lang="th">facade ของงานที่ต้องใช้สอง context</span><span lang="en">facades: work that needs two contexts</span></span></li>
 <li><code class="" style="--d:1">src/shared/</code><span class="note"><span lang="th">ของที่ใช้เกิน 2 ที่ แบ่ง layer เหมือน module และไม่รู้จัก module ไหน</span><span lang="en">what more than two places use, in the same layers; it knows no module</span></span></li>
-<li><code class="" style="--d:1">mock/ &nbsp;data/</code><span class="note"><span lang="th">server จำลองกับข้อมูลตัวอย่าง</span><span lang="en">the pretend server and its rows</span></span></li>
+<li><code class="" style="--d:1">mock/ &nbsp;data/</code><span class="note"><span lang="th">รวมตารางจำลองของทุก context และข้อมูลตัวอย่าง</span><span lang="en">the pretend tables of every context together, and their rows</span></span></li>
 <li><code class="" style="--d:1">tests/</code><span class="note"><span lang="th">test สถาปัตยกรรม และสิ่งที่ต้องใช้ทั้งแอป</span><span lang="en">tests of the architecture, and of what needs the whole application</span></span></li>
 <li><code class="" style="--d:0">apps/storybook/</code><span class="note"><span lang="th">ตัวอย่าง widget ของ kit</span><span lang="en">the kit’s widgets, one story each</span></span></li>
 <li><code class="" style="--d:0">packages/</code><span class="note"><span lang="th">kit ที่ทุกแอปใช้</span><span lang="en">the kit every application uses</span></span></li>
@@ -429,8 +429,8 @@ pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบ�
 <figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>pnpm install
 cd apps/demo-hotel/src/modules/finance-bc
 node --test tests/invoices.test.ts</code></pre></figure></li>
-<li><h3><span lang="th">ต่อ api, view และ presenter</span><span lang="en">Then api, view and presenter</span></h3><p lang="th">แก้ตารางใน <code>mock/index.ts</code> ให้ตรงกับ field ใหม่ ปรับคอลัมน์กับฟอร์ม และเติมคำไทยใน <code>finance.text.ts</code></p>
-<p lang="en">Match the table in <code>mock/index.ts</code> to the new fields, adjust the columns and the form, and add the Thai words to <code>finance.text.ts</code>.</p></li>
+<li><h3><span lang="th">ต่อ api, view และ presenter</span><span lang="en">Then api, view and presenter</span></h3><p lang="th">แก้ตารางใน <code>mock/index.ts</code> ของ context ให้ตรงกับ field ใหม่ ปรับคอลัมน์กับฟอร์ม และเติมคำไทยใน <code>finance.text.ts</code></p>
+<p lang="en">Match the table in <code>mock/index.ts</code> of the context to the new fields, adjust the columns and the form, and add the Thai words to <code>finance.text.ts</code>.</p></li>
 <li><h3><span lang="th">ตรวจ แล้วลองด้วยคีย์บอร์ด</span><span lang="en">Verify, then try it from the keyboard</span></h3>
 <figure class="code "><figcaption><span lang="th">แล้วทำงานนั้นให้จบโดยไม่จับเมาส์ ทั้งสองภาษา</span><span lang="en">then finish the task without the mouse, in both languages</span></figcaption><pre tabindex="0"><code>pnpm check &amp;&amp; pnpm test
 pnpm dev</code></pre></figure></li>
