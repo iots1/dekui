@@ -240,6 +240,10 @@ test('calendar: the end comes after the start, and a weekly series has a day', (
         checkForm(form).map((problem) => problem.field),
         ['end_time', 'is_on_1'],
     );
+    assert.deepEqual(
+        checkForm(form).map((problem) => problem.code),
+        ['END_NOT_AFTER_START', 'NO_WEEKDAY'],
+    );
 });
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {

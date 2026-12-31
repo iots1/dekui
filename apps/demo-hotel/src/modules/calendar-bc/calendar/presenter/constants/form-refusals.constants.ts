@@ -1,0 +1,9 @@
+import { t } from '../../calendar.text.ts';
+import type { EventFormCode } from '../../domain/types/event-form-code.type.ts';
+
+export const FORM_REFUSAL_TEXTS: Record<EventFormCode, string> = {
+    END_NOT_AFTER_START: t('The end must come after the start'),
+    BELOW_ONE: t('Type 1 or more'),
+    NO_WEEKDAY: t('Choose at least one day'),
+    SERIES_ENDS_BEFORE_START: t('The series must end after it starts'),
+};

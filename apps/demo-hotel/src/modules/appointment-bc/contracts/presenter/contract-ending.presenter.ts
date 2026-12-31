@@ -13,6 +13,8 @@ import type { IEndingInput } from '../domain/interfaces/ending-input.interface.t
 import type { ISettlement } from '../domain/interfaces/settlement.interface.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { askEnding } from '../view/components/contract-ending.component.ts';
+import { ENDING_TEXTS } from './constants/refusal-texts.constants.ts';
+import { breachTextOf, stayChangeTextOf } from './refusal-text.util.ts';
 
 function summaryOf(settlement: ISettlement): string {
     const lines = [
@@ -35,7 +37,7 @@ function summaryOf(settlement: ISettlement): string {
         );
     }
     if (settlement.breaches.length > 0) {
-        const why = settlement.breaches.join(', ');
+        const why = settlement.breaches.map(breachTextOf).join(', ');
         lines.push(t('The tenant had no right to leave early: {why}', { why }));
     }
     return joinFacts(lines);
@@ -57,7 +59,7 @@ async function freeRoom(
     }
     if (moveOut <= stay.arrival_date) {
         const outcome = cancel(stay);
-        if (outcome.error !== undefined) return outcome.error;
+        if (outcome.error !== undefined) return stayChangeTextOf(outcome.error);
         await reservations.setStatus(stay.id, outcome.result.status);
         return null;
     }
@@ -68,7 +70,7 @@ async function freeRoom(
         departure_date: moveOut,
     };
     const outcome = reschedule(stay, place, { stays, room, today: todayIso() });
-    if (outcome.error !== undefined) return outcome.error;
+    if (outcome.error !== undefined) return stayChangeTextOf(outcome.error);
     await reservations.reschedule(stay.id, outcome.result);
     return null;
 }
@@ -90,7 +92,11 @@ export async function endSigned(
             prepaid_rent: 0,
         },
         reasons: Object.entries(ENDED_BY_LABELS).map(([value, label]) => ({ value, label })),
-        check: (typed) => checkEnding(contract, typed, today),
+        check: (typed) =>
+            checkEnding(contract, typed, today).map(({ field, code }) => ({
+                field,
+                message: ENDING_TEXTS[code],
+            })),
     });
     const { ended_by, notice_date, move_out_date } = values ?? {};
     if (!isEndedBy(ended_by) || notice_date === undefined || move_out_date === undefined) {
@@ -106,7 +112,7 @@ export async function endSigned(
     };
     const outcome = endContract(contract, input, today);
     if (outcome.error !== undefined) {
-        ctx.toast(outcome.error, 'error');
+        ctx.toast(ENDING_TEXTS[outcome.error.code], 'error');
         return false;
     }
     const isConfirmed = await ctx.dialog({

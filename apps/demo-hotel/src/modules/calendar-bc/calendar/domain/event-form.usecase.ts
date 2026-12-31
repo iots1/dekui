@@ -1,12 +1,12 @@
 /** Between what the dialog asks and what an event is. */
 import { addDays, atOf, dayOf, daysOf, timeOf, weekdayIndex } from '@dekui/desktop-shell';
 
-import { t } from '../calendar.text.ts';
 import { WEEKDAYS } from '../constants/weekdays.constants.ts';
 import { REMINDERS } from './constants/reminders.constants.ts';
 import { attendeesOf } from './event.model.ts';
 import type { IAttendee } from './interfaces/attendee.interface.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
+import type { IEventFormProblem } from './interfaces/event-form-problem.interface.ts';
 import type { IEventForm } from './interfaces/event-form.interface.ts';
 import { formatRule, parseRule } from './recurrence.usecase.ts';
 
@@ -101,10 +101,8 @@ export function draftFromForm(
 }
 
 /** What the fields cannot tell alone. */
-export function checkForm(
-    form: Partial<IEventForm>,
-): { field: keyof IEventForm; message: string }[] {
-    const problems: { field: keyof IEventForm; message: string }[] = [];
+export function checkForm(form: Partial<IEventForm>): IEventFormProblem[] {
+    const problems: IEventFormProblem[] = [];
     const { start_date, end_date, repeat = 'NONE', ends } = form;
     const isTimed = form.is_all_day !== true;
     const hasTimes = !isTimed || (form.start_time !== undefined && form.end_time !== undefined);
@@ -113,22 +111,22 @@ export function checkForm(
         if (ends_at <= starts_at) {
             problems.push({
                 field: end_date < start_date ? 'end_date' : 'end_time',
-                message: t('The end must come after the start'),
+                code: 'END_NOT_AFTER_START',
             });
         }
     }
     if (repeat === 'NONE') return problems;
     if (!((form.interval ?? 0) >= 1)) {
-        problems.push({ field: 'interval', message: t('Type 1 or more') });
+        problems.push({ field: 'interval', code: 'BELOW_ONE' });
     }
     if (repeat === 'WEEKLY' && WEEKDAYS.every((day) => form[`is_on_${day}`] !== true)) {
-        problems.push({ field: 'is_on_1', message: t('Choose at least one day') });
+        problems.push({ field: 'is_on_1', code: 'NO_WEEKDAY' });
     }
     if (ends === 'ON' && (form.until ?? '') < (start_date ?? '')) {
-        problems.push({ field: 'until', message: t('The series must end after it starts') });
+        problems.push({ field: 'until', code: 'SERIES_ENDS_BEFORE_START' });
     }
     if (ends === 'AFTER' && !((form.count ?? 0) >= 1)) {
-        problems.push({ field: 'count', message: t('Type 1 or more') });
+        problems.push({ field: 'count', code: 'BELOW_ONE' });
     }
     return problems;
 }

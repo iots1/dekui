@@ -73,7 +73,10 @@ test('ending: what the deposit does not cover is still owed', () => {
 test('ending: leaving early keeps the deposit whole even without the right to leave', () => {
     const early = { ...input, notice_date: '2027-02-20', move_out_date: '2027-03-01' };
     const settlement = settlementOf(contract, { ...early, unpaid_amount: 100 });
-    assert.equal(settlement.breaches.length, 3);
+    assert.deepEqual(
+        settlement.breaches.map(({ code }) => code),
+        ['UNDER_HALF_TERM', 'SHORT_NOTICE', 'MONEY_OWED'],
+    );
     // Only what is owed comes out: nothing is forfeited.
     assert.equal(settlement.deposit_refund, 9900);
 });
@@ -103,5 +106,5 @@ test('ending: only a signed contract ends', () => {
     const today = '2027-08-01';
     assert.equal(endContract(contract, input, today).result?.ending.deposit_refund, 10000);
     const draft: Contract = { ...contract, status: 'DRAFT' };
-    assert.match(endContract(draft, input, today).error ?? '', /signed/);
+    assert.equal(endContract(draft, input, today).error?.code, 'NOT_SIGNED');
 });

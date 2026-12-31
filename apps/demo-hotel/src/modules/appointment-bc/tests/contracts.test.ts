@@ -9,6 +9,7 @@ import { bahtText, formatAmount } from '../contracts/domain/baht.util.ts';
 import {
     checkTerms,
     endDateOf,
+    isContractTerms,
     nextNumber,
     searchContracts,
     termsOf,
@@ -83,6 +84,15 @@ test('contracts: at most three months of rent are taken up front', () => {
     assert.equal(checkTerms({ ...contract, monthly_rent: 0 })[0]?.field, 'monthly_rent');
 });
 
+test('contracts: the terms are whole only when every one of them is there', () => {
+    const terms = termsOf(contract);
+    assert.equal(isContractTerms(terms), true);
+    for (const field of Object.keys(terms)) {
+        assert.equal(isContractTerms({ ...terms, [field]: undefined }), false, field);
+        assert.equal(isContractTerms({ ...terms, [field]: null }), false, field);
+    }
+});
+
 test('contracts: signing freezes the parties and books the room for the months', () => {
     const outcome = sign(contract, { guest, room, stays: [], today: TODAY });
     assert.equal(outcome.result?.contract.status, 'SIGNED');
@@ -105,9 +115,9 @@ test('contracts: a signed paper does not follow later edits of the tenant', () =
 
 test('contracts: no signing without an address, a free room or a start to come', () => {
     const can = { guest, room, stays: [], today: TODAY };
-    const refused = (over: Partial<typeof can>, terms = contract): string =>
-        sign(terms, { ...can, ...over }).error ?? '';
-    assert.match(refused({ guest: { ...guest, address: null } }), /address/);
+    const refused = (over: Partial<typeof can>, terms = contract): string | undefined =>
+        sign(terms, { ...can, ...over }).error?.code;
+    assert.equal(refused({ guest: { ...guest, address: null } }), 'NO_TENANT_ADDRESS');
     const taken: IReservation = {
         id: 's1',
         guest_id: 'g2',
@@ -116,10 +126,10 @@ test('contracts: no signing without an address, a free room or a start to come',
         departure_date: '2027-12-03',
         status: 'BOOKED',
     };
-    assert.match(refused({ stays: [taken] as never[] }), /taken/);
-    assert.match(refused({ room: { ...room, status: 'MAINTENANCE' } }), /maintenance/);
-    assert.match(refused({}, { ...contract, start_date: '2027-03-09' }), /passed/);
-    assert.match(refused({}, { ...contract, status: 'SIGNED' }), /already/);
+    assert.equal(refused({ stays: [taken] as never[] }), 'ROOM_TAKEN');
+    assert.equal(refused({ room: { ...room, status: 'MAINTENANCE' } }), 'ROOM_CLOSED');
+    assert.equal(refused({}, { ...contract, start_date: '2027-03-09' }), 'START_PASSED');
+    assert.equal(refused({}, { ...contract, status: 'SIGNED' }), 'ALREADY_SIGNED');
 });
 
 test('contracts: numbers count on within a year', () => {

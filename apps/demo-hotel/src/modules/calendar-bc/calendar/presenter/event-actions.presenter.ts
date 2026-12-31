@@ -27,9 +27,11 @@ import type { Scope } from '../domain/types/scope.type.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { askEvent } from '../view/components/event-dialog.component.ts';
 import { ANSWERS } from './constants/answers.constants.ts';
+import { FORM_REFUSAL_TEXTS } from './constants/form-refusals.constants.ts';
 import { STAYS_CODE } from './constants/stays.constants.ts';
 import type { IEventActionsDeps } from './interfaces/event-actions-deps.interface.ts';
 import type { IEventActions } from './interfaces/event-actions.interface.ts';
+import type { IMenuChoice } from './interfaces/menu-choice.interface.ts';
 
 /** The occurrence as its row would be written, with its own times and the rule of its series. */
 const currentOf = ({ event, series, starts_at, ends_at }: IOccurrence): IEventDraft => ({
@@ -46,6 +48,24 @@ function whenOf({ event, starts_at, ends_at }: IOccurrence): string {
             ? formatDateLong(first)
             : t('{from} to {to}', { from: formatDateLong(first), to: formatDateLong(last) });
     return event.is_all_day ? days : joinFacts([days, `${timeOf(starts_at)}–${timeOf(ends_at)}`]);
+}
+
+/** -> the value of the row picked, or null when the menu was closed. */
+async function askChoice<Value>(
+    title: string,
+    choices: IMenuChoice<Value>[],
+): Promise<Value | null> {
+    let picked: Value | null = null;
+    await openMenu({
+        title,
+        items: choices.map((choice) => ({
+            title: choice.title,
+            run: (): void => {
+                picked = choice.value;
+            },
+        })),
+    });
+    return picked;
 }
 
 export function createEventActions(
@@ -114,7 +134,11 @@ export function createEventActions(
                     label: joinFacts([room.number, localized(room.type)]),
                 })),
             ),
-            check: checkForm,
+            check: (typed) =>
+                checkForm(typed).map(({ field, code }) => ({
+                    field,
+                    message: FORM_REFUSAL_TEXTS[code],
+                })),
         });
     }
 
@@ -159,31 +183,21 @@ export function createEventActions(
     async function answer(occurrence: IOccurrence): Promise<void> {
         const before = currentOf(occurrence);
         const attendees = before.attendees ?? [];
-        let name: string | null = null;
-        await openMenu({
-            title: t('Who is answering?'),
-            items: attendees.map((a) => ({
+        const chosen = await askChoice(
+            t('Who is answering?'),
+            attendees.map((a) => ({
                 title: joinFacts([a.name, ANSWERS[a.response]]),
-                run: (): void => {
-                    name = a.name;
-                },
+                value: a.name,
             })),
-        });
-        const chosen = name as string | null;
+        );
         if (chosen === null) return;
-        let response: Answer | null = null;
-        await openMenu({
-            title: t('Answer of {name}', { name: chosen }),
-            items: (['ACCEPTED', 'TENTATIVE', 'DECLINED', 'NEEDS_ACTION'] as const).map(
-                (value) => ({
-                    title: ANSWERS[value],
-                    run: (): void => {
-                        response = value;
-                    },
-                }),
-            ),
-        });
-        const given = response as Answer | null;
+        const given = await askChoice<Answer>(
+            t('Answer of {name}', { name: chosen }),
+            (['ACCEPTED', 'TENTATIVE', 'DECLINED', 'NEEDS_ACTION'] as const).map((value) => ({
+                title: ANSWERS[value],
+                value,
+            })),
+        );
         if (given === null) return;
         await write(occurrence, {
             ...before,

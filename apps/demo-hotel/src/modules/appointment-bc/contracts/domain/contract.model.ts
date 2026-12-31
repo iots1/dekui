@@ -4,11 +4,11 @@
  */
 import { addDays, addMonths } from '@dekui/desktop-shell';
 
-import { t } from '../contracts.text.ts';
 import { MAX_MONEY_UP_FRONT, MAX_MONTHS, PAYMENT_DUE_DAYS } from './constants/terms.constants.ts';
 import type { IContractProblem } from './interfaces/contract-problem.interface.ts';
 import type { IContractTerms } from './interfaces/contract-terms.interface.ts';
 import type { Contract } from './types/contract.type.ts';
+import type { TermsCode } from './types/terms-code.type.ts';
 
 export const termsOf = (contract: IContractTerms): IContractTerms => ({
     guest_id: contract.guest_id,
@@ -21,6 +21,17 @@ export const termsOf = (contract: IContractTerms): IContractTerms => ({
     payment_due_day: contract.payment_due_day,
 });
 
+/** Are all the terms there? A field of the form that is empty is null. */
+export const isContractTerms = (terms: Partial<IContractTerms>): terms is IContractTerms =>
+    typeof terms.guest_id === 'string' &&
+    typeof terms.room_id === 'string' &&
+    typeof terms.start_date === 'string' &&
+    typeof terms.months === 'number' &&
+    typeof terms.monthly_rent === 'number' &&
+    typeof terms.deposit_amount === 'number' &&
+    typeof terms.advance_rent === 'number' &&
+    typeof terms.payment_due_day === 'number';
+
 /** The day the room is free again, and the last day of the contract. */
 export const departureOf = ({ start_date, months }: IContractTerms): string =>
     addMonths(start_date, months);
@@ -30,28 +41,28 @@ export const endDateOf = (terms: IContractTerms): string => addDays(departureOf(
 export function checkTerms(terms: Partial<IContractTerms>): IContractProblem[] {
     const { months, monthly_rent, deposit_amount, advance_rent, payment_due_day } = terms;
     const problems: IContractProblem[] = [];
-    const add = (field: keyof IContractTerms, message: string): void => {
-        problems.push({ field, message });
+    const add = (field: keyof IContractTerms, code: TermsCode): void => {
+        problems.push({ field, code });
     };
     if (months !== undefined && !(Number.isInteger(months) && months >= 1)) {
-        add('months', t('A contract is at least one month'));
+        add('months', 'UNDER_ONE_MONTH');
     } else if (months !== undefined && months > MAX_MONTHS) {
-        add('months', t('A lease over 3 years must be registered'));
+        add('months', 'LEASE_NEEDS_REGISTRATION');
     }
     if (monthly_rent !== undefined && !(monthly_rent > 0)) {
-        add('monthly_rent', t('The rent is more than zero'));
+        add('monthly_rent', 'NO_RENT');
     }
     if (deposit_amount !== undefined && !(deposit_amount >= 0)) {
-        add('deposit_amount', t('An amount cannot be below zero'));
+        add('deposit_amount', 'NEGATIVE_AMOUNT');
     }
     if (advance_rent !== undefined && !(advance_rent >= 0)) {
-        add('advance_rent', t('An amount cannot be below zero'));
+        add('advance_rent', 'NEGATIVE_AMOUNT');
     }
     if (
         monthly_rent !== undefined &&
         (deposit_amount ?? 0) + (advance_rent ?? 0) > MAX_MONEY_UP_FRONT * monthly_rent
     ) {
-        add('deposit_amount', t('Deposit and advance rent are at most 3 months of rent'));
+        add('deposit_amount', 'TOO_MUCH_UP_FRONT');
     }
     if (
         payment_due_day !== undefined &&
@@ -61,7 +72,7 @@ export function checkTerms(terms: Partial<IContractTerms>): IContractProblem[] {
             payment_due_day <= PAYMENT_DUE_DAYS.last
         )
     ) {
-        add('payment_due_day', t('The due day is from the 4th to the 28th'));
+        add('payment_due_day', 'DUE_DAY_OUT_OF_RANGE');
     }
     return problems;
 }

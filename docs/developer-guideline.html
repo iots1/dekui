@@ -338,7 +338,7 @@ footer a { margin-left: auto; }
 keymap: [
     { keys: [KEYS.checkIn], label: t('Check in'), run: () =&gt; doCheckIn(view.current) },
 ],</code></pre></figure>
-<figure class="code "><figcaption><span lang="th">2. facade ใน <code>operations/room-desk</code> อ่านทั้งสองฝั่ง ถามกติกา แล้วบันทึก ผังห้องต้องมี facade เพราะ <code>rooms</code> ไม่รู้จัก <code>reservations</code>: ลูกศรชี้จาก <code>appointment-bc</code> ไป <code>property-bc</code></span><span lang="en">2. The facade in <code>operations/room-desk</code> reads both sides, asks the rule and saves. The room plan needs one because <code>rooms</code> does not know <code>reservations</code>: the arrow goes from <code>appointment-bc</code> to <code>property-bc</code>.</span></figcaption><pre tabindex="0"><code>async checkIn(roomId: string, today: string): Promise&lt;Outcome&lt;IRoom&gt; | null&gt; {
+<figure class="code "><figcaption><span lang="th">2. facade ใน <code>operations/room-desk</code> อ่านทั้งสองฝั่ง ถามกติกา แล้วบันทึก ผังห้องต้องมี facade เพราะ <code>rooms</code> ไม่รู้จัก <code>reservations</code>: ลูกศรชี้จาก <code>appointment-bc</code> ไป <code>property-bc</code></span><span lang="en">2. The facade in <code>operations/room-desk</code> reads both sides, asks the rule and saves. The room plan needs one because <code>rooms</code> does not know <code>reservations</code>: the arrow goes from <code>appointment-bc</code> to <code>property-bc</code>.</span></figcaption><pre tabindex="0"><code>async checkIn(roomId: string, today: string): Promise&lt;Outcome&lt;IRoom, DeskRefusal&gt; | null&gt; {
     const found = await this.#find(roomId, today);
     if (found === null) return null;
     const { room, stay } = found;
@@ -347,19 +347,22 @@ keymap: [
     await this.#reservations.setStatus(stay.id, outcome.result.status);
     return { result: room };
 }</code></pre></figure>
-<figure class="code domain"><figcaption><span lang="th">3. domain ตัดสินว่าทำได้ไหม วันนี้คือค่าที่ส่งเข้ามา จึง test ได้ทุกวัน (ตัดเงื่อนไขวันที่ออก)</span><span lang="en">3. The domain decides. Today is passed in, so it can be tested for any day. (Date checks left out here.)</span></figcaption><pre tabindex="0"><code>export function checkIn(stay: IReservation, room: IRoom, today: string): Outcome&lt;IReservation&gt; {
-    if (stay.status !== 'BOOKED') return { error: t('Only a booked stay can be checked in') };
-    if (room.status !== 'READY')
-        return { error: t('Room {room} is not ready', { room: room.number }) };
+<figure class="code domain"><figcaption><span lang="th">3. domain ตัดสินว่าทำได้ไหม วันนี้คือค่าที่ส่งเข้ามา จึง test ได้ทุกวัน ถ้าไม่ได้จะตอบเป็น code ไม่ใช่ประโยค (ตัดเงื่อนไขวันที่ออก)</span><span lang="en">3. The domain decides. Today is passed in, so it can be tested for any day. It refuses with a code, not a sentence. (Date checks left out here.)</span></figcaption><pre tabindex="0"><code>export function checkIn(
+    stay: IReservation,
+    room: IRoom,
+    today: string,
+): Outcome&lt;IReservation, CheckInRefusal&gt; {
+    if (stay.status !== 'BOOKED') return { error: { code: 'CHECK_IN_NOT_BOOKED' } };
+    if (room.status !== 'READY') return { error: { code: 'ROOM_NOT_READY', room: room.number } };
     return { result: { ...stay, status: 'CHECKED_IN' } };
 }</code></pre></figure>
 <figure class="code api"><figcaption><span lang="th">4. api รู้จัก URL อยู่ที่เดียว นี่คือ <code>ReservationService</code> ที่ facade เรียกตอนบันทึก</span><span lang="en">4. Only api knows the URL. This is <code>ReservationService</code>, which the facade saves with.</span></figcaption><pre tabindex="0"><code>setStatus(id: string, status: ReservationStatus): Promise&lt;IReservation&gt; {
     const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
     return this.#api.update&lt;IReservation&gt;(path, { status });
 }</code></pre></figure>
-<figure class="code presenter"><figcaption><span lang="th">5. presenter แจ้งเหตุผลถ้าไม่ได้ ถ้าได้ก็แจ้งว่าสำเร็จแล้วอ่านผังใหม่</span><span lang="en">5. The presenter gives the reason if refused; otherwise it says so and reads the plan again.</span></figcaption><pre tabindex="0"><code>const outcome = id === null ? null : await ask(id);
+<figure class="code presenter"><figcaption><span lang="th">5. presenter เลือกคำให้ code แล้วแจ้งเหตุผลถ้าไม่ได้ ถ้าได้ก็แจ้งว่าสำเร็จแล้วอ่านผังใหม่</span><span lang="en">5. The presenter puts the code into words if refused; otherwise it says so and reads the plan again.</span></figcaption><pre tabindex="0"><code>const outcome = id === null ? null : await ask(id);
 if (outcome === null) ctx.toast(nobody);
-else if (outcome.error !== undefined) ctx.toast(outcome.error, 'error');
+else if (outcome.error !== undefined) ctx.toast(deskRefusalTextOf(outcome.error), 'error');
 else {
     ctx.toast(done(outcome.result), 'success');
     await load();

@@ -10,6 +10,7 @@ import type { GuestService } from '../../../modules/guest-bc/guests/api/guest.se
 import type { RoomService } from '../../../modules/property-bc/rooms/api/room.service.ts';
 import type { IRoomToday } from '../../../modules/property-bc/rooms/domain/interfaces/room-today.interface.ts';
 import type { IRoom } from '../../../modules/property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { DeskRefusal } from '../../../modules/property-bc/rooms/domain/types/desk-refusal.type.ts';
 import type { IRoomDesk } from '../../../modules/property-bc/rooms/interfaces/room-desk.interface.ts';
 import type { IPageLink } from '../../../shared/domain/interfaces/page-link.interface.ts';
 import type { Outcome } from '../../../shared/domain/types/outcome.type.ts';
@@ -44,7 +45,7 @@ export class RoomDeskOperationsService implements IRoomDesk {
         });
     }
 
-    async checkIn(roomId: string, today: string): Promise<Outcome<IRoom> | null> {
+    async checkIn(roomId: string, today: string): Promise<Outcome<IRoom, DeskRefusal> | null> {
         const found = await this.#find(roomId, today);
         if (found === null) return null;
         const { room, stay } = found;
@@ -54,7 +55,7 @@ export class RoomDeskOperationsService implements IRoomDesk {
         return { result: room };
     }
 
-    async checkOut(roomId: string, today: string): Promise<Outcome<IRoom> | null> {
+    async checkOut(roomId: string, today: string): Promise<Outcome<IRoom, DeskRefusal> | null> {
         const found = await this.#find(roomId, today);
         if (found === null) return null;
         const outcome = checkOut(found.stay, found.room);

@@ -1,0 +1,2 @@
+export type EventFormCode =
+    'END_NOT_AFTER_START' | 'BELOW_ONE' | 'NO_WEEKDAY' | 'SERIES_ENDS_BEFORE_START';

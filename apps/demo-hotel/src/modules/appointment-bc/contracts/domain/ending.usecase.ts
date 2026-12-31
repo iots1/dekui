@@ -5,7 +5,6 @@
 import { addDays, daysBetween } from '@dekui/desktop-shell';
 
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import { t } from '../contracts.text.ts';
 import {
     DEPOSIT_RETURN_DAYS,
     NOTICE_DAYS,
@@ -16,8 +15,11 @@ import type { IEndingInput } from './interfaces/ending-input.interface.ts';
 import type { IEndingProblem } from './interfaces/ending-problem.interface.ts';
 import type { IEnding } from './interfaces/ending.interface.ts';
 import type { ISettlement } from './interfaces/settlement.interface.ts';
+import type { Breach } from './types/breach.type.ts';
 import type { Contract } from './types/contract.type.ts';
 import type { EndedBy } from './types/ended-by.type.ts';
+import type { EndingCode } from './types/ending-code.type.ts';
+import type { EndingRefusal } from './types/ending-refusal.type.ts';
 
 export const isEndedBy = (value: unknown): value is EndedBy =>
     value === 'TENANT' || value === 'LESSOR' || value === 'TERM';
@@ -42,18 +44,18 @@ export function settlementOf(contract: Contract, input: IEndingInput): ISettleme
  * A tenant may leave early after half the term, with the notice in writing and nothing owed
  * (clause 13 of the contract).
  */
-function breachesOf(contract: Contract, input: IEndingInput): string[] {
+function breachesOf(contract: Contract, input: IEndingInput): Breach[] {
     const full = departureOf(contract);
     if (input.ended_by !== 'TENANT' || input.move_out_date >= full) return [];
     const lived = daysBetween(contract.start_date, input.move_out_date);
-    const breaches: string[] = [];
+    const breaches: Breach[] = [];
     if (lived * 2 < daysBetween(contract.start_date, full)) {
-        breaches.push(t('Less than half the term has passed'));
+        breaches.push({ code: 'UNDER_HALF_TERM' });
     }
     if (daysBetween(input.notice_date, input.move_out_date) < NOTICE_DAYS) {
-        breaches.push(t('The notice is shorter than {days} days', { days: NOTICE_DAYS }));
+        breaches.push({ code: 'SHORT_NOTICE', days: NOTICE_DAYS });
     }
-    if (input.unpaid_amount > 0) breaches.push(t('Money is still owed'));
+    if (input.unpaid_amount > 0) breaches.push({ code: 'MONEY_OWED' });
     return breaches;
 }
 
@@ -65,34 +67,34 @@ export function checkEnding(
 ): IEndingProblem[] {
     const { notice_date, move_out_date } = input;
     const problems: IEndingProblem[] = [];
-    const add = (field: keyof IEndingInput, message: string): void => {
-        problems.push({ field, message });
+    const add = (field: keyof IEndingInput, code: EndingCode): void => {
+        problems.push({ field, code });
     };
     if (notice_date !== undefined && notice_date > today) {
-        add('notice_date', t('Notice cannot be dated after today'));
+        add('notice_date', 'NOTICE_IN_FUTURE');
     }
     if (move_out_date !== undefined && move_out_date < contract.start_date) {
-        add('move_out_date', t('The contract has not started by then'));
+        add('move_out_date', 'ENDS_BEFORE_START');
     } else if (move_out_date !== undefined && move_out_date > departureOf(contract)) {
-        add('move_out_date', t('Staying past the term is a renewal, not an ending'));
+        add('move_out_date', 'ENDS_AFTER_TERM');
     } else if (
         move_out_date !== undefined &&
         notice_date !== undefined &&
         move_out_date < notice_date
     ) {
-        add('move_out_date', t('The room is handed back on or after the day of the notice'));
+        add('move_out_date', 'ENDS_BEFORE_NOTICE');
     }
     if (
         input.ended_by === 'TERM' &&
         move_out_date !== undefined &&
         move_out_date < departureOf(contract)
     ) {
-        add('move_out_date', t('The term is not over by then'));
+        add('move_out_date', 'TERM_NOT_OVER');
     }
     for (const field of ['damage_amount', 'unpaid_amount', 'prepaid_rent'] as const) {
         const amount = input[field];
         if (amount !== undefined && !(amount >= 0)) {
-            add(field, t('An amount cannot be below zero'));
+            add(field, 'NEGATIVE_AMOUNT');
         }
     }
     return problems;
@@ -103,10 +105,10 @@ export function endContract(
     contract: Contract,
     input: IEndingInput,
     today: string,
-): Outcome<{ ending: IEnding; settlement: ISettlement }> {
-    if (contract.status !== 'SIGNED') return { error: t('Only a signed contract can be ended') };
+): Outcome<{ ending: IEnding; settlement: ISettlement }, EndingRefusal> {
+    if (contract.status !== 'SIGNED') return { error: { code: 'NOT_SIGNED' } };
     const [problem] = checkEnding(contract, input, today);
-    if (problem !== undefined) return { error: problem.message };
+    if (problem !== undefined) return { error: { code: problem.code } };
     const settlement = settlementOf(contract, input);
     const { deposit_refund, refund_due_date, tenant_owes } = settlement;
     return {

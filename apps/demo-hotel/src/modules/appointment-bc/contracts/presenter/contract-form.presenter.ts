@@ -2,11 +2,11 @@
 import { joinFacts, localized, todayIso, type IPageContext } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
-import { checkTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
-import type { IContractTerms } from '../domain/interfaces/contract-terms.interface.ts';
+import { checkTerms, isContractTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { askTerms } from '../view/components/contract-dialog.component.ts';
+import { TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
 
 /** -> the saved contract, or null when cancelled. */
 export async function editTerms(ctx: IPageContext, contract?: Contract): Promise<Contract | null> {
@@ -30,12 +30,13 @@ export async function editTerms(ctx: IPageContext, contract?: Contract): Promise
                 code: r.number,
                 label: joinFacts([r.number, localized(r.type)]),
             })),
-        check: checkTerms,
+        check: (typed) =>
+            checkTerms(typed).map(({ field, code }) => ({ field, message: TERMS_TEXTS[code] })),
     });
-    if (values === null) return null;
     // Every field is required, so the dialog closes only with all of them.
+    if (values === null || !isContractTerms(values)) return null;
     const draft: ContractDraft = {
-        ...(values as IContractTerms),
+        ...values,
         contract_number: contract?.contract_number ?? nextNumber(all, todayIso().slice(0, 4)),
         status: 'DRAFT',
     };

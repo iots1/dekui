@@ -92,6 +92,14 @@ const THAI = {
     'Yes, signed': 'ใช่ ลงนามแล้ว',
     'Not yet': 'ยังก่อน',
     'Contract signed. Room {room} is booked': 'ลงนามแล้ว จองห้อง {room} ให้แล้ว',
+    // The stay a contract booked, when it cannot be cut short.
+    'Only a booked stay can be cancelled': 'ยกเลิกได้เฉพาะรายการที่จองไว้',
+    'Only a booked or checked-in stay can change': 'เปลี่ยนได้เฉพาะรายการที่จองไว้หรือกำลังเข้าพัก',
+    'A guest who is in keeps the room and the arrival day': 'ผู้ที่เข้าพักแล้ว เปลี่ยนห้องและวันเข้าไม่ได้',
+    'The departure day has passed': 'วันออกผ่านไปแล้ว',
+    'The arrival day has passed': 'วันเข้าพักผ่านไปแล้ว',
+    'A stay is at least one night': 'ต้องพักอย่างน้อยหนึ่งคืน',
+    'The room is taken on those nights': 'ห้องไม่ว่างในคืนที่เลือก',
 } as const;
 
 export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = createTranslator({

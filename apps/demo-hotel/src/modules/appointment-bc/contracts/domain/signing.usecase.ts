@@ -5,12 +5,12 @@ import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.in
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { IReservation } from '../../reservations/domain/interfaces/reservation.interface.ts';
 import { isRoomFree } from '../../reservations/domain/reservation.model.ts';
-import { t } from '../contracts.text.ts';
 import { LESSOR } from './constants/lessor.constants.ts';
 import { checkTerms, departureOf, termsOf } from './contract.model.ts';
 import type { IParties } from './interfaces/parties.interface.ts';
 import type { ISigning } from './interfaces/signing.interface.ts';
 import type { Contract } from './types/contract.type.ts';
+import type { SigningRefusal } from './types/signing-refusal.type.ts';
 
 /** The parties as the paper shows them: frozen once signed, current until then. */
 export function partiesOf(contract: Contract, guest: IGuest | undefined): IParties {
@@ -36,20 +36,20 @@ export function sign(
         stays,
         today,
     }: { guest: IGuest; room: IRoom; stays: IReservation[]; today: string },
-): Outcome<ISigning> {
-    if (contract.status !== 'DRAFT') return { error: t('This contract is already signed') };
+): Outcome<ISigning, SigningRefusal> {
+    if (contract.status !== 'DRAFT') return { error: { code: 'ALREADY_SIGNED' } };
     const [problem] = checkTerms(contract);
-    if (problem !== undefined) return { error: problem.message };
+    if (problem !== undefined) return { error: { code: problem.code } };
     if ((guest.address ?? '').trim() === '') {
-        return { error: t("Add the tenant's address in Guests first") };
+        return { error: { code: 'NO_TENANT_ADDRESS' } };
     }
     if (room.status === 'MAINTENANCE') {
-        return { error: t('Room {room} is closed for maintenance', { room: room.number }) };
+        return { error: { code: 'ROOM_CLOSED', room: room.number } };
     }
-    if (contract.start_date < today) return { error: t('The start day has passed') };
+    if (contract.start_date < today) return { error: { code: 'START_PASSED' } };
     const departure = departureOf(contract);
     if (!isRoomFree(stays, room.id, contract.start_date, departure)) {
-        return { error: t('Room {room} is taken during the contract', { room: room.number }) };
+        return { error: { code: 'ROOM_TAKEN', room: room.number } };
     }
     return {
         result: {

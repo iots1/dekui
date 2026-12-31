@@ -19,6 +19,7 @@ import type { IRoomDesk } from '../interfaces/room-desk.interface.ts';
 import { t } from '../rooms.text.ts';
 import { createRoomsView } from '../view/index.view.ts';
 import { ROOM_STATE_LABELS } from './constants/room-state.constants.ts';
+import { deskRefusalTextOf } from './desk-refusal.util.ts';
 
 export function createRoomsPresenter(ctx: IPageContext): IPage {
     const { rooms, roomDesk } = ctx.services;
@@ -72,7 +73,8 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
         try {
             const outcome = id === null ? null : await ask(id);
             if (outcome === null) ctx.toast(nobody);
-            else if (outcome.error !== undefined) ctx.toast(outcome.error, 'error');
+            else if (outcome.error !== undefined)
+                ctx.toast(deskRefusalTextOf(outcome.error), 'error');
             else {
                 ctx.toast(done(outcome.result), 'success');
                 await load();

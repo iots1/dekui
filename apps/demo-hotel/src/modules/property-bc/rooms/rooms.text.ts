@@ -24,6 +24,11 @@ const THAI = {
     'Close for maintenance': 'ปิดซ่อม',
     'Reservations of this room': 'การจองของห้องนี้',
     'Room {room}': 'ห้อง {room}',
+    'Only a booked stay can be checked in': 'เช็กอินได้เฉพาะรายการที่จองไว้',
+    'The guest is not due yet': 'ยังไม่ถึงวันเข้าพัก',
+    'This stay has already ended': 'การเข้าพักนี้สิ้นสุดแล้ว',
+    'Room {room} is not ready': 'ห้อง {room} ยังไม่พร้อม',
+    'The guest is not checked in': 'ผู้เข้าพักยังไม่ได้เช็กอิน',
 } as const;
 
 export const t: Translate<keyof typeof THAI | keyof typeof COMMON_THAI> = createTranslator({

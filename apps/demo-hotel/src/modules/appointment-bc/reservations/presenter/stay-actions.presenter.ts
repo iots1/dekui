@@ -12,13 +12,14 @@ import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
-import { isRoomFree } from '../domain/reservation.model.ts';
+import { isBookingRequest, isRoomFree } from '../domain/reservation.model.ts';
 import { book, cancel, checkIn, checkOut, reschedule } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
 import { askBooking } from '../view/components/reservation-dialog.component.ts';
 import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
 import type { IStayActions } from './interfaces/stay-actions.interface.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
+import { stayRefusalTextOf } from './stay-refusal.util.ts';
 
 const byId = <Item extends { id: string }>(items: Item[]): Map<string, Item> =>
     new Map(items.map((item) => [item.id, item]));
@@ -64,7 +65,7 @@ export function createStayActions(
             const { stay, room } = found;
             const outcome = checkIn(stay, room, todayIso());
             if (outcome.error !== undefined) {
-                ctx.toast(outcome.error, 'error');
+                ctx.toast(stayRefusalTextOf(outcome.error), 'error');
                 return;
             }
             await change(
@@ -79,7 +80,7 @@ export function createStayActions(
             const { stay, room } = found;
             const outcome = checkOut(stay, room);
             if (outcome.error !== undefined) {
-                ctx.toast(outcome.error, 'error');
+                ctx.toast(stayRefusalTextOf(outcome.error), 'error');
                 return;
             }
             const { result } = outcome;
@@ -98,7 +99,7 @@ export function createStayActions(
             const { stay, room } = found;
             const outcome = cancel(stay);
             if (outcome.error !== undefined) {
-                ctx.toast(outcome.error, 'error');
+                ctx.toast(stayRefusalTextOf(outcome.error), 'error');
                 return;
             }
             const guest = localized(data()?.guests.get(stay.guest_id)?.name);
@@ -129,7 +130,6 @@ export function createStayActions(
                 const departure = addDays(arrival_date, Math.floor(nights));
                 return all.filter((r) => isRoomFree(known.stays, r.id, arrival_date, departure));
             };
-            let draft: ReturnType<typeof book> | null = null;
             const values = await askBooking({
                 values: { arrival_date: today, nights: 1, ...request },
                 guests: [...known.guests.values()].map((g) => ({
@@ -143,24 +143,16 @@ export function createStayActions(
                         label: joinFacts([room.number, localized(room.type), room.rate]),
                     })),
                 check: (typed) => {
-                    const { guest_id, room_id, arrival_date, nights } = typed;
-                    if (
-                        guest_id === undefined ||
-                        room_id === undefined ||
-                        arrival_date === undefined ||
-                        nights === undefined
-                    ) {
-                        return [];
-                    }
-                    draft = book({ guest_id, room_id, arrival_date, nights }, known.stays, today);
-                    return draft.error === undefined
+                    if (!isBookingRequest(typed)) return [];
+                    const { error } = book(typed, known.stays, today);
+                    return error === undefined
                         ? []
-                        : [{ field: 'room_id', message: draft.error }];
+                        : [{ field: 'room_id', message: stayRefusalTextOf(error) }];
                 },
             });
-            // Set by check(), which the dialog runs before it closes.
-            const outcome = draft as ReturnType<typeof book> | null;
-            if (values === null || outcome === null || outcome.error !== undefined) return;
+            if (values === null || !isBookingRequest(values)) return;
+            const outcome = book(values, known.stays, today);
+            if (outcome.error !== undefined) return;
             await change(() => reservations.create(outcome.result), t('Reservation made'));
         },
 
@@ -172,7 +164,7 @@ export function createStayActions(
             const context = { stays: known.stays, room, today: todayIso() };
             const outcome = reschedule(stay, place, context);
             if (outcome.error !== undefined) {
-                ctx.toast(outcome.error, 'error');
+                ctx.toast(stayRefusalTextOf(outcome.error), 'error');
                 await reload();
                 return;
             }

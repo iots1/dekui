@@ -24,6 +24,7 @@ import { createLeaseDocumentView } from '../view/lease-document.view.ts';
 import { endSigned } from './contract-ending.presenter.ts';
 import { createContractFiles } from './contract-files.presenter.ts';
 import { editTerms } from './contract-form.presenter.ts';
+import { signingTextOf } from './refusal-text.util.ts';
 
 const money = (amount: number): string => `${formatAmount(amount)} บาท (${bahtText(amount)})`;
 
@@ -131,7 +132,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             const stays = await reservations.findAll();
             const outcome = sign(contract, { guest, room, stays, today: todayIso() });
             if (outcome.error !== undefined) {
-                ctx.toast(outcome.error, 'error');
+                ctx.toast(signingTextOf(outcome.error), 'error');
                 return;
             }
             const isConfirmed = await ctx.dialog({

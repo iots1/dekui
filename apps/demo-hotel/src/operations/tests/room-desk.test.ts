@@ -106,8 +106,8 @@ test('a guest checks in and out at the room, which is then left for cleaning', a
 
 test('a refusal says why, and a room nobody is due in answers null', async () => {
     const { desk, reservations } = hotel();
-    assert.match((await desk.checkIn('r3', TODAY))?.error ?? '', /not ready/);
-    assert.match((await desk.checkOut('r1', TODAY))?.error ?? '', /not checked in/);
+    assert.equal((await desk.checkIn('r3', TODAY))?.error?.code, 'ROOM_NOT_READY');
+    assert.equal((await desk.checkOut('r1', TODAY))?.error?.code, 'NOT_CHECKED_IN');
     assert.equal(await desk.checkIn('r2', TODAY), null);
     assert.equal(await desk.checkOut('r2', TODAY), null);
     assert.ok((await reservations.findAll()).every(({ status }) => status === 'BOOKED'));
