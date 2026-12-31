@@ -130,6 +130,31 @@ test('api: an error of another shape still says what happened', async () => {
     }
 });
 
+test('api: a delete that is answered with nothing is done', async () => {
+    for (const code of [200, 204]) {
+        const { api, asked } = answering(code);
+        await api.remove('/items/1');
+        assert.deepEqual(asked, ['DELETE /api/items/1']);
+    }
+});
+
+test('api: a delete that is answered with something must answer with the envelope', async () => {
+    await answering(200, success(resource({}))).api.remove('/items/1');
+    for (const body of ['<!doctype html>', {}, success(null)]) {
+        const { api } = answering(200, body);
+        await assert.rejects(api.remove('/items/1'), isUnreadable(200));
+    }
+});
+
+test('api: only a delete may be answered with nothing', async () => {
+    const one = (): ApiClient => answering(204).api;
+    await assert.rejects(one().findOne('/items/1', isItem), isUnreadable(204));
+    await assert.rejects(one().findAll('/items', isItem), isUnreadable(204));
+    await assert.rejects(one().create('/items', isItem, {}), isUnreadable(204));
+    await assert.rejects(one().update('/items/1', isItem, {}), isUnreadable(204));
+    await assert.rejects(answering(500).api.remove('/items/1'), isUnreadable(500));
+});
+
 test('api: an upload stops at a ticket that lacks where to put the file', async () => {
     const { api, asked } = answering(200, success(resource({ object_key: 'items/1' })));
     await assert.rejects(api.upload('/items', isItem, file()), isUnreadable(200));

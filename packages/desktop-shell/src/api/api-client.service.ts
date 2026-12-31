@@ -62,6 +62,19 @@ function itemOf<Item>(resource: IResource, isItem: Guard<Item>, { code }: IStatu
     return record;
 }
 
+/** The envelope an answer holds. An error status, or an answer of another shape, is an `ApiError`. */
+async function envelopeOf<Data>(
+    response: Response,
+    isData: Guard<Data>,
+): Promise<ISuccessBody<Data>> {
+    const json: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+        throw isErrorBody(json) ? new ApiError(response.status, json) : unreadable(response.status);
+    }
+    if (!successBodyOf(isData)(json)) throw unreadable(response.status);
+    return json;
+}
+
 export class ApiClient {
     readonly #options: IApiClientOptions;
 
@@ -69,12 +82,12 @@ export class ApiClient {
         this.#options = options;
     }
 
-    async #request<Data>(
+    /** The answer as it came, whatever its status. No answer at all is an `ApiError`. */
+    async #send(
         method: string,
         path: string,
-        isData: Guard<Data>,
         { query = {}, body }: { query?: Query; body?: object } = {},
-    ): Promise<ISuccessBody<Data>> {
+    ): Promise<Response> {
         const params = new URLSearchParams();
         for (const [key, value] of Object.entries(query)) {
             for (const item of [value].flat()) {
@@ -87,9 +100,8 @@ export class ApiClient {
             ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
             ...this.#options.headers?.(),
         };
-        let response: Response;
         try {
-            response = await this.#options.fetch(`${this.#options.baseUrl}${path}${search}`, {
+            return await this.#options.fetch(`${this.#options.baseUrl}${path}${search}`, {
                 method,
                 headers,
                 ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -99,14 +111,15 @@ export class ApiClient {
                 status: { code: 0, message: t('Cannot reach the server') },
             });
         }
-        const json: unknown = await response.json().catch(() => null);
-        if (!response.ok) {
-            throw isErrorBody(json)
-                ? new ApiError(response.status, json)
-                : unreadable(response.status);
-        }
-        if (!successBodyOf(isData)(json)) throw unreadable(response.status);
-        return json;
+    }
+
+    async #request<Data>(
+        method: string,
+        path: string,
+        isData: Guard<Data>,
+        options: { query?: Query; body?: object } = {},
+    ): Promise<ISuccessBody<Data>> {
+        return envelopeOf(await this.#send(method, path, options), isData);
     }
 
     /** The one record an answer holds. */
@@ -206,6 +219,13 @@ export class ApiClient {
     }
 
     async remove(path: string): Promise<void> {
-        await this.#request('DELETE', path, isResource);
+        const response = await this.#send('DELETE', path);
+        // A delete has nothing to tell: a server may well answer it with `204 No Content`.
+        const text = await response
+            .clone()
+            .text()
+            .catch(() => null);
+        if (response.ok && text === '') return;
+        await envelopeOf(response, isResource);
     }
 }
