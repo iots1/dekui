@@ -168,6 +168,13 @@ that only look alike today stay apart.
   a mock, which behaves like the real server: register a table in `mock/index.ts` of its context with its
   `columns`, `required` and `unique`, and put its rows in the application's `data/`. The application's own
   `mock/index.ts` only lists the contexts.
+- **The mock refuses, as the server does** (403 `FORBIDDEN`, nothing written), when `createMockFetch` is
+  given a `session`. A table says what each request needs in `permissions`: `read`, `create`, `update`,
+  `delete`, `download`, each a permission, a list of which one is enough, or a function of the write. To a
+  user with a `permissions` list, what names none is closed. A permission held under a condition is weighed by
+  the table's `conditions`. What a page of another context does with a table is added in the application's
+  `mock/`, here `other-contexts.util.ts`. A table that nobody edits, such as the sessions, is `isReadOnly`:
+  read from its seed every time.
 - Nothing the server answers is typed until it is checked: `findAll`, `findPage`, `findOne`, `create`, `update` and
   `upload` take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does not compile
   while a field of the interface has no check. An answer of another shape is an `ApiError`.
@@ -236,8 +243,8 @@ In `demo-hotel` the session is `auth-bc/session`. `main.entry.ts` reads it befor
 and the application does not start without it. A real server answers who is signed in; the demo's mock
 holds one session for each role in `data/sessions.json`, and "Sign in as…" in the user menu switches.
 `tests/permissions.test.ts` fails when the `ADMIN` row lacks a declared permission, and when a row names
-one that no module declares. The browser keeps the rows from the first time it reads them: after
-changing the file, remove `demo-hotel.mock.sessions` from its local storage.
+one that no module declares. The sessions are read from the file every time, so a change shows after a
+reload. `tests/mock-access.test.ts` asks the mock for every write as each role.
 
 ## Before calling a change done
 

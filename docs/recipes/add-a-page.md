@@ -44,5 +44,20 @@ them the server's permissions when some users may not ([guide](../guide.md#who-m
 
 `demo-hotel` has sessions, so a new page is closed to every demo user until its permission is in
 `data/sessions.json`: add it to the `ADMIN` row, which a test asks for, and to each role that may open
-the page. Then remove `demo-hotel.mock.sessions` from the browser's local storage, which keeps the old
-rows.
+the page. Reload, and the new lists are read.
+
+Its mock table is closed too, and the generator does not open it: name what each request needs in the
+table's `permissions`, or the page says "You have no permission to do this". Reading is the page's
+permission; adding, changing and deleting are the server's, added to `permissions.constants.ts` and to
+the same rows of `data/sessions.json`.
+
+```ts
+permissions: {
+    read: HOUSEKEEPERS_PERMISSIONS.list,
+    create: HOUSEKEEPERS_PERMISSIONS.create,
+    update: HOUSEKEEPERS_PERMISSIONS.update,
+    delete: HOUSEKEEPERS_PERMISSIONS.delete,
+},
+```
+
+See [what the mock refuses](../guide.md#what-the-mock-refuses).

@@ -118,7 +118,41 @@ Every call that returns a record takes its guard, `findOne(path, isRoom)`, built
 `createMockFetch` answers in that shape from `localStorage`, with soft delete,
 validation (`400001`), unique clashes (`409000`), unknown parameters (`400002`) and pagination.
 Tables are declared in `mock/index.ts` of the context that owns them, which `apps/<app>/mock/index.ts` lists. A seed file is read only while nothing is stored,
-so to see a changed seed remove the `<app>.mock.<type>` entry from the browser's storage.
+so to see a changed seed remove the `<app>.mock.<type>` entry from the browser's storage. A table with
+`isReadOnly: true` is not stored: its seed is read on every request, and it takes no write.
+
+### What the mock refuses
+
+Give `createMockFetch` a `session` function and it refuses what a real server would, with `403` and the
+code `FORBIDDEN`, which `ApiError` turns into "You have no permission to do this". Nothing is written.
+
+```ts
+createMockFetch({ resources, storage, prefix, basePath: '/api', session: () => signedInUser });
+
+const rooms: IMockResource = {
+    type: 'rooms',
+    columns: ['number', 'status'],
+    permissions: {
+        read: ROOMS_PERMISSIONS.plan,
+        // One PUT can be several actions: a rule is told `values`, `changed` and the stored `row`.
+        update: ({ values }) =>
+            values['status'] === 'MAINTENANCE' ? ROOMS_PERMISSIONS.closeForMaintenance : [],
+    },
+};
+```
+
+| Who is asking | What is let through |
+|---|---|
+| no `session` option, or a user without a `permissions` list | everything |
+| `session` answers `undefined`: nobody is signed in | only what names `MOCK_ANYONE`, such as reading the sessions |
+| a user with a `permissions` list | only what names a permission the user holds: what names none is closed |
+
+A rule is a permission, a list of which one is enough, or a function of the write. For a user who holds
+a permission only in `conditional_permissions`, `conditions[permission]` of the table says whether it
+counts for a row, and may read other tables; without a condition it counts.
+
+A table of a context names the permissions of its own pages and actions. What a page of another context
+reads or writes of it is added in the application's `mock/`, which may import them all.
 
 For a real server, give `ApiClient` its `baseUrl`, the browser's `fetch` and a `headers` function,
 and delete each `mock/`.

@@ -46,6 +46,7 @@ the server refuses:** do not call it access control or security, in a comment or
 
 - **Declare it** as AGENTS.md, "Who may do what", says: `permission` on the route and on its command, and on each key,
   menu item and search result that does it. The string is a constant in `domain/constants/permissions.constants.ts`.
+  The mock table names it too, in `permissions`, so that the demo refuses what a server would.
 - **What you draw yourself is yours to leave out.** The shell filters what it is handed; a button, a row's action or a
   dialog's action is not. The presenter asks `ctx.isAllowed(…)` and tells the view.
 - **Read nothing that would be refused.** A search, a dashboard or an `init` asks `app.isAllowed(…)` before the server,

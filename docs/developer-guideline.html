@@ -592,6 +592,7 @@ function firstAmount(rows: IInvoice[]): number {
 <li><span lang="th">route, command, ปุ่มใน <code>keymap</code>, เมนูผู้ใช้ และผลค้นหา ใส่ <code>permission</code> ได้ launcher กับ Dock ตาม command ของมัน</span><span lang="en">A route, a command, a <code>keymap</code> binding, a user menu item and a search result take <code>permission</code>. The launcher and the Dock follow their command.</span></li>
 <li><span lang="th">เมื่อมีการจำกัดสิทธิ์ <strong>route ที่ไม่ระบุ <code>permission</code> จะเปิดไม่ได้</strong> generator จึงใส่ <code>page:view_&lt;page&gt;</code> ให้หน้าใหม่</span><span lang="en">Under access control <strong>a route that names no <code>permission</code> is closed</strong>, so the generator gives a new page <code>page:view_&lt;page&gt;</code>.</span></li>
 <li><span lang="th">ปุ่มและเมนูที่หน้าสร้างเอง ให้ถาม <code>ctx.isAllowed()</code> ก่อน</span><span lang="en">For the buttons and menus a page builds itself, ask <code>ctx.isAllowed()</code> first.</span></li>
+<li><span lang="th">ในเดโม mock ปฏิเสธเหมือน server (<code>403 FORBIDDEN</code> และไม่เขียนอะไร) ตารางระบุ <code>permissions</code> ของแต่ละ request เมื่อผู้ใช้มีรายการ <code>permissions</code> สิ่งที่ตารางไม่ระบุจะถูกปฏิเสธ</span><span lang="en">In the demo the mock refuses as a server does (<code>403 FORBIDDEN</code>, nothing written). A table names the <code>permissions</code> of each request; to a user with a <code>permissions</code> list, what it does not name is refused.</span></li>
 </ul>
 </section>
 <section aria-labelledby="commands">
