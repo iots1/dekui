@@ -170,7 +170,8 @@ that only look alike today stay apart.
 - A module reads and writes only through `ApiClient`, in `api/`. In the demo the answers come from
   a mock, which behaves like the real server: register a table in `mock/index.ts` of its context with its
   `columns`, `required` and `unique`, and put its rows in the application's `data/`. The application's own
-  `mock/index.ts` only lists the contexts.
+  `mock/index.ts` only lists the contexts. A browser keeps the rows: when a change means the stored ones no
+  longer pass their guard, raise `MOCK_DATA_VERSION` in the application's `src/constants/`.
 - **The mock refuses, as the server does** (403 `FORBIDDEN`, nothing written), when `createMockFetch` is
   given a `session`. A table says what each request needs in `permissions`: `read`, `create`, `update`,
   `delete`, `download`, each a permission, a list of which one is enough, or a function of the write. To a

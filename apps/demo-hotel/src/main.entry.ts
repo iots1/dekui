@@ -11,6 +11,7 @@ import {
 
 import { hotelTables } from '../mock/index.ts';
 import { APP_ID } from './constants/app.constants.ts';
+import { MOCK_DATA_VERSION } from './constants/mock.constants.ts';
 import { createSessionChoiceStore } from './modules/auth-bc/session/api/session-choice.store.ts';
 import { SessionService } from './modules/auth-bc/session/api/session.service.ts';
 import { demoSessionOf, userOf } from './modules/auth-bc/session/domain/session.model.ts';
@@ -32,6 +33,7 @@ const api = new ApiClient({
         storage: window.localStorage,
         files: createIdbFiles(`${APP_ID}.files`),
         prefix: `${APP_ID}.mock.`,
+        version: MOCK_DATA_VERSION,
         basePath: '/api',
         session: () => signedIn.user,
     }),

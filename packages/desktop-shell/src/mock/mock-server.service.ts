@@ -324,10 +324,11 @@ export function createMockFetch({
     storage,
     files = createMemoryFiles(),
     prefix,
+    version,
     basePath,
     session,
 }: IMockOptions): Fetch {
-    const db = createMockDb(storage, prefix);
+    const db = createMockDb(storage, prefix, version);
     const links = createLinks();
     const rowsOf: MockRowsOf = async (type) => {
         const resource = resources.find((candidate) => candidate.type === type);

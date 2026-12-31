@@ -69,6 +69,7 @@ export type { MockNeed } from './mock/types/mock-need.type.ts';
 export type { MockRowsOf } from './mock/types/mock-rows-of.type.ts';
 export type { MockRule } from './mock/types/mock-rule.type.ts';
 export type { MockSession } from './mock/types/mock-session.type.ts';
+export type { MockStorage } from './mock/types/mock-storage.type.ts';
 export { MOCK_ANYONE } from './mock/constants/access.constants.ts';
 export { uuidv7 } from './mock/uuid.util.ts';
 export { startDesktop } from './shell/start-desktop.service.ts';

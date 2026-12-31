@@ -82,6 +82,7 @@ const main = (
 ): string => `import { ApiClient, createMockFetch, startDesktop } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
+import { MOCK_DATA_VERSION } from './constants/mock.constants.ts';
 import { modules } from './registry.config.ts';
 
 const root = document.getElementById('app');
@@ -95,6 +96,7 @@ const api = new ApiClient({
         resources: mockResources,
         storage: window.localStorage,
         prefix: '${app}.mock.',
+        version: MOCK_DATA_VERSION,
         basePath: '/api',
     }),
 });
@@ -113,6 +115,14 @@ const mock = `/** The pretend backend of this application: the tables of every c
 import type { IMockResource } from '@dekui/desktop-shell';
 
 export const mockResources: IMockResource[] = [];
+`;
+
+const mockConstants = `/**
+ * The shape of the rows the mock keeps in the browser. Raise it when rows stored before would no
+ * longer pass their guard: a field added that the guard requires, or one whose type changes. What
+ * was entered is removed then, and the seed is read again.
+ */
+export const MOCK_DATA_VERSION = 1;
 `;
 
 const registry = `/** The modules of this application. \`pnpm gen page\` adds to the list. */
@@ -158,6 +168,7 @@ export const appFiles = ({
         },
     }),
     'src/main.entry.ts': main(app, title),
+    'src/constants/mock.constants.ts': mockConstants,
     'src/registry.config.ts': registry,
     'mock/index.ts': mock,
     'src/modules/.gitkeep': '',

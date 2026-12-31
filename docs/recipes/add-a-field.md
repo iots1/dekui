@@ -14,6 +14,8 @@ To give a housekeeper a `phone`:
 4. `housekeepers.text.ts`: add `Phone: 'โทรศัพท์'`.
 5. `mock/index.ts` of the context: add `'phone'` to the table's `columns` (and to `required` if it must be filled).
 6. `data/housekeepers.json` and the test: add the value.
+7. Raise `MOCK_DATA_VERSION` in the application's `src/constants/mock.constants.ts` when the guard requires the new field, or a
+   field changed its type: the rows a browser already holds would not pass. They are removed and seeded again.
 
 A field in two languages is two columns, `title_th` and `title_en`, that arrive as
 `title: { th, en }`. The sample field `name` shows how.

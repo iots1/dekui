@@ -122,8 +122,12 @@ Every call that returns a record takes its guard, `findOne(path, isRoom)`, built
 `createMockFetch` answers in that shape from `localStorage`, with soft delete,
 validation (`400001`), unique clashes (`409000`), unknown parameters (`400002`) and pagination.
 Tables are declared in `mock/index.ts` of the context that owns them, which `apps/<app>/mock/index.ts` lists. A seed file is read only while nothing is stored,
-so to see a changed seed remove the `<app>.mock.<type>` entry from the browser's storage. A table with
+so to see a changed seed remove the `<app>.mock.v<version>.<type>` entry from the browser's storage. A table with
 `isReadOnly: true` is not stored: its seed is read on every request, and it takes no write.
+
+An application gives `createMockFetch` a `version`, its `MOCK_DATA_VERSION`. Raise it when stored rows would no
+longer pass their guard: the tables of every other version under `prefix` are then removed. A stored text that is
+not a table is copied to `<key>.broken` and seeded again.
 
 ### What the mock refuses
 
