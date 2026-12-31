@@ -122,6 +122,31 @@ function relativeProblem(
     return rule.own.includes(target) ? null : `${layer}/ may not import from ${target}/`;
 }
 
+/** A sentence in domain/ ties a rule to a language. A table of labels is for the screen. */
+function wordsProblem(file: string, layer: Layer, { folder }: IPlace): string | null {
+    if (layer !== 'domain' || folder === undefined || !TEXT_FILE.test(folder)) return null;
+    return basename(dirname(file)) === 'constants'
+        ? null
+        : 'domain/ returns no words: return a code or data, and let the presenter pick the words ' +
+              'with t(). Only a label table in domain/constants/ reads them';
+}
+
+/** A facade's manifest is not a layer. It may build its own service, and is given every other. */
+function facadeManifestProblems(source: string, file: string, own: IPlace): string[] {
+    return importsOf(file)
+        .filter(({ from, values }) => {
+            if (!from.startsWith('.') || values.length === 0) return false;
+            const target = placeOf(source, resolve(dirname(file), from));
+            return target.folder === 'api' && target.unit !== own.unit;
+        })
+        .map(
+            ({ from }) =>
+                `imports '${from}': a facade does not build the service of another module, ` +
+                'which would be a second one. Take the built one from deps.services, and ' +
+                'import its type only (import type)',
+        );
+}
+
 /** The modules of an application, by the manifest in each. */
 function modulesIn(modules: string): string[] {
     if (!existsSync(modules)) return [];
@@ -166,6 +191,11 @@ export function layerViolations(appRoot: string): string[] {
             }
             const own = placeOf(source, file);
             const layer = own.folder;
+            if (isFacade(own) && layer?.endsWith('.module.ts') === true) {
+                for (const why of facadeManifestProblems(source, file, own)) {
+                    problems.push(`${relative(appRoot, file)} ${why}`);
+                }
+            }
             if (!isLayer(layer)) continue;
             const rule = rules[layer];
             for (const { from, values, names } of importsOf(file)) {
@@ -185,7 +215,9 @@ export function layerViolations(appRoot: string): string[] {
                     continue;
                 }
                 const target = placeOf(source, resolve(dirname(file), from));
-                const why = relativeProblem(own, target, layer, values);
+                const why =
+                    relativeProblem(own, target, layer, values) ??
+                    wordsProblem(file, layer, target);
                 if (why !== null) say(why);
             }
         }

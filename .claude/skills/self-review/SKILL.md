@@ -75,10 +75,10 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 | 1b read from outside | what happens with text that is broken, or of last year? | a guard or a comparison with known values follows |
 | 1c key written by name | can data choose the key? `__proto__` | the key is one of our own names, or an index |
 | 1d link | can data choose the URL? `javascript:` | the URL is ours, or its scheme was checked |
-| 2 words in the domain, 2b | which code is it, and who picks the words? | never for what a use case returns |
+| 2 words in the domain, 2b | which code is it, and who picks the words? | never for what a use case returns; the architecture test reports an import of a `*.text.ts` too, not a literal |
 | 3 writes | is there a second write in the same action, or a loop of them? | it is one; or it stands once, with its comment, and is in your report |
 | 4 whole tables | does the table grow with time? | the house bounds it |
-| 5 second instance | why is the built one not used? | never |
+| 5 second instance | why is the built one not used? | never; the architecture test reports it in `operations/` too |
 | 6 what a user may do | may every user do this? If not, is its `permission` named wherever it is offered: route, command, key, button? | every user may; or the request or the server gave the permission; else ask first |
 | 7a all or nothing | if one fails, is the rest still worth showing? | no: the result needs each part |
 | 7b action not pinned | which commit is it? | never |

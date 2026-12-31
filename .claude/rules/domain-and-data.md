@@ -45,5 +45,12 @@ A service is built once, in the manifest of its module. A facade in `src/operati
 
 ## What enforces this
 
-`switch` and `Record` over a union are checked by lint and types. That a refusal is a code, that a list is bounded and
-that a service is built once: nothing checks these, they are yours to see. The `self-review` skill has a search for each.
+| Mistake | Reported by |
+|---|---|
+| a `switch` or a `Record` over a union that misses a member | `pnpm check` |
+| `domain/`, outside `domain/constants/`, imports a `*.text.ts` | `tests/architecture.test.ts` |
+| a facade takes a value from the `api/` of a module, to build a second service | `tests/architecture.test.ts` |
+
+Nothing notices a sentence written into `domain/` as a literal, a refusal that is not a code, a list that is not
+bounded, or a second instance built outside `operations/`: these are yours to see. The `self-review` skill has a search
+for them.

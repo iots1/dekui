@@ -190,3 +190,58 @@ test('operations/ may use both sides, and no context knows it', async () => {
     assert.match(problems, /knows\.presenter\.ts imports .*no context knows operations/);
     assert.equal(layerViolations(app).length, before + 4, problems);
 });
+
+test('domain/ reads no words, except for a table of labels', async () => {
+    const module = 'src/modules/x-bc/words';
+    const before = layerViolations(app).length;
+    await write(`${module}/words.text.ts`, '');
+    await write(
+        `${module}/domain/constants/state-labels.constants.ts`,
+        "import { t } from '../../words.text.ts';\n",
+    );
+    await write(`${module}/presenter/says.presenter.ts`, "import { t } from '../words.text.ts';\n");
+    await write(
+        'src/shared/domain/constants/day-labels.constants.ts',
+        "import { t } from '../../shared.text.ts';\n",
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(`${module}/domain/says.usecase.ts`, "import { t } from '../words.text.ts';\n");
+    await write('src/shared/domain/says.util.ts', "import { t } from '../shared.text.ts';\n");
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /words\/domain\/says\.usecase\.ts imports .*domain\/ returns no words/);
+    assert.match(problems, /shared\/domain\/says\.util\.ts imports .*domain\/ returns no words/);
+    assert.equal(layerViolations(app).length, before + 2, problems);
+});
+
+test('the manifest of a facade is given the services, and builds only its own', async () => {
+    const facade = 'src/operations/c-with-d';
+    const before = layerViolations(app).length;
+    await write(
+        `${facade}/c-with-d.module.ts`,
+        [
+            "import type { CService } from '../../modules/p-bc/c/api/c.service.ts';",
+            "import { type DService } from '../../modules/q-bc/d/api/d.service.ts';",
+            "import { CWithDOperationsService } from './api/c-with-d-operations.service.ts';",
+        ].join('\n'),
+    );
+    await write(
+        'src/modules/p-bc/c/c.module.ts',
+        "import { CService } from './api/c.service.ts';\n",
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        `${facade}/c-with-d.module.ts`,
+        [
+            "import { CService } from '../../modules/p-bc/c/api/c.service.ts';",
+            "const load = () => import('../../modules/q-bc/d/api/d.service.ts');",
+            "import { OtherOperationsService } from '../a-with-b/api/a-with-b-operations.service.ts';",
+        ].join('\n'),
+    );
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /c-with-d\.module\.ts imports .*c\.service\.ts.*deps\.services/);
+    assert.match(problems, /c-with-d\.module\.ts imports .*d\.service\.ts.*deps\.services/);
+    assert.match(problems, /c-with-d\.module\.ts imports .*a-with-b-operations.*deps\.services/);
+    assert.equal(layerViolations(app).length, before + 3, problems);
+});
