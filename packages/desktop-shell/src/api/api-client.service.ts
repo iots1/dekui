@@ -187,6 +187,15 @@ export class ApiClient {
     }
 
     /**
+     * A named action of one record, such as `/reservations/7/check-out`: what it writes, the server
+     * writes as one or not at all. Resolves with the record as it is after. `refusalIn` reads why
+     * the server refused.
+     */
+    act<Item>(path: string, isItem: Guard<Item>, body: object = {}): Promise<Item> {
+        return this.#record('POST', path, isItem, body);
+    }
+
+    /**
      * A presigned upload: ask where to put the file, send the bytes there, then create the record
      * that names it. `dto` is the rest of that record, such as what it belongs to.
      */

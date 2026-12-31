@@ -1,33 +1,45 @@
 /**
  * A backend that runs in the page: a fetch() look-alike with the envelope, errors, query
  * parameters, soft delete and two-language columns of the real one. Each resource has
- * GET and POST /<type>, and GET, PUT and DELETE /<type>/:id. A resource that holds files also has
- * the routes of a presigned upload. Told who is asking, it refuses what the user may not do.
+ * GET and POST /<type>, and GET, PUT and DELETE /<type>/:id, and POST /<type>/:id/<name> for each
+ * action it declares. A resource that holds files also has the routes of a presigned upload. Told
+ * who is asking, it refuses what the user may not do.
  */
 
 import { CODE_SPAN } from '../api/constants/status-code.constants.ts';
 import type { IResource } from '../api/interfaces/resource.interface.ts';
 import type { Fetch } from '../api/types/fetch.type.ts';
-import { isRecord } from '../utils/object.util.ts';
+import type { Guard } from '../utils/types/guard.type.ts';
 import { SERVER_COLUMNS } from './constants/columns.constants.ts';
 import { STORAGE_PATH } from './constants/upload.constants.ts';
 import type { IAnswer } from './interfaces/answer.interface.ts';
 import type { IAsked } from './interfaces/asked.interface.ts';
+import type { IMockAction } from './interfaces/mock-action.interface.ts';
 import type { IMockFiles } from './interfaces/mock-files.interface.ts';
 import type { IMockOptions } from './interfaces/mock-options.interface.ts';
 import type { IMockResource } from './interfaces/mock-resource.interface.ts';
 import type { IMockRow } from './interfaces/mock-row.interface.ts';
-import type { IMockWrite } from './interfaces/mock-write.interface.ts';
 import type { ITickets } from './interfaces/tickets.interface.ts';
 import type { IWarning } from './interfaces/warning.interface.ts';
-import { collapsed, flattened } from './localized.util.ts';
-import { grantOf, withheldOf, writeOf } from './mock-access.util.ts';
+import { grantOf, grantOfAction, withheldOf, writeOf } from './mock-access.util.ts';
 import { createMockDb } from './mock-db.store.ts';
 import { createMemoryFiles } from './mock-files.store.ts';
+import {
+    bodyOf,
+    changedRow,
+    checkValues,
+    insertedRow,
+    isLive,
+    permit,
+    removedRow,
+    resourceOf,
+    writtenBy,
+} from './mock-rows.util.ts';
+import { createMockUnit } from './mock-unit.store.ts';
 import { createLinks, createTickets, refusalOf, storedFile } from './mock-upload.service.ts';
-import { duplicate, forbidden, invalid, notFound, Problem } from './problem.util.ts';
+import { badBody, forbidden, notFound, Problem, refused } from './problem.util.ts';
 import { listed } from './query.util.ts';
-import type { MockAction } from './types/mock-action.type.ts';
+import { createQueue } from './queue.util.ts';
 import type { MockRowsOf } from './types/mock-rows-of.type.ts';
 import { uuidv7 } from './uuid.util.ts';
 
@@ -35,47 +47,6 @@ const meta = (extra: object = {}): { timestamp: string } => ({
     ...extra,
     timestamp: new Date().toISOString(),
 });
-
-/**
- * Every column of the table is answered, as a database does: null where nothing was written. A
- * withheld one is not there at all, as null would say that the row holds nothing.
- */
-function resourceOf(
-    { type, columns }: IMockResource,
-    row: IMockRow,
-    withheld: readonly string[],
-    fields: string[] | null,
-): IResource {
-    const blank = Object.fromEntries(columns.map((column) => [column, null]));
-    const attributes = Object.fromEntries(
-        Object.entries({ ...blank, ...row }).filter(
-            ([key]) =>
-                key !== 'id' &&
-                key !== 'is_deleted' &&
-                key !== 'deleted_at' &&
-                !withheld.includes(key) &&
-                (fields === null || fields.includes(key)),
-        ),
-    );
-    return { type, id: row.id, attributes: collapsed(attributes) };
-}
-
-function bodyOf(sent: RequestInit['body']): Record<string, unknown> {
-    let parsed: unknown = null;
-    try {
-        if (typeof sent === 'string') parsed = JSON.parse(sent);
-    } catch {
-        parsed = null;
-    }
-    if (!isRecord(parsed)) {
-        throw new Problem(400000, 'Body must be a JSON object', [
-            { code: 'BAD_REQUEST', title: 'Bad Request', detail: 'Body must be a JSON object' },
-        ]);
-    }
-    return parsed;
-}
-
-const isBlank = (value: unknown): boolean => value === null || value === undefined || value === '';
 
 function success(
     code: number,
@@ -95,52 +66,6 @@ function success(
             links: { self, ...rest },
         },
     };
-}
-
-/** The columns of the table that a body writes, as a whitelisting pipe leaves them. */
-function writtenBy(
-    { columns }: IMockResource,
-    sent: Record<string, unknown>,
-): { values: Record<string, unknown>; warnings: IWarning[] } {
-    const { body, warnings } = flattened(sent, columns);
-    const values = Object.fromEntries(
-        Object.entries(body).filter(([key]) => columns.includes(key)),
-    );
-    return { values, warnings };
-}
-
-/** The values of a write, checked as the DTO would be. */
-function check(
-    resource: IMockResource,
-    rows: IMockRow[],
-    values: Record<string, unknown>,
-    own: IMockRow | undefined,
-): void {
-    const missing = (resource.required ?? []).filter((column) =>
-        // A change may leave a column out, but may not empty it.
-        own === undefined || column in values ? isBlank(values[column]) : false,
-    );
-    if (missing.length > 0) {
-        throw invalid(missing.map((field) => ({ field, detail: `${field} should not be empty` })));
-    }
-    for (const column of resource.unique ?? []) {
-        const value = values[column];
-        const isTaken = rows.some(
-            (row) => row.id !== own?.id && row['is_deleted'] !== true && row[column] === value,
-        );
-        if (!isBlank(value) && isTaken) throw duplicate(column);
-    }
-}
-
-/** Throws unless the asker may do this to this row. */
-async function permit(
-    { resource, session, rowsOf }: IAsked,
-    action: MockAction,
-    row: IMockRow,
-    write: IMockWrite,
-): Promise<void> {
-    const grant = grantOf(resource, action, write, session);
-    if (grant === null || !(await grant(row, rowsOf))) throw forbidden(resource.type);
 }
 
 /** The rows of a list that the asker may read. */
@@ -164,20 +89,10 @@ async function answeredRow(
     return resourceOf(resource, row, withheld, fields);
 }
 
-/** A record keeps the file it was made with. */
-function changes(
-    resource: IMockResource,
-    values: Record<string, unknown>,
-): Record<string, unknown> {
-    if (resource.holdsFiles !== true) return values;
-    const fixed = ['object_key', 'content_type', 'size'];
-    return Object.fromEntries(Object.entries(values).filter(([key]) => !fixed.includes(key)));
-}
-
 async function answer(asked: IAsked): Promise<IAnswer> {
     const { db, files, links, tickets, resource, method, id, url, sent } = asked;
     const rows = await db.table(resource);
-    const live = rows.filter((row) => row['is_deleted'] !== true);
+    const live = rows.filter(isLive);
     const path = url.pathname;
     const { type } = resource;
 
@@ -211,21 +126,12 @@ async function answer(asked: IAsked): Promise<IAnswer> {
         const { values, warnings } = writtenBy(resource, bodyOf(sent));
         // Before the values are looked at: a refused user learns nothing of what is stored.
         await permit(asked, 'create', { ...values, id: '' }, writeOf(values, undefined));
-        check(resource, rows, values, undefined);
+        checkValues(resource, rows, values, undefined);
         const about =
             resource.holdsFiles === true
                 ? await storedFile(files, tickets, type, values['object_key'])
                 : {};
-        const blank = Object.fromEntries(resource.columns.map((column) => [column, null]));
-        const row: IMockRow = {
-            ...blank,
-            ...values,
-            ...about,
-            id: uuidv7(),
-            created_at: now,
-            updated_at: now,
-            is_deleted: false,
-        };
+        const row = insertedRow(resource, { ...values, ...about }, now);
         db.save(resource, [...rows, row]);
         return success(201000, await answeredRow(asked, row), {
             self: `${path}/${row.id}`,
@@ -242,8 +148,8 @@ async function answer(asked: IAsked): Promise<IAnswer> {
     if (method === 'PUT') {
         const { values, warnings } = writtenBy(resource, bodyOf(sent));
         await permit(asked, 'update', own, writeOf(values, own));
-        check(resource, rows, values, own);
-        const row: IMockRow = { ...own, ...changes(resource, values), updated_at: now };
+        checkValues(resource, rows, values, own);
+        const row = changedRow(resource, own, values, now);
         db.save(
             resource,
             rows.map((other) => (other.id === id ? row : other)),
@@ -252,7 +158,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
     }
     if (method === 'DELETE') {
         await permit(asked, 'delete', own, writeOf({}, own));
-        const row: IMockRow = { ...own, is_deleted: true, deleted_at: now };
+        const row = removedRow(own, now);
         db.save(
             resource,
             rows.map((other) => (other.id === id ? row : other)),
@@ -266,6 +172,33 @@ async function answer(asked: IAsked): Promise<IAnswer> {
     }
     throw notFound(`${method} ${path}`);
 }
+
+/** POST /<type>/:id/<name>: what the handler writes is stored as one, or not at all. */
+async function perform(asked: IAsked, action: IMockAction): Promise<IAnswer> {
+    const { db, resources, resource, id = '', url, sent, session, rowsOf } = asked;
+    const own = (await rowsOf(resource.type)).find((row) => row.id === id);
+    if (own === undefined) throw notFound(resource.type);
+    const body = bodyOf(sent);
+    const grant = grantOfAction(resource, action, writeOf(body, own), session);
+    if (grant === null || !(await grant(own, rowsOf))) throw forbidden(resource.type);
+    const shouldPermitEachWrite = action.shouldPermitEachWrite === true;
+    const unit = createMockUnit({ db, resources, session, shouldPermitEachWrite });
+    const bodyAs = <Body>(isBody: Guard<Body>): Body => {
+        const given: unknown = body;
+        if (!isBody(given)) throw badBody('Body is not what this action takes');
+        return given;
+    };
+    const refusal = await action.run({ id, bodyAs, session: session?.() }, unit.tables);
+    if (refusal !== null) throw refused(refusal);
+    unit.commit();
+    const after = (await db.table(resource)).find((row) => row.id === id);
+    if (after === undefined) throw notFound(resource.type);
+    return success(200000, await answeredRow(asked, after), { self: url.pathname });
+}
+
+/** The action a resource declares by this name; a name it only inherits is none. */
+const actionOf = ({ actions }: IMockResource, name: string): IMockAction | undefined =>
+    actions !== undefined && Object.hasOwn(actions, name) ? actions[name] : undefined;
 
 /** POST /<type>/presign: where to PUT the bytes. */
 async function ticketFor(asked: IAsked, basePath: string): Promise<IAnswer> {
@@ -289,7 +222,7 @@ async function ticketFor(asked: IAsked, basePath: string): Promise<IAnswer> {
 async function linkTo(asked: IAsked): Promise<IAnswer> {
     const { db, files, links, resource, id, url } = asked;
     const rows = await db.table(resource);
-    const own = rows.find((row) => row.id === id && row['is_deleted'] !== true);
+    const own = rows.find((row) => row.id === id && isLive(row));
     if (own === undefined) throw notFound(resource.type);
     await permit(asked, 'download', own, writeOf({}, own));
     const key = own['object_key'];
@@ -326,6 +259,11 @@ async function route(asked: IAsked, rest: string[], basePath: string): Promise<I
             return ticketFor(asked, basePath);
         }
         if (method === 'GET' && rest.join('/') === 'download-url') return linkTo(asked);
+    }
+    const [name = ''] = rest;
+    if (method === 'POST' && id !== undefined && rest.length === 1) {
+        const action = actionOf(resource, name);
+        if (action !== undefined) return perform(asked, action);
     }
     if (rest.length > 0) throw notFound(`${method} ${url.pathname}`);
     return answer(asked);
@@ -365,10 +303,11 @@ export function createMockFetch({
     const db = createMockDb(storage, prefix, version);
     const links = createLinks();
     const tickets = createTickets();
+    const inTurn = createQueue();
     const rowsOf: MockRowsOf = async (type) => {
         const resource = resources.find((candidate) => candidate.type === type);
         const rows = resource === undefined ? [] : await db.table(resource);
-        return rows.filter((row) => row['is_deleted'] !== true);
+        return rows.filter(isLive);
     };
 
     return async (address, { method = 'GET', body }) => {
@@ -386,6 +325,7 @@ export function createMockFetch({
                 files,
                 links,
                 tickets,
+                resources,
                 resource,
                 method,
                 id,
@@ -394,7 +334,9 @@ export function createMockFetch({
                 session,
                 rowsOf,
             };
-            result = await route(asked, rest, basePath);
+            // A write waits for the one before it: none lands between what another reads and stores.
+            const handle = (): Promise<IAnswer> => route(asked, rest, basePath);
+            result = await (method === 'GET' ? handle() : inTurn(handle));
         } catch (error) {
             result = failure(error);
         }

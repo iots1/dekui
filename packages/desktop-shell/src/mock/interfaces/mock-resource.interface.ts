@@ -1,4 +1,5 @@
 import type { MockCondition } from '../types/mock-condition.type.ts';
+import type { IMockAction } from './mock-action.interface.ts';
 import type { IMockPermissions } from './mock-permissions.interface.ts';
 import type { IMockWithheld } from './mock-withheld.interface.ts';
 
@@ -24,6 +25,8 @@ export interface IMockResource {
      * A permission without one counts as held.
      */
     conditions?: Readonly<Record<string, MockCondition>>;
+    /** By name: the writes that belong together, each asked for with one request of a row. */
+    actions?: Readonly<Record<string, IMockAction>>;
     /** Columns that not every reader of a row is given. Looked at as `permissions` are. */
     withheld?: IMockWithheld;
     /**

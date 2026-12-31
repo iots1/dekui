@@ -1,6 +1,7 @@
 /** What the mock throws, shaped like the errors of the backend. */
 import { CODE_SPAN } from '../api/constants/status-code.constants.ts';
 import type { IErrorObject } from '../api/interfaces/error-object.interface.ts';
+import type { IMockRefusal } from './interfaces/mock-refusal.interface.ts';
 
 export class Problem extends Error {
     readonly status: number;
@@ -41,6 +42,16 @@ export const invalid = (problems: { field: string; detail: string }[]): Problem 
             source: { pointer: `/data/attributes/${field}` },
         })),
     );
+
+export const badBody = (detail: string): Problem =>
+    new Problem(400000, detail, [{ code: 'BAD_REQUEST', title: 'Bad Request', detail }]);
+
+/** A rule of the application says no: the state of the rows no longer allows it. */
+export function refused(refusal: IMockRefusal): Problem {
+    const { code, ...meta } = { ...refusal };
+    const detail = `Refused: ${code}`;
+    return new Problem(409001, 'Refused', [{ code, title: 'Conflict', detail, meta }]);
+}
 
 export const duplicate = (field: string): Problem =>
     new Problem(409000, `${field} already exists`, [

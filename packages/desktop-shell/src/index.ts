@@ -1,5 +1,6 @@
 /** What an application may use of the desktop. Everything else is private to this package. */
 export { ApiClient, ApiError } from './api/api-client.service.ts';
+export { refusalIn } from './api/refusal.util.ts';
 export type { Query } from './api/types/query.type.ts';
 export type * from './api/interfaces/status.interface.ts';
 export type * from './api/interfaces/error-object.interface.ts';
@@ -61,6 +62,10 @@ export { createIdbFiles, createMemoryFiles } from './mock/mock-files.store.ts';
 export type { IMockFiles } from './mock/interfaces/mock-files.interface.ts';
 export { createMockFetch, seedFrom } from './mock/mock-server.service.ts';
 export type { IMockResource } from './mock/interfaces/mock-resource.interface.ts';
+export type { IMockAction } from './mock/interfaces/mock-action.interface.ts';
+export type { IMockActionRequest } from './mock/interfaces/mock-action-request.interface.ts';
+export type { IMockRefusal } from './mock/interfaces/mock-refusal.interface.ts';
+export type { IMockTables } from './mock/interfaces/mock-tables.interface.ts';
 export type { IMockRow } from './mock/interfaces/mock-row.interface.ts';
 export type { IMockPermissions } from './mock/interfaces/mock-permissions.interface.ts';
 export type { IMockWithheld } from './mock/interfaces/mock-withheld.interface.ts';

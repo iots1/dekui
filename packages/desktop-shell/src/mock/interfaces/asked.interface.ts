@@ -11,6 +11,8 @@ export interface IAsked {
     files: IMockFiles;
     links: ILinks;
     tickets: ITickets;
+    /** Every table, which an action may read and write. */
+    resources: IMockResource[];
     resource: IMockResource;
     method: string;
     id: string | undefined;

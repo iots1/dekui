@@ -4,4 +4,6 @@ export interface IErrorObject {
     title: string;
     detail: string;
     source?: { pointer?: string; parameter?: string };
+    /** What the words for `code` need, such as the number of a room. */
+    meta?: Record<string, unknown>;
 }

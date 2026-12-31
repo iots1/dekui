@@ -2,6 +2,7 @@
  * What the pretend backend lets the asking user do, so that it refuses what a real server would.
  */
 import { MOCK_ANYONE } from './constants/access.constants.ts';
+import type { IMockAction } from './interfaces/mock-action.interface.ts';
 import type { IMockResource } from './interfaces/mock-resource.interface.ts';
 import type { IMockRow } from './interfaces/mock-row.interface.ts';
 import type { IMockWrite } from './interfaces/mock-write.interface.ts';
@@ -9,6 +10,7 @@ import type { MockAction } from './types/mock-action.type.ts';
 import type { MockCondition } from './types/mock-condition.type.ts';
 import type { MockNeed } from './types/mock-need.type.ts';
 import type { MockRowsOf } from './types/mock-rows-of.type.ts';
+import type { MockRule } from './types/mock-rule.type.ts';
 import type { MockSession } from './types/mock-session.type.ts';
 
 const everyRow: MockCondition = () => Promise.resolve(true);
@@ -25,12 +27,7 @@ export function writeOf(values: Record<string, unknown>, row: IMockRow | undefin
 const listOfNeed = (need: MockNeed): readonly string[] =>
     typeof need === 'string' ? [need] : need;
 
-function needsOf(
-    { permissions }: IMockResource,
-    action: MockAction,
-    write: IMockWrite,
-): readonly string[] {
-    const rule = permissions?.[action];
+function needsOfRule(rule: MockRule | undefined, write: IMockWrite): readonly string[] {
     if (rule === undefined) return [];
     return listOfNeed(typeof rule === 'function' ? rule(write) : rule);
 }
@@ -74,7 +71,17 @@ export function grantOf(
 ): MockCondition | null {
     const isReading = action === 'read' || action === 'download';
     if (resource.isReadOnly === true && !isReading) return null;
-    return heldOf(resource, needsOf(resource, action, write), session);
+    return heldOf(resource, needsOfRule(resource.permissions?.[action], write), session);
+}
+
+/** Which rows the asker may ask this action of, as `grantOf` says it of the other requests. */
+export function grantOfAction(
+    resource: IMockResource,
+    { permission }: IMockAction,
+    write: IMockWrite,
+    session: (() => MockSession | undefined) | undefined,
+): MockCondition | null {
+    return heldOf(resource, needsOfRule(permission, write), session);
 }
 
 /**

@@ -57,6 +57,7 @@ const isErrorObject: Guard<IErrorObject> = guardOf<IErrorObject>({
             parameter: undefinedOr(isText),
         }),
     ),
+    meta: undefinedOr(isRecord),
 });
 
 export const isErrorBody: Guard<IErrorBody> = guardOf<IErrorBody>({
