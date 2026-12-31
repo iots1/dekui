@@ -8,6 +8,10 @@ Rules are in [AGENTS.md](../AGENTS.md). This page says how the parts fit.
 point at the built `dist/` of those packages. The application's own `.ts` files are compiled by the
 dev server as the browser asks for them, and by `tsc` for `pnpm build`.
 
+The dev server and `pnpm preview` answer only requests addressed to `localhost`, `127.0.0.1` or
+`[::1]`, so one opened through a tunnel or another host name gets 403: without that check, another
+web page could read the files.
+
 `src/main.entry.ts` builds an `ApiClient` and calls
 `startDesktop({ root, id, name, user, modules, api })`. The modules are listed in
 `src/registry.config.ts`.
