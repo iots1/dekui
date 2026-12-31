@@ -27,7 +27,8 @@ for another resource, a presenter that pages share, and a facade in `src/operati
 ## A module stands in its bounded context
 
 `src/modules/<context>-bc/<module>/`. The contexts of the hotel are designed in
-`docs/design/hotel-schema.md`. In `apps/demo-hotel`:
+`docs/design/hotel-schema.md`; `auth-bc` and `iam-bc`, about who may use it, stand beside them. In
+`apps/demo-hotel`:
 
 | Context | Modules | Owns |
 |---|---|---|
@@ -38,6 +39,8 @@ for another resource, a presenter that pages share, and a facade in `src/operati
 | `finance-bc` | `finance` (not made yet) | invoices, payments, deposits, refunds |
 | `housekeeping-bc` | `housekeeping` (not made yet) | cleaning, inspection, damage, maintenance |
 | `utility-bc` | `utility` (not made yet) | meters, readings, utility rates |
+| `auth-bc` | `session` | credentials, sessions |
+| `iam-bc` | `iam` (not made yet) | users, roles, policies, permissions |
 
 - A page goes into a module of the context that **owns** its data: invoices are
   `pnpm gen page finance-bc/finance/invoices`, not a module `invoices` of another context.

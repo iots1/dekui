@@ -83,6 +83,16 @@ dashboard and what a module reads are its own: it asks `ctx.isAllowed(permission
 check is exported as `isAllowed(user, permission)`. The permissions of a user are read once: a change
 takes a reload.
 
+The hotel demo has a session for each of four roles and no login page: "Sign in as…" in the user menu
+switches between them and reloads.
+
+| Role | Offered |
+|---|---|
+| `FRONT_DESK` | the daily work of the desk: stays, guests (not deleting them), marking a room ready, events. A scan of a contract is opened only under a condition |
+| `HOUSEKEEPER` | the room plan and the calendar, and the status of a room |
+| `MANAGER` | what the front desk has, without conditions, deleting a guest, and writing, signing and ending contracts |
+| `ADMIN` | every permission the application declares |
+
 ## Data
 
 A module asks the server through `ApiClient`: `findAll`, `findPage`, `findOne`, `create`, `update`,

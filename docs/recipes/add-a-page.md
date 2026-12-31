@@ -41,3 +41,8 @@ adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.
 The route and its command name `page:view_<page>`. It counts only for a user whose session lists
 `permissions`, and then the server has to grant it. Adding, editing and deleting name nothing: give
 them the server's permissions when some users may not ([guide](../guide.md#who-may-do-what)).
+
+`demo-hotel` has sessions, so a new page is closed to every demo user until its permission is in
+`data/sessions.json`: add it to the `ADMIN` row, which a test asks for, and to each role that may open
+the page. Then remove `demo-hotel.mock.sessions` from the browser's local storage, which keeps the old
+rows.

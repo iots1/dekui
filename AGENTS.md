@@ -41,8 +41,10 @@ is `<module>/<page>`. Then:
 
 1. Replace the sample fields `code` and `name`, in the module and in `mock/index.ts` of its context. See [docs/recipes/add-a-field.md](docs/recipes/add-a-field.md).
 2. Put rules in `domain/` and test them.
-3. Run `pnpm check && pnpm test`.
-4. Run `pnpm dev` and do the whole task in a browser with the keyboard only. Check the console.
+3. In an application with sessions, such as `demo-hotel`, give the new `page:view_<page>` to the rows
+   of `data/sessions.json` that may open it, `ADMIN` at least ("Who may do what").
+4. Run `pnpm check && pnpm test`.
+5. Run `pnpm dev` and do the whole task in a browser with the keyboard only. Check the console.
 
 ## A module
 
@@ -223,6 +225,19 @@ list has no access control, and everything is offered.
 - What a module offers by itself (a button, a menu item, a row's action, a dashboard number) and what
   it reads for a search, a dashboard or `init` it first asks `ctx.isAllowed(…)`, `app.isAllowed(…)` in
   a manifest. A view is told by a boolean.
+- A route that shows a page narrowed, such as the reservations of one guest, names that page's
+  permission. A detail page of its own names its own.
+- A link into another context comes with the permission of the page it leads to: the interface that
+  asks for the link asks for that too (`IGuestStays.pagePermission`), and the facade gives it.
+- Which actions a role is offered is a decision: a function that takes `isAllowed` makes it, such as
+  `offeredStayActions`, and a test calls it.
+
+In `demo-hotel` the session is `auth-bc/session`. `main.entry.ts` reads it before the desktop starts,
+and the application does not start without it. A real server answers who is signed in; the demo's mock
+holds one session for each role in `data/sessions.json`, and "Sign in as…" in the user menu switches.
+`tests/permissions.test.ts` fails when the `ADMIN` row lacks a declared permission, and when a row names
+one that no module declares. The browser keeps the rows from the first time it reads them: after
+changing the file, remove `demo-hotel.mock.sessions` from its local storage.
 
 ## Before calling a change done
 

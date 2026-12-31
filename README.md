@@ -8,7 +8,8 @@ Plain HTML, SCSS and TypeScript: no framework, no runtime dependency, no bundler
 for working on the kit, brings its own.
 
 **Demo:** <https://iots1.github.io/dekui/> — a small hotel front desk with a calendar, a room
-timeline and made-up data, kept in your browser.
+timeline and made-up data, kept in your browser. "Sign in as…" in the user menu (`Alt+0`) shows what
+each role is offered.
 
 **Storybook:** <https://iots1.github.io/dekui/storybook/> — the widgets one by one.
 
