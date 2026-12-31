@@ -23,7 +23,7 @@ Two of them the architecture test reports in part, and the rest of each is yours
 | About | The test reports | Yours to see |
 |---|---|---|
 | words in `domain/` | an import of a `*.text.ts` outside `domain/constants/` | a sentence written there as a literal, or made with `createTranslator` |
-| one instance of a service | a `new …Service(` outside a manifest, the session's in `main.entry.ts` aside; a manifest taking a value from the `api/` of another unit | a second `new` in the manifest of its own module, and a service built without `new …Service(` |
+| one instance of a service | a `new …Service(` outside a manifest, the session's in `main.entry.ts` aside; a manifest taking a value from the `api/` of another unit; a second `new` of a service in its own manifest | a service built without `new …Service(`, such as by a factory |
 
 ## 1. Search what you added
 

@@ -49,8 +49,8 @@ A service is built once, in the manifest of its module. A facade in `src/operati
 |---|---|
 | a `switch` or a `Record` over a union that misses a member | `pnpm check` |
 | `domain/`, outside `domain/constants/`, imports a `*.text.ts` | `tests/architecture.test.ts` |
-| a `new …Service(` outside a manifest (the session's in `main.entry.ts` aside), or a manifest taking a value from the `api/` of another module | `tests/architecture.test.ts` |
+| a `new …Service(` outside a manifest (the session's in `main.entry.ts` aside), a manifest taking a value from the `api/` of another module, or a second `new` of a service in its own manifest | `tests/architecture.test.ts` |
 
 Nothing notices a sentence written into `domain/` as a literal, a refusal that is not a code, a list that is not
-bounded, or a service built twice in the manifest of its own module: these are yours to see. The `self-review` skill has a search
+bounded, or a service built by something other than `new …Service(`: these are yours to see. The `self-review` skill has a search
 for them.
