@@ -52,6 +52,9 @@ Each page opens in its own window; do not rely on global ids.
 A module asks the server through `ApiClient`: `findAll`, `findOne`, `create`, `update`, `remove`.
 It unwraps the envelope and throws `ApiError`, whose `field` names the input a refusal points at.
 
+Every call that returns a record takes its guard, `findOne(path, isRoom)`, built with `guardOf` in the module's
+`domain/`. An envelope or a record of another shape is an `ApiError` too, so a type is never taken on trust.
+
 ```json
 {
     "status": { "code": 200000, "message": "Request Succeeded" },

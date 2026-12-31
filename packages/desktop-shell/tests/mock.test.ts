@@ -8,6 +8,8 @@ import type { ISuccessBody } from '../src/api/interfaces/success-body.interface.
 import type { IMockResource } from '../src/mock/interfaces/mock-resource.interface.ts';
 import { createMockFetch } from '../src/mock/mock-server.service.ts';
 import { uuidv7 } from '../src/mock/uuid.util.ts';
+import { guardOf, isText } from '../src/utils/guard.util.ts';
+import type { Guard } from '../src/utils/types/guard.type.ts';
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map<string, string>();
@@ -35,6 +37,8 @@ const items = (count: number): IMockResource => ({
             })),
         ),
 });
+
+const isRow: Guard<{ id: string }> = guardOf<{ id: string }>({ id: isText });
 
 interface Sent<Body> {
     status: number;
@@ -133,7 +137,7 @@ test('a limit over 500 is cut short and flagged, and findAll reads the other pag
     assert.equal(body.status.code, 200002);
     assert.equal(body.data.length, 500);
     assert.equal(body.meta.pagination?.is_large_dataset, true);
-    assert.equal((await api.findAll('/room-items')).length, 1100);
+    assert.equal((await api.findAll('/room-items', isRow)).length, 1100);
 });
 
 test('a body is written flat or nested, and a flat key wins', async () => {
@@ -168,17 +172,17 @@ test('a missing or taken value is refused, pointing at the field', async () => {
     assert.equal(taken.status, 409);
     assert.equal(taken.body.errors[0]?.code, '23505');
     await assert.rejects(
-        api.create('/room-items', { code: 'I001' }),
+        api.create('/room-items', isRow, { code: 'I001' }),
         (error) => error instanceof ApiError && error.status === 409 && error.field === 'code',
     );
 });
 
 test('a removed row is gone from the list, and removing it again is 404', async () => {
     const { send, api } = server(2);
-    const [first] = await api.findAll<{ id: string }>('/room-items');
+    const [first] = await api.findAll('/room-items', isRow);
     const path = `/room-items/${first?.id ?? ''}`;
     await api.remove(path);
-    assert.equal((await api.findAll('/room-items')).length, 1);
+    assert.equal((await api.findAll('/room-items', isRow)).length, 1);
     const again = await send<IErrorBody>('DELETE', path);
     assert.equal(again.status, 404);
     assert.equal(again.body.status.code, 404000);
@@ -189,4 +193,17 @@ test('an id is a UUID v7 that sorts by age', () => {
     const early = uuidv7(Date.UTC(2026, 0, 1));
     assert.match(early, /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     assert.ok(early < uuidv7(Date.UTC(2026, 0, 2)));
+});
+
+test('a column nothing was written in is answered as null, as a database does', async () => {
+    const seed = (): Promise<unknown> => Promise.resolve([{ code: 'A' }]);
+    const resources = [{ ...items(0), seed }];
+    const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
+    const response = await fetch('/api/room-items', { method: 'GET' });
+    const body = (await response.json()) as ISuccessBody<IResource[]>;
+    const attributes = body.data[0]?.attributes ?? {};
+    assert.deepEqual(
+        [attributes['name'], attributes['qty'], attributes['is_active']],
+        [{ th: null, en: null }, null, null],
+    );
 });

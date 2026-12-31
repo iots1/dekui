@@ -1,12 +1,21 @@
 /** The one way to the server. Hand it the mock's fetch, or the browser's for a real backend. */
 import { t } from '../i18n/shell.text.ts';
+import { listOf } from '../utils/guard.util.ts';
+import type { Guard } from '../utils/types/guard.type.ts';
 import { REQUEST_PAGE_SIZE } from './constants/paging.constants.ts';
 import { CODE_SPAN } from './constants/status-code.constants.ts';
+import {
+    isDownloadLink,
+    isErrorBody,
+    isResource,
+    isUploadTicket,
+    successBodyOf,
+} from './envelope.util.ts';
 import type { IApiClientOptions } from './interfaces/api-client-options.interface.ts';
 import type { IErrorBody } from './interfaces/error-body.interface.ts';
 import type { IErrorObject } from './interfaces/error-object.interface.ts';
-import type { IPagination } from './interfaces/pagination.interface.ts';
 import type { IResource } from './interfaces/resource.interface.ts';
+import type { IStatus } from './interfaces/status.interface.ts';
 import type { ISuccessBody } from './interfaces/success-body.interface.ts';
 import type { Query } from './types/query.type.ts';
 
@@ -39,8 +48,18 @@ export class ApiError extends Error {
     }
 }
 
-/** A resource object -> a plain record: the id beside the attributes. */
-const recordOf = ({ id, attributes }: IResource): unknown => ({ id, ...attributes });
+/** An answer that is not what was promised: nothing of it may be used. */
+function unreadable(status: number): ApiError {
+    const message = t('The answer of the server could not be read (HTTP {status})', { status });
+    return new ApiError(status, { status: { code: status * CODE_SPAN, message } });
+}
+
+/** A resource object -> a plain record, the id beside the attributes, checked to be an `Item`. */
+function itemOf<Item>(resource: IResource, isItem: Guard<Item>, { code }: IStatus): Item {
+    const record: unknown = { ...resource.attributes, id: resource.id };
+    if (!isItem(record)) throw unreadable(Math.floor(code / CODE_SPAN));
+    return record;
+}
 
 export class ApiClient {
     readonly #options: IApiClientOptions;
@@ -52,6 +71,7 @@ export class ApiClient {
     async #request<Data>(
         method: string,
         path: string,
+        isData: Guard<Data>,
         { query = {}, body }: { query?: Query; body?: object } = {},
     ): Promise<ISuccessBody<Data>> {
         const params = new URLSearchParams();
@@ -78,53 +98,73 @@ export class ApiClient {
                 status: { code: 0, message: t('Cannot reach the server') },
             });
         }
-        const json: unknown = await response.json().catch(() => ({}));
-        if (!response.ok) throw new ApiError(response.status, json as Partial<IErrorBody>);
-        return json as ISuccessBody<Data>;
+        const json: unknown = await response.json().catch(() => null);
+        if (!response.ok) {
+            throw isErrorBody(json)
+                ? new ApiError(response.status, json)
+                : unreadable(response.status);
+        }
+        if (!successBodyOf(isData)(json)) throw unreadable(response.status);
+        return json;
+    }
+
+    /** The one record an answer holds. */
+    async #record<Item>(
+        method: string,
+        path: string,
+        isItem: Guard<Item>,
+        body?: object,
+    ): Promise<Item> {
+        const options = body === undefined ? {} : { body };
+        const answer = await this.#request(method, path, isResource, options);
+        return itemOf(answer.data, isItem, answer.status);
     }
 
     /** Every row of a list. The server sends ten unless asked, and may refuse `ignore_limit`. */
-    async findAll<Item>(path: string, query: Query = {}): Promise<Item[]> {
-        const first = await this.#request<IResource[]>('GET', path, {
+    async findAll<Item>(path: string, isItem: Guard<Item>, query: Query = {}): Promise<Item[]> {
+        const isList = listOf(isResource);
+        const first = await this.#request('GET', path, isList, {
             query: { ...query, ignore_limit: true },
         });
         let rows = first.data;
-        const pagination: IPagination | undefined = first.meta.pagination;
+        const { pagination } = first.meta;
         if (pagination !== undefined && rows.length < pagination.total) {
             rows = [];
             for (let page = 1; rows.length < pagination.total; page += 1) {
-                const next = await this.#request<IResource[]>('GET', path, {
+                const next = await this.#request('GET', path, isList, {
                     query: { ...query, page, limit: REQUEST_PAGE_SIZE },
                 });
                 if (next.data.length === 0) break;
                 rows = [...rows, ...next.data];
             }
         }
-        return rows.map((row) => recordOf(row) as Item);
+        return rows.map((row) => itemOf(row, isItem, first.status));
     }
 
-    async findOne<Item>(path: string): Promise<Item> {
-        return recordOf((await this.#request<IResource>('GET', path)).data) as Item;
+    findOne<Item>(path: string, isItem: Guard<Item>): Promise<Item> {
+        return this.#record('GET', path, isItem);
     }
 
-    async create<Item>(path: string, dto: object): Promise<Item> {
-        return recordOf((await this.#request<IResource>('POST', path, { body: dto })).data) as Item;
+    create<Item>(path: string, isItem: Guard<Item>, dto: object): Promise<Item> {
+        return this.#record('POST', path, isItem, dto);
     }
 
-    async update<Item>(path: string, dto: object): Promise<Item> {
-        return recordOf((await this.#request<IResource>('PUT', path, { body: dto })).data) as Item;
+    update<Item>(path: string, isItem: Guard<Item>, dto: object): Promise<Item> {
+        return this.#record('PUT', path, isItem, dto);
     }
 
     /**
      * A presigned upload: ask where to put the file, send the bytes there, then create the record
      * that names it. `dto` is the rest of that record, such as what it belongs to.
      */
-    async upload<Item>(path: string, file: File, dto: object = {}): Promise<Item> {
+    async upload<Item>(
+        path: string,
+        isItem: Guard<Item>,
+        file: File,
+        dto: object = {},
+    ): Promise<Item> {
         const about = { file_name: file.name, content_type: file.type, size: file.size };
-        const ticket = await this.create<{ upload_url: string; object_key: string }>(
-            `${path}/presign`,
-            { ...dto, ...about },
-        );
+        const ticket = await this.create(`${path}/presign`, isUploadTicket, { ...dto, ...about });
         let response: Response;
         try {
             // The URL is signed by itself: the client's own headers do not go with it.
@@ -137,15 +177,16 @@ export class ApiClient {
             throw new ApiError(0, { status: { code: 0, message: t('Cannot reach the server') } });
         }
         if (!response.ok) throw new ApiError(response.status);
-        return this.create<Item>(path, { ...dto, ...about, object_key: ticket.object_key });
+        const record = { ...dto, ...about, object_key: ticket.object_key };
+        return this.create(path, isItem, record);
     }
 
     /** A short-lived link to a record's file. Ask when it is opened, never keep it. */
     async downloadUrl(path: string): Promise<string> {
-        return (await this.findOne<{ url: string }>(`${path}/download-url`)).url;
+        return (await this.findOne(`${path}/download-url`, isDownloadLink)).url;
     }
 
     async remove(path: string): Promise<void> {
-        await this.#request<IResource>('DELETE', path);
+        await this.#request('DELETE', path, isResource);
     }
 }

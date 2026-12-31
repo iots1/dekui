@@ -30,9 +30,15 @@ const meta = (extra: object = {}): { timestamp: string } => ({
     timestamp: new Date().toISOString(),
 });
 
-function resourceOf(type: string, row: IMockRow, fields: string[] | null = null): IResource {
+/** Every column of the table is answered, as a database does: null where nothing was written. */
+function resourceOf(
+    { type, columns }: IMockResource,
+    row: IMockRow,
+    fields: string[] | null = null,
+): IResource {
+    const blank = Object.fromEntries(columns.map((column) => [column, null]));
     const attributes = Object.fromEntries(
-        Object.entries(row).filter(
+        Object.entries({ ...blank, ...row }).filter(
             ([key]) =>
                 key !== 'id' &&
                 key !== 'is_deleted' &&
@@ -141,7 +147,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             : { self: `${path}${url.search}` };
         return success(
             is_large_dataset === true ? 200002 : 200000,
-            list.rows.map((row) => resourceOf(type, row, list.fields)),
+            list.rows.map((row) => resourceOf(resource, row, list.fields)),
             links,
             { pagination: list.pagination },
         );
@@ -162,12 +168,12 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             is_deleted: false,
         };
         db.save(resource, [...rows, row]);
-        return success(201000, resourceOf(type, row), { self: `${path}/${row.id}`, warnings });
+        return success(201000, resourceOf(resource, row), { self: `${path}/${row.id}`, warnings });
     }
 
     const own = live.find((row) => row.id === id);
     if (own === undefined) throw notFound(type);
-    if (method === 'GET') return success(200000, resourceOf(type, own), { self: path });
+    if (method === 'GET') return success(200000, resourceOf(resource, own), { self: path });
     if (method === 'PUT') {
         const { values, warnings } = accepted(resource, rows, bodyOf(sent), own);
         const row: IMockRow = { ...own, ...changes(resource, values), updated_at: now };
@@ -175,7 +181,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             resource,
             rows.map((other) => (other.id === id ? row : other)),
         );
-        return success(200000, resourceOf(type, row), { self: path, warnings });
+        return success(200000, resourceOf(resource, row), { self: path, warnings });
     }
     if (method === 'DELETE') {
         const row: IMockRow = { ...own, is_deleted: true, deleted_at: now };
@@ -188,7 +194,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             links.drop(key);
             await files.remove(key);
         }
-        return success(200000, resourceOf(type, row), { self: path });
+        return success(200000, resourceOf(resource, row), { self: path });
     }
     throw notFound(`${method} ${path}`);
 }

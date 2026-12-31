@@ -1,6 +1,7 @@
 /** /contracts */
 import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
+import { isContract } from '../domain/contract.model.ts';
 import type { IEnding } from '../domain/interfaces/ending.interface.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
@@ -15,28 +16,28 @@ export class ContractService {
     }
 
     findAll(): Promise<Contract[]> {
-        return this.#api.findAll<Contract>(CONTRACTS_PATH, { sort: 'contract_number:desc' });
+        return this.#api.findAll(CONTRACTS_PATH, isContract, { sort: 'contract_number:desc' });
     }
 
     findOne(id: string): Promise<Contract> {
-        return this.#api.findOne<Contract>(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`);
+        return this.#api.findOne(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, isContract);
     }
 
     save(draft: ContractDraft, id?: string): Promise<Contract> {
         return id === undefined
-            ? this.#api.create<Contract>(CONTRACTS_PATH, draft)
-            : this.#api.update<Contract>(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, draft);
+            ? this.#api.create(CONTRACTS_PATH, isContract, draft)
+            : this.#api.update(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, isContract, draft);
     }
 
     /** Stores what signing froze, and the stay it booked. */
     saveSigned(id: string, signed: SignedContract, reservationId: string): Promise<Contract> {
         const body = { ...signed, reservation_id: reservationId };
-        return this.#api.update<Contract>(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, body);
+        return this.#api.update(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, isContract, body);
     }
 
     end(id: string, ending: IEnding): Promise<Contract> {
         const body = { ...ending, status: 'ENDED' };
-        return this.#api.update<Contract>(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, body);
+        return this.#api.update(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, isContract, body);
     }
 
     remove(id: string): Promise<void> {

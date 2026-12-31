@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Guard } from '@dekui/desktop-shell';
+
+import { isContractFile } from '../contracts/domain/contract-file.model.ts';
+import { isContract } from '../contracts/domain/contract.model.ts';
+import { isReservation } from '../reservations/domain/reservation.model.ts';
+
+/** Accepts the record, and refuses it when any one field is gone. */
+function assertEveryField<Value>(isRecord: Guard<Value>, record: object): void {
+    assert.equal(isRecord(record), true);
+    for (const field of Object.keys(record)) {
+        const without = Object.fromEntries(Object.entries(record).filter(([key]) => key !== field));
+        assert.equal(isRecord(without), false, field);
+    }
+}
+
+const stay = {
+    id: 's1',
+    guest_id: 'g1',
+    room_id: 'r1',
+    arrival_date: '2027-03-10',
+    departure_date: '2027-03-11',
+    status: 'BOOKED',
+};
+
+/** A draft: what signing and ending write is null. */
+const draft = {
+    id: 'c1',
+    contract_number: 'L-2027-0001',
+    status: 'DRAFT',
+    guest_id: 'g1',
+    room_id: 'r1',
+    start_date: '2027-04-01',
+    months: 12,
+    monthly_rent: 5000,
+    deposit_amount: 10000,
+    advance_rent: 5000,
+    payment_due_day: 5,
+    signed_date: null,
+    reservation_id: null,
+    lessor_name: null,
+    lessor_address: null,
+    lessor_phone: null,
+    lessor_signatory: null,
+    tenant_name: null,
+    tenant_address: null,
+    tenant_phone: null,
+    ended_by: null,
+    notice_date: null,
+    move_out_date: null,
+    damage_amount: null,
+    unpaid_amount: null,
+    prepaid_rent: null,
+    deposit_refund: null,
+    refund_due_date: null,
+    tenant_owes: null,
+};
+
+test('a reservation has every field and a known status', () => {
+    assertEveryField(isReservation, stay);
+    assert.equal(isReservation({ ...stay, status: 'WAITING' }), false);
+});
+
+test('a contract has every field, a known status and numbers for amounts', () => {
+    assertEveryField(isContract, draft);
+    assert.equal(isContract({ ...draft, status: 'BOOKED' }), false);
+    assert.equal(isContract({ ...draft, monthly_rent: '5000' }), false);
+    assert.equal(isContract({ ...draft, damage_amount: '0' }), false);
+});
+
+test('a kept file has every field', () => {
+    const file = {
+        id: 'a1',
+        contract_id: 'c1',
+        file_name: 'scan.pdf',
+        content_type: 'application/pdf',
+        size: 12,
+    };
+    assertEveryField(isContractFile, file);
+});

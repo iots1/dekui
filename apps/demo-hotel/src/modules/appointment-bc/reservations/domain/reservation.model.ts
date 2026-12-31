@@ -1,5 +1,6 @@
-import { daysBetween } from '@dekui/desktop-shell';
+import { daysBetween, guardOf, isText, keyOf, type Guard } from '@dekui/desktop-shell';
 
+import { STATUS_LABELS } from './constants/status.constants.ts';
 import type { IBookingRequest } from './interfaces/booking-request.interface.ts';
 import type { IReservation } from './interfaces/reservation.interface.ts';
 import type { StayView } from './types/stay-view.type.ts';
@@ -44,3 +45,12 @@ export function staysOf(stays: IReservation[], view: StayView, today: string): I
     };
     return stays.filter(wanted[view]);
 }
+
+export const isReservation: Guard<IReservation> = guardOf<IReservation>({
+    id: isText,
+    guest_id: isText,
+    room_id: isText,
+    arrival_date: isText,
+    departure_date: isText,
+    status: keyOf(STATUS_LABELS),
+});

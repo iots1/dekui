@@ -40,6 +40,8 @@ const THAI = {
     'This value is already used': 'ข้อมูลนี้ถูกใช้แล้ว',
     'Check what you typed': 'ตรวจสอบข้อมูลที่กรอก',
     'Cannot reach the server': 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',
+    'The answer of the server could not be read (HTTP {status})':
+        'อ่านคำตอบจากเซิร์ฟเวอร์ไม่ได้ (HTTP {status})',
     ' Search or run a command': ' ค้นหาหรือสั่งงาน',
     '0 records': '0 รายการ',
     Add: 'เพิ่ม',

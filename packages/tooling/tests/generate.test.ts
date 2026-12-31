@@ -162,6 +162,17 @@ test('each interface the generator writes stands in interfaces/, the services on
     assert.equal(manifest.match(/interface Services extends IHousekeepersServices/g)?.length, 1);
 });
 
+test('a generated record is checked before the service hands it on', async () => {
+    const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
+    const model = await readFile(join(module, 'domain/round.model.ts'), 'utf8');
+    assert.match(model, /export const isRound: Guard<IRound> = guardOf<IRound>/);
+    const service = await readFile(join(module, 'api/round.service.ts'), 'utf8');
+    assert.match(service, /findAll\(ROUNDS_PATH, isRound, /);
+    assert.doesNotMatch(service, /#api\.\w+</);
+    const rules = await readFile(join(app, CONTEXT, 'tests/rounds.test.ts'), 'utf8');
+    assert.match(rules, /assert\.equal\(isRound\(record\), true\)/);
+});
+
 test('each constant the generator writes stands in constants/', async () => {
     const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
     const path = await readFile(join(module, 'api/constants/rounds-path.constants.ts'), 'utf8');

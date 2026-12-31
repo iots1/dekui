@@ -1,3 +1,5 @@
+import { guardOf, isLocalizedText, isText, nullOr, type Guard } from '@dekui/desktop-shell';
+
 import { PHONE_KEYWORD_PATTERN } from './constants/phone-search.constants.ts';
 import type { IGuestDraft } from './interfaces/guest-draft.interface.ts';
 import type { IGuest } from './interfaces/guest.interface.ts';
@@ -39,3 +41,11 @@ export function searchGuests(rows: IGuest[], keyword = ''): IGuest[] {
             (number !== '' && digits(phone).includes(number)),
     );
 }
+
+export const isGuest: Guard<IGuest> = guardOf<IGuest>({
+    id: isText,
+    name: isLocalizedText,
+    phone: isText,
+    email: nullOr(isText),
+    address: nullOr(isText),
+});

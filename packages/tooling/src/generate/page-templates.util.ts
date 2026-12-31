@@ -34,6 +34,7 @@ import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
+import { is${Record} } from '../domain/${record}.model.ts';
 import { ${screaming(page)}_PATH } from './constants/${page}-path.constants.ts';
 
 export class ${Record}Service {
@@ -44,13 +45,13 @@ export class ${Record}Service {
     }
 
     findAll(): Promise<I${Record}[]> {
-        return this.#api.findAll<I${Record}>(${screaming(page)}_PATH, { sort: 'code:asc' });
+        return this.#api.findAll(${screaming(page)}_PATH, is${Record}, { sort: 'code:asc' });
     }
 
     save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
         return id === undefined
-            ? this.#api.create<I${Record}>(${screaming(page)}_PATH, draft)
-            : this.#api.update<I${Record}>(\`\${${screaming(page)}_PATH}/\${encodeURIComponent(id)}\`, draft);
+            ? this.#api.create(${screaming(page)}_PATH, is${Record}, draft)
+            : this.#api.update(\`\${${screaming(page)}_PATH}/\${encodeURIComponent(id)}\`, is${Record}, draft);
     }
 
     remove(id: string): Promise<void> {
@@ -126,8 +127,17 @@ export interface I${pascal(module)}Services {
 `;
 
 export const model = ({ record, Page, Record }: IPageNames): string =>
-    `import type { I${Record}Draft } from './interfaces/${record}-draft.interface.ts';
+    `import { guardOf, isLocalizedText, isText, type Guard } from '@dekui/desktop-shell';
+
+import type { I${Record}Draft } from './interfaces/${record}-draft.interface.ts';
 import type { I${Record} } from './interfaces/${record}.interface.ts';
+
+/** What the server sends is a record only with every field: add each new one here. */
+export const is${Record}: Guard<I${Record}> = guardOf<I${Record}>({
+    id: isText,
+    code: isText,
+    name: isLocalizedText,
+});
 
 export function to${Record}Draft(values: Partial<I${Record}Draft>): I${Record}Draft {
     const english = (values.name_en ?? '').trim();
@@ -426,6 +436,7 @@ export const test = (
 import { test } from 'node:test';
 `;
     const rules = `import {
+    is${Record},
     search${Page},
     to${Record}Draft,
 } from '../${module}/domain/${record}.model.ts';
@@ -439,6 +450,13 @@ test('${page}: a search matches the code or the name in either language', () => 
     assert.deepEqual(search${Page}(rows, 'FIRST'), [rows[0]]);
     assert.deepEqual(search${Page}(rows, 'สอง'), [rows[1]]);
     assert.deepEqual(search${Page}(rows), rows);
+});
+
+test('${page}: what the server answers is taken only as a whole record', () => {
+    const record = { id: '1', code: 'A1', name: { th: 'ก', en: null } };
+    assert.equal(is${Record}(record), true);
+    assert.equal(is${Record}({ id: '1', name: record.name }), false);
+    assert.equal(is${Record}({ ...record, name: 'ก' }), false);
 });
 
 test('${page}: typed text is trimmed, and an empty optional field is null', () => {

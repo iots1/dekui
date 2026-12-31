@@ -30,7 +30,8 @@ test('floors go from the ground up, and room 9 comes before room 10', () => {
 
 test('the status of a room is stored, and nothing else of it changes', async () => {
     const saved = new Map<string, string>();
-    const rows = [{ id: 'r1', number: '101', floor: 1, status: 'READY' }];
+    const { type, ...columns } = room('101', 1);
+    const rows = [{ ...columns, id: 'r1', type_th: type.th, type_en: type.en }];
     const resources = mockResources.map((resource) => ({
         ...resource,
         seed: (): Promise<unknown> => Promise.resolve(resource.type === 'rooms' ? rows : []),

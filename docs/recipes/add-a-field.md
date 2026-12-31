@@ -4,7 +4,8 @@ To give a housekeeper a `phone`:
 
 1. `domain/interfaces/`: add `phone: string` to `IHousekeeper` (`housekeeper.interface.ts`) and
    `IHousekeeperDraft` (`housekeeper-draft.interface.ts`). In `domain/housekeeper.model.ts`, set it
-   in `toHousekeeperDraft` and `toHousekeeperForm`, and search it if people will.
+   in `toHousekeeperDraft` and `toHousekeeperForm`, and search it if people will. Add `phone: isText` to
+   `isHousekeeper` there, which checks what the server answers; it does not compile without.
 2. `view/index.view.ts`: add a column.
    `{ title: t('Phone'), render: (row): string => row.phone }`
 3. `view/components/housekeeper-dialog.component.ts`: add it to the form. The order in the list is the `Tab`

@@ -217,6 +217,8 @@ footer a { margin-left: auto; }
 </svg></div><figcaption id="fig-1"><span lang="th">ทุก module ขอข้อมูลผ่าน ApiClient จึงไม่รู้ว่าปลายทางเป็น mock หรือ server จริง</span><span lang="en">Every module asks through ApiClient, so none can tell the mock from a real server.</span></figcaption></figure>
 <p lang="th">ลำดับที่แอปเริ่มทำงาน: <code>main.entry.ts</code> สร้าง <code>ApiClient</code> แล้วเรียก <code>startDesktop()</code> พร้อมรายชื่อ module จาก <code>registry.config.ts</code> จากนั้น shell รวม service, route, คำสั่ง และการค้นหาของทุก module เข้าด้วยกัน ส่วนโค้ดของหน้าจะโหลดเมื่อเปิดครั้งแรก ด้วย <code>import()</code> ใน route</p>
 <p lang="en">At start-up <code>main.entry.ts</code> makes the <code>ApiClient</code> and calls <code>startDesktop()</code> with the modules listed in <code>registry.config.ts</code>. The shell then joins every module’s services, routes, commands and search. A page’s code is fetched when it is first opened, by the <code>import()</code> in its route.</p>
+<p lang="th"><code>ApiClient</code> ไม่เชื่อคำตอบของ server จนกว่าจะตรวจ ทุกการเรียกที่คืน record รับ guard ของ record นั้น เช่น <code>isRoom</code> ใน <code>domain/</code> ซึ่งสร้างด้วย <code>guardOf</code> ถ้าคำตอบผิดรูปจะได้ <code>ApiError</code></p>
+<p lang="en"><code>ApiClient</code> trusts nothing the server answers until it is checked. Every call that returns a record takes its guard, such as <code>isRoom</code> in <code>domain/</code>, built with <code>guardOf</code>. An answer of another shape is an <code>ApiError</code>.</p>
 </section>
 <section aria-labelledby="folders">
 <h2 id="folders"><span lang="th">โครงสร้างโฟลเดอร์</span><span lang="en">Folder structure</span></h2>
@@ -487,8 +489,8 @@ else {
 <li><h3><span lang="th">ดูแผน แล้วสร้าง</span><span lang="en">Look at the plan, then generate</span></h3>
 <figure class="code "><figcaption><span lang="th">ได้หน้ารายการที่ใช้งานได้ทันที: ค้น เรียง เพิ่ม แก้ ลบ สองภาษา พร้อม test</span><span lang="en">A list page that works at once: search, sort, add, edit and delete, in both languages, with a test</span></figcaption><pre tabindex="0"><code>pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" --dry-run
 pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" </code></pre></figure></li>
-<li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ context ใหม่คือ workspace ใหม่ จึงต้อง <code>pnpm install</code> หลังรัน generator</p>
-<p lang="en">Change the fields in <span class="layer domain">domain/</span>, add the rules with their tests, and run just that test while you work. A new context is a new workspace, so run <code>pnpm install</code> after the generator.</p>
+<li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> รวมทั้ง guard ของ record เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ context ใหม่คือ workspace ใหม่ จึงต้อง <code>pnpm install</code> หลังรัน generator</p>
+<p lang="en">Change the fields in <span class="layer domain">domain/</span>, the guard of the record included, add the rules with their tests, and run just that test while you work. A new context is a new workspace, so run <code>pnpm install</code> after the generator.</p>
 <figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>pnpm install
 cd apps/demo-hotel/src/modules/finance-bc
 node --test tests/invoices.test.ts</code></pre></figure></li>

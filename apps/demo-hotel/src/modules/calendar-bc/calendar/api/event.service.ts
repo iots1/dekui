@@ -1,6 +1,7 @@
 /** /events */
 import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
+import { isCalendarEvent } from '../domain/event.model.ts';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
@@ -16,11 +17,11 @@ export class EventService {
     }
 
     findAll(): Promise<ICalendarEvent[]> {
-        return this.#api.findAll<ICalendarEvent>(EVENTS_PATH);
+        return this.#api.findAll(EVENTS_PATH, isCalendarEvent);
     }
 
     create(draft: IEventDraft): Promise<ICalendarEvent> {
-        return this.#api.create<ICalendarEvent>(EVENTS_PATH, draft);
+        return this.#api.create(EVENTS_PATH, isCalendarEvent, draft);
     }
 
     /**
@@ -29,7 +30,8 @@ export class EventService {
      */
     async apply({ create, update, remove }: IChanges): Promise<void> {
         for (const draft of create) await this.create(draft);
-        for (const { id, draft } of update) await this.#api.update(pathOf(id), draft);
+        for (const { id, draft } of update)
+            await this.#api.update(pathOf(id), isCalendarEvent, draft);
         for (const id of remove) await this.#api.remove(pathOf(id));
     }
 }

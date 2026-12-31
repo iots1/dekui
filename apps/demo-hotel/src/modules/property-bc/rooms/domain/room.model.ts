@@ -1,3 +1,14 @@
+import {
+    guardOf,
+    isLocalizedText,
+    isNumber,
+    isText,
+    keyOf,
+    type Guard,
+} from '@dekui/desktop-shell';
+
+import { ROOM_STATUSES } from './constants/room-status.constants.ts';
+import { ROOM_TYPE_CODES } from './constants/room-type-code.constants.ts';
 import type { IRoom } from './interfaces/room.interface.ts';
 
 /** Floors from the ground up, rooms in number order. */
@@ -10,3 +21,13 @@ export function byFloor(rooms: IRoom[]): { floor: number; rooms: IRoom[] }[] {
             .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })),
     }));
 }
+
+export const isRoom: Guard<IRoom> = guardOf<IRoom>({
+    id: isText,
+    number: isText,
+    floor: isNumber,
+    type_code: keyOf(ROOM_TYPE_CODES),
+    type: isLocalizedText,
+    rate: isNumber,
+    status: keyOf(ROOM_STATUSES),
+});

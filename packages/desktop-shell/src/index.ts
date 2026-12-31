@@ -10,6 +10,19 @@ export type * from './api/interfaces/links.interface.ts';
 export type * from './api/interfaces/success-body.interface.ts';
 export type * from './api/interfaces/error-body.interface.ts';
 export type * from './api/types/fetch.type.ts';
+export {
+    guardOf,
+    isFlag,
+    isLocalizedText,
+    isNumber,
+    isText,
+    keyOf,
+    listOf,
+    nullOr,
+    undefinedOr,
+} from './utils/guard.util.ts';
+export type { FieldGuards } from './utils/types/field-guards.type.ts';
+export type { Guard } from './utils/types/guard.type.ts';
 export type * from './core/interfaces/services.interface.ts';
 export type * from './core/interfaces/user.interface.ts';
 export type * from './core/types/toast-tone.type.ts';

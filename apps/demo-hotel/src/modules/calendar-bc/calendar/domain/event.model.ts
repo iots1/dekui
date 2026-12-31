@@ -1,6 +1,19 @@
 /** Calendars and what stands on them. */
-import { daysBetween } from '@dekui/desktop-shell';
+import {
+    daysBetween,
+    guardOf,
+    isFlag,
+    isLocalizedText,
+    isNumber,
+    isText,
+    keyOf,
+    listOf,
+    nullOr,
+    type Guard,
+} from '@dekui/desktop-shell';
 
+import { ANSWER_CODES } from './constants/answer.constants.ts';
+import { EVENT_STATUSES } from './constants/event-status.constants.ts';
 import type { IAttendee } from './interfaces/attendee.interface.ts';
 import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
@@ -39,3 +52,26 @@ export function attendeesOf(text: string, before: IAttendee[] | null = null): IA
 /** How many days from one moment's day to another's. */
 export const dayShift = (from: string, to: string): number =>
     daysBetween(from.slice(0, 10), to.slice(0, 10));
+
+const isAttendee: Guard<IAttendee> = guardOf<IAttendee>({
+    name: isText,
+    response: keyOf(ANSWER_CODES),
+});
+
+export const isCalendarEvent: Guard<ICalendarEvent> = guardOf<ICalendarEvent>({
+    id: isText,
+    calendar_id: isText,
+    title: isLocalizedText,
+    description: nullOr(isText),
+    location: nullOr(isText),
+    room_id: nullOr(isText),
+    is_all_day: isFlag,
+    starts_at: isText,
+    ends_at: isText,
+    recurrence_rule: nullOr(isText),
+    recurring_event_id: nullOr(isText),
+    original_starts_at: nullOr(isText),
+    status: keyOf(EVENT_STATUSES),
+    attendees: nullOr(listOf(isAttendee)),
+    reminder_minutes: nullOr(listOf(isNumber)),
+});

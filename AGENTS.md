@@ -163,6 +163,9 @@ that only look alike today stay apart.
   a mock, which behaves like the real server: register a table in `mock/index.ts` of its context with its
   `columns`, `required` and `unique`, and put its rows in the application's `data/`. The application's own
   `mock/index.ts` only lists the contexts.
+- Nothing the server answers is typed until it is checked: `findAll`, `findOne`, `create`, `update` and `upload`
+  take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does not compile while a
+  field of the interface has no check. An answer of another shape is an `ApiError`.
 - The wire format is JSON:API: `{ status: { code, message }, data | errors, meta, links }`, with a
   six-digit `status.code` (HTTP × 1000 + serial). Lists take `page`, `limit`, `sort`, `filter`,
   `or`, `s`. Keep the mock and a real server alike.

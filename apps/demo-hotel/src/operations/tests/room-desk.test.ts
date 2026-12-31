@@ -17,9 +17,9 @@ const TOMORROW = '2027-03-11';
 
 const ROWS: Record<string, unknown[]> = {
     rooms: [
-        { id: 'r1', number: '101', floor: 1, status: 'READY' },
-        { id: 'r2', number: '102', floor: 1, status: 'READY' },
-        { id: 'r3', number: '103', floor: 1, status: 'CLEANING' },
+        { id: 'r1', number: '101', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'READY' },
+        { id: 'r2', number: '102', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'READY' },
+        { id: 'r3', number: '103', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'CLEANING' },
     ],
     guests: [
         { id: 'g1', name_th: 'ฮานะ', name_en: 'Hana', phone: '1' },

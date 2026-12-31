@@ -7,6 +7,8 @@ import { createMemoryFiles } from '../src/mock/mock-files.store.ts';
 import { createMockFetch } from '../src/mock/mock-server.service.ts';
 import { MAX_FILE_BYTES } from '../src/utils/constants/file.constants.ts';
 import { fileProblem, formatSize } from '../src/utils/file.util.ts';
+import { guardOf, isNumber, isText } from '../src/utils/guard.util.ts';
+import type { Guard } from '../src/utils/types/guard.type.ts';
 
 interface Row {
     id: string;
@@ -16,6 +18,15 @@ interface Row {
     size: number;
     owner_id: string;
 }
+
+const isRow: Guard<Row> = guardOf<Row>({
+    id: isText,
+    object_key: isText,
+    file_name: isText,
+    content_type: isText,
+    size: isNumber,
+    owner_id: isText,
+});
 
 function server(): { api: ApiClient; files: IMockFiles } {
     const map = new Map<string, string>();
@@ -47,13 +58,13 @@ const pdf = (text = '%PDF-1.7 scan'): File =>
 
 test('files: an upload is stored, listed and can be downloaded', async () => {
     const { api } = server();
-    const row = await api.upload<Row>('/attachments', pdf(), { owner_id: 'c1' });
+    const row = await api.upload('/attachments', isRow, pdf(), { owner_id: 'c1' });
     assert.equal(row.file_name, 'สัญญา.pdf');
     assert.equal(row.content_type, 'application/pdf');
     assert.equal(row.size, pdf().size);
     assert.equal(row.owner_id, 'c1');
     assert.deepEqual(
-        (await api.findAll<Row>('/attachments')).map((r) => r.id),
+        (await api.findAll('/attachments', isRow)).map((r) => r.id),
         [row.id],
     );
     const url = await api.downloadUrl(`/attachments/${row.id}`);
@@ -62,7 +73,7 @@ test('files: an upload is stored, listed and can be downloaded', async () => {
 
 test('files: removing the record removes the file too', async () => {
     const { api, files } = server();
-    const row = await api.upload<Row>('/attachments', pdf(), { owner_id: 'c1' });
+    const row = await api.upload('/attachments', isRow, pdf(), { owner_id: 'c1' });
     await api.remove(`/attachments/${row.id}`);
     assert.equal(await files.get(row.object_key), null);
     await assert.rejects(api.downloadUrl(`/attachments/${row.id}`), ApiError);
@@ -71,19 +82,19 @@ test('files: removing the record removes the file too', async () => {
 test('files: a file that is too big, empty or of another type is refused', async () => {
     const { api } = server();
     const refused = (file: File): Promise<void> =>
-        assert.rejects(api.upload('/attachments', file, { owner_id: 'c1' }), ApiError);
+        assert.rejects(api.upload('/attachments', isRow, file, { owner_id: 'c1' }), ApiError);
     await refused(new File(['<script></script>'], 'a.html', { type: 'text/html' }));
     await refused(new File([], 'a.pdf', { type: 'application/pdf' }));
     await refused(
         new File([new Uint8Array(MAX_FILE_BYTES + 1)], 'big.pdf', { type: 'application/pdf' }),
     );
-    assert.deepEqual(await api.findAll('/attachments'), []);
+    assert.deepEqual(await api.findAll('/attachments', isRow), []);
 });
 
 test('files: a record cannot point at a file that was never uploaded', async () => {
     const { api } = server();
     const body = { owner_id: 'c1', object_key: 'attachments/none', file_name: 'a.pdf' };
-    await assert.rejects(api.create('/attachments', body), ApiError);
+    await assert.rejects(api.create('/attachments', isRow, body), ApiError);
 });
 
 test('files: the limits and the size on screen', () => {
