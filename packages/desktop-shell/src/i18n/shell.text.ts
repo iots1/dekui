@@ -92,6 +92,7 @@ const THAI = {
     'Keep the Dock visible': 'ตรึง Dock ไว้',
     'Keyboard shortcuts': 'คีย์ลัด',
     'Loading…': 'กำลังโหลด…',
+    'Esc stops waiting': 'กด Esc เพื่อเลิกรอ',
     'This page could not be loaded. Close it and open it again.':
         'โหลดหน้านี้ไม่สำเร็จ ปิดแล้วเปิดใหม่อีกครั้ง',
     'Magnify icons on hover': 'ขยายไอคอนเมื่อชี้',

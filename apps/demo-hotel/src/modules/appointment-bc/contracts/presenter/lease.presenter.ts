@@ -2,6 +2,7 @@
 import {
     formatDate,
     formatDateLong,
+    holdKeyboard,
     joinFacts,
     localized,
     messageOf,
@@ -135,8 +136,11 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         if (shown === null) return;
         const { contract, guest, room } = shown;
         try {
-            const stays = await reading(() => reservations.findHoldingRoom(room.id));
-            if (stays === undefined) return;
+            const holding = await reading(() =>
+                holdKeyboard(reservations.findHoldingRoom(room.id)),
+            );
+            if (holding === undefined || holding === null) return;
+            const stays = holding.value;
             const outcome = sign(contract, { guest, room, stays, today: todayIso() });
             if (outcome.error !== undefined) {
                 ctx.toast(signingTextOf(outcome.error), 'error');

@@ -122,6 +122,8 @@ export { createCombobox } from './widgets/combobox.component.ts';
 export { createDataGrid } from './widgets/data-grid.component.ts';
 export type { IColumn } from './widgets/interfaces/column.interface.ts';
 export type { IDataGrid } from './widgets/interfaces/data-grid.interface.ts';
+export { holdKeyboard } from './widgets/busy.component.ts';
+export type { IHeldAnswer } from './widgets/interfaces/held-answer.interface.ts';
 export { openDialog } from './widgets/dialog.component.ts';
 export type { FieldDef } from './widgets/types/field-def.type.ts';
 export type { FieldName } from './widgets/types/field-name.type.ts';

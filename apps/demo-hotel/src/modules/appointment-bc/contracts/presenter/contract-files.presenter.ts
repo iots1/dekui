@@ -1,5 +1,5 @@
 /** The scans of one signed contract: add, open and remove them. */
-import { messageOf, type IPageContext } from '@dekui/desktop-shell';
+import { holdKeyboard, messageOf, type IPageContext } from '@dekui/desktop-shell';
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
@@ -51,7 +51,8 @@ export function createContractFiles(
                     ctx.toast(t('You have no permission to open {name}', { name }), 'error');
                     return;
                 }
-                if (!view().openLink(await contractFiles.linkTo(file.id))) {
+                const link = await holdKeyboard(contractFiles.linkTo(file.id));
+                if (link !== null && !view().openLink(link.value)) {
                     ctx.toast(t('The browser did not open a new tab'), 'error');
                 }
             }),

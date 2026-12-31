@@ -13,7 +13,12 @@ export function trapTab(event: KeyboardEvent, container: HTMLElement): void {
     const first = items[0];
     const last = items.at(-1);
     const [edge, next] = event.shiftKey ? [first, last] : [last, first];
-    if (next === undefined || document.activeElement !== edge) return;
+    // A window whose page is still on its way has nothing to tab to, and keeps the keyboard.
+    if (next === undefined) {
+        event.preventDefault();
+        return;
+    }
+    if (document.activeElement !== edge) return;
     event.preventDefault();
     next.focus();
 }

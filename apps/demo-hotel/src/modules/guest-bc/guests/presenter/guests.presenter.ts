@@ -1,4 +1,4 @@
-import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
+import { holdKeyboard, localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
 
 import {
     confirmDelete,
@@ -61,9 +61,9 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     async function remove(): Promise<void> {
         const row = view.grid.current;
         if (row === null) return;
-        const hasStays = await reading(() => guestStays.hasAny(row.id));
-        if (hasStays === undefined) return;
-        if (hasStays) {
+        const stays = await reading(() => holdKeyboard(guestStays.hasAny(row.id)));
+        if (stays === undefined || stays === null) return;
+        if (stays.value) {
             const name = localized(row.name);
             ctx.toast(t('{name} has reservations and cannot be deleted', { name }), 'error');
             return;

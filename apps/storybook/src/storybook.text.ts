@@ -44,6 +44,7 @@ const THAI = {
     'Delete this guest?': 'ลบแขกคนนี้หรือไม่',
     'This cannot be undone.': 'ย้อนกลับไม่ได้',
     'Open a dialog': 'เปิดกล่องโต้ตอบ',
+    'Open a dialog that reads first': 'เปิดกล่องโต้ตอบที่ต้องอ่านข้อมูลก่อน',
     'Open a menu': 'เปิดเมนู',
     'Open a menu that reads first': 'เปิดเมนูที่ต้องอ่านข้อมูลก่อน',
     'Show a message': 'แสดงข้อความ',
