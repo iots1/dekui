@@ -2,7 +2,7 @@ import { h, uid } from '../core/dom.util.ts';
 import type { Props } from '../core/types/props.type.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatDate, formatDateLong, parseDate, parseTime } from '../utils/date.util.ts';
-import { attachDigitKeys, onlyDigits, thaiDigitsToArabic } from '../utils/digit-input.util.ts';
+import { attachDigitKeys, onlyDigits } from '../utils/digit-input.util.ts';
 import { joinFacts } from '../utils/text.util.ts';
 import { createCombobox } from './combobox.component.ts';
 import type { IControl } from './interfaces/control.interface.ts';
@@ -11,6 +11,7 @@ import type { IField } from './interfaces/field.interface.ts';
 import type { IFormApi } from './interfaces/form-api.interface.ts';
 import type { IOption } from './interfaces/option.interface.ts';
 import { createLookup } from './lookup.component.ts';
+import { numberOf } from './number-text.util.ts';
 import type { FieldDef } from './types/field-def.type.ts';
 import type { FieldType } from './types/field-type.type.ts';
 import type { FieldValue } from './types/field-value.type.ts';
@@ -81,8 +82,7 @@ const fieldTypes: {
     number(id) {
         const input = textInput(id, {}, { inputmode: 'decimal' });
         attachDigitKeys(input);
-        const text = (): string => thaiDigitsToArabic(input.value).replace(',', '.').trim();
-        const parsed = (): number | null => (/^\d+(\.\d+)?$/.test(text()) ? Number(text()) : null);
+        const parsed = (): number | null => numberOf(input.value);
         return {
             el: input,
             input,
@@ -90,7 +90,8 @@ const fieldTypes: {
             set: (v): void => {
                 input.value = toText(v);
             },
-            error: () => (text() !== '' && parsed() === null ? t('Type a number') : null),
+            error: () =>
+                input.value.trim() !== '' && parsed() === null ? t('Type a number') : null,
         };
     },
     lookup(id, def, form) {
