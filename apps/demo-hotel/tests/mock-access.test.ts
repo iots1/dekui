@@ -28,6 +28,7 @@ import { SessionService } from '../src/modules/auth-bc/session/api/session.servi
 import { EventService } from '../src/modules/calendar-bc/calendar/api/event.service.ts';
 import { CALENDAR_PERMISSIONS as CALENDAR } from '../src/modules/calendar-bc/calendar/domain/constants/permissions.constants.ts';
 import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
+import type { IEventDraft } from '../src/modules/calendar-bc/calendar/domain/interfaces/event-draft.interface.ts';
 import { readCalendarData } from '../src/modules/calendar-bc/calendar/presenter/calendar-read.util.ts';
 import { GuestService } from '../src/modules/guest-bc/guests/api/guest.service.ts';
 import { GUESTS_PERMISSIONS as GUESTS } from '../src/modules/guest-bc/guests/domain/constants/permissions.constants.ts';
@@ -230,6 +231,14 @@ const booking = {
     status: 'BOOKED',
 };
 
+/** The occurrence of the series two days on, as a page shows it. */
+const SHOWN = {
+    original_starts_at: `${LATER}T09:00`,
+    starts_at: `${LATER}T09:00`,
+    ends_at: `${LATER}T10:00`,
+    recurrence_rule: 'FREQ=DAILY',
+};
+
 const WRITES: Write[] = [
     {
         name: 'add a guest',
@@ -405,6 +414,20 @@ const WRITES: Write[] = [
         needs: [CALENDAR.update, CALENDAR.delete],
     },
     { name: 'delete an event', method: 'DELETE', path: '/events/single', needs: [CALENDAR.delete] },
+    {
+        name: 'change one occurrence of a series',
+        method: 'POST',
+        path: '/events/series/change',
+        body: { scope: 'this', shown: SHOWN, draft: event('new', { starts_at: SHOWN.starts_at }) },
+        needs: [CALENDAR.update],
+    },
+    {
+        name: 'delete one occurrence of a series',
+        method: 'POST',
+        path: '/events/series/remove',
+        body: { scope: 'this', shown: SHOWN },
+        needs: [CALENDAR.delete],
+    },
 ];
 
 test('every write is refused to a session without its permission, and done for one with it', async () => {
@@ -544,20 +567,20 @@ test('the answer the calendar writes is taken as an answer, and another change i
     const single = (await events.findAll()).find(({ id }) => id === 'single');
     assert.ok(single !== undefined);
     const draft = draftOf(single);
+    const shown = {
+        original_starts_at: null,
+        starts_at: single.starts_at,
+        ends_at: single.ends_at,
+        recurrence_rule: null,
+    };
+    const change = (next: IEventDraft): Promise<unknown> =>
+        events.changeOccurrence('single', { scope: 'this', shown, draft: next });
     const attendees = [{ name: 'Hana', response: 'ACCEPTED' as const }];
-    await events.apply({
-        create: [],
-        update: [{ id: 'single', draft: { ...draft, attendees } }],
-        remove: [],
+    await change({ ...draft, attendees });
+    await assert.rejects(change({ ...draft, title_th: 'ใหม่' }), {
+        status: 403,
+        message: REFUSED,
     });
-    await assert.rejects(
-        events.apply({
-            create: [],
-            update: [{ id: 'single', draft: { ...draft, title_th: 'ใหม่' } }],
-            remove: [],
-        }),
-        { status: 403, message: REFUSED },
-    );
 });
 
 test('a refused write is told in words, and the page reads again', async () => {

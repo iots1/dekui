@@ -1,7 +1,9 @@
-import type { Outcome } from '../../../../../shared/domain/types/outcome.type.ts';
-import type { IChanges } from '../../domain/interfaces/changes.interface.ts';
-import type { PartlyApplied } from '../../domain/types/partly-applied.type.ts';
+import type { ICalendarEvent } from '../../domain/interfaces/calendar-event.interface.ts';
+import type { IEventDraft } from '../../domain/interfaces/event-draft.interface.ts';
+import type { ISeriesChange } from '../../domain/interfaces/series-change.interface.ts';
 
+/** What saving the form of an event writes through. */
 export interface IEventWriter {
-    apply: (changes: IChanges) => Promise<Outcome<null, PartlyApplied>>;
+    create: (draft: IEventDraft) => Promise<ICalendarEvent>;
+    changeOccurrence: (seriesId: string, change: ISeriesChange) => Promise<ICalendarEvent>;
 }

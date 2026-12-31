@@ -25,7 +25,12 @@ import {
 } from '../calendar/domain/recurrence.usecase.ts';
 import { dueReminders } from '../calendar/domain/reminder.usecase.ts';
 import { findEvents } from '../calendar/domain/search.usecase.ts';
-import { changeOccurrence, removeOccurrence } from '../calendar/domain/series.usecase.ts';
+import {
+    changeOccurrence,
+    removeOccurrence,
+    seriesIdOf,
+    shownOf,
+} from '../calendar/domain/series.usecase.ts';
 import { describeRule } from '../calendar/presenter/describe.util.ts';
 import { mockResources } from '../mock/index.ts';
 
@@ -614,7 +619,8 @@ test('calendar: a series and its changes are written and read back', async () =>
     await service.create(draftOf(daily));
     const events = await service.findAll();
     const target = occurrence(events, '2027-01-05');
-    await service.apply(removeOccurrence(events, target, 'this'));
+    const removal = { scope: 'this' as const, shown: shownOf(target) };
+    await service.removeOccurrence(seriesIdOf(target), removal);
     const left = occurrencesOf(await service.findAll(), '2027-01-04', '2027-01-09');
     assert.deepEqual(
         left.map((shown) => shown.starts_at.slice(8, 10)),

@@ -4,7 +4,6 @@ import {
     formatDateLong,
     joinFacts,
     localized,
-    messageOf,
     openMenu,
     timeOf,
     type FormSave,
@@ -12,7 +11,6 @@ import {
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import { confirmDelete, readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
@@ -21,13 +19,11 @@ import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.
 import { checkForm, formOf } from '../domain/event-form.usecase.ts';
 import { draftOf } from '../domain/event.model.ts';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
-import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
 import type { IEventForm } from '../domain/interfaces/event-form.interface.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
-import { changeOccurrence, removeOccurrence } from '../domain/series.usecase.ts';
+import { seriesIdOf, shownOf } from '../domain/series.usecase.ts';
 import type { Answer } from '../domain/types/answer.type.ts';
-import type { PartlyApplied } from '../domain/types/partly-applied.type.ts';
 import type { Scope } from '../domain/types/scope.type.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { askEvent } from '../view/components/event-dialog.component.ts';
@@ -40,6 +36,7 @@ import { createEventEditSave, createNewEventSave } from './event-save.util.ts';
 import type { IEventActionsDeps } from './interfaces/event-actions-deps.interface.ts';
 import type { IEventActions } from './interfaces/event-actions.interface.ts';
 import type { IMenuChoice } from './interfaces/menu-choice.interface.ts';
+import { eventFailureTextOf } from './series-refusal.util.ts';
 
 /** The occurrence as its row would be written, with its own times and the rule of its series. */
 const currentOf = ({ event, series, starts_at, ends_at }: IOccurrence): IEventDraft => ({
@@ -80,47 +77,23 @@ export function createEventActions(
     ctx: IPageContext,
     { data, redraw, reload }: IEventActionsDeps,
 ): IEventActions {
-    function tell({ error }: Outcome<null, PartlyApplied>, done: string): void {
-        if (error === undefined) ctx.toast(done, 'success');
-        else {
-            const reason = messageOf(error.cause);
-            ctx.toast(t('Only a part was written: {reason}', { reason }), 'error');
-        }
-    }
-
     /** Writes, then reads again. */
-    async function change(changes: IChanges, done: string): Promise<void> {
+    async function change(write: () => Promise<unknown>, done: string): Promise<void> {
         try {
-            tell(await ctx.services.calendar.apply(changes), done);
+            await write();
+            ctx.toast(done, 'success');
         } catch (error) {
-            ctx.toast(messageOf(error), 'error');
+            ctx.toast(eventFailureTextOf(error), 'error');
         }
         // After a refusal too: the screen must show what is really there.
         await reload();
     }
 
     /** After a form has saved and closed. null: it was cancelled. */
-    async function finish(saved: Outcome<null, PartlyApplied> | null): Promise<void> {
+    async function finish(saved: ICalendarEvent | null): Promise<void> {
         if (saved === null) return;
-        tell(saved, t('Saved'));
+        ctx.toast(t('Saved'), 'success');
         await reload();
-    }
-
-    /** Changes a series, or one event, with all its stand-ins read: the page holds only some. */
-    async function changeSeries(
-        { series }: IOccurrence,
-        changesFrom: (standIns: ICalendarEvent[]) => IChanges,
-        done: string,
-    ): Promise<void> {
-        let standIns: ICalendarEvent[];
-        try {
-            standIns = series === null ? [] : await ctx.services.calendar.findChangesOf(series.id);
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-            await reload();
-            return;
-        }
-        await change(changesFrom(standIns), done);
     }
 
     /** Which of a series is meant. An event that happens once asks nothing. */
@@ -206,9 +179,9 @@ export function createEventActions(
             scope = isConfirmed ? 'this' : null;
         } else scope = await askScope(occurrence, t('Delete which events?'));
         if (scope === null) return;
-        await changeSeries(
-            occurrence,
-            (standIns) => removeOccurrence(standIns, occurrence, scope),
+        const removal = { scope, shown: shownOf(occurrence) };
+        await change(
+            () => ctx.services.calendar.removeOccurrence(seriesIdOf(occurrence), removal),
             t('Deleted'),
         );
     }
@@ -220,9 +193,9 @@ export function createEventActions(
             redraw();
             return;
         }
-        await changeSeries(
-            occurrence,
-            (standIns) => changeOccurrence(standIns, occurrence, draft, scope),
+        const next = { scope, shown: shownOf(occurrence), draft };
+        await change(
+            () => ctx.services.calendar.changeOccurrence(seriesIdOf(occurrence), next),
             t('Saved'),
         );
     }

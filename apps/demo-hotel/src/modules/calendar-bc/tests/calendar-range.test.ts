@@ -8,7 +8,7 @@ import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-even
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import { longestOf, missingSeriesIds, onceEach } from '../calendar/domain/range.usecase.ts';
 import { occurrencesOf } from '../calendar/domain/recurrence.usecase.ts';
-import { removeOccurrence } from '../calendar/domain/series.usecase.ts';
+import { seriesIdOf, shownOf } from '../calendar/domain/series.usecase.ts';
 import { mockResources } from '../mock/index.ts';
 
 const event = (
@@ -186,9 +186,8 @@ test('deleting a whole series leaves no stand-in on days that were not read', as
     );
     assert.ok(target !== undefined);
     assert.ok(!read.some(({ id }) => id === 'moved-out'));
-    const standIns = await events.findChangesOf('retreat');
-    assert.deepEqual(standIns.map(({ id }) => id).sort(), ['moved-out', 'off']);
-    await events.apply(removeOccurrence(standIns, target, 'all'));
+    const removal = { scope: 'all' as const, shown: shownOf(target) };
+    await events.removeOccurrence(seriesIdOf(target), removal);
     const left = (await events.findAll()).map(({ id }) => id);
     for (const id of ['retreat', 'moved-out', 'off']) assert.ok(!left.includes(id), id);
 });

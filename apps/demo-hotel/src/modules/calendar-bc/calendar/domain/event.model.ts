@@ -15,9 +15,15 @@ import {
 
 import { ANSWER_CODES } from './constants/answer.constants.ts';
 import { EVENT_STATUSES } from './constants/event-status.constants.ts';
+import { MOMENT_PATTERN } from './constants/moment.constants.ts';
+import { SCOPES } from './constants/scope.constants.ts';
 import type { IAttendee } from './interfaces/attendee.interface.ts';
 import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
+import type { ISeriesChange } from './interfaces/series-change.interface.ts';
+import type { ISeriesRemoval } from './interfaces/series-removal.interface.ts';
+import type { IShownOccurrence } from './interfaces/shown-occurrence.interface.ts';
+import type { SeriesRefusal } from './types/series-refusal.type.ts';
 
 /** The columns of a row, without the id the server gives it. */
 export const draftOf = (event: ICalendarEvent): IEventDraft => ({
@@ -74,4 +80,47 @@ export const isCalendarEvent: Guard<ICalendarEvent> = guardOf<ICalendarEvent>({
     status: keyOf(EVENT_STATUSES),
     attendees: nullOr(listOf(isAttendee)),
     reminder_minutes: nullOr(listOf(isNumber)),
+});
+
+export const isEventDraft: Guard<IEventDraft> = guardOf<IEventDraft>({
+    calendar_id: isText,
+    title_th: isText,
+    title_en: nullOr(isText),
+    description: nullOr(isText),
+    location: nullOr(isText),
+    room_id: nullOr(isText),
+    is_all_day: isFlag,
+    starts_at: isText,
+    ends_at: isText,
+    recurrence_rule: nullOr(isText),
+    recurring_event_id: nullOr(isText),
+    original_starts_at: nullOr(isText),
+    status: keyOf(EVENT_STATUSES),
+    attendees: nullOr(listOf(isAttendee)),
+    reminder_minutes: nullOr(listOf(isNumber)),
+});
+
+/** Days are counted from these, so their shape is looked at. */
+const isMoment = (value: unknown): value is string => isText(value) && MOMENT_PATTERN.test(value);
+
+const isShownOccurrence: Guard<IShownOccurrence> = guardOf<IShownOccurrence>({
+    original_starts_at: nullOr(isText),
+    starts_at: isMoment,
+    ends_at: isMoment,
+    recurrence_rule: nullOr(isText),
+});
+
+export const isSeriesRemoval: Guard<ISeriesRemoval> = guardOf<ISeriesRemoval>({
+    scope: keyOf(SCOPES),
+    shown: isShownOccurrence,
+});
+
+export const isSeriesChange: Guard<ISeriesChange> = guardOf<ISeriesChange>({
+    scope: keyOf(SCOPES),
+    shown: isShownOccurrence,
+    draft: isEventDraft,
+});
+
+export const isSeriesRefusal: Guard<SeriesRefusal> = guardOf<SeriesRefusal>({
+    code: keyOf<SeriesRefusal['code']>({ EVENT_CHANGED: true }),
 });

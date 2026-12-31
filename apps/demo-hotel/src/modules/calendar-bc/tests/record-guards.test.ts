@@ -3,7 +3,13 @@ import { test } from 'node:test';
 import type { Guard } from '@dekui/desktop-shell';
 
 import { isCalendarInfo } from '../calendar/domain/calendar-info.model.ts';
-import { isCalendarEvent } from '../calendar/domain/event.model.ts';
+import {
+    isCalendarEvent,
+    isEventDraft,
+    isSeriesChange,
+    isSeriesRefusal,
+    isSeriesRemoval,
+} from '../calendar/domain/event.model.ts';
 
 /** Accepts the record, and refuses it when any one field is gone. */
 function assertEveryField<Value>(isRecord: Guard<Value>, record: object): void {
@@ -54,4 +60,22 @@ test('an event has every field, a known status and whole attendees', () => {
     const attendees = [{ name: 'Mali', response: 'MAYBE' }];
     assert.equal(isCalendarEvent({ ...event, attendees }), false);
     assert.equal(isCalendarEvent({ ...event, reminder_minutes: ['10'] }), false);
+});
+
+test('a change of a series has every field, a known scope and moments to count days from', () => {
+    const { id, title, ...columns } = event;
+    const draft = { ...columns, title_th: title.th, title_en: title.en };
+    assertEveryField(isEventDraft, draft);
+    const shown = {
+        original_starts_at: null,
+        starts_at: '2027-01-04T09:00',
+        ends_at: '2027-01-04T10:00',
+        recurrence_rule: null,
+    };
+    assertEveryField(isSeriesRemoval, { scope: 'this', shown });
+    assertEveryField(isSeriesChange, { scope: 'all', shown, draft });
+    assert.equal(isSeriesRemoval({ scope: 'some', shown }), false);
+    assert.equal(isSeriesRemoval({ scope: 'this', shown: { ...shown, starts_at: id } }), false);
+    assert.equal(isSeriesRefusal({ code: 'EVENT_CHANGED' }), true);
+    assert.equal(isSeriesRefusal({ code: 'NOT_SIGNED' }), false);
 });

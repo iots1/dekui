@@ -1,13 +1,13 @@
 /** /events */
 import { addMinutes, atOf, type ApiClient, type IServiceDeps } from '@dekui/desktop-shell';
 
-import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
+import { EVENT_ACTIONS } from '../domain/constants/actions.constants.ts';
 import { isCalendarEvent } from '../domain/event.model.ts';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
-import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
+import type { ISeriesChange } from '../domain/interfaces/series-change.interface.ts';
+import type { ISeriesRemoval } from '../domain/interfaces/series-removal.interface.ts';
 import { longestOf, missingSeriesIds, onceEach } from '../domain/range.usecase.ts';
-import type { PartlyApplied } from '../domain/types/partly-applied.type.ts';
 import { EVENTS_PATH } from './constants/events-path.constants.ts';
 import { SEARCHED_COLUMNS } from './constants/searched-columns.constants.ts';
 
@@ -61,14 +61,6 @@ export class EventService {
     }
 
     /**
-     * Every stand-in of a series, on whichever day: what changing or deleting many of its
-     * occurrences rewrites.
-     */
-    findChangesOf(seriesId: string): Promise<ICalendarEvent[]> {
-        return this.#findWhere(`recurring_event_id||$eq||${encodeURIComponent(seriesId)}`);
-    }
-
-    /**
      * What can still start on `day` or later, for what is due: the series, the events from that day
      * on, and the changes to a series that stand on it or take an occurrence away from it.
      */
@@ -98,28 +90,17 @@ export class EventService {
     }
 
     /**
-     * One after another. What is new comes first, so that a failure part of the way leaves an
-     * event twice rather than not at all. It throws when nothing was written.
+     * Changes an occurrence, those after it or the whole series: one request, asked of the series.
+     * The server works out the rows from what it holds.
      */
-    async apply({ create, update, remove }: IChanges): Promise<Outcome<null, PartlyApplied>> {
-        const writes: (() => Promise<unknown>)[] = [
-            ...create.map((draft) => () => this.create(draft)),
-            ...update.map(
-                ({ id, draft }) =>
-                    () =>
-                        this.#api.update(pathOf(id), isCalendarEvent, draft),
-            ),
-            ...remove.map((id) => () => this.#api.remove(pathOf(id))),
-        ];
-        // A server does both in one transaction.
-        for (const [index, write] of writes.entries()) {
-            try {
-                await write();
-            } catch (error) {
-                if (index === 0) throw error;
-                return { error: { code: 'PARTLY_APPLIED', cause: error } };
-            }
-        }
-        return { result: null };
+    changeOccurrence(seriesId: string, change: ISeriesChange): Promise<ICalendarEvent> {
+        const path = `${pathOf(seriesId)}/${EVENT_ACTIONS.change}`;
+        return this.#api.act(path, isCalendarEvent, change);
+    }
+
+    /** Deletes an occurrence, those after it or the whole series: one request. */
+    removeOccurrence(seriesId: string, removal: ISeriesRemoval): Promise<ICalendarEvent> {
+        const path = `${pathOf(seriesId)}/${EVENT_ACTIONS.remove}`;
+        return this.#api.act(path, isCalendarEvent, removal);
     }
 }
