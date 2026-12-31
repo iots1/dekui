@@ -26,7 +26,7 @@ function suggester(): (rent: unknown, form: IAmounts) => void {
 }
 
 const schema = (
-    { guests, rooms }: IContractDialogOptions,
+    { findTenants, tenant, rooms }: IContractDialogOptions,
     suggest = suggester(),
 ): IFormSection<IContractTerms>[] => [
     {
@@ -38,8 +38,10 @@ const schema = (
                     {
                         name: 'guest_id',
                         label: t('Tenant'),
-                        type: 'combobox',
-                        options: guests,
+                        type: 'lookup',
+                        search: findTenants,
+                        isPickOnly: true,
+                        picked: tenant,
                         span: 12,
                         required: true,
                     },

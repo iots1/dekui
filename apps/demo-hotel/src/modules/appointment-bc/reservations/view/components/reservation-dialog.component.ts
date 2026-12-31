@@ -4,7 +4,11 @@ import type { IBookingRequest } from '../../domain/interfaces/booking-request.in
 import { t } from '../../reservations.text.ts';
 import type { IBookingDialogOptions } from '../interfaces/booking-dialog-options.interface.ts';
 
-const schema = ({ guests, rooms }: IBookingDialogOptions): IFormSection<IBookingRequest>[] => [
+const schema = ({
+    findGuests,
+    guest,
+    rooms,
+}: IBookingDialogOptions): IFormSection<IBookingRequest>[] => [
     {
         id: 'booking',
         title: t('Reservation'),
@@ -14,8 +18,10 @@ const schema = ({ guests, rooms }: IBookingDialogOptions): IFormSection<IBooking
                     {
                         name: 'guest_id',
                         label: t('Guest'),
-                        type: 'combobox',
-                        options: guests,
+                        type: 'lookup',
+                        search: findGuests,
+                        isPickOnly: true,
+                        picked: guest,
                         span: 12,
                         required: true,
                     },

@@ -1,13 +1,25 @@
 /** Asking for the terms of a contract, new or still a draft. */
-import { joinFacts, localized, todayIso, type IPageContext } from '@dekui/desktop-shell';
+import {
+    joinFacts,
+    localized,
+    messageOf,
+    todayIso,
+    type ILookupItem,
+    type IPageContext,
+} from '@dekui/desktop-shell';
 
 import type { SingleRead } from '../../../../shared/presenter/types/single-read.type.ts';
+import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
+import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import { t } from '../contracts.text.ts';
 import { checkTerms, isContractTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { askTerms } from '../view/components/contract-dialog.component.ts';
 import { TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
+import { readTermsChoices } from './terms-choices.util.ts';
+
+const tenantItemOf = ({ id, name }: IGuest): ILookupItem => ({ id, label: localized(name) });
 
 /** -> the saved contract, or null when cancelled or already being opened. */
 export async function editTerms(
@@ -16,16 +28,25 @@ export async function editTerms(
     contract?: Contract,
 ): Promise<Contract | null> {
     const { contracts, guests, rooms } = ctx.services;
-    const read = await reading(() => Promise.all([guests.findAll(), rooms.findAll()]));
-    if (read === undefined) return null;
-    const [allGuests, allRooms] = read;
+    const choices = await reading(() => readTermsChoices(contract?.guest_id, { guests, rooms }));
+    if (choices === undefined) return null;
+    const { tenant, rooms: allRooms } = choices;
+    const findTenants = async (keyword: string): Promise<ILookupItem[]> => {
+        try {
+            return (await guests.search(keyword, GUEST_PICK_LIMIT)).map(tenantItemOf);
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+            return [];
+        }
+    };
     const values = await askTerms({
         title: contract === undefined ? t('New contract') : t('Edit contract'),
         values:
             contract === undefined
                 ? { start_date: todayIso(), months: 12, payment_due_day: 5 }
                 : termsOf(contract),
-        guests: allGuests.map((guest) => ({ value: guest.id, label: localized(guest.name) })),
+        findTenants,
+        tenant: tenant === undefined ? undefined : tenantItemOf(tenant),
         rooms: allRooms
             .filter(({ status }) => status !== 'MAINTENANCE')
             .map((room) => ({

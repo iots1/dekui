@@ -5,11 +5,13 @@ import {
     localized,
     messageOf,
     todayIso,
+    type ILookupItem,
     type IPageContext,
 } from '@dekui/desktop-shell';
 
 import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
@@ -18,11 +20,15 @@ import { isBookingRequest, isRoomFree } from '../domain/reservation.model.ts';
 import { book, cancel, checkIn, checkOut, reschedule } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
 import { askBooking } from '../view/components/reservation-dialog.component.ts';
+import { readBookingChoices } from './booking-choices.util.ts';
+import type { IBookingChoices } from './interfaces/booking-choices.interface.ts';
 import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
 import type { IStayActions } from './interfaces/stay-actions.interface.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
 import { byId } from './stay-page.util.ts';
 import { stayRefusalTextOf } from './stay-refusal.util.ts';
+
+const guestItemOf = ({ id, name }: IGuest): ILookupItem => ({ id, label: localized(name) });
 
 /** Every stay with its guest and room, as the room calendar shows them. */
 export async function readStayData(ctx: IPageContext): Promise<IStayData> {
@@ -41,6 +47,15 @@ export function createStayActions(
 ): IStayActions {
     const { reservations, rooms, guests } = ctx.services;
     const reading = createSingleRead();
+
+    async function findGuests(keyword: string): Promise<ILookupItem[]> {
+        try {
+            return (await guests.search(keyword, GUEST_PICK_LIMIT)).map(guestItemOf);
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+            return [];
+        }
+    }
 
     /** Writes, then reads again. */
     async function change(write: () => Promise<unknown>, done: string): Promise<void> {
@@ -124,19 +139,17 @@ export function createStayActions(
         async book(request): Promise<void> {
             const stayData = data();
             if (stayData === null) return;
-            // The form offers every guest and any night: more than a page may have read.
-            let holdingStays: IReservation[];
-            let allGuests: IGuest[];
+            // The form offers any night: more stays than a page may have read.
+            let choices: IBookingChoices | undefined;
             try {
-                const read = await reading(() =>
-                    Promise.all([reservations.findHolding(), guests.findAll()]),
-                );
-                if (read === undefined) return;
-                [holdingStays, allGuests] = read;
+                const services = { reservations, guests };
+                choices = await reading(() => readBookingChoices(request.guest_id, services));
             } catch (error) {
                 ctx.toast(messageOf(error), 'error');
                 return;
             }
+            if (choices === undefined) return;
+            const { holdingStays, guest } = choices;
             const today = todayIso();
             const freeRooms = ({ arrival_date, nights }: Partial<IBookingRequest>): IRoom[] => {
                 const bookableRooms = [...stayData.rooms.values()].filter(
@@ -152,10 +165,8 @@ export function createStayActions(
             };
             const values = await askBooking({
                 values: { arrival_date: today, nights: 1, ...request },
-                guests: allGuests.map((guest) => ({
-                    value: guest.id,
-                    label: localized(guest.name),
-                })),
+                findGuests,
+                guest: guest === undefined ? undefined : guestItemOf(guest),
                 rooms: (typed) =>
                     freeRooms(typed).map((room) => ({
                         value: room.id,
