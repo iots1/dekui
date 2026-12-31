@@ -15,6 +15,7 @@ import {
 
 import { VIEWS } from '../../../../shared/domain/constants/views.constants.ts';
 import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
+import { createLatest } from '../../../../shared/presenter/latest.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
@@ -26,11 +27,13 @@ import { createRoomCalendarView } from '../view/room-calendar.view.ts';
 import { STAY_TONES } from './constants/tones.constants.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
 import { offeredStayActions } from './offered-stay-actions.util.ts';
-import { createStayActions, readStayData } from './stay-actions.presenter.ts';
+import { createStayActions } from './stay-actions.presenter.ts';
+import { readStayWindow } from './stay-window.util.ts';
 import type { StayAction } from './types/stay-action.type.ts';
 
 export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
     let data: IStayData | null = null;
+    const questions = createLatest();
     const { calendarViews } = ctx.services;
     const canBook = ctx.isAllowed(RESERVATIONS_PERMISSIONS.create);
     const canReschedule = ctx.isAllowed(RESERVATIONS_PERMISSIONS.reschedule);
@@ -42,12 +45,16 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
     const view = createRoomCalendarView({
         canBook,
         onOpen: (span, bar) => open(span, bar),
-        onChange: (bar, next) =>
+        onChange: (bar, next) => {
+            // An answer still on its way is from before the move, and would take the cursor back.
+            questions.drop();
             void actions.reschedule(bar.id, {
                 room_id: next.rowId,
                 arrival_date: next.from,
                 departure_date: next.to,
-            }),
+            });
+        },
+        onRange: () => void load(),
         onBook: () => void bookSelection(),
         onToday: () => today(),
         views,
@@ -85,14 +92,18 @@ export function createRoomCalendarPresenter(ctx: IPageContext): IPage {
         timeline.show(rows, bars);
     }
 
+    /** Reads the days on screen. An answer that a newer question has overtaken is dropped. */
     async function load(): Promise<void> {
+        const isLatest = questions.ask();
         try {
-            data = await readStayData(ctx);
+            const next = await readStayWindow(timeline.from, timeline.to, ctx.services);
+            if (!isLatest()) return;
+            data = next;
             render(data);
             // The window held the keyboard while there was nothing to give it to.
             if (document.activeElement === view.el.closest('.window')) timeline.focus();
         } catch (error) {
-            ctx.toast(messageOf(error), 'error');
+            if (isLatest()) ctx.toast(messageOf(error), 'error');
         }
     }
 

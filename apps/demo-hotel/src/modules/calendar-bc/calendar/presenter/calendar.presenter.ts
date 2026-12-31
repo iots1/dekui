@@ -1,10 +1,12 @@
 /** The calendar: the stays of the hotel and what the staff put beside them. */
 import {
     messageOf,
+    parseDate,
     todayIso,
     type CalendarViewName,
     type IBinding,
     type ICalendarEntry,
+    type ILookupItem,
     type IPage,
     type IPageContext,
 } from '@dekui/desktop-shell';
@@ -27,8 +29,11 @@ import {
     searchOptionsOf,
     searchPickOf,
 } from './calendar-entries.util.ts';
+import { readCalendarData } from './calendar-read.util.ts';
 import { createEventActions } from './event-actions.presenter.ts';
 import type { ICalendarPageData } from './interfaces/calendar-page-data.interface.ts';
+import type { IDays } from './interfaces/days.interface.ts';
+import { commonDays, createRangeReader } from './range-reader.util.ts';
 import { askStayPage } from './stay-detail.presenter.ts';
 
 /** Plain letters are keys of this page, but not while they are being typed somewhere. */
@@ -38,6 +43,8 @@ const isNotTyping = (): boolean =>
 export function createCalendarPresenter(ctx: IPageContext): IPage {
     const { calendarLists } = ctx.services;
     let data: ICalendarPageData | null = null;
+    /** The days that `data` was read for. */
+    let loaded: IDays | null = null;
     /** What each entry on screen stands for. */
     const occurrencesByEntryId = new Map<string, IOccurrence>();
     const staysByEntryId = new Map<string, IReservation>();
@@ -50,8 +57,11 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     const asked = ctx.params['view'];
     const first: CalendarViewName = isCalendarView(asked) ? asked : 'month';
+    // From the address: anybody may have typed it, and a day that is none is not gone to.
+    const typed = parseDate(ctx.params['day']);
+    const firstDay = typed !== null && 'iso' in typed ? typed.iso : undefined;
     const view = createCalendarView({
-        view: ctx.params['day'] === undefined ? first : 'day',
+        view: firstDay === undefined ? first : 'day',
         views,
         canCreate,
         onView: showView,
@@ -59,8 +69,8 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         onTurn: turn,
         onNew: () => void create(),
         onToggle: (id, isVisible) => void toggle(id, isVisible),
-        events: () => searchOptionsOf(data?.events ?? [], todayIso()),
-        onFind: find,
+        findEvents: findEventItems,
+        onFind: (value) => void find(value),
         onOpen: (entry) => void open(entry),
         onCreate: (range) => {
             if (canCreate) void actions.add(range);
@@ -72,10 +82,26 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     });
     const { calendar } = view;
     const actions = createEventActions(ctx, { data: () => data, redraw: draw, reload: load });
+    if (firstDay !== undefined) calendar.goTo(firstDay);
 
+    const reader = createRangeReader({
+        read: (days) => readCalendarData(days, ctx.services),
+        show: (answer, days) => {
+            data = answer;
+            loaded = days;
+            draw();
+            // The window held the keyboard while there was nothing to give it to.
+            if (document.activeElement === view.el.closest('.window')) calendar.focus();
+        },
+        onError: (error) => ctx.toast(messageOf(error), 'error'),
+    });
+
+    /** The calendar asks this for the days on screen, each time it draws: new days are read. */
     function entriesOf(from: string, to: string): ICalendarEntry[] {
-        if (data === null) return [];
-        const calendarEntries = calendarEntriesOf(data, from, to);
+        reader.ask({ from, to });
+        const known = loaded === null ? null : commonDays(loaded, { from, to });
+        if (data === null || known === null) return [];
+        const calendarEntries = calendarEntriesOf(data, known.from, known.to);
         for (const [entryId, occurrence] of calendarEntries.occurrencesByEntryId) {
             occurrencesByEntryId.set(entryId, occurrence);
         }
@@ -96,25 +122,11 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         view.showCalendars(calendarItemsOf(data?.calendars ?? []));
     }
 
-    async function load(): Promise<void> {
-        try {
-            const [calendars, events, stays, guests, rooms] = await Promise.all([
-                calendarLists.findAll(),
-                ctx.services.calendar.findAll(),
-                ctx.services.reservations.findAll(),
-                ctx.services.guests.findAll(),
-                ctx.services.rooms.findAll(),
-            ]);
-            const isFirst = data === null;
-            data = { calendars, events, stays, guests, rooms };
-            const day = ctx.params['day'];
-            draw();
-            if (isFirst && day !== undefined) calendar.goTo(day);
-            // The window held the keyboard while there was nothing to give it to.
-            if (document.activeElement === view.el.closest('.window')) calendar.focus();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-        }
+    /** Reads the days on screen again: drawing says which they are, and asks for them. */
+    function load(): Promise<void> {
+        reader.forget();
+        draw();
+        return reader.settled();
     }
 
     function showView(next: PageView): void {
@@ -158,12 +170,25 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         view.el.querySelector<HTMLElement>(`input[data-id="${id}"]`)?.focus();
     }
 
+    async function findEventItems(keyword: string): Promise<ILookupItem[]> {
+        try {
+            const matching = await ctx.services.calendar.findMatching(keyword);
+            return searchOptionsOf(matching, keyword, todayIso());
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+            return [];
+        }
+    }
+
     /** Goes to the day, and picks the event found as Tab would. */
-    function find(value: string): void {
-        const { day, entryId } = searchPickOf(data?.events ?? [], value);
+    async function find(value: string): Promise<void> {
+        const { day } = searchPickOf([], value);
         calendar.goTo(day);
         calendar.focus();
-        if (entryId !== undefined) calendar.pick(entryId);
+        await reader.settled();
+        const { entryId } = searchPickOf(data?.events ?? [], value);
+        // Not when the cursor has been moved on meanwhile.
+        if (entryId !== undefined && calendar.day === day) calendar.pick(entryId);
     }
 
     async function openStay(stay: IReservation): Promise<void> {

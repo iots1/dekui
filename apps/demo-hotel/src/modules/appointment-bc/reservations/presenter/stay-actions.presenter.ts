@@ -17,29 +17,17 @@ import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.in
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
 import { isBookingRequest, isRoomFree } from '../domain/reservation.model.ts';
-import { book, cancel, checkIn, checkOut, reschedule } from '../domain/stay.usecase.ts';
+import { book, cancel, checkIn, checkOut } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
 import { askBooking } from '../view/components/reservation-dialog.component.ts';
 import { readBookingChoices } from './booking-choices.util.ts';
 import type { IBookingChoices } from './interfaces/booking-choices.interface.ts';
 import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
 import type { IStayActions } from './interfaces/stay-actions.interface.ts';
-import type { IStayData } from './interfaces/stay-data.interface.ts';
-import { byId } from './stay-page.util.ts';
+import { checkMove } from './stay-move.util.ts';
 import { stayRefusalTextOf } from './stay-refusal.util.ts';
 
 const guestItemOf = ({ id, name }: IGuest): ILookupItem => ({ id, label: localized(name) });
-
-/** Every stay with its guest and room, as the room calendar shows them. */
-export async function readStayData(ctx: IPageContext): Promise<IStayData> {
-    const { reservations, guests, rooms } = ctx.services;
-    const [stays, allGuests, allRooms] = await Promise.all([
-        reservations.findAll(),
-        guests.findAll(),
-        rooms.findAll(),
-    ]);
-    return { stays, guests: byId(allGuests), rooms: byId(allRooms) };
-}
 
 export function createStayActions(
     ctx: IPageContext,
@@ -188,18 +176,27 @@ export function createStayActions(
         },
 
         async reschedule(id, place): Promise<void> {
-            const stayData = data();
-            const stay = stayData?.stays.find((stay) => stay.id === id);
-            const room = stayData?.rooms.get(place.room_id);
-            if (stayData === null || stay === undefined || room === undefined) return;
-            const context = { stays: stayData.stays, room, today: todayIso() };
-            const outcome = reschedule(stay, place, context);
-            if (outcome.error !== undefined) {
-                ctx.toast(stayRefusalTextOf(outcome.error), 'error');
+            const room = data()?.rooms.get(place.room_id);
+            if (room === undefined) {
                 await reload();
                 return;
             }
-            await change(() => reservations.reschedule(stay.id, outcome.result), t('Stay changed'));
+            let outcome: Awaited<ReturnType<typeof checkMove>>;
+            try {
+                outcome = await checkMove(id, place, { reservations, room, today: todayIso() });
+            } catch (error) {
+                ctx.toast(messageOf(error), 'error');
+                await reload();
+                return;
+            }
+            // Gone meanwhile, or moved by another: the calendar shows where the stays are now.
+            if (outcome === undefined || outcome.error !== undefined) {
+                if (outcome !== undefined) ctx.toast(stayRefusalTextOf(outcome.error), 'error');
+                await reload();
+                return;
+            }
+            const { result } = outcome;
+            await change(() => reservations.reschedule(result.id, result), t('Stay changed'));
         },
     };
 }

@@ -18,6 +18,7 @@ import { t } from '../calendar.text.ts';
 import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { checkForm, draftFromForm, formOf, ruleAfterEdit } from '../domain/event-form.usecase.ts';
 import { draftOf } from '../domain/event.model.ts';
+import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
@@ -85,6 +86,23 @@ export function createEventActions(
         await reload();
     }
 
+    /** Changes a series, or one event, with all its stand-ins read: the page holds only some. */
+    async function changeSeries(
+        { series }: IOccurrence,
+        changesFrom: (standIns: ICalendarEvent[]) => IChanges,
+        done: string,
+    ): Promise<void> {
+        let standIns: ICalendarEvent[];
+        try {
+            standIns = series === null ? [] : await ctx.services.calendar.findChangesOf(series.id);
+        } catch (error) {
+            ctx.toast(messageOf(error), 'error');
+            await reload();
+            return;
+        }
+        await change(changesFrom(standIns), done);
+    }
+
     /** Which of a series is meant. An event that happens once asks nothing. */
     function askScope(
         occurrence: IOccurrence,
@@ -144,8 +162,7 @@ export function createEventActions(
     async function edit(occurrence: IOccurrence): Promise<void> {
         const before = currentOf(occurrence);
         const values = await fill(t('Edit event'), before);
-        const eventData = data();
-        if (values === null || eventData === null) return;
+        if (values === null) return;
         const draft = {
             ...draftFromForm(values, before.attendees),
             recurrence_rule: ruleAfterEdit(before, values),
@@ -155,12 +172,14 @@ export function createEventActions(
             canBeAlone: draft.recurrence_rule === before.recurrence_rule,
         });
         if (scope === null) return;
-        await change(changeOccurrence(eventData.events, occurrence, draft, scope), t('Saved'));
+        await changeSeries(
+            occurrence,
+            (standIns) => changeOccurrence(standIns, occurrence, draft, scope),
+            t('Saved'),
+        );
     }
 
     async function remove(occurrence: IOccurrence): Promise<void> {
-        const eventData = data();
-        if (eventData === null) return;
         let scope: Scope | null;
         if (occurrence.series === null) {
             const title = localized(occurrence.event.title);
@@ -168,18 +187,25 @@ export function createEventActions(
             scope = isConfirmed ? 'this' : null;
         } else scope = await askScope(occurrence, t('Delete which events?'));
         if (scope === null) return;
-        await change(removeOccurrence(eventData.events, occurrence, scope), t('Deleted'));
+        await changeSeries(
+            occurrence,
+            (standIns) => removeOccurrence(standIns, occurrence, scope),
+            t('Deleted'),
+        );
     }
 
     async function write(occurrence: IOccurrence, draft: IEventDraft): Promise<void> {
-        const eventData = data();
         const scope = await askScope(occurrence, t('Change which events?'));
         // What was dragged goes back to where it was.
-        if (scope === null || eventData === null) {
+        if (scope === null) {
             redraw();
             return;
         }
-        await change(changeOccurrence(eventData.events, occurrence, draft, scope), t('Saved'));
+        await changeSeries(
+            occurrence,
+            (standIns) => changeOccurrence(standIns, occurrence, draft, scope),
+            t('Saved'),
+        );
     }
 
     async function answer(occurrence: IOccurrence): Promise<void> {

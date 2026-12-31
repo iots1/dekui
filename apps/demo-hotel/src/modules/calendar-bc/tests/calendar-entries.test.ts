@@ -127,9 +127,9 @@ test('calendar: the list of calendars says which are shown', () => {
 
 test('calendar: what is picked in the search leads to the day and the entry of the event', () => {
     const events = [event('weekly', { recurrence_rule: 'FREQ=WEEKLY' })];
-    const [option] = searchOptionsOf(events, '2027-01-05');
+    const [option] = searchOptionsOf(events, '', '2027-01-05');
     assert.ok(option !== undefined);
-    const { day, entryId } = searchPickOf(events, String(option.value));
+    const { day, entryId } = searchPickOf(events, String(option.id));
     assert.equal(day, '2027-01-11');
     const data = page({ events });
     const [entry] = calendarEntriesOf(data, day, '2027-01-12').entries;

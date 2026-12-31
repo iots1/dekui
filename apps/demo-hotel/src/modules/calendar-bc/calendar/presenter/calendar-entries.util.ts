@@ -8,7 +8,7 @@ import {
     localized,
     type CalendarColor,
     type ICalendarEntry,
-    type IOption,
+    type ILookupItem,
 } from '@dekui/desktop-shell';
 
 import { STATUS_LABELS } from '../../../appointment-bc/reservations/domain/constants/status.constants.ts';
@@ -117,10 +117,14 @@ export const calendarItemsOf = (calendars: ICalendarInfo[]): ICalendarItem[] =>
         isVisible: calendar.is_visible,
     }));
 
-/** What the search box offers. The value of each is what `searchPickOf` reads. */
-export function searchOptionsOf(events: ICalendarEvent[], today: string): IOption[] {
-    return findEvents(events, '', today).map(({ event, starts_at }) => ({
-        value: `${event.id}@${starts_at}`,
+/** What the search box offers for a keyword. The id of each is what `searchPickOf` reads. */
+export function searchOptionsOf(
+    events: ICalendarEvent[],
+    keyword: string,
+    today: string,
+): ILookupItem[] {
+    return findEvents(events, keyword, today).map(({ event, starts_at }) => ({
+        id: `${event.id}@${starts_at}`,
         label: joinFacts(
             [localized(event.title), formatDate(starts_at), event.location].filter(
                 (fact): fact is string => fact !== null && fact !== '',

@@ -6,7 +6,7 @@ import { t } from '../storybook.text.ts';
 import type { IBooking } from './interfaces/booking.interface.ts';
 
 const companies = sampleGuests(5).map((g) => ({ label: g.name.en ?? '' }));
-const guests = sampleGuests(5).map((g) => ({ id: g.id, label: g.name.en ?? '' }));
+const guests = sampleGuests(5).map((guest) => ({ id: guest.id, label: guest.name.en ?? '' }));
 
 const schema = (): IFormSection<IBooking>[] => [
     {

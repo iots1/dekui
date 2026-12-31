@@ -2,7 +2,7 @@ import type {
     CalendarViewName,
     ICalendarEntry,
     ICalendarRange,
-    IOption,
+    ILookupItem,
     ISegment,
 } from '@dekui/desktop-shell';
 
@@ -18,8 +18,8 @@ export interface ICalendarViewOptions {
     onTurn: (step: number) => void;
     onNew: () => void;
     onToggle: (id: string, isVisible: boolean) => void;
-    /** What the search box offers. */
-    events: () => IOption[];
+    /** The events that the search box offers for what is typed. */
+    findEvents: (keyword: string) => Promise<ILookupItem[]>;
     onFind: (value: string) => void;
     onOpen: (entry: ICalendarEntry) => void;
     onCreate: (range: ICalendarRange) => void;

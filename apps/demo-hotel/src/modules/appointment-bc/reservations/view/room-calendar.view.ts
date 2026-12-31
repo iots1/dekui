@@ -10,6 +10,7 @@ export function createRoomCalendarView({
     canBook,
     onOpen,
     onChange,
+    onRange,
     onBook,
     onToday,
     views,
@@ -21,6 +22,7 @@ export function createRoomCalendarView({
             nights === 1 ? t('1 night') : t('{count} nights', { count: nights }),
         onOpen,
         onChange,
+        onRange,
     });
     const button = (text: string, keys: string, run: () => void, look: string = ''): HTMLElement =>
         h(

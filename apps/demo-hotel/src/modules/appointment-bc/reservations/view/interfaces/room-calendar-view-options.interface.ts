@@ -7,6 +7,8 @@ export interface IRoomCalendarViewOptions {
     canBook: boolean;
     onOpen: Parameters<typeof createTimeline>[0]['onOpen'];
     onChange: NonNullable<Parameters<typeof createTimeline>[0]['onChange']>;
+    /** Other days are on screen. */
+    onRange: () => void;
     onBook: () => void;
     onToday: () => void;
     /** The views of the calendar, of which this page is the rooms. */

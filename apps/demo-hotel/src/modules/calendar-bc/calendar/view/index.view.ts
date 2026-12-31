@@ -1,14 +1,14 @@
 /** The calendar page: the tools above, the small month and the calendars beside. */
 import {
     createCalendar,
-    createCombobox,
+    createLookup,
     createMiniMonth,
     createSegmented,
     h,
     uid,
     type ICalendar,
+    type ILookupItem,
     type IMiniMonth,
-    type IOption,
     type ISegmented,
 } from '@dekui/desktop-shell';
 
@@ -62,13 +62,12 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
     });
 
     const searchId = uid('search');
-    const search = createCombobox<IOption>({
+    const search = createLookup<ILookupItem>({
         id: searchId,
-        getOptions: options.events,
-        onCommit: (value) => {
-            if (value === null) return;
-            search.set(null);
-            onFind(String(value));
+        search: options.findEvents,
+        onPick: ({ id }) => {
+            search.clear();
+            if (id !== undefined) onFind(id);
         },
     });
     const list = h('div', { class: 'calendar-page__list' });
@@ -111,6 +110,7 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
         calendar,
         refresh,
         showCalendars(items): void {
+            const focused = list.querySelector<HTMLElement>('input:focus')?.dataset['id'];
             list.replaceChildren(
                 ...items.map(({ id, name, color, isVisible }) =>
                     h(
@@ -131,6 +131,10 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
                     ),
                 ),
             );
+            // Read again while a box was on: the keyboard stays on it.
+            if (focused !== undefined) {
+                list.querySelector<HTMLElement>(`input[data-id="${focused}"]`)?.focus();
+            }
         },
         focusSearch: () => search.input.focus(),
     };

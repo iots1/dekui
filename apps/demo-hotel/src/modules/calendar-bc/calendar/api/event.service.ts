@@ -1,10 +1,11 @@
 /** /events */
-import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
+import { addMinutes, atOf, type ApiClient, type IServiceDeps } from '@dekui/desktop-shell';
 
 import { isCalendarEvent } from '../domain/event.model.ts';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
+import { longestOf, missingSeriesIds, onceEach } from '../domain/range.usecase.ts';
 import { EVENTS_PATH } from './constants/events-path.constants.ts';
 import { SEARCHED_COLUMNS } from './constants/searched-columns.constants.ts';
 
@@ -17,8 +18,52 @@ export class EventService {
         this.#api = api;
     }
 
+    #findWhere(...filter: string[]): Promise<ICalendarEvent[]> {
+        return this.#api.findAll(EVENTS_PATH, isCalendarEvent, { filter });
+    }
+
     findAll(): Promise<ICalendarEvent[]> {
         return this.#api.findAll(EVENTS_PATH, isCalendarEvent);
+    }
+
+    /** The rows that the occurrences of the days `[from, to)` are worked out from. */
+    async findBetween(from: string, to: string): Promise<ICalendarEvent[]> {
+        const begin = atOf(from);
+        const end = atOf(to);
+        const [standing, ruled] = await Promise.all([
+            // Events that happen once, and stand-ins of a series, that are on these days.
+            this.#findWhere(
+                'recurrence_rule||$isnull||',
+                `starts_at||$lt||${end}`,
+                `ends_at||$gt||${begin}`,
+            ),
+            // Where a series ends is inside its rule, which the server cannot read, nor whether
+            // the rule can be read at all: every one that has begun is asked for.
+            this.#findWhere('recurrence_rule||$notnull||', `starts_at||$lt||${end}`),
+        ]);
+        // A stand-in that was moved away still takes its occurrence of these days out.
+        const takenAway =
+            ruled.length === 0
+                ? []
+                : await this.#findWhere(
+                      'recurring_event_id||$notnull||',
+                      `original_starts_at||$lt||${end}`,
+                      `original_starts_at||$gt||${addMinutes(begin, -longestOf(ruled))}`,
+                  );
+        const rows = onceEach([...standing, ...ruled, ...takenAway]);
+        const missing = missingSeriesIds(rows).map((id) => encodeURIComponent(id));
+        // A series that begins later, one of whose occurrences was moved to these days.
+        const series =
+            missing.length === 0 ? [] : await this.#findWhere(`id||$in||${missing.join(',')}`);
+        return [...rows, ...series];
+    }
+
+    /**
+     * Every stand-in of a series, on whichever day: what changing or deleting many of its
+     * occurrences rewrites.
+     */
+    findChangesOf(seriesId: string): Promise<ICalendarEvent[]> {
+        return this.#findWhere(`recurring_event_id||$eq||${encodeURIComponent(seriesId)}`);
     }
 
     /**

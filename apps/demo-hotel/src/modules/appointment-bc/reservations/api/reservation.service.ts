@@ -87,6 +87,15 @@ export class ReservationService {
         return this.#findWhere(`guest_id||$eq||${encodeURIComponent(guestId)}`);
     }
 
+    /** The stays with a night on the days `[from, to)`. A cancelled one has none. */
+    findOverlapping(from: string, to: string): Promise<IReservation[]> {
+        return this.#findWhere(
+            `arrival_date||$lt||${to}`,
+            `departure_date||$gt||${from}`,
+            'status||$ne||CANCELLED',
+        );
+    }
+
     /** The stays that still keep a room, on whichever nights. */
     findHolding(): Promise<IReservation[]> {
         return this.#findWhere(`status||$in||${HOLDING_STATUSES.join(',')}`);
