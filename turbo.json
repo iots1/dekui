@@ -39,6 +39,8 @@
                 // The pages of the applications, and what the developer guideline says exists.
                 "$TURBO_ROOT$/apps/*/index.html",
                 "$TURBO_ROOT$/apps/*/package.json",
+                // The shared files the generator writes are kept equal to the demo's.
+                "$TURBO_ROOT$/apps/demo-hotel/src/shared/**",
                 "$TURBO_ROOT$/docs/**",
                 "$TURBO_ROOT$/.claude/rules/**",
                 "$TURBO_ROOT$/.claude/settings.json",
