@@ -1,6 +1,5 @@
 /** The rooms and their stays, for the room plan: property-bc does not know appointment-bc. */
 import type { ReservationService } from '../../../modules/appointment-bc/reservations/api/reservation.service.ts';
-import { writeCheckOut } from '../../../modules/appointment-bc/reservations/domain/check-out.usecase.ts';
 import { RESERVATIONS_PERMISSIONS } from '../../../modules/appointment-bc/reservations/domain/constants/permissions.constants.ts';
 import { RESERVATIONS_ROUTES } from '../../../modules/appointment-bc/reservations/domain/constants/routes.constants.ts';
 import type { IReservation } from '../../../modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
@@ -72,8 +71,8 @@ export class RoomDeskOperationsService implements IRoomDesk {
         if (found === null) return null;
         const outcome = checkOut(found.stay, found.room);
         if (outcome.error !== undefined) return outcome;
-        const writers = { reservations: this.#reservations, rooms: this.#rooms };
-        return writeCheckOut(outcome.result, writers);
+        await this.#reservations.checkOut(found.stay.id);
+        return { result: outcome.result.room };
     }
 
     linkToStays(roomId: string): IPageLink {

@@ -4,7 +4,7 @@ import type { Guard } from '@dekui/desktop-shell';
 
 import { isContractFile } from '../contracts/domain/contract-file.model.ts';
 import { isContract } from '../contracts/domain/contract.model.ts';
-import { isReservation } from '../reservations/domain/reservation.model.ts';
+import { isCheckOutRefusal, isReservation } from '../reservations/domain/reservation.model.ts';
 
 /** Accepts the record, and refuses it when any one field is gone. */
 function assertEveryField<Value>(isRecord: Guard<Value>, record: object): void {
@@ -78,4 +78,10 @@ test('a kept file has every field', () => {
         size: 12,
     };
     assertEveryField(isContractFile, file);
+});
+
+test('a refused check-out is known by its code', () => {
+    assert.equal(isCheckOutRefusal({ code: 'NOT_CHECKED_IN' }), true);
+    assert.equal(isCheckOutRefusal({}), false);
+    assert.equal(isCheckOutRefusal({ code: 'FORBIDDEN' }), false);
 });

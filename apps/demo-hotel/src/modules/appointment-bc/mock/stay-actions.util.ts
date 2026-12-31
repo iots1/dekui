@@ -1,0 +1,19 @@
+/** What the pretend server does to a stay in one request, deciding by the rows as they stand. */
+import type { IMockActionRequest, IMockRefusal, IMockTables } from '@dekui/desktop-shell';
+
+import { isRoom } from '../../property-bc/rooms/domain/room.model.ts';
+import { isReservation } from '../reservations/domain/reservation.model.ts';
+import { checkOut } from '../reservations/domain/stay.usecase.ts';
+
+export async function checkOutStay(
+    { id }: IMockActionRequest,
+    tables: IMockTables,
+): Promise<IMockRefusal | null> {
+    const stay = await tables.findOne('reservations', id, isReservation);
+    const room = await tables.findOne('rooms', stay.room_id, isRoom);
+    const { result, error } = checkOut(stay, room);
+    if (error !== undefined) return error;
+    await tables.update('reservations', stay.id, { status: result.stay.status });
+    await tables.update('rooms', room.id, { status: result.room.status });
+    return null;
+}

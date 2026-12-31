@@ -20,7 +20,7 @@ import type { IRoomDesk } from '../interfaces/room-desk.interface.ts';
 import { t } from '../rooms.text.ts';
 import { createRoomsView } from '../view/index.view.ts';
 import { ROOM_STATE_LABELS } from './constants/room-state.constants.ts';
-import { deskRefusalTextOf } from './desk-refusal.util.ts';
+import { deskFailureTextOf, deskRefusalTextOf } from './desk-refusal.util.ts';
 import { offeredRoomActions } from './offered-room-actions.util.ts';
 import type { RoomAction } from './types/room-action.type.ts';
 
@@ -81,10 +81,10 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
             }
             if (outcome.error !== undefined) ctx.toast(deskRefusalTextOf(outcome.error), 'error');
             else ctx.toast(done(outcome.result), 'success');
-            // After a refusal too: a check-out may be half done.
+            // After a refusal too: the screen must show what is really there.
             await load();
         } catch (error) {
-            ctx.toast(messageOf(error), 'error');
+            ctx.toast(deskFailureTextOf(error), 'error');
             // A refusal of the server: the screen must show what is really there.
             await load();
         }

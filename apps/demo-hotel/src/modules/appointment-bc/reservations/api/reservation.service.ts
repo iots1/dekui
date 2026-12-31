@@ -1,6 +1,7 @@
 /** /reservations */
 import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 
+import { STAY_ACTIONS } from '../domain/constants/actions.constants.ts';
 import { HOLDING_STATUSES } from '../domain/constants/status.constants.ts';
 import type { IReservationDraft } from '../domain/interfaces/reservation-draft.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
@@ -141,6 +142,12 @@ export class ReservationService {
         const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
         const place = { room_id, arrival_date, departure_date };
         return this.#api.update(path, isReservation, place);
+    }
+
+    /** Checks the stay out and leaves its room for cleaning: one request. */
+    checkOut(id: string): Promise<IReservation> {
+        const stay = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
+        return this.#api.act(`${stay}/${STAY_ACTIONS.checkOut}`, isReservation);
     }
 
     setStatus(id: string, status: ReservationStatus): Promise<IReservation> {

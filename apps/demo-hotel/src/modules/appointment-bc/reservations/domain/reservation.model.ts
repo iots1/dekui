@@ -1,8 +1,10 @@
 import { daysBetween, guardOf, isText, keyOf, type Guard } from '@dekui/desktop-shell';
 
+import { CHECK_OUT_REFUSAL_CODES } from './constants/refusals.constants.ts';
 import { HOLDING_STATUSES, STATUS_LABELS } from './constants/status.constants.ts';
 import type { IBookingRequest } from './interfaces/booking-request.interface.ts';
 import type { IReservation } from './interfaces/reservation.interface.ts';
+import type { CheckOutRefusal } from './types/check-out-refusal.type.ts';
 import type { StayView } from './types/stay-view.type.ts';
 
 export const nightsOf = (stay: Pick<IReservation, 'arrival_date' | 'departure_date'>): number =>
@@ -51,4 +53,8 @@ export const isReservation: Guard<IReservation> = guardOf<IReservation>({
     arrival_date: isText,
     departure_date: isText,
     status: keyOf(STATUS_LABELS),
+});
+
+export const isCheckOutRefusal: Guard<CheckOutRefusal> = guardOf<CheckOutRefusal>({
+    code: keyOf(CHECK_OUT_REFUSAL_CODES),
 });

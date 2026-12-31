@@ -15,7 +15,6 @@ import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuestName } from '../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
-import { writeCheckOut } from '../domain/check-out.usecase.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
 import { isBookingRequest, isRoomFree } from '../domain/reservation.model.ts';
@@ -28,7 +27,7 @@ import type { IBookingChoices } from './interfaces/booking-choices.interface.ts'
 import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
 import type { IStayActions } from './interfaces/stay-actions.interface.ts';
 import { checkMove } from './stay-move.util.ts';
-import { stayRefusalTextOf } from './stay-refusal.util.ts';
+import { stayFailureTextOf, stayRefusalTextOf } from './stay-refusal.util.ts';
 
 const guestItemOf = ({ id, name }: IGuestName): ILookupItem => ({ id, label: localized(name) });
 
@@ -36,7 +35,7 @@ export function createStayActions(
     ctx: IPageContext,
     { data, reload }: IStayActionsDeps,
 ): IStayActions {
-    const { reservations, rooms, guests } = ctx.services;
+    const { reservations, guests } = ctx.services;
     const reading = createHeldRead();
 
     async function findGuests(keyword: string): Promise<ILookupItem[]> {
@@ -54,7 +53,7 @@ export function createStayActions(
             await write();
             ctx.toast(done, 'success');
         } catch (error) {
-            ctx.toast(messageOf(error), 'error');
+            ctx.toast(stayFailureTextOf(error), 'error');
         }
         // After a refusal too: the screen must show what is really there.
         await reload();
@@ -93,10 +92,7 @@ export function createStayActions(
                 return;
             }
             await change(
-                async () => {
-                    const { error } = await writeCheckOut(outcome.result, { reservations, rooms });
-                    if (error !== undefined) throw new Error(stayRefusalTextOf(error));
-                },
+                () => reservations.checkOut(stay.id),
                 t('Checked out. Room {room} needs cleaning', { room: room.number }),
             );
         },

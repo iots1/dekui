@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isRoom } from '../rooms/domain/room.model.ts';
+import { isDeskRefusal, isRoom } from '../rooms/domain/room.model.ts';
+import { deskFailureTextOf } from '../rooms/presenter/desk-refusal.util.ts';
 
 const room = {
     id: 'r1',
@@ -22,4 +23,12 @@ test('a room has every field, a known type and a known status', () => {
     assert.equal(isRoom({ ...room, status: 'OCCUPIED' }), false);
     assert.equal(isRoom({ ...room, type_code: 'PENTHOUSE' }), false);
     assert.equal(isRoom({ ...room, rate: '1200' }), false);
+});
+
+test('a refusal of the desk has a known code, and the room where its words name it', () => {
+    assert.equal(isDeskRefusal({ code: 'NOT_CHECKED_IN' }), true);
+    assert.equal(isDeskRefusal({ code: 'ROOM_NOT_READY', room: '101' }), true);
+    assert.equal(isDeskRefusal({ code: 'ROOM_NOT_READY' }), false);
+    assert.equal(isDeskRefusal({ code: 'FORBIDDEN' }), false);
+    assert.equal(deskFailureTextOf(new Error('The server is away')), 'The server is away');
 });

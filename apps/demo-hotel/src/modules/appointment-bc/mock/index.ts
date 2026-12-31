@@ -2,6 +2,7 @@
 import { seedFrom, todayIso, type IMockResource } from '@dekui/desktop-shell';
 
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
+import { STAY_ACTIONS } from '../reservations/domain/constants/actions.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
 import {
     contractCreateNeedOf,
@@ -13,6 +14,7 @@ import {
 import type { ISeedContract } from './interfaces/seed-contract.interface.ts';
 import type { ISeedStay } from './interfaces/seed-stay.interface.ts';
 import { onToday, startingFrom } from './seed.util.ts';
+import { checkOutStay } from './stay-actions.util.ts';
 
 const reservations = seedFrom('data/reservations.json');
 const contracts = seedFrom('data/contracts.json');
@@ -33,6 +35,12 @@ export const mockResources: IMockResource[] = [
             ],
             create: stayCreateNeedOf,
             update: stayUpdateNeedOf,
+        },
+        actions: {
+            [STAY_ACTIONS.checkOut]: {
+                permission: RESERVATIONS_PERMISSIONS.checkOut,
+                run: checkOutStay,
+            },
         },
     },
     {

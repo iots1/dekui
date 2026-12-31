@@ -9,6 +9,7 @@ import { GuestService } from '../../modules/guest-bc/guests/api/guest.service.ts
 import { mockResources as guestBc } from '../../modules/guest-bc/mock/index.ts';
 import { mockResources as propertyBc } from '../../modules/property-bc/mock/index.ts';
 import { RoomService } from '../../modules/property-bc/rooms/api/room.service.ts';
+import { deskFailureTextOf } from '../../modules/property-bc/rooms/presenter/desk-refusal.util.ts';
 import { GuestStaysOperationsService } from '../guest-stays/api/guest-stays-operations.service.ts';
 import { RoomDeskOperationsService } from '../room-desk/api/room-desk-operations.service.ts';
 
@@ -60,8 +61,8 @@ function hotel(reservationRows?: unknown[]): {
     desk: RoomDeskOperationsService;
     guestStays: GuestStaysOperationsService;
     reservations: ReservationService;
-    /** The next write of that path does not reach the server. */
-    failNext: (path: string) => void;
+    /** The next write does not reach the server. */
+    failNext: () => void;
 } {
     const saved = new Map<string, string>();
     const storage = {
@@ -80,12 +81,10 @@ function hotel(reservationRows?: unknown[]): {
             ),
     }));
     const server = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
-    let failing: string | null = null;
+    let isAway = false;
     const fetch: Fetch = (url, init) => {
-        if (failing === null || init.method !== 'PUT' || !url.endsWith(failing)) {
-            return server(url, init);
-        }
-        failing = null;
+        if (!isAway || init.method === 'GET') return server(url, init);
+        isAway = false;
         return Promise.reject(new Error('The server is away'));
     };
     const deps = { api: new ApiClient({ baseUrl: '/api', fetch }) };
@@ -98,8 +97,8 @@ function hotel(reservationRows?: unknown[]): {
         ),
         guestStays: new GuestStaysOperationsService(reservations),
         reservations,
-        failNext: (path): void => {
-            failing = path;
+        failNext: (): void => {
+            isAway = true;
         },
     };
 }
@@ -131,30 +130,25 @@ test('a guest checks in and out at the room, which is then left for cleaning', a
     assert.equal(stay?.status, 'CHECKED_OUT');
 });
 
-test('a check-out that fails at either write is put right by checking out again', async () => {
-    for (const path of ['/rooms/r1', '/reservations/s1']) {
-        const { desk, reservations, failNext } = hotel();
-        await desk.checkIn('r1', TODAY);
-        failNext(path);
-        await desk.checkOut('r1', TODAY).catch(() => undefined);
-        const again = await desk.checkOut('r1', TODAY);
-        assert.equal(again?.result?.status, 'CLEANING', path);
-        const stay = (await reservations.findAll()).find(({ id }) => id === 's1');
-        assert.equal(stay?.status, 'CHECKED_OUT', path);
-        assert.equal((await desk.findPlan(TODAY))[0]?.state, 'cleaning', path);
-    }
-});
-
-test('a check-out half done is told as such, and the room is not left ready', async () => {
+test('a check-out that does not reach the server leaves the stay and the room as they were', async () => {
     const { desk, failNext } = hotel();
     await desk.checkIn('r1', TODAY);
-    failNext('/reservations/s1');
-    const outcome = await desk.checkOut('r1', TODAY);
-    assert.ok(outcome?.error?.code === 'STAY_STILL_IN');
-    assert.equal(outcome.error.room, '101');
-    assert.match(String(outcome.error.cause), /Cannot reach the server/);
+    failNext();
+    await assert.rejects(desk.checkOut('r1', TODAY), /Cannot reach the server/);
     const [room] = await desk.findPlan(TODAY);
-    assert.deepEqual([room?.room.status, room?.stay], ['CLEANING', 'IN_HOUSE']);
+    assert.deepEqual([room?.room.status, room?.stay], ['READY', 'IN_HOUSE']);
+});
+
+test('of two desks that check a room out at once, the second is told why not', async () => {
+    const { desk } = hotel();
+    await desk.checkIn('r1', TODAY);
+    const [first, second] = await Promise.allSettled([
+        desk.checkOut('r1', TODAY),
+        desk.checkOut('r1', TODAY),
+    ]);
+    assert.equal(first.status, 'fulfilled');
+    assert.ok(second.status === 'rejected');
+    assert.equal(deskFailureTextOf(second.reason), 'The guest is not checked in');
 });
 
 test('a refusal says why, and a room nobody is due in answers null', async () => {

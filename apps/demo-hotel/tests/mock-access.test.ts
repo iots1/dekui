@@ -244,7 +244,7 @@ const WRITES: Write[] = [
         method: 'PUT',
         path: '/rooms/r1',
         body: { status: 'CLEANING' },
-        needs: [ROOMS.markForCleaning, STAYS.checkOut],
+        needs: [ROOMS.markForCleaning],
     },
     {
         name: 'close a room',
@@ -263,9 +263,9 @@ const WRITES: Write[] = [
     },
     {
         name: 'check out',
-        method: 'PUT',
-        path: '/reservations/in',
-        body: { status: 'CHECKED_OUT' },
+        method: 'POST',
+        path: '/reservations/in/check-out',
+        body: {},
         needs: [STAYS.checkOut],
     },
     {
@@ -385,8 +385,7 @@ test('every write is refused to a session without its permission, and done for o
         const { permissions } = sessionOf(role);
         for (const { name, method, path, body, needs } of WRITES) {
             const hotel = await server(sessionOf(role));
-            const table = path.split('/')[1] ?? '';
-            const before = await hotel.rowsOf(table);
+            const before = await everyRow(hotel);
             const status = await statusOf(hotel, method, path, body);
             const label = `${role}: ${name}`;
             if (needs.some((need) => permissions.includes(need))) {
@@ -394,11 +393,14 @@ test('every write is refused to a session without its permission, and done for o
                 continue;
             }
             assert.equal(status, 403, label);
-            const after = await hotel.rowsOf(table);
-            assert.deepEqual(dataOf(after), dataOf(before), label);
+            assert.deepEqual(await everyRow(hotel), before, label);
         }
     }
 });
+
+/** Every table but the sessions, which a write never touches: an action may write more than one. */
+const everyRow = ({ rowsOf }: Server): Promise<unknown[]> =>
+    Promise.all(Object.keys(ROWS).map(async (type) => dataOf(await rowsOf(type))));
 
 /** An answer without the time it was given at. */
 function dataOf(answer: unknown): unknown {
@@ -479,7 +481,7 @@ test('the front desk opens the scan of a contract only while its stay keeps the 
     assert.deepEqual(await opened('HOUSEKEEPER'), []);
 });
 
-test('the front desk and the manager check out at the room, which is left for cleaning', async () => {
+test('who may check out does so at the room, and may not leave a room for cleaning by hand', async () => {
     for (const role of ['FRONT_DESK', 'MANAGER']) {
         const { api } = await server(sessionOf(role));
         const rooms = new RoomService({ api });
@@ -488,23 +490,19 @@ test('the front desk and the manager check out at the room, which is left for cl
             new ReservationService({ api }),
             new GuestService({ api }),
         );
+        await assert.rejects(rooms.setStatus('r1', 'CLEANING'), { status: 403 }, role);
         const outcome = await desk.checkOut('r1', TODAY);
         assert.equal(outcome?.result?.status, 'CLEANING', role);
+        assert.equal((await rooms.findAll()).find(({ id }) => id === 'r1')?.status, 'CLEANING');
     }
 });
 
-test('who may check out may do so again after only the room was written', async () => {
-    const roles = ROLES.filter((role) => sessionOf(role).permissions.includes(STAYS.checkOut));
-    assert.deepEqual(roles, ['FRONT_DESK', 'MANAGER', 'ADMIN']);
-    for (const role of roles) {
-        const { api } = await server(sessionOf(role));
-        const rooms = new RoomService({ api });
-        const reservations = new ReservationService({ api });
-        const desk = new RoomDeskOperationsService(rooms, reservations, new GuestService({ api }));
-        await rooms.setStatus('r1', 'CLEANING');
-        assert.equal((await desk.checkOut('r1', TODAY))?.result?.status, 'CLEANING', role);
-        assert.equal((await reservations.findById('in'))?.status, 'CHECKED_OUT', role);
-    }
+test('a status that only an action writes is written by no other request', async () => {
+    const hotel = await server(sessionOf('ADMIN'));
+    const before = await everyRow(hotel);
+    const status = await statusOf(hotel, 'PUT', '/reservations/in', { status: 'CHECKED_OUT' });
+    assert.equal(status, 403);
+    assert.deepEqual(await everyRow(hotel), before);
 });
 
 test('who may sign a contract may cancel the stay that a half done signing leaves', () => {

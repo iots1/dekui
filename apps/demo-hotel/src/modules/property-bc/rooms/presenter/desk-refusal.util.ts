@@ -1,6 +1,7 @@
 /** Why the desk refused, in words. */
-import { messageOf } from '@dekui/desktop-shell';
+import { messageOf, refusalIn } from '@dekui/desktop-shell';
 
+import { isDeskRefusal } from '../domain/room.model.ts';
 import type { DeskRefusal } from '../domain/types/desk-refusal.type.ts';
 import { t } from '../rooms.text.ts';
 
@@ -16,10 +17,11 @@ export function deskRefusalTextOf(refusal: DeskRefusal): string {
             return t('Room {room} is not ready', { room: refusal.room });
         case 'NOT_CHECKED_IN':
             return t('The guest is not checked in');
-        case 'STAY_STILL_IN':
-            return t(
-                'Room {room} is marked for cleaning, but the stay is still checked in. Check out again. ({reason})',
-                { room: refusal.room, reason: messageOf(refusal.cause) },
-            );
     }
+}
+
+/** A write that the server did not do, in words: a refusal by its code. */
+export function deskFailureTextOf(error: unknown): string {
+    const refusal = refusalIn(error, isDeskRefusal);
+    return refusal === null ? messageOf(error) : deskRefusalTextOf(refusal);
 }
