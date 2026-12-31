@@ -2,6 +2,7 @@
 import { addDays, atOf, dayOf, daysOf, timeOf, weekdayIndex } from '@dekui/desktop-shell';
 
 import { WEEKDAYS } from '../constants/weekdays.constants.ts';
+import { MAX_RULE_INTERVAL } from './constants/recurrence.constants.ts';
 import { REMINDERS } from './constants/reminders.constants.ts';
 import { attendeesOf } from './event.model.ts';
 import type { IAttendee } from './interfaces/attendee.interface.ts';
@@ -118,6 +119,9 @@ export function checkForm(form: Partial<IEventForm>): IEventFormProblem[] {
     if (repeat === 'NONE') return problems;
     if (!((form.interval ?? 0) >= 1)) {
         problems.push({ field: 'interval', code: 'BELOW_ONE' });
+    }
+    if ((form.interval ?? 0) > MAX_RULE_INTERVAL) {
+        problems.push({ field: 'interval', code: 'ABOVE_LIMIT' });
     }
     if (repeat === 'WEEKLY' && WEEKDAYS.every((day) => form[`is_on_${day}`] !== true)) {
         problems.push({ field: 'is_on_1', code: 'NO_WEEKDAY' });

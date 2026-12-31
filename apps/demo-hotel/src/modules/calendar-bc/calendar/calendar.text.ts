@@ -58,6 +58,7 @@ const THAI = {
     Description: 'รายละเอียดเพิ่มเติม',
     'The end must come after the start': 'เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่ม',
     'Type 1 or more': 'ใส่ 1 ขึ้นไป',
+    'Type {max} or less': 'ใส่ไม่เกิน {max}',
     'Choose at least one day': 'เลือกอย่างน้อยหนึ่งวัน',
     'The series must end after it starts': 'วันสิ้นสุดการทำซ้ำต้องไม่ก่อนวันเริ่ม',
 

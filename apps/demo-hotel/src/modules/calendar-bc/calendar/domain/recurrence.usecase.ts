@@ -13,7 +13,7 @@ import {
     weekdayIndex,
 } from '@dekui/desktop-shell';
 
-import { FREQUENCIES, RULE_WEEKDAYS } from './constants/recurrence.constants.ts';
+import { FREQUENCIES, MAX_RULE_INTERVAL, RULE_WEEKDAYS } from './constants/recurrence.constants.ts';
 import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
 import type { IOccurrence } from './interfaces/occurrence.interface.ts';
 import type { IRule } from './interfaces/rule.interface.ts';
@@ -21,6 +21,19 @@ import type { Frequency } from './types/frequency.type.ts';
 
 const isFrequency = (value: string | undefined): value is Frequency =>
     FREQUENCIES.some((frequency) => frequency === value);
+
+/** Digits and nothing else: null for any other text, an empty one included. */
+const wholeNumberOf = (text: string): number | null => (/^\d+$/.test(text) ? Number(text) : null);
+
+/** The day of an UNTIL, with or without a time behind it. Null when it is not a real date. */
+function untilDayOf(text: string): string | null {
+    const match = /^(\d{4})(\d{2})(\d{2})(?:T(?:[01]\d|2[0-3])[0-5]\d[0-5]\dZ?)?$/.exec(text);
+    if (match === null) return null;
+    const [, year = '', month = '', day = ''] = match;
+    const iso = `${year}-${month}-${day}`;
+    // A date that does not exist, such as 30 February, comes back as another one.
+    return addDays(iso, 0) === iso ? iso : null;
+}
 
 export function formatRule({ freq, interval, byDay, until, count }: IRule): string {
     const parts = [`FREQ=${freq}`];
@@ -43,17 +56,24 @@ export function parseRule(text: string | null | undefined): IRule | null {
     );
     const freq = parts.get('FREQ');
     if (!isFrequency(freq)) return null;
-    const until = /^(\d{4})(\d{2})(\d{2})/.exec(parts.get('UNTIL') ?? '');
-    const count = Number(parts.get('COUNT') ?? 0);
+    const interval = wholeNumberOf(parts.get('INTERVAL') ?? '1');
+    const countText = parts.get('COUNT');
+    const count = countText === undefined ? null : wholeNumberOf(countText);
+    const untilText = parts.get('UNTIL');
+    const until = untilText === undefined ? null : untilDayOf(untilText);
+    // To guess at a broken part could repeat an event without end, or lose it.
+    if (interval === null || interval < 1 || interval > MAX_RULE_INTERVAL) return null;
+    if (countText !== undefined && (count === null || count < 1)) return null;
+    if (untilText !== undefined && until === null) return null;
     return {
         freq,
-        interval: Math.max(1, Number(parts.get('INTERVAL') ?? 1)),
+        interval,
         byDay: (parts.get('BYDAY') ?? '')
             .split(',')
             .map((day) => RULE_WEEKDAYS.indexOf(day))
             .filter((day) => day >= 0),
-        until: until === null ? null : `${until[1] ?? ''}-${until[2] ?? ''}-${until[3] ?? ''}`,
-        count: count > 0 ? count : null,
+        until,
+        count,
     };
 }
 

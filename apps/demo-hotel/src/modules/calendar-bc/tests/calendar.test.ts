@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
 
 import { EventService } from '../calendar/api/event.service.ts';
+import { MAX_RULE_INTERVAL } from '../calendar/domain/constants/recurrence.constants.ts';
 import { reminderLeadOf, rulePartsOf } from '../calendar/domain/describe.usecase.ts';
 import { checkForm, draftFromForm, formOf } from '../calendar/domain/event-form.usecase.ts';
 import { draftOf } from '../calendar/domain/event.model.ts';
@@ -63,6 +64,76 @@ test('calendar: a rule reads back as it was written', () => {
     }
     assert.equal(parseRule(null), null);
     assert.equal(parseRule('FREQ=HOURLY'), null);
+});
+
+const brokenRules = [
+    'FREQ=DAILY;INTERVAL=abc',
+    'FREQ=DAILY;INTERVAL=1.5',
+    'FREQ=DAILY;INTERVAL=0',
+    'FREQ=DAILY;INTERVAL=-1',
+    'FREQ=DAILY;INTERVAL=',
+    'FREQ=DAILY;COUNT=abc',
+    'FREQ=DAILY;COUNT=1.5',
+    'FREQ=DAILY;COUNT=0',
+    'FREQ=DAILY;COUNT=-1',
+    'FREQ=DAILY;COUNT=',
+    'FREQ=DAILY;INTERVAL=1000',
+    'FREQ=DAILY;INTERVAL=100000000',
+    'FREQ=YEARLY;INTERVAL=9000',
+    'FREQ=DAILY;INTERVAL=1e2',
+    'FREQ=DAILY;INTERVAL=0x10',
+    'FREQ=DAILY;INTERVAL=2.0',
+    'FREQ=DAILY;INTERVAL= 3',
+    'FREQ=DAILY;COUNT=1e2',
+    'FREQ=DAILY;COUNT=0x10',
+    'FREQ=DAILY;COUNT=2.0',
+    'FREQ=DAILY;COUNT= 3',
+    'FREQ=DAILY;UNTIL=abc',
+    'FREQ=DAILY;UNTIL=',
+    'FREQ=DAILY;UNTIL=2027-01-06',
+    'FREQ=DAILY;UNTIL=202701061',
+    'FREQ=DAILY;UNTIL=20270106T',
+    'FREQ=DAILY;UNTIL=20270106T250000',
+    'FREQ=DAILY;UNTIL=20270230',
+    'FREQ=DAILY;UNTIL=20271399',
+    'FREQ=DAILY;UNTIL=00000000',
+];
+
+test('calendar: a broken interval, count or end day makes no rule', () => {
+    for (const text of brokenRules) assert.equal(parseRule(text), null, text);
+});
+
+test('calendar: a broken rule shows its event once, and leaves the others on the calendar', () => {
+    const good = event('good', { recurrence_rule: 'FREQ=DAILY;COUNT=2' });
+    for (const recurrence_rule of brokenRules) {
+        const broken = event('broken', { recurrence_rule });
+        assert.deepEqual(
+            occurrencesOf([broken, good], '2027-01-04', '2027-01-08').map(({ key }) => key),
+            ['broken', 'good@2027-01-04T09:00', 'good@2027-01-05T09:00'],
+            recurrence_rule,
+        );
+    }
+});
+
+test('calendar: an end day is a real date, and may carry a time', () => {
+    assert.equal(rule('FREQ=DAILY;UNTIL=20280229').until, '2028-02-29');
+    assert.equal(rule('FREQ=DAILY;UNTIL=20270301T235959').until, '2027-03-01');
+    assert.equal(rule('FREQ=DAILY;UNTIL=20270301T235959Z').until, '2027-03-01');
+    assert.equal(rule('FREQ=DAILY;UNTIL=99991231').until, '9999-12-31');
+});
+
+test('calendar: the longest interval is a rule of every frequency, and can be shown', () => {
+    for (const freq of ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']) {
+        const recurrence_rule = `FREQ=${freq};INTERVAL=999`;
+        assert.equal(rule(recurrence_rule).interval, 999, freq);
+        assert.deepEqual(
+            occurrencesOf([event('long', { recurrence_rule })], '2027-01-04', '2027-01-11').map(
+                ({ key }) => key,
+            ),
+            ['long@2027-01-04T09:00'],
+            freq,
+        );
+    }
 });
 
 test('calendar: a rule is told by its parts, weekdays only when it is weekly', () => {
@@ -271,6 +342,22 @@ test('calendar: the end comes after the start, and a weekly series has a day', (
         checkForm(form).map((problem) => problem.code),
         ['END_NOT_AFTER_START', 'NO_WEEKDAY'],
     );
+});
+
+test('calendar: the form refuses an interval above the longest one', () => {
+    const problemsOf = (interval: number): { field: string; code: string }[] =>
+        checkForm({ repeat: 'DAILY', interval });
+    assert.deepEqual(problemsOf(999), []);
+    assert.deepEqual(problemsOf(1000), [{ field: 'interval', code: 'ABOVE_LIMIT' }]);
+});
+
+test('calendar: a rule the form writes at the longest interval is read back', () => {
+    for (const repeat of ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'] as const) {
+        const form = { repeat, interval: MAX_RULE_INTERVAL, is_on_1: true };
+        assert.deepEqual(checkForm(form), [], repeat);
+        const { recurrence_rule } = draftFromForm(form);
+        assert.equal(parseRule(recurrence_rule)?.interval, MAX_RULE_INTERVAL, repeat);
+    }
 });
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
