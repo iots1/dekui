@@ -11,6 +11,7 @@ import {
     parseTime,
 } from '../src/utils/date.util.ts';
 import { thaiRowToDigits } from '../src/utils/digit-input.util.ts';
+import { getPath, setPath } from '../src/utils/object.util.ts';
 import {
     listView,
     matchOptions,
@@ -125,4 +126,41 @@ test('Enter stays with what has the keyboard before it reaches the page', () => 
     assert.equal(keepsEnter(element('input')), false);
     assert.equal(keepsEnter(null), false);
     assert.equal(keepsEnter(new EventTarget()), false);
+});
+
+test('a path is written and read through objects and arrays', () => {
+    const form = { guest: null, addresses: [{ zipcode: '10110' }] };
+    setPath(form, 'guest.name.th', 'สมชาย');
+    setPath(form, 'addresses.0.zipcode', '50000');
+    assert.deepEqual(form, {
+        guest: { name: { th: 'สมชาย' } },
+        addresses: [{ zipcode: '50000' }],
+    });
+    assert.equal(getPath(form, 'guest.name.th'), 'สมชาย');
+    assert.equal(getPath(form, 'addresses.0.zipcode'), '50000');
+    assert.equal(getPath(form, 'addresses.1.zipcode'), undefined);
+    assert.equal(getPath(form, 'guest.phone.home'), undefined);
+});
+
+test('a path never leads into a prototype', () => {
+    const paths = ['__proto__.polluted', 'constructor.prototype.polluted', 'a.prototype.polluted'];
+    for (const path of paths) {
+        const target = {};
+        assert.throws(() => setPath(target, path, 1), /prototype/);
+        assert.deepEqual(target, {}, 'nothing is written on the way to the refused key');
+        assert.equal(getPath({}, path), undefined);
+    }
+    assert.equal('polluted' in {}, false);
+    assert.equal(getPath({}, '__proto__'), undefined);
+    assert.equal(getPath({}, 'constructor.name'), undefined);
+});
+
+test('a path only steps into what an object holds itself', () => {
+    const inherited = { own: 'yes' };
+    const target = {};
+    Object.setPrototypeOf(target, { shared: inherited });
+    assert.equal(getPath(target, 'shared.own'), undefined);
+    setPath(target, 'shared.own', 'no');
+    assert.equal(inherited.own, 'yes');
+    assert.equal(getPath(target, 'shared.own'), 'no');
 });
