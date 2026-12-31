@@ -8,6 +8,12 @@ import type { IGrid } from './interfaces/grid.interface.ts';
 import type { IKeyed } from './interfaces/keyed.interface.ts';
 import type { Direction } from './types/direction.type.ts';
 
+/** The size of the first of the grid's tracks. A page without a theme has none: `fallback`. */
+export function cellSizeOf(tracks: string, fallback: number): number {
+    const size = Number.parseFloat(tracks);
+    return size > 0 ? size : fallback;
+}
+
 /**
  * How many whole cells fit along a side. Counted from the lengths, not from the grid's tracks,
  * which include those made for an icon beyond the edge. The pixel allows for rounding.
@@ -32,16 +38,16 @@ const isCovered = (cell: ICell, grid: IGrid): boolean => grid.isCovered?.(cell) 
 const clamp = (value: number, max: number): number =>
     Math.min(Math.max(value, 0), Math.max(max - 1, 0));
 
+/** On a full screen it is in a column past the edge, rather than under another icon. */
 export function freeCell(items: ICell[], grid: IGrid): ICell {
-    const { cols, rows } = grid;
-    for (let col = 0; col < cols; col += 1) {
+    // Not Math.max: it would let NaN through, and no cell would ever be free.
+    const rows = grid.rows >= 1 ? grid.rows : 1;
+    for (let col = 0; ; col += 1) {
         for (let row = 0; row < rows; row += 1) {
             const cell = { col, row };
             if (at(items, cell) === null && !isCovered(cell, grid)) return cell;
         }
     }
-    // Full screen: start a column past the edge rather than stack two icons.
-    return freeCell(items, { ...grid, cols: cols + 1 });
 }
 
 /** Moving onto another icon swaps the two. */

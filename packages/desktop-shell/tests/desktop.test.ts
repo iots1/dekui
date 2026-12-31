@@ -18,7 +18,9 @@ import type { IKeyed } from '../src/desktop/domain/interfaces/keyed.interface.ts
 import {
     addItem,
     cellsIn,
+    cellSizeOf,
     fitToGrid,
+    freeCell,
     moveItem,
     neighbour,
     nudgeItem,
@@ -187,6 +189,20 @@ test('only whole cells count, whatever rounding does to the last one', () => {
     assert.equal(cellsIn(532, 106.4), 5);
     assert.equal(cellsIn(532, 124), 4);
     assert.equal(cellsIn(60, 124), 1);
+});
+
+test('without a theme the stylesheet lays out no cells, and icons still get one', () => {
+    assert.equal(cellSizeOf('106.4px 106.4px', 112), 106.4);
+    for (const tracks of ['none', '', '0px', '-5px']) assert.equal(cellSizeOf(tracks, 112), 112);
+});
+
+test('a free cell is found in a grid that has no usable size', () => {
+    const taken = [{ col: 0, row: 0 }];
+    for (const size of [0, Number.NaN]) {
+        const unusable = { cols: size, rows: size };
+        assert.deepEqual(freeCell([], unusable), { col: 0, row: 0 });
+        assert.deepEqual(freeCell(taken, unusable), { col: 1, row: 0 });
+    }
 });
 
 test('no icon goes under what lies over the desktop', () => {

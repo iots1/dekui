@@ -1,8 +1,15 @@
 import { h } from '../../../core/dom.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
+import { FALLBACK_CELL } from '../../domain/constants/grid.constants.ts';
 import type { ICell } from '../../domain/interfaces/cell.interface.ts';
 import type { IGrid } from '../../domain/interfaces/grid.interface.ts';
-import { cellsIn, directionOf, neighbour, reachedBy } from '../../domain/layout.model.ts';
+import {
+    cellsIn,
+    cellSizeOf,
+    directionOf,
+    neighbour,
+    reachedBy,
+} from '../../domain/layout.model.ts';
 import type { DesktopItem } from '../../domain/types/desktop-item.type.ts';
 import type { IIconGridOptions } from '../interfaces/icon-grid-options.interface.ts';
 import type { IIconGrid } from '../interfaces/icon-grid.interface.ts';
@@ -40,8 +47,8 @@ export function createIconGrid({
         const style = getComputedStyle(el);
         // The first track of each is the size of a cell.
         if (el.clientWidth === 0) return { cols: 6, rows: 5, width: 1, height: 1 };
-        const width = Number.parseFloat(style.gridTemplateColumns);
-        const height = Number.parseFloat(style.gridTemplateRows);
+        const width = cellSizeOf(style.gridTemplateColumns, FALLBACK_CELL.width);
+        const height = cellSizeOf(style.gridTemplateRows, FALLBACK_CELL.height);
         return {
             cols: cellsIn(el.clientWidth, width),
             rows: cellsIn(el.clientHeight, height),

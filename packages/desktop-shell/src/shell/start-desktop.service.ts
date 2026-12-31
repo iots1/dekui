@@ -52,7 +52,7 @@ export async function startDesktop({
         modules.flatMap((appModule) => appModule.routes ?? []).map((route) => [route.name, route]),
     );
 
-    // Before anything is drawn. Without it the app still works on the CSS fallbacks.
+    // Before anything is drawn. Without it the app still works, but plain.
     const themes = await createThemeManager({ storageKey: storageKey('theme') }).catch(
         (error: unknown) => {
             console.error(error);
