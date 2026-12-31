@@ -29,6 +29,8 @@
         "@dekui/tooling#test": {
             "dependsOn": ["@dekui/desktop-shell#build"],
             "outputLogs": "new-only",
+            // The tools it runs print otherwise there, so what passed without it is not taken for it.
+            "env": ["CI"],
             "inputs": [
                 "$TURBO_DEFAULT$",
                 "$TURBO_ROOT$/packages/*/src/**",

@@ -16,18 +16,23 @@ import type { SigningRefusal } from './types/signing-refusal.type.ts';
 
 /** The parties as the paper shows them: frozen once signed, current until then. */
 export function partiesOf(contract: Contract, guest: IGuest | undefined): IParties {
-    const now: IParties = {
-        ...LESSOR,
-        tenant_name: guest?.name.th ?? guest?.name.en ?? '',
-        tenant_address: guest?.address ?? '',
-        tenant_phone: guest?.phone ?? '',
-    };
-    if (contract.status === 'DRAFT') return now;
-    const frozen = { ...now };
-    for (const field of Object.keys(frozen) as (keyof IParties)[]) {
-        frozen[field] = contract[field] ?? '';
+    if (contract.status === 'DRAFT') {
+        return {
+            ...LESSOR,
+            tenant_name: guest?.name.th ?? guest?.name.en ?? '',
+            tenant_address: guest?.address ?? '',
+            tenant_phone: guest?.phone ?? '',
+        };
     }
-    return frozen;
+    return {
+        lessor_name: contract.lessor_name ?? '',
+        lessor_address: contract.lessor_address ?? '',
+        lessor_phone: contract.lessor_phone ?? '',
+        lessor_signatory: contract.lessor_signatory ?? '',
+        tenant_name: contract.tenant_name ?? '',
+        tenant_address: contract.tenant_address ?? '',
+        tenant_phone: contract.tenant_phone ?? '',
+    };
 }
 
 /** Writes what `sign` answered: the stay, then the contract that names it. */

@@ -47,7 +47,8 @@ async function verify(): Promise<number> {
     }
 
     const args = ['run', 'check', 'test', '--continue', '--output-logs=errors-only'];
-    const { status, stdout, stderr } = run(bin(root, 'turbo'), args, root);
+    // As CI runs it: what is green only here would break `main`.
+    const { status, stdout, stderr } = run(bin(root, 'turbo'), args, root, { CI: 'true' });
     if (status === null) {
         console.error(`verify could not run turbo: ${stderr}`);
         return 1;
@@ -56,7 +57,7 @@ async function verify(): Promise<number> {
     if (round === null) {
         rmSync(file, { force: true });
         if (status !== 0) {
-            const systemMessage = `verify: still failing after ${MAX_ROUNDS} rounds. Run \`pnpm check && pnpm test\`.`;
+            const systemMessage = `verify: still failing after ${MAX_ROUNDS} rounds. Run \`pnpm check && CI=true pnpm test\`.`;
             console.log(JSON.stringify({ systemMessage }));
         }
         return 0;
@@ -66,7 +67,7 @@ async function verify(): Promise<number> {
     const output = stripVTControlCharacters(`${stdout}\n${stderr}`).trimEnd().split('\n');
     console.error(
         [
-            `verify, round ${round} of ${MAX_ROUNDS}: \`pnpm check && pnpm test\` fails.`,
+            `verify, round ${round} of ${MAX_ROUNDS}: \`pnpm check && CI=true pnpm test\` fails.`,
             'Fix the cause, never the assertion or the rule. It is verified again when you stop.',
             ...(round === MAX_ROUNDS
                 ? ['This is the last round: if it cannot be fixed, tell the user what still fails.']

@@ -67,6 +67,15 @@ const ANSWER_CAST = {
         '`as` checks nothing, and an answer may hold anything: read it through ApiClient, or take it as `unknown`, then a guard.',
 };
 
+// A cast that nothing checks, where the compiler cannot be told: each stays for the reason beside it.
+// A new one in these files is still reported, by the `type-guard` hook.
+const CASTING_FILES = [
+    'packages/desktop-shell/src/core/dom.util.ts', // `on…` of h(): that it is a listener, not only a function
+    'packages/desktop-shell/src/widgets/dialog.component.ts', // the answer, kept in a map by element
+    'packages/desktop-shell/src/widgets/field.component.ts', // a field's maker, picked by its `type`
+    'apps/*/src/modules/*/mock/index.ts', // the rows of the application's own `data/`
+];
+
 // The `strict` type-checked set of typescript-eslint, no warnings (only errors), and the same rules
 // for tests.
 export default tseslint.config(
@@ -102,6 +111,7 @@ export default tseslint.config(
             ],
             '@typescript-eslint/explicit-module-boundary-types': 'error',
             '@typescript-eslint/no-explicit-any': ['error', { fixToUnknown: false }],
+            '@typescript-eslint/no-unsafe-type-assertion': 'error',
             '@typescript-eslint/strict-boolean-expressions': [
                 'error',
                 { allowString: false, allowNumber: false, allowNullableObject: false },
@@ -191,6 +201,11 @@ export default tseslint.config(
         files: ['apps/*/src/**/*.ts', 'packages/*/src/**/*.ts'],
         ignores: ['**/tests/**'],
         rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ANSWER_CAST] },
+    },
+    {
+        // A test may cast the stand-ins that it makes itself.
+        files: ['**/tests/**/*.ts', ...CASTING_FILES],
+        rules: { '@typescript-eslint/no-unsafe-type-assertion': 'off' },
     },
     {
         files: ['**/tests/**/*.test.ts'],

@@ -11,9 +11,15 @@ import type { IOutcome } from './interfaces/outcome.interface.ts';
 export const readHookInput = async (): Promise<IHookInput> =>
     parseHookInput(await text(process.stdin));
 
-export function run(command: string, args: string[], cwd: string): IOutcome {
+export function run(
+    command: string,
+    args: string[],
+    cwd: string,
+    env: Readonly<Record<string, string>> = {},
+): IOutcome {
     const { status, stdout, stderr, error } = spawnSync(command, args, {
         cwd,
+        env: { ...process.env, ...env },
         encoding: 'utf8',
         maxBuffer: 32 * 1024 * 1024,
     });

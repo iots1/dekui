@@ -1,3 +1,3 @@
 #!/bin/sh
-# Code that breaks a rule or a test is not committed.
-pnpm analyze:circular && pnpm check && pnpm test
+# Code that breaks a rule or a test is not committed. CI=true: tools print in colour there, for one.
+pnpm analyze:circular && pnpm check && CI=true pnpm test

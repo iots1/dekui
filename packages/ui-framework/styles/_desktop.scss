@@ -61,22 +61,22 @@ body.has-wallpaper {
     display: grid;
     gap: var(--space-md);
     grid-template:
-        'finder finder' auto
+        'search search' auto
         '. widgets' minmax(0, 1fr) / minmax(0, 1fr) var(--size-aside);
 
     padding: var(--space-lg) var(--space-lg) var(--space-sm);
 
     &--clear {
         grid-template:
-            'finder' auto
+            'search' auto
             '.' minmax(0, 1fr) / minmax(0, 1fr);
     }
 
-    &__finder {
+    &__search-box {
         position: relative;
         z-index: 1;
         justify-self: center;
-        grid-area: finder;
+        grid-area: search;
 
         width: min(var(--size-search), 100%);
     }
@@ -602,7 +602,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
 @media (max-width: c.$breakpoint) {
     .desktop {
         grid-template:
-            'finder' auto
+            'search' auto
             '.' minmax(0, 1fr) / minmax(0, 1fr);
 
         &__widgets {

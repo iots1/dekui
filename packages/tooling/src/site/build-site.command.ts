@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { withPolicy } from './security.util.ts';
+import { missingFiles } from './site-files.util.ts';
 
 const app = process.cwd();
 const workspace = fileURLToPath(new URL('../../../..', import.meta.url));
@@ -39,3 +40,9 @@ await writeFile(
     join(site, 'index.html'),
     withPolicy(page.replace('src/main.entry.ts', 'src/main.entry.js')),
 );
+
+const missing = missingFiles(site);
+if (missing.length > 0) {
+    console.error(`dist/site lacks files that it loads:\n  ${missing.join('\n  ')}`);
+    process.exit(1);
+}

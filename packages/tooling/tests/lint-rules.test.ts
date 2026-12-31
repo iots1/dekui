@@ -9,8 +9,9 @@ import { ESLint } from 'eslint';
 
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
 // Type-aware lint takes only a file that a tsconfig holds: the text linted stands in for these.
-const SHIPPED = `${repository}packages/desktop-shell/src/core/dom.util.ts`;
+const SHIPPED = `${repository}packages/desktop-shell/src/utils/text.util.ts`;
 const TEST = fileURLToPath(import.meta.url);
+const UNSAFE_CAST = '@typescript-eslint/no-unsafe-type-assertion';
 const RULES = ['no-restricted-syntax', 'no-eval'];
 
 const MARKUP = [
@@ -44,12 +45,16 @@ const ALLOWED = [
 const eslint = new ESLint({ cwd: repository });
 
 /** The lines of `code` that one of the rules above reports, when it stands in `filePath`. */
-async function reported(code: string[], filePath: string): Promise<string[]> {
+async function reported(
+    code: string[],
+    filePath: string,
+    rules: readonly string[] = RULES,
+): Promise<string[]> {
     const [result] = await eslint.lintText(code.join('\n'), { filePath });
     assert.ok(result !== undefined);
     assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
     const lines = result.messages
-        .filter(({ ruleId }) => ruleId !== null && RULES.includes(ruleId))
+        .filter(({ ruleId }) => ruleId !== null && rules.includes(ruleId))
         .map(({ line }) => line);
     return code.filter((_, index) => lines.includes(index + 1));
 }
@@ -62,6 +67,15 @@ test('what ships may not parse markup, run text or cast what came from outside',
 test('a test may cast the answer of its mock, and nothing else of the above', async () => {
     const refused = [...MARKUP, ...PARSE_CASTS, ...EVAL];
     assert.deepEqual(await reported([...refused, ...ANSWER_CASTS], TEST), refused);
+});
+
+test('what ships may not cast to what nothing checked; a test may, for its stand-ins', async () => {
+    const refused = ['const id = value as Row;', 'const name = (value as { name: string }).name;'];
+    const allowed = ['const units = [1, 2] as const;', 'const wider = 1 as number | null;'];
+    const code = [...refused, ...allowed];
+    const head = 'declare const value: unknown; interface Row { id: string }';
+    assert.deepEqual(await reported([head, ...code], SHIPPED, [UNSAFE_CAST]), refused);
+    assert.deepEqual(await reported([head, ...code], TEST, [UNSAFE_CAST]), []);
 });
 
 test('an application is held to what a package is, and its tests to what a test is', async () => {

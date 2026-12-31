@@ -119,7 +119,7 @@ export function createDesktopView(on: IDesktopCallbacks): IDesktopView {
             },
         },
         h('h1', { class: 'sr-only' }, t('Desktop')),
-        h('div', { class: 'desktop__finder' }, input, results.el),
+        h('div', { class: 'desktop__search-box' }, input, results.el),
         h('section', { class: 'desktop__area' }, icons.el),
         widgets.el,
         picker,
