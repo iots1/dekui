@@ -162,6 +162,10 @@ Applications use the packages; a package never imports from an application.
   [a shortcut](docs/recipes/add-a-shortcut.md), [a theme](docs/recipes/add-a-theme.md)
 - [Hotel schema](docs/design/hotel-schema.md): the designed database, not built yet
 
+## Security
+
+Report a vulnerability in private: [SECURITY.md](SECURITY.md) says how.
+
 ## License
 
 [MIT](LICENSE). The bundled icons are [Tabler Icons](https://tabler.io/icons) (MIT) and the font
