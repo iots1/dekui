@@ -1,0 +1,66 @@
+/** What the files of a folder import, read from their syntax. */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import ts from 'typescript';
+
+import type { IImported } from './interfaces/imported.interface.ts';
+
+export function filesIn(folder: string): string[] {
+    return readdirSync(folder, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && e.name.endsWith('.ts'))
+        .map((e) => join(e.parentPath, e.name));
+}
+
+/** `import`, `export … from` and `import()` of one file. */
+export function importsOf(file: string): IImported[] {
+    const source = ts.createSourceFile(
+        file,
+        readFileSync(file, 'utf8'),
+        ts.ScriptTarget.ESNext,
+        true,
+    );
+    const found: IImported[] = [];
+    const visit = (node: ts.Node): void => {
+        const isDeclaration = ts.isImportDeclaration(node) || ts.isExportDeclaration(node);
+        if (
+            isDeclaration &&
+            node.moduleSpecifier !== undefined &&
+            ts.isStringLiteral(node.moduleSpecifier)
+        ) {
+            const clause = ts.isImportDeclaration(node) ? node.importClause : undefined;
+            const bindings = ts.isImportDeclaration(node)
+                ? clause?.namedBindings
+                : node.exportClause;
+            const elements =
+                bindings !== undefined &&
+                (ts.isNamedImports(bindings) || ts.isNamedExports(bindings))
+                    ? [...bindings.elements]
+                    : [];
+            const isTypeOnly = ts.isImportDeclaration(node)
+                ? clause?.phaseModifier === ts.SyntaxKind.TypeKeyword
+                : node.isTypeOnly;
+            const names = elements.map((e) => (e.propertyName ?? e.name).text);
+            if (clause?.name !== undefined) names.push(clause.name.text);
+            const values = isTypeOnly
+                ? []
+                : [
+                      ...elements
+                          .filter((e) => !e.isTypeOnly)
+                          .map((e) => (e.propertyName ?? e.name).text),
+                      ...(clause?.name === undefined ? [] : [clause.name.text]),
+                  ];
+            found.push({ from: node.moduleSpecifier.text, values, names });
+        } else if (
+            ts.isCallExpression(node) &&
+            node.expression.kind === ts.SyntaxKind.ImportKeyword
+        ) {
+            const [argument] = node.arguments;
+            if (argument !== undefined && ts.isStringLiteral(argument)) {
+                found.push({ from: argument.text, values: ['*'], names: [] });
+            }
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(source);
+    return found;
+}

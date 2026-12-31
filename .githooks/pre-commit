@@ -1,3 +1,3 @@
 #!/bin/sh
 # Code that breaks a rule or a test is not committed.
-pnpm check && pnpm test
+pnpm analyze:circular && pnpm check && pnpm test

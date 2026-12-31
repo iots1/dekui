@@ -13,6 +13,19 @@ permissions:
     contents: read
 
 jobs:
+    circular-dependencies:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            # Between files, and between the bounded contexts of an application.
+            - run: pnpm analyze:circular
+
     check:
         runs-on: ubuntu-latest
         steps:
@@ -38,7 +51,7 @@ jobs:
                   path: apps/${{ env.APP }}/dist/site
 
     deploy:
-        needs: check
+        needs: [circular-dependencies, check]
         if: github.event_name == 'push'
         runs-on: ubuntu-latest
         permissions:

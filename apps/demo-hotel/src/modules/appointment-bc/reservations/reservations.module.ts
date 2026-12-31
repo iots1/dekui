@@ -15,13 +15,14 @@ import { RESERVATIONS_ROUTES } from './domain/constants/routes.constants.ts';
 import { STATUS_LABELS } from './domain/constants/status.constants.ts';
 import type { IReservation } from './domain/interfaces/reservation.interface.ts';
 import { staysOf } from './domain/reservation.model.ts';
+import type { IReservationsNeeds } from './interfaces/reservations-needs.interface.ts';
 import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';
 import { createCalendarPresenter } from './presenter/calendar.presenter.ts';
 import { createReservationsPresenter } from './presenter/reservations.presenter.ts';
 import { t } from './reservations.text.ts';
 
 declare module '@dekui/desktop-shell' {
-    interface Services extends IReservationsServices {}
+    interface Services extends IReservationsServices, IReservationsNeeds {}
 }
 
 async function results(stays: IReservation[], app: IApp): Promise<ISearchResult[]> {

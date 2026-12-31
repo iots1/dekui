@@ -6,7 +6,7 @@ import type {
     ISegment,
 } from '@dekui/desktop-shell';
 
-import type { PageView } from '../../domain/types/page-view.type.ts';
+import type { PageView } from '../../../../../shared/domain/types/page-view.type.ts';
 
 export interface ICalendarViewOptions {
     view: CalendarViewName;

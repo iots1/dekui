@@ -69,6 +69,18 @@ export function placementProblem(path: string): string | null {
     if (module === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
     if (!isContext(context)) return `${context}/ is not a bounded context: use ${MODULE_HOME}`;
     if (folder === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
+    return moduleFileProblem(module, folder, rest);
+}
+
+/** `path` starts at `src/operations/`: a facade has the layers and the manifest of a module. */
+export function operationsPlacementProblem(path: string): string | null {
+    const [name = '', folder, ...rest] = path.split('/');
+    return folder === undefined
+        ? 'a file belongs to a facade: operations/<name>/<layer>/'
+        : moduleFileProblem(name, folder, rest);
+}
+
+function moduleFileProblem(module: string, folder: string, rest: string[]): string | null {
     if (rest.length === 0) {
         if (folder === `${module}.module.ts` || TEXT_FILE.test(folder)) return null;
         return `only ${module}.module.ts and *.text.ts stand beside the layers`;

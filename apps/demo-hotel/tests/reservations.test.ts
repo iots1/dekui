@@ -15,7 +15,7 @@ import {
     reschedule,
 } from '../src/modules/appointment-bc/reservations/domain/stay.usecase.ts';
 import type { IRoom } from '../src/modules/property-bc/rooms/domain/interfaces/room.interface.ts';
-import { roomState } from '../src/modules/property-bc/rooms/domain/room-state.model.ts';
+import { roomState } from '../src/operations/room-desk/domain/room-state.model.ts';
 
 const TODAY = '2027-03-10';
 const room: IRoom = {

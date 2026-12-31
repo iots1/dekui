@@ -1,6 +1,6 @@
 import type { createTimeline, ISegment } from '@dekui/desktop-shell';
 
-import type { PageView } from '../../../../calendar-bc/calendar/domain/types/page-view.type.ts';
+import type { PageView } from '../../../../../shared/domain/types/page-view.type.ts';
 
 export interface ICalendarViewOptions {
     onOpen: Parameters<typeof createTimeline>[0]['onOpen'];

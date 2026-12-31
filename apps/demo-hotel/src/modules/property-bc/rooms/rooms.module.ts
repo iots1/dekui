@@ -3,12 +3,13 @@ import type { IAppModule } from '@dekui/desktop-shell';
 
 import { RoomService } from './api/room.service.ts';
 import { ROOMS_ROUTES } from './domain/constants/routes.constants.ts';
+import type { IRoomsNeeds } from './interfaces/rooms-needs.interface.ts';
 import type { IRoomsServices } from './interfaces/rooms-services.interface.ts';
 import { createRoomsPresenter } from './presenter/rooms.presenter.ts';
 import { t } from './rooms.text.ts';
 
 declare module '@dekui/desktop-shell' {
-    interface Services extends IRoomsServices {}
+    interface Services extends IRoomsServices, IRoomsNeeds {}
 }
 
 const rooms: IAppModule = {

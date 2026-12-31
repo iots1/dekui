@@ -113,6 +113,7 @@ dekui/
 │   │   │   ├── main.entry.ts       starts the desktop
 │   │   │   ├── registry.config.ts  the list of modules
 │   │   │   ├── modules/            a folder for each bounded context, its modules inside
+│   │   │   ├── operations/         facades: work that needs two contexts
 │   │   │   └── shared/             what more than two places use
 │   │   ├── mock/               the pretend backend
 │   │   ├── data/               its sample rows
@@ -126,8 +127,8 @@ dekui/
 │   ├── ui-framework/           SCSS framework, themes as JSON, icons, fonts
 │   └── tooling/                check, dev server, static build, generator
 ├── docs/                       developer guide, recipes, hotel schema
-├── .github/workflows/ci.yml    check, test, build and publish to GitHub Pages
-├── .githooks/pre-commit        refuses a commit that fails check or test
+├── .github/workflows/ci.yml    circular dependencies, check, test, build, publish to GitHub Pages
+├── .githooks/pre-commit        refuses a commit that fails one of them
 ├── AGENTS.md                   the rules for AI coding tools
 ├── turbo.json                  what each task needs and produces
 ├── pnpm-workspace.yaml         the workspaces and shared versions

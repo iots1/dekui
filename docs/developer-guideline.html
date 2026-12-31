@@ -235,6 +235,7 @@ footer a { margin-left: auto; }
 <li><code class="presenter" style="--d:3">presenter/</code><span class="note"><span lang="th">หนึ่งหน้า: ถาม แล้วส่งผลให้ view</span><span lang="en">the page: asks, then hands results to a view</span></span></li>
 <li><code class="" style="--d:3">reservations.module.ts</code><span class="note"><span lang="th">แนะนำตัวกับ shell: service, route, คำสั่ง</span><span lang="en">introduces itself to the shell: services, routes, commands</span></span></li>
 <li><code class="" style="--d:3">reservations.text.ts</code><span class="note"><span lang="th">ทุกคำบนจอ พร้อมคำแปลไทย</span><span lang="en">every word on screen, with its Thai</span></span></li>
+<li><code class="" style="--d:1">src/operations/</code><span class="note"><span lang="th">facade ของงานที่ต้องใช้สอง context</span><span lang="en">facades: work that needs two contexts</span></span></li>
 <li><code class="" style="--d:1">src/shared/</code><span class="note"><span lang="th">ของที่ใช้เกิน 2 ที่ แบ่ง layer เหมือน module และไม่รู้จัก module ไหน</span><span lang="en">what more than two places use, in the same layers; it knows no module</span></span></li>
 <li><code class="" style="--d:1">mock/ &nbsp;data/</code><span class="note"><span lang="th">server จำลองกับข้อมูลตัวอย่าง</span><span lang="en">the pretend server and its rows</span></span></li>
 <li><code class="" style="--d:1">tests/</code><span class="note"><span lang="th">test กติกา และ test สถาปัตยกรรม</span><span lang="en">tests of the rules and of the architecture</span></span></li>
@@ -254,7 +255,7 @@ footer a { margin-left: auto; }
 <rect class="app" x="370" y="-90" width="220" height="66" rx="8"/>
 <text x="480" y="-61" class="t">calendar</text>
 <text x="480" y="-41" class="s">calendar-bc</text>
-<path class="line" d="M480 -22 L480 28" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path class="line" d="M480 -22 L480 28" marker-end="url(#arrow)"/>
 <path class="line" d="M370 -57 L100 -57 L100 158" marker-end="url(#arrow)"/>
 <path class="line" d="M590 -57 L860 -57 L860 158" marker-end="url(#arrow)"/>
 <rect class="app" x="370" y="30" width="220" height="66" rx="8"/>
@@ -266,11 +267,8 @@ footer a { margin-left: auto; }
 <rect class="app" x="680" y="160" width="220" height="66" rx="8"/>
 <text x="790" y="189" class="t">guests</text>
 <text x="790" y="209" class="s">guest-bc</text>
-<path class="line" d="M370 76 L170 76 L170 158" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path class="line" d="M370 76 L170 76 L170 158" marker-end="url(#arrow)"/>
 <path class="line" d="M590 76 L790 76 L790 158" marker-end="url(#arrow)"/>
-<path class="line" d="M280 193 L678 193" marker-end="url(#arrow)"/>
-<text lang="th" x="150" y="118" class="end s">สองทาง</text><text lang="en" x="150" y="118" class="end s">both ways</text>
-<text lang="th" x="480" y="184" class="s">ใช้ชื่อผู้เข้าพัก</text><text lang="en" x="480" y="184" class="s">needs the guest’s name</text>
 <path class="line lane" d="M40 268 L920 268"/>
 <text lang="th" x="40" y="292" class="start s">ออกแบบแล้ว ยังไม่สร้าง</text><text lang="en" x="40" y="292" class="start s">designed, not built yet</text>
 <rect class="dashed" x="60" y="316" width="220" height="66" rx="8"/>
@@ -282,7 +280,7 @@ footer a { margin-left: auto; }
 <rect class="dashed" x="680" y="316" width="220" height="66" rx="8"/>
 <text x="790" y="345" class="t">utility</text>
 <text x="790" y="365" class="s">utility-bc</text>
-</svg></div><figcaption id="fig-2"><span lang="th">ลูกศรคือการ import domain ของกันจริงในโค้ดวันนี้ ส่วนฐานข้อมูลของทั้ง 7 context ออกแบบไว้ใน docs/design/hotel-schema.md</span><span lang="en">Arrows are real imports of another context’s domain in today’s code. The databases of all seven are designed in docs/design/hotel-schema.md.</span></figcaption></figure>
+</svg></div><figcaption id="fig-2"><span lang="th">ลูกศรคือการ import domain ของกันจริงในโค้ดวันนี้ และมีทางเดียวเสมอ งานที่ต้องใช้กลับทางอยู่ใน <code>src/operations/</code> ส่วนฐานข้อมูลของทั้ง 7 context ออกแบบไว้ใน docs/design/hotel-schema.md</span><span lang="en">Arrows are real imports of another context’s domain in today’s code, and always go one way. Work that needs the way back is in <code>src/operations/</code>. The databases of all seven are designed in docs/design/hotel-schema.md.</span></figcaption></figure>
 <h3><span lang="th">หน้าใหม่ควรอยู่ context ไหน</span><span lang="en">Which context does a new page belong to?</span></h3>
 <ol>
 <li><span lang="th">ดูว่าใคร<strong>เป็นเจ้าของข้อมูล</strong> หน้าใบแจ้งหนี้เป็นของการเงิน จึงเป็น <code>finance-bc/finance/invoices</code> ไม่ใช่ module ชื่อ <code>invoices</code> ของ context อื่น</span><span lang="en">Ask who <strong>owns the data</strong>. Invoices belong to finance, so the page is <code>finance-bc/finance/invoices</code>, not an <code>invoices</code> module of another context.</span></li>
@@ -295,7 +293,8 @@ footer a { margin-left: auto; }
 <tbody>
 <tr><td><span lang="th">กติกาหรือ type ของอีก context</span><span lang="en">Another context’s rule or type</span></td><td><span lang="th">import จาก <code>domain/</code> ของเขา</span><span lang="en">Import from its <code>domain/</code></span></td><td><span lang="th">import จาก <code>api/</code> หรือ <code>view/</code> ของเขา</span><span lang="en">Import from its <code>api/</code> or <code>view/</code></span></td></tr>
 <tr><td><span lang="th">ข้อมูลของอีก context</span><span lang="en">Another context’s data</span></td><td><span lang="th">เรียกผ่าน <code>ctx.services</code> ใน presenter</span><span lang="en">Ask <code>ctx.services</code> in a presenter</span></td><td><span lang="th">เรียก URL ของเขาจาก service ของเรา</span><span lang="en">Call its URL from your own service</span></td></tr>
-<tr><td><span lang="th">เปิดหน้าของอีก context</span><span lang="en">To open its page</span></td><td><code>ctx.workspace.open('reservations.room', { room: id })</code></td><td><span lang="th">import presenter ของเขา</span><span lang="en">Import its presenter</span></td></tr>
+<tr><td><span lang="th">เปิดหน้าของอีก context</span><span lang="en">To open its page</span></td><td><code>ctx.workspace.open(RESERVATIONS_ROUTES.room, { room: id })</code></td><td><span lang="th">import presenter ของเขา</span><span lang="en">Import its presenter</span></td></tr>
+<tr><td><span lang="th">ของจาก context ที่พึ่งเราอยู่แล้ว</span><span lang="en">Something of a context that already depends on yours</span></td><td><span lang="th">บอกสิ่งที่ต้องการเป็น interface ใน <code>interfaces/</code> ของเรา แล้วให้ facade ใน <code>src/operations/</code> ทำให้</span><span lang="en">Say what you need as an interface in your <code>interfaces/</code>, and let a facade in <code>src/operations/</code> do it</span></td><td><span lang="th">import กลับทาง แม้แค่ type</span><span lang="en">Import it back, even a type</span></td></tr>
 <tr><td><span lang="th">เก็บความสัมพันธ์</span><span lang="en">To store a relation</span></td><td><span lang="th">เก็บแค่ id เช่น <code>room_id</code></span><span lang="en">Keep only the id, such as <code>room_id</code></span></td><td><span lang="th">ฝัง object ของเขาไว้ในของเรา</span><span lang="en">Embed its object in yours</span></td></tr>
 </tbody></table></div>
 </section>
@@ -387,14 +386,15 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <li><span lang="th">แก้ส่วนหนึ่งแล้วอีกส่วนไม่เคยต้องแก้ตาม</span><span lang="en">One part changes and the other never has to follow.</span></li>
 </ul>
 <h3><span lang="th">กันไม่ให้พันกัน</span><span lang="en">Keeping it untangled</span></h3>
-<p lang="th">ยิ่ง context เยอะ ทิศของลูกศรยิ่งสำคัญ วันนี้ <code>rooms</code> กับ <code>reservations</code> import <code>domain/</code> ของกันทั้งสองทาง ยังอยู่ได้เพราะเป็นแค่ type กับฟังก์ชันล้วน แต่แยกสองตัวนี้ออกจากกันไม่ได้แล้ว <strong>context ใหม่ควรมีลูกศรทางเดียว</strong> ถ้าต้องใช้กลับทาง ให้ presenter เป็นคนรวมข้อมูลจากทั้งสองฝั่ง</p>
-<p lang="en">The more contexts there are, the more the direction of the arrows matters. Today <code>rooms</code> and <code>reservations</code> import each other’s <code>domain/</code>. It works because these are types and plain functions, but the two can no longer be taken apart. <strong>Give a new context arrows in one direction only.</strong> When you need the way back, let a presenter join the data of both.</p>
+<p lang="th">ยิ่ง context เยอะ ทิศของลูกศรยิ่งสำคัญ สอง context ที่พึ่งกันทั้งไปและกลับแยกออกจากกันไม่ได้ และ test แยกกันไม่ได้ <strong>ลูกศรระหว่าง context จึงมีทางเดียวเสมอ</strong> ถ้าต้องใช้กลับทาง ให้ย้ายโค้ดไปฝั่งที่เป็นเจ้าของก่อน ถ้าย้ายไม่ได้ให้วาง facade ครอบทั้งสองฝั่ง เช่น หน้าผังห้องต้องเช็กอินแขก แต่ <code>rooms</code> ไม่รู้จัก <code>reservations</code> มันบอกแค่ว่าต้องการ <code>IRoomDesk</code> และ <code>operations/room-desk</code> เป็นคนทำให้</p>
+<p lang="en">The more contexts there are, the more the direction of the arrows matters. Two that need each other cannot be taken apart, nor tested apart. <strong>So arrows between contexts always go one way.</strong> When you need the way back, first move the code to the side that owns it. When that does not fit, put a facade over both. The room plan checks guests in, yet <code>rooms</code> does not know <code>reservations</code>: it only says that it needs an <code>IRoomDesk</code>, and <code>operations/room-desk</code> is one.</p>
 <h3><span lang="th">อะไรช่วยคุมตอนโต</span><span lang="en">What holds as it grows</span></h3>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">เสี่ยงเรื่อง</span><span lang="en">Risk</span></th><th scope="col"><span lang="th">ใครจับ</span><span lang="en">What catches it</span></th><th scope="col"><span lang="th">เมื่อไร</span><span lang="en">When</span></th></tr></thead>
 <tbody>
 <tr><td><span lang="th">ไฟล์อยู่ผิด layer หรือ import ข้าม layer</span><span lang="en">A file in the wrong layer, or an import across layers</span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">ใช้ของข้างใน context อื่น</span><span lang="en">Reaching inside another context</span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
+<tr><td><span lang="th">context หรือไฟล์พึ่งกันเป็นวง</span><span lang="en">Contexts or files that depend on each other in a circle</span></td><td><code>circular-dependencies</code></td><td><code>pnpm analyze:circular</code></td></tr>
 <tr><td><span lang="th">kit ไปรู้จักแอป</span><span lang="en">The kit learns of an application</span></td><td><code>packages/tooling/tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">ชื่อ service หรือ route ชนกัน</span><span lang="en">Two services or routes with one name</span></td><td><span lang="th">generator ไม่ยอมสร้าง</span><span lang="en">The generator refuses</span></td><td><code>pnpm gen</code></td></tr>
 <tr><td><span lang="th">ใช้ service ที่ไม่มีใครให้</span><span lang="en">Using a service nobody provides</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>

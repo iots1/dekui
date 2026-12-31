@@ -23,7 +23,8 @@ so first if the kit really lacks something. `packages/` never imports from `apps
 Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost:5180),
 `pnpm storybook` (http://localhost:6006; `pnpm dev` starts it too), `pnpm check` (types, lint,
 style order, format, file names, where interfaces, types and constants stand, repeated style values),
-`pnpm test`, `pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files), `pnpm gen` (generator).
+`pnpm analyze:circular` (no files and no contexts that need each other in a circle), `pnpm test`,
+`pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files), `pnpm gen` (generator).
 
 ## Adding a page
 
@@ -72,6 +73,21 @@ module. A list page takes its keys, delete question, load error and search box f
 So a presenter never calls `h()`, and a view never sees `ctx` or `services`. Another module is used
 only through its `domain/`; its services arrive in `ctx.services`. Each app's
 `tests/architecture.test.ts` enforces this.
+
+### Contexts never need each other in a circle
+
+Arrows between contexts go one way: `calendar-bc` → `appointment-bc` → `property-bc`, `guest-bc`. To
+add one that closes a circle, types included, fails `pnpm test` and `pnpm analyze:circular`. When a
+context needs something of one that already depends on it, in this order:
+
+1. **Move the code** to the side that owns it, or to `shared/` when both only show the same thing.
+2. **Put a facade over both**, in `src/operations/<name>/`. The context says what it needs as an
+   interface in its own `<module>/interfaces/` (`IRoomDesk`), and adds it to `Services` in its
+   manifest. The facade, `api/<name>-operations.service.ts`, is given the services of both sides and
+   does the work; its manifest `<name>.module.ts` builds it and stands in `registry.config.ts`.
+
+A facade uses the contexts; no context, and not `shared/`, imports from `operations/`. A page of another
+context is opened by an `IPageLink` that the facade gives.
 
 ## Code rules
 

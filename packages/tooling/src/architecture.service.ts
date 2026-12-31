@@ -3,9 +3,8 @@
  *
  *     presenter -> api (storage) -> domain (rules) -> view (screen)
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import ts from 'typescript';
 
 import {
     CONTEXT_TYPES,
@@ -13,14 +12,16 @@ import {
     SHELL_PACKAGE,
     WIRING_SHELL_NAMES,
 } from './constants/architecture.constants.ts';
-import { SHARED_FOLDER, TEXT_FILE } from './constants/placement.constants.ts';
+import { OPERATIONS_FOLDER, SHARED_FOLDER, TEXT_FILE } from './constants/placement.constants.ts';
+import { contextCycles } from './context-cycles.util.ts';
 import { declarationProblems } from './declarations.util.ts';
-import type { IImported } from './interfaces/imported.interface.ts';
+import { filesIn, importsOf } from './imports.util.ts';
 import type { IPlace } from './interfaces/place.interface.ts';
 import type { IRule } from './interfaces/rule.interface.ts';
 import {
     isDeclarationFolder,
     isLayer,
+    operationsPlacementProblem,
     placementProblem,
     sharedPlacementProblem,
 } from './placement.util.ts';
@@ -53,72 +54,31 @@ const rules: Record<Layer, IRule> = {
     },
 };
 
-function filesIn(folder: string): string[] {
-    return readdirSync(folder, { recursive: true, withFileTypes: true })
-        .filter((e) => e.isFile() && e.name.endsWith('.ts'))
-        .map((e) => join(e.parentPath, e.name));
-}
-
-/** `import`, `export … from` and `import()` of one file. */
-function importsOf(file: string): IImported[] {
-    const source = ts.createSourceFile(
-        file,
-        readFileSync(file, 'utf8'),
-        ts.ScriptTarget.ESNext,
-        true,
-    );
-    const found: IImported[] = [];
-    const visit = (node: ts.Node): void => {
-        const isDeclaration = ts.isImportDeclaration(node) || ts.isExportDeclaration(node);
-        if (
-            isDeclaration &&
-            node.moduleSpecifier !== undefined &&
-            ts.isStringLiteral(node.moduleSpecifier)
-        ) {
-            const clause = ts.isImportDeclaration(node) ? node.importClause : undefined;
-            const bindings = ts.isImportDeclaration(node)
-                ? clause?.namedBindings
-                : node.exportClause;
-            const elements =
-                bindings !== undefined &&
-                (ts.isNamedImports(bindings) || ts.isNamedExports(bindings))
-                    ? [...bindings.elements]
-                    : [];
-            const isTypeOnly = ts.isImportDeclaration(node)
-                ? clause?.phaseModifier === ts.SyntaxKind.TypeKeyword
-                : node.isTypeOnly;
-            const names = elements.map((e) => (e.propertyName ?? e.name).text);
-            if (clause?.name !== undefined) names.push(clause.name.text);
-            const values = isTypeOnly
-                ? []
-                : [
-                      ...elements
-                          .filter((e) => !e.isTypeOnly)
-                          .map((e) => (e.propertyName ?? e.name).text),
-                      ...(clause?.name === undefined ? [] : [clause.name.text]),
-                  ];
-            found.push({ from: node.moduleSpecifier.text, values, names });
-        } else if (
-            ts.isCallExpression(node) &&
-            node.expression.kind === ts.SyntaxKind.ImportKeyword
-        ) {
-            const [argument] = node.arguments;
-            if (argument !== undefined && ts.isStringLiteral(argument)) {
-                found.push({ from: argument.text, values: ['*'], names: [] });
-            }
-        }
-        ts.forEachChild(node, visit);
-    };
-    visit(source);
-    return found;
-}
-
 function placeOf(source: string, file: string): IPlace {
     const [top = '', ...rest] = relative(source, file).split(sep);
     if (top === SHARED_FOLDER) return { unit: SHARED_FOLDER, folder: rest[0] };
+    if (top === OPERATIONS_FOLDER) {
+        const [name = '', folder] = rest;
+        return { unit: `${OPERATIONS_FOLDER}/${name}`, folder };
+    }
     if (top !== 'modules') return { unit: '', folder: undefined };
     const [context = '', module = '', folder] = rest;
     return { unit: `${context}/${module}`, folder };
+}
+
+const isFacade = ({ unit }: IPlace): boolean => unit.startsWith(`${OPERATIONS_FOLDER}/`);
+
+/**
+ * What a facade may take from a module besides its domain/: the types of the services it is given,
+ * and what the module says it needs.
+ */
+function facadeProblem(target: string | undefined, layer: Layer, values: string[]): string | null {
+    if (layer !== 'api' || (target !== 'api' && target !== 'interfaces')) {
+        return 'another module is used through its domain/ only';
+    }
+    return values.length > 0
+        ? 'a facade takes only types from api/ and interfaces/: its manifest builds the services'
+        : null;
 }
 
 /** Why a file may not import a relative path, or null. */
@@ -130,9 +90,13 @@ function relativeProblem(
 ): string | null {
     if (own.unit === SHARED_FOLDER && other.unit !== SHARED_FOLDER)
         return 'shared/ knows no module';
+    if (isFacade(other) && !isFacade(own)) return 'no context knows operations/';
     const { folder: target } = other;
     if (target !== undefined && TEXT_FILE.test(target)) return null;
     const isOwn = other.unit === own.unit || other.unit === SHARED_FOLDER;
+    if (!isOwn && isFacade(own) && target !== 'domain') {
+        return facadeProblem(target, layer, values);
+    }
     // What stands beside the layers, for all of them. A constant there may be read by a view too.
     if (target !== undefined && isDeclarationFolder(target)) {
         if (!isOwn) return 'another module is used through its domain/ only';
@@ -157,8 +121,9 @@ export function layerViolations(appRoot: string): string[] {
     const roots = [
         { root: join(source, 'modules'), problemWith: placementProblem },
         { root: join(source, SHARED_FOLDER), problemWith: sharedPlacementProblem },
+        { root: join(source, OPERATIONS_FOLDER), problemWith: operationsPlacementProblem },
     ];
-    const problems: string[] = [];
+    const problems: string[] = contextCycles(appRoot);
     for (const { root, problemWith } of roots) {
         for (const file of existsSync(root) ? filesIn(root) : []) {
             const misplaced = problemWith(relative(root, file).split(sep).join('/'));

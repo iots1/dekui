@@ -13,11 +13,10 @@ import {
     type ITimelineSpan,
 } from '@dekui/desktop-shell';
 
+import { VIEWS } from '../../../../shared/domain/constants/views.constants.ts';
+import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
-import { CALENDAR_ROUTES } from '../../../calendar-bc/calendar/domain/constants/routes.constants.ts';
-import { VIEWS } from '../../../calendar-bc/calendar/domain/constants/views.constants.ts';
-import type { PageView } from '../../../calendar-bc/calendar/domain/types/page-view.type.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
@@ -94,8 +93,12 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     /** The other views are a page of the calendar, which takes this window's place. */
     function showView(next: PageView): void {
-        if (next === 'rooms') timeline.focus();
-        else ctx.workspace.replace(ctx.win, CALENDAR_ROUTES.main, { view: next });
+        if (next === 'rooms') {
+            timeline.focus();
+            return;
+        }
+        const { route, params } = ctx.services.calendarViews.linkTo(next);
+        ctx.workspace.replace(ctx.win, route, params);
     }
 
     /** The free nights under the cursor, ready to be booked. */

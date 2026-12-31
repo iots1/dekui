@@ -2,6 +2,9 @@ import type { Layer } from '../types/layer.type.ts';
 
 export const SHARED_FOLDER = 'shared';
 
+/** The facades over two contexts, beside modules/. */
+export const OPERATIONS_FOLDER = 'operations';
+
 export const ANY_LAYER_TYPES: readonly string[] = ['util'];
 
 /** Folders that hold only declarations, with the file type of each. */

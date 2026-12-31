@@ -12,8 +12,8 @@ import {
     type ISegmented,
 } from '@dekui/desktop-shell';
 
+import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
 import { t } from '../calendar.text.ts';
-import type { PageView } from '../domain/types/page-view.type.ts';
 import type { ICalendarViewOptions } from './interfaces/calendar-view-options.interface.ts';
 import type { ICalendarView } from './interfaces/calendar-view.interface.ts';
 

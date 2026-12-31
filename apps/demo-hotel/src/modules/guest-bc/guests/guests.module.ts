@@ -1,17 +1,17 @@
 /** Guests: who stays here. */
 import { localized, type IApp, type IAppModule, type ISearchResult } from '@dekui/desktop-shell';
 
-import { RESERVATIONS_ROUTES } from '../../appointment-bc/reservations/domain/constants/routes.constants.ts';
 import { GuestService } from './api/guest.service.ts';
 import { GUEST_SEARCH_LIMIT } from './constants/search.constants.ts';
 import { GUESTS_ROUTES } from './domain/constants/routes.constants.ts';
 import { searchGuests } from './domain/guest.model.ts';
 import { t } from './guests.text.ts';
+import type { IGuestsNeeds } from './interfaces/guests-needs.interface.ts';
 import type { IGuestsServices } from './interfaces/guests-services.interface.ts';
 import { createGuestsPresenter } from './presenter/guests.presenter.ts';
 
 declare module '@dekui/desktop-shell' {
-    interface Services extends IGuestsServices {}
+    interface Services extends IGuestsServices, IGuestsNeeds {}
 }
 
 async function search(keyword: string, app: IApp): Promise<ISearchResult[]> {
@@ -21,7 +21,10 @@ async function search(keyword: string, app: IApp): Promise<ISearchResult[]> {
         .map((guest) => ({
             title: localized(guest.name),
             detail: t('Guest · {phone}', { phone: guest.phone }),
-            run: () => app.workspace.open(RESERVATIONS_ROUTES.guest, { guest: guest.id }),
+            run: (): void => {
+                const { route, params } = app.services.guestStays.linkTo(guest.id);
+                app.workspace.open(route, params);
+            },
         }));
 }
 

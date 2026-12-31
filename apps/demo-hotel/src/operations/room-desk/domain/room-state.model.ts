@@ -1,8 +1,8 @@
 /** What the room plan says about a room today. */
 
-import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import type { IRoom } from './interfaces/room.interface.ts';
-import type { RoomState } from './types/room-state.type.ts';
+import type { IReservation } from '../../../modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
+import type { IRoom } from '../../../modules/property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { RoomState } from '../../../modules/property-bc/rooms/domain/types/room-state.type.ts';
 
 /** `stay` is the one the state comes from: who is in the room, or who is due today. */
 export function roomState(

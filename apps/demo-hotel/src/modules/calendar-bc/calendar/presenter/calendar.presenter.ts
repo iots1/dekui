@@ -17,6 +17,8 @@ import {
     type IPageContext,
 } from '@dekui/desktop-shell';
 
+import { VIEWS } from '../../../../shared/domain/constants/views.constants.ts';
+import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/constants/routes.constants.ts';
@@ -24,11 +26,9 @@ import { STATUS_LABELS } from '../../../appointment-bc/reservations/domain/const
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import { nightsOf } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
 import { t } from '../calendar.text.ts';
-import { VIEWS } from '../domain/constants/views.constants.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
 import { occurrencesOf } from '../domain/recurrence.usecase.ts';
 import { findEvents } from '../domain/search.usecase.ts';
-import type { PageView } from '../domain/types/page-view.type.ts';
 import { isCalendarView } from '../domain/view.model.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { createCalendarView } from '../view/index.view.ts';

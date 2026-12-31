@@ -13,6 +13,7 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "format": "turbo run format",
+    "analyze:circular": "madge --circular apps packages && node packages/tooling/src/context-cycles.command.ts",
     "prepare": "git config core.hooksPath .githooks",
     "gen": "node packages/tooling/src/generate.command.ts"
   },
@@ -23,6 +24,7 @@
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^16.5.0",
+    "madge": "^8.0.0",
     "postcss-scss": "^4.0.9",
     "prettier": "catalog:",
     "stylelint": "^18.3.0",

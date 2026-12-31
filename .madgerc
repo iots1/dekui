@@ -1,0 +1,5 @@
+{
+    "fileExtensions": ["ts"],
+    "excludeRegExp": ["(^|/)node_modules/", "(^|/)dist/"],
+    "tsConfig": "./tsconfig.base.json"
+}

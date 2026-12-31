@@ -21,7 +21,7 @@ A new interface, type alias or constant is a file in `interfaces/`, `types/` or 
 "Interfaces, types and constants").
 
 Written by hand, in `shared/` or inside a module that exists: more `domain/` files (`*.usecase.ts`, `*.model.ts`), a service
-for another resource, and a presenter that pages share. Kit widgets in `packages/` have no generator either.
+for another resource, a presenter that pages share, and a facade in `src/operations/`. Kit widgets in `packages/` have no generator either.
 
 ## A module stands in its bounded context
 
@@ -43,6 +43,8 @@ for another resource, and a presenter that pages share. Kit widgets in `packages
 - A page that shows data of several contexts belongs to the one whose task the user is doing.
 - Another module, of this context or another, is used only through its `domain/` and `ctx.services`,
   and referred to by id.
+- Before importing from another context, see which way the arrow goes: a circle is refused. AGENTS.md,
+  "Contexts never need each other in a circle", says what to do instead.
 - A module name stands in one context only.
 - When no context fits, or two do, ask the user before generating. Do not invent a context.
 

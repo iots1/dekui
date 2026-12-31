@@ -7,7 +7,6 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
-import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/constants/routes.constants.ts';
 import { searchGuests, toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { t } from '../guests.text.ts';
@@ -15,7 +14,7 @@ import { editGuest } from '../view/components/guest-dialog.component.ts';
 import { createGuestsView } from '../view/index.view.ts';
 
 export function createGuestsPresenter(ctx: IPageContext): IPage {
-    const { guests, reservations } = ctx.services;
+    const { guests, guestStays } = ctx.services;
     let rows: IGuest[] | null = null;
 
     const view = createGuestsView({
@@ -52,8 +51,7 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     async function remove(): Promise<void> {
         const row = view.grid.current;
         if (row === null) return;
-        const stays = await reservations.findAll();
-        if (stays.some((stay) => stay.guest_id === row.id)) {
+        if (await guestStays.hasAny(row.id)) {
             const name = localized(row.name);
             ctx.toast(t('{name} has reservations and cannot be deleted', { name }), 'error');
             return;
@@ -65,7 +63,9 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
 
     function openReservations(): void {
         const row = view.grid.current;
-        if (row !== null) ctx.workspace.open(RESERVATIONS_ROUTES.guest, { guest: row.id });
+        if (row === null) return;
+        const { route, params } = guestStays.linkTo(row.id);
+        ctx.workspace.open(route, params);
     }
 
     return {

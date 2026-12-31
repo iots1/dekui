@@ -155,3 +155,38 @@ test('a file is named for what is in it', async () => {
     await write('src/loose.ts', '');
     assert.equal((await badFileNames(app, ['src', 'missing'])).length, 1);
 });
+
+test('operations/ may use both sides, and no context knows it', async () => {
+    const facade = 'src/operations/a-with-b';
+    const before = layerViolations(app).length;
+    await write('src/modules/p-bc/a/interfaces/b-of-a.interface.ts', 'export interface IBOfA {}\n');
+    await write(
+        `${facade}/api/a-with-b-operations.service.ts`,
+        [
+            "import type { AService } from '../../../modules/p-bc/a/api/a.service.ts';",
+            "import type { IBOfA } from '../../../modules/p-bc/a/interfaces/b-of-a.interface.ts';",
+            "import { rule } from '../../../modules/q-bc/b/domain/b.model.ts';",
+        ].join('\n'),
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        `${facade}/api/builds.service.ts`,
+        "import { AService } from '../../../modules/p-bc/a/api/a.service.ts';\n",
+    );
+    await write(
+        `${facade}/domain/reaches.model.ts`,
+        "import type { AService } from '../../../modules/p-bc/a/api/a.service.ts';\n",
+    );
+    await write(`${facade}/loose.util.ts`, '');
+    await write(
+        'src/modules/p-bc/a/presenter/knows.presenter.ts',
+        "import type { X } from '../../../../operations/a-with-b/domain/x.model.ts';\n",
+    );
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /builds\.service\.ts imports .*only types/);
+    assert.match(problems, /reaches\.model\.ts imports .*through its domain/);
+    assert.match(problems, /loose\.util\.ts: only a-with-b\.module\.ts/);
+    assert.match(problems, /knows\.presenter\.ts imports .*no context knows operations/);
+    assert.equal(layerViolations(app).length, before + 4, problems);
+});
