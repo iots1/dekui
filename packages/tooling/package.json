@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./architecture": "./src/architecture.service.ts",
-    "./check": "./src/check.command.ts"
+    "./architecture": "./src/architecture.service.ts"
   },
   "scripts": {
     "test": "node --test \"tests/**/*.test.ts\"",

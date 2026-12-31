@@ -7,16 +7,18 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join, relative, sep } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 import { layerViolations } from '../src/architecture.service.ts';
+import { LINTED_FOLDERS } from '../src/constants/source-folders.constants.ts';
 import { badFileNames } from '../src/file-names.util.ts';
 import { differingNote } from '../src/generate/differing-shared.util.ts';
 import { planApp, planComponent, planPage } from '../src/generate/generate.service.ts';
 import { singular } from '../src/generate/names.util.ts';
+import { ownFiles } from '../src/own-files.util.ts';
 
 const exec = promisify(execFile);
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
@@ -85,6 +87,51 @@ test('it passes lint, format, the file names and the layer rules', async () => {
     await run(join(bin, 'stylelint'), [styles]);
     assert.deepEqual(badFileNames(app, ['src', 'mock', 'tests']), []);
     assert.deepEqual(layerViolations(app), []);
+});
+
+test('its format and lint scripts take in the files that check does', async () => {
+    const manifest: unknown = JSON.parse(await readFile(join(app, 'package.json'), 'utf8'));
+    assert.ok(typeof manifest === 'object' && manifest !== null && 'scripts' in manifest);
+    const { scripts } = manifest;
+    assert.ok(typeof scripts === 'object' && scripts !== null);
+    assert.ok('format' in scripts && typeof scripts.format === 'string');
+    assert.ok('lint' in scripts && typeof scripts.lint === 'string');
+    // As a package manager runs a script: in a shell, with the tools of the repository.
+    const env = { ...process.env, PATH: `${bin}${delimiter}${process.env['PATH'] ?? ''}` };
+    const printedBy = async (script: string): Promise<string> =>
+        (await exec(script, { cwd: app, env, shell: true })).stdout;
+    const slashed = (path: string): string => path.split(sep).join('/');
+    // What check.command.ts lints and formats: its folders, without the workspaces inside.
+    const checked = ownFiles(app, LINTED_FOLDERS)
+        .map((file) => slashed(relative(app, file)))
+        .sort();
+
+    const formatted = await printedBy(scripts.format);
+    const named = [...formatted.matchAll(/^(\S+\.(?:ts|s?css)) /gm)].map(([, path = '']) => path);
+    assert.deepEqual([...new Set(named)].sort(), [...checked, 'styles/index.scss'].sort());
+
+    const report: unknown = JSON.parse(await printedBy(`${scripts.lint} --format json`));
+    assert.ok(Array.isArray(report));
+    const linted = report.map((result: unknown) => {
+        assert.ok(typeof result === 'object' && result !== null && 'filePath' in result);
+        return slashed(relative(app, String(result.filePath)));
+    });
+    assert.deepEqual(linted.sort(), checked);
+});
+
+test('a new application says in both languages what it shows of its own', async () => {
+    const mainOf = async (titleTh?: string): Promise<string> => {
+        const plan = await planApp(workspace, 'front', 'Front desk', titleTh);
+        return plan.read('apps/front/src/main.entry.ts');
+    };
+    const user = /fullname: locale === 'th' \? 'ผู้ใช้ในเครื่อง' : 'Local user'/;
+    const named = await mainOf('เคาน์เตอร์');
+    assert.match(named, /name: locale === 'th' \? 'เคาน์เตอร์' : 'Front desk',/);
+    assert.match(named, user);
+    // With no Thai title the English one stands in, as for a page.
+    const unnamed = await mainOf();
+    assert.match(unnamed, /name: 'Front desk',/);
+    assert.match(unnamed, user);
 });
 
 test('its tests pass as written', async () => {

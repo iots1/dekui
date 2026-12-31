@@ -174,10 +174,8 @@ export function describeManifest(code: string): IManifestSummary {
         return value !== undefined && ts.isStringLiteral(value) ? value.text : undefined;
     };
     return {
-        id: text(object, 'id'),
         services: services === null ? [] : itemsOf(services).map(keyOf),
         routes: (routes === null ? [] : [...itemsOf(routes)]).map((route) => ({
-            name: text(route, 'name'),
             path: text(route, 'path'),
         })),
     };

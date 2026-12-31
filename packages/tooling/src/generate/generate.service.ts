@@ -146,12 +146,17 @@ async function planWorkspace(
     );
 }
 
-export async function planApp(root: string, app: string, title?: string): Promise<Plan> {
+export async function planApp(
+    root: string,
+    app: string,
+    title: string = sentence(app),
+    titleTh?: string,
+): Promise<Plan> {
     assertKebab(app, 'The app name');
     if (existsSync(join(root, APPS_FOLDER, app)))
         throw new CliError(`The app "${app}" already exists`);
     const plan = new Plan(root);
-    const files = appTemplates.appFiles({ app, title: title ?? sentence(app) });
+    const files = appTemplates.appFiles({ app, title, titleTh });
     for (const [path, content] of Object.entries(files)) {
         plan.create(`${APPS_FOLDER}/${app}/${path}`, content);
     }
@@ -205,7 +210,7 @@ async function refuseClashes(
     plan: Plan,
     modules: IModuleAt[],
     folder: string,
-    { route, path, key }: { route: string; path: string; key: string | null },
+    { path, key }: { path: string; key: string | null },
 ): Promise<void> {
     for (const at of modules) {
         const { module } = at;
@@ -214,7 +219,7 @@ async function refuseClashes(
         if (key !== null && manifest.services.includes(key)) {
             throw new CliError(`The module "${module}" already has a service "${key}"`);
         }
-        if (manifest.routes.some((r) => r.name === route || r.path === path)) {
+        if (manifest.routes.some((route) => route.path === path)) {
             throw new CliError(`The module "${module}" already has the route "${path}"`);
         }
     }
@@ -257,7 +262,6 @@ export async function planPage(
         deleteKey: `delete${writeOf}`,
     };
     await refuseClashes(plan, modules, folder, {
-        route: names.route,
         path: page,
         key: isBlank ? null : names.serviceKey,
     });

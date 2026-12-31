@@ -4,6 +4,7 @@ export const RELOAD_FOLDERS: readonly string[] = [
     'src',
     'assets',
     'data',
+    'mock',
     'dist',
     `${PACKAGES_FROM_APP}/desktop-shell/dist`,
     `${PACKAGES_FROM_APP}/ui-framework/dist`,

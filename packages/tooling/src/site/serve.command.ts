@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { compile } from './compile.util.ts';
 import { CONTENT_TYPES, SCRIPT_CONTENT_TYPE } from './constants/content-types.constants.ts';
 import { SECURITY_HEADERS } from './constants/security.constants.ts';
+import { PORT_ATTEMPTS } from './constants/serve.constants.ts';
+import { isTaken, listenOn } from './listen.util.ts';
 import { clientScript, createLiveReload } from './live-reload.service.ts';
 import { isLocalHost } from './local-host.util.ts';
 import { withPolicy } from './security.util.ts';
@@ -22,7 +24,8 @@ const folder = process.argv[2];
 const isDev = folder === undefined;
 const root = isDev ? project : join(resolve(project, folder), sep);
 const packages = isDev ? workspacePackages : null;
-const port = Number(process.env['PORT'] ?? 5180);
+const asked = process.env['PORT'];
+const port = Number(asked ?? 5180);
 
 const liveReload = isDev ? createLiveReload(root) : null;
 const indexFile = join(root, 'index.html');
@@ -85,6 +88,13 @@ function serve(req: IncomingMessage, res: ServerResponse): void {
     });
 }
 
-createServer(serve).listen(port, '127.0.0.1', () => {
-    console.log(`dekui → http://localhost:${port}`);
-});
+// A second application under `pnpm dev` moves on. A port that was asked for is not traded for another.
+const attempts = isDev && asked === undefined ? PORT_ATTEMPTS : 1;
+try {
+    const taken = await listenOn(createServer(serve), port, attempts);
+    console.log(`dekui → http://localhost:${taken}`);
+} catch (error) {
+    if (!isTaken(error)) throw error;
+    console.error(`Port ${port} is already in use. Stop what uses it, or set PORT to a free one.`);
+    process.exit(1);
+}

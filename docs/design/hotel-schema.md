@@ -3,7 +3,7 @@
 The data design of a hotel / serviced apartment that sells both **daily** and **monthly** stays,
 split by business language into seven bounded contexts. It is the target the demo grows towards;
 **no API is built from it yet** (the UI components come first). The demo still runs on small
-tables of its own, in `apps/demo-hotel/mock/`.
+tables of its own, in `apps/demo-hotel/src/modules/<context>-bc/mock/`.
 
 ## Contexts
 

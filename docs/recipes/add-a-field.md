@@ -10,8 +10,8 @@ To give a housekeeper a `phone`:
 2. `view/index.view.ts`: add a column.
    `{ title: t('Phone'), render: (row): string => row.phone }`
    To sort by it, the server sorts: `sort: { value: (row): string => row.phone, fields: ['phone'] }`.
-3. `view/components/housekeeper-dialog.component.ts`: add it to the form. The order in the list is the `Tab`
-   order, and `span` is out of 12.
+3. `view/constants/housekeeper-form.constants.ts`: add it to the fields of the form, which the dialog
+   opens. The order in the list is the `Tab` order, and `span` is out of 12.
    `{ name: 'phone', label: t('Phone'), maxLength: 30, span: 6 }`
 4. `housekeepers.text.ts`: add `Phone: 'โทรศัพท์'`.
 5. `mock/index.ts` of the context: add `'phone'` to the table's `columns` (and to `required` if it must be filled).

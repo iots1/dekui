@@ -4,13 +4,26 @@
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { appFiles } from '../src/generate/app-templates.util.ts';
+import { CHARSET_TAG } from '../src/site/constants/security.constants.ts';
 import { withPolicy } from '../src/site/security.util.ts';
 
-const demo = readFileSync(new URL('../../../apps/demo-hotel/index.html', import.meta.url), 'utf8');
+const apps = new URL('../../../apps/', import.meta.url);
+/** The page of every application that has one. */
+const pages = readdirSync(apps)
+    .map((app) => new URL(`${app}/index.html`, apps))
+    .filter((page) => existsSync(page))
+    .map((page) => readFileSync(page, 'utf8'));
+
+/** A test over the pages must not pass because it found none. */
+function realPages(): string[] {
+    assert.ok(pages.length > 0, 'no application in apps/ has an index.html');
+    return pages;
+}
+
 const generated = appFiles({ app: 'sample', title: 'Sample $& Desk' })['index.html'] ?? '';
 
 const POLICY = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g;
@@ -42,8 +55,8 @@ function assertPolicy(source: string): void {
     assert.deepEqual(scripts.split(' ').slice(1), ["'self'", ...hashes]);
 }
 
-test("the demo's page gets its policy", () => {
-    assertPolicy(demo);
+test('the page of every application gets its policy', () => {
+    for (const page of realPages()) assertPolicy(page);
 });
 
 test("a generated application's page gets its policy", () => {
@@ -51,20 +64,24 @@ test("a generated application's page gets its policy", () => {
 });
 
 test('the charset tag is found with and without its slash', () => {
-    for (const tag of ['<meta charset="UTF-8">', '<meta charset="UTF-8"/>']) {
-        assertPolicy(demo.replace('<meta charset="UTF-8" />', tag));
+    for (const page of realPages()) {
+        for (const tag of ['<meta charset="UTF-8">', '<meta charset="UTF-8"/>']) {
+            assertPolicy(page.replace(CHARSET_TAG, tag));
+        }
     }
 });
 
 test('a page checked out with CRLF has the hashes a browser computes', () => {
-    const page = withPolicy(demo.replaceAll('\n', '\r\n'));
-    assert.equal(page, withPolicy(demo));
+    for (const page of realPages()) {
+        assert.equal(withPolicy(page.replaceAll('\n', '\r\n')), withPolicy(page));
+    }
 });
 
 test('a page without a charset tag is refused, not served without a policy', () => {
-    const page = demo.replace('<meta charset="UTF-8" />', '');
-    assert.throws(() => withPolicy(page), {
-        name: 'Error',
-        message: /no <meta charset="UTF-8" \/>/,
-    });
+    for (const page of realPages()) {
+        assert.throws(() => withPolicy(page.replace(CHARSET_TAG, '')), {
+            name: 'Error',
+            message: /no <meta charset="UTF-8" \/>/,
+        });
+    }
 });

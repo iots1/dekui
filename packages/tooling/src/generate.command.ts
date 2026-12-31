@@ -18,7 +18,7 @@ function plan(what: string, name: string, options: IPlanOptions): Promise<Plan> 
     if (rest.length > 0) throw new CliError(`Too many parts in "${name}"`);
     if (what === 'app') {
         if (second === undefined && context === undefined) {
-            return planApp(root, first, options.title);
+            return planApp(root, first, options.title, options['title-th']);
         }
         throw new CliError('Write the name as <name>');
     }

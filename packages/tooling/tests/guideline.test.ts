@@ -9,6 +9,9 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const page = readFileSync(join(root, 'docs/developer-guideline.html'), 'utf8');
 const body = page.slice(page.indexOf('<body>'));
 
+// README says to delete the example application once there is one of your own.
+const EXAMPLE = 'apps/demo-hotel/';
+
 const all = (pattern: RegExp, text: string = body): string[] =>
     [...text.matchAll(pattern)].map(([, found = '']) => found);
 
@@ -35,5 +38,9 @@ test('the files it names exist', () => {
         ...all(/github\.com\/iots1\/dekui\/(?:blob|tree)\/main\/([^"]+)"/g),
     ];
     assert.ok(named.length > 0);
-    for (const path of named) assert.ok(existsSync(join(root, path)), path);
+    const isExampleDeleted = !existsSync(join(root, EXAMPLE));
+    for (const path of named) {
+        if (isExampleDeleted && path.startsWith(EXAMPLE)) continue;
+        assert.ok(existsSync(join(root, path)), path);
+    }
 });

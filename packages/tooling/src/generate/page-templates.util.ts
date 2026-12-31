@@ -239,7 +239,7 @@ export function create${Page}View({
     return {
         el: h(
             'div',
-            { class: 'list-page', 'data-page': '${page}' },
+            { class: 'list-page' },
             h('h1', { class: 'sr-only' }, t(${title})),
             h(
                 'div',
@@ -427,7 +427,7 @@ import type { I${Page}View } from './interfaces/${page}-view.interface.ts';
 export function create${Page}View(): I${Page}View {
     const el = h(
         'div',
-        { class: 'list-page', 'data-page': '${page}', tabindex: '-1' },
+        { class: 'list-page', tabindex: '-1' },
         h('h1', {}, t(${title})),
     );
     return { el, focus: () => el.focus() };

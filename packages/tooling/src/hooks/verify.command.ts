@@ -1,6 +1,7 @@
 // Claude Code `Stop` hook: a turn that leaves changes behind does not end before `check` (types,
-// lint, format, file names) and `test` pass. A failure goes back to Claude, and the fix is verified
-// again, for MAX_ROUNDS rounds; then the turn may end and the user is told that it is still red.
+// lint, style order, format, file names, declarations, style values) and `test` pass. A failure goes
+// back to Claude, and the fix is verified again, for MAX_ROUNDS rounds; then the turn may end and the
+// user is told that it is still red.
 import { createHash } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

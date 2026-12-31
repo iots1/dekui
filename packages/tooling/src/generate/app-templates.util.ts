@@ -61,8 +61,9 @@ const packageJson = (app: string): string =>
             test: 'node --test "tests/**/*.test.ts"',
             check: 'node ../../packages/tooling/src/check.command.ts',
             typecheck: 'tsc && tsc -p tests',
-            lint: 'eslint "{src/*,tests/**/*}.ts" --fix --max-warnings 0',
-            format: 'prettier --write "{src/*,tests/**/*}.ts" "styles/**/*.scss" && stylelint --fix "styles/**/*.scss"',
+            // The files that check does: the contexts, shared/ and operations/ have their own.
+            lint: 'eslint "{src,mock,tests,scripts}/**/*.ts" --ignore-pattern "src/modules/*/**" --ignore-pattern "src/shared/**" --ignore-pattern "src/operations/**" --fix --max-warnings 0',
+            format: 'prettier --write "{src,mock,tests,scripts}/**/*.ts" "{src,styles}/**/*.{css,scss}" "!src/modules/*/**" "!src/shared/**" "!src/operations/**" && stylelint --fix --allow-empty-input "{src,styles}/**/*.{css,scss}"',
         },
         dependencies: {
             '@dekui/desktop-shell': 'workspace:*',
@@ -76,10 +77,17 @@ const packageJson = (app: string): string =>
         },
     });
 
+/** The name on screen, in both languages once a Thai one is given. */
+const nameOf = (title: string, titleTh: string): string =>
+    titleTh === title
+        ? JSON.stringify(title)
+        : `locale === 'th' ? ${JSON.stringify(titleTh)} : ${JSON.stringify(title)}`;
+
 const main = (
     app: string,
     title: string,
-): string => `import { ApiClient, createMockFetch, startDesktop } from '@dekui/desktop-shell';
+    titleTh: string,
+): string => `import { ApiClient, createMockFetch, locale, startDesktop } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
 import { MOCK_DATA_VERSION } from './constants/mock.constants.ts';
@@ -104,8 +112,8 @@ const api = new ApiClient({
 await startDesktop({
     root,
     id: '${app}',
-    name: ${JSON.stringify(title)},
-    user: { id: 'local', fullname: 'Local user' },
+    name: ${nameOf(title, titleTh)},
+    user: { id: 'local', fullname: locale === 'th' ? 'ผู้ใช้ในเครื่อง' : 'Local user' },
     modules,
     api,
 });
@@ -144,9 +152,12 @@ test('every layer imports only what it may', () => {
 export const appFiles = ({
     app,
     title,
+    titleTh = title,
 }: {
     app: string;
     title: string;
+    /** The title in Thai; the English one stands in until it is given. */
+    titleTh?: string | undefined;
 }): Record<string, string> => ({
     'package.json': packageJson(app),
     'index.html': page(title),
@@ -167,7 +178,7 @@ export const appFiles = ({
             outDir: 'dist/site',
         },
     }),
-    'src/main.entry.ts': main(app, title),
+    'src/main.entry.ts': main(app, title, titleTh),
     'src/constants/mock.constants.ts': mockConstants,
     'src/registry.config.ts': registry,
     'mock/index.ts': mock,

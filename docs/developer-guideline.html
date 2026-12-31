@@ -338,7 +338,12 @@ footer a { margin-left: auto; }
     });
 
 keymap: [
-    { keys: [KEYS.checkIn], label: t('Check in'), run: () =&gt; doCheckIn(view.current) },
+    {
+        keys: [KEYS.checkIn],
+        label: t('Check in'),
+        permission: roomDesk.permissions.checkIn,
+        run: () =&gt; doCheckIn(view.current),
+    },
 ],</code></pre></figure>
 <figure class="code "><figcaption><span lang="th">2. facade ใน <code>operations/room-desk</code> อ่านทั้งสองฝั่ง ถามกติกา แล้วบันทึก ผังห้องต้องมี facade เพราะ <code>rooms</code> ไม่รู้จัก <code>reservations</code>: ลูกศรชี้จาก <code>appointment-bc</code> ไป <code>property-bc</code></span><span lang="en">2. The facade in <code>operations/room-desk</code> reads both sides, asks the rule and saves. The room plan needs one because <code>rooms</code> does not know <code>reservations</code>: the arrow goes from <code>appointment-bc</code> to <code>property-bc</code>.</span></figcaption><pre tabindex="0"><code>async checkIn(roomId: string, today: string): Promise&lt;Outcome&lt;IRoom, DeskRefusal&gt; | null&gt; {
     const found = await this.#find(roomId, today);
@@ -358,9 +363,9 @@ keymap: [
     if (room.status !== 'READY') return { error: { code: 'ROOM_NOT_READY', room: room.number } };
     return { result: { ...stay, status: 'CHECKED_IN' } };
 }</code></pre></figure>
-<figure class="code api"><figcaption><span lang="th">4. api รู้จัก URL อยู่ที่เดียว นี่คือ <code>ReservationService</code> ที่ facade เรียกตอนบันทึก</span><span lang="en">4. Only api knows the URL. This is <code>ReservationService</code>, which the facade saves with.</span></figcaption><pre tabindex="0"><code>setStatus(id: string, status: ReservationStatus): Promise&lt;IReservation&gt; {
+<figure class="code api"><figcaption><span lang="th">4. api รู้จัก URL อยู่ที่เดียว และส่ง guard <code>isReservation</code> ให้ตรวจคำตอบ นี่คือ <code>ReservationService</code> ที่ facade เรียกตอนบันทึก</span><span lang="en">4. Only api knows the URL, and it hands over the guard <code>isReservation</code> to check the answer. This is <code>ReservationService</code>, which the facade saves with.</span></figcaption><pre tabindex="0"><code>setStatus(id: string, status: ReservationStatus): Promise&lt;IReservation&gt; {
     const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
-    return this.#api.update&lt;IReservation&gt;(path, { status });
+    return this.#api.update(path, isReservation, { status });
 }</code></pre></figure>
 <figure class="code presenter"><figcaption><span lang="th">5. presenter เลือกคำให้ code แล้วแจ้งเหตุผลถ้าไม่ได้ ถ้าได้ก็แจ้งว่าสำเร็จแล้วอ่านผังใหม่</span><span lang="en">5. The presenter puts the code into words if refused; otherwise it says so and reads the plan again.</span></figcaption><pre tabindex="0"><code>const outcome = id === null ? null : await ask(id);
 if (outcome === null) ctx.toast(nobody);
@@ -401,8 +406,8 @@ else {
 <tr><td><span lang="th">หลายแอปต้องใช้ widget เดียวกัน</span><span lang="en">Several applications need one widget</span></td><td><span lang="th">ย้ายเข้า kit พร้อม story</span><span lang="en">Move it to the kit, with a story</span></td><td><code>packages/desktop-shell/src/widgets/</code></td></tr>
 </tbody></table></div>
 <h3><span lang="th">แยก module เมื่อไร</span><span lang="en">When to split a module</span></h3>
-<p lang="th">จำนวนบรรทัดไม่ใช่เหตุผลที่ดี <code>reservations</code> มีราว 1,300 บรรทัด ซึ่งราวสามเท่าของ <code>guests</code> และยังเป็นเรื่องเดียวกัน ให้แยกเมื่อเจออย่างน้อยหนึ่งข้อนี้</p>
-<p lang="en">Line count is a poor reason. <code>reservations</code> has about 1,300 lines, some three times <code>guests</code>, and is still one subject. Split when at least one of these is true.</p>
+<p lang="th">จำนวนบรรทัดไม่ใช่เหตุผลที่ดี <code>reservations</code> ใหญ่ราวสามเท่าของ <code>guests</code> และยังเป็นเรื่องเดียวกัน ให้แยกเมื่อเจออย่างน้อยหนึ่งข้อนี้</p>
+<p lang="en">Line count is a poor reason. <code>reservations</code> is some three times the size of <code>guests</code>, and is still one subject. Split when at least one of these is true.</p>
 <ul>
 <li><span lang="th">คำเดียวกันเริ่มมีสองความหมายใน module เดียว</span><span lang="en">One word has begun to mean two things in the module.</span></li>
 <li><span lang="th">คนละทีมหรือคนละฝ่ายเป็นคนขอให้แก้</span><span lang="en">Different teams or departments ask for its changes.</span></li>
@@ -496,6 +501,8 @@ cd apps/demo-hotel/src/modules/finance-bc
 node --test tests/invoices.test.ts</code></pre></figure></li>
 <li><h3><span lang="th">ต่อ api, view และ presenter</span><span lang="en">Then api, view and presenter</span></h3><p lang="th">แก้ตารางใน <code>mock/index.ts</code> ของ context ให้ตรงกับ field ใหม่ ปรับคอลัมน์กับฟอร์ม และเติมคำไทยใน <code>finance.text.ts</code></p>
 <p lang="en">Match the table in <code>mock/index.ts</code> of the context to the new fields, adjust the columns and the form, and add the Thai words to <code>finance.text.ts</code>.</p></li>
+<li><h3><span lang="th">บอกว่าใครใช้ได้</span><span lang="en">Say who may use it</span></h3><p lang="th">แอปที่มี session อย่าง <code>demo-hotel</code> จะปิดหน้าใหม่ไว้จนกว่าจะให้สิทธิ์ เติม <code>page:view_invoices</code>, <code>invoice:create</code>, <code>invoice:update</code> และ <code>invoice:delete</code> ในแถวของ <code>data/sessions.json</code> ที่ใช้หน้านี้ได้ อย่างน้อย <code>ADMIN</code> แล้วระบุใน <code>tests/permissions.test.ts</code> กับ <code>tests/mock-access.test.ts</code> ของแอปว่าแต่ละ role เปิดและเขียนอะไรของหน้านี้ได้ ก่อนหน้านั้น <code>pnpm test</code> จะไม่ผ่าน</p>
+<p lang="en">An application with sessions, such as <code>demo-hotel</code>, keeps a new page closed until its permissions are given. Add <code>page:view_invoices</code>, <code>invoice:create</code>, <code>invoice:update</code> and <code>invoice:delete</code> to the rows of <code>data/sessions.json</code> that may use them, <code>ADMIN</code> at least. Then say in the application’s <code>tests/permissions.test.ts</code> and <code>tests/mock-access.test.ts</code> what each role opens and writes of the page. Until then <code>pnpm test</code> fails.</p></li>
 <li><h3><span lang="th">ตรวจ แล้วลองด้วยคีย์บอร์ด</span><span lang="en">Verify, then try it from the keyboard</span></h3>
 <figure class="code "><figcaption><span lang="th">กลับมารันที่ root ของ repo แล้วทำงานนั้นให้จบโดยไม่จับเมาส์ ทั้งสองภาษา</span><span lang="en">back at the root of the repository; then finish the task without the mouse, in both languages</span></figcaption><pre tabindex="0"><code>pnpm check &amp;&amp; pnpm test
 pnpm dev</code></pre></figure></li>
