@@ -1,6 +1,6 @@
 /**
  * Keyboard layer. A binding is plain data:
- *   { keys: ['Enter', 'Mod+S'], label: 'Save', run, enabled?, hidden? }
+ *   { keys: ['Enter', 'Mod+S'], label: 'Save', run, isEnabled?, isHidden? }
  * The same list drives dispatch, the status bar and the help dialog.
  *
  * Letters and digits are read from the physical key (event.code), so shortcuts keep

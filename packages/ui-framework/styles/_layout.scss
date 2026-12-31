@@ -5,25 +5,6 @@
     @include panel;
 }
 
-// Sign-in screen, before the desktop exists.
-.login {
-    display: grid;
-    place-items: center;
-    grid-row: 1 / -1;
-
-    &__card {
-        @include glass(popup);
-        @include framed;
-        display: grid;
-        gap: var(--space-md);
-
-        width: min(var(--size-aside), var(--size-screen-fit));
-        padding: var(--space-xl);
-
-        box-shadow: var(--shadow-popup);
-    }
-}
-
 .list-page {
     display: grid;
     gap: var(--space-md);
@@ -41,101 +22,8 @@
     }
 }
 
-.record {
-    display: flex;
-    flex-direction: column;
-
-    height: 100%;
-
-    &__header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: var(--space-md);
-
-        padding: var(--space-sm) var(--space-lg);
-        border-bottom: $line;
-    }
-
-    &__summary {
-        @include muted(md);
-    }
-
-    &__body {
-        display: grid;
-        flex: 1;
-        grid-template-columns: var(--size-sidebar) minmax(0, 1fr);
-
-        min-height: 0;
-    }
-
-    // macOS sidebar
-    &__nav {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-hair);
-
-        padding: var(--space-sm);
-        border-right: $line;
-
-        background: var(--glass-sidebar);
-
-        button {
-            @include bare;
-            padding: var(--space-xs) var(--space-md);
-            border-radius: var(--radius-control);
-
-            text-align: left;
-
-            &:hover {
-                background: var(--color-hover);
-            }
-
-            &.has-error {
-                color: var(--color-danger);
-                box-shadow: inset 3px 0 var(--color-danger);
-            }
-
-            &[aria-current='true'] {
-                @include selected;
-                font-weight: var(--font-weight-strong);
-            }
-        }
-    }
-
-    &__scroll {
-        overflow: auto;
-
-        padding: var(--space-md) var(--space-md) 0;
-    }
-}
-
-.banner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-sm) var(--space-lg);
-
-    min-width: 0;
-}
-
-.record__actions {
-    display: flex;
-    flex-shrink: 0;
-    gap: var(--space-sm);
-}
-
 @container (max-width: #{c.$breakpoint}) {
     .list-page__body {
         grid-template-columns: minmax(0, 1fr);
-    }
-    .list-page .preview {
-        display: none;
-    }
-    .record__body {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .record__nav {
-        display: none;
     }
 }

@@ -5,13 +5,10 @@
     display: grid;
     gap: var(--space-md);
 
-    padding-bottom: 40cqh; // lets the last section scroll to the top
-
     &__section {
         @include panel;
         display: grid;
         gap: var(--space-md);
-        scroll-margin-top: 0.5rem;
 
         padding: var(--space-lg) var(--space-lg);
 
@@ -90,18 +87,6 @@
     &--invalid input[type='text'],
     &--invalid .select {
         border-color: var(--color-danger);
-    }
-}
-
-.field--flag {
-    .field__hint {
-        color: var(--color-danger);
-        font-weight: var(--font-weight-strong);
-    }
-    input[type='text'] {
-        border-color: var(--color-danger);
-
-        color: var(--color-danger);
     }
 }
 

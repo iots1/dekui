@@ -8,7 +8,7 @@ import type { IShortcut } from '../core/interfaces/shortcut.interface.ts';
 import type { IUserMenuItem } from '../core/interfaces/user-menu-item.interface.ts';
 import { createDesktop } from '../desktop/presenter/desktop.presenter.ts';
 import type { IDesktop } from '../desktop/presenter/interfaces/desktop.interface.ts';
-import { changeLocale, locale } from '../i18n/i18n.util.ts';
+import { changeLocale, locale, otherLocale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { initComposingGuard, initKeyboard, isOverlayOpen } from '../keymap/keyboard.service.ts';
 import { openCommandPalette } from '../palette/command-palette.component.ts';
@@ -27,6 +27,7 @@ import { openDialog } from '../widgets/dialog.component.ts';
 import { openMenu } from '../widgets/menu.component.ts';
 import { toast } from '../widgets/toast.component.ts';
 import { SPACE_COUNT } from '../windows/domain/constants/spaces.constants.ts';
+import { NUMBERED_WINDOWS } from '../windows/domain/constants/window-number.constants.ts';
 import type { IWindowManager } from '../windows/presenter/interfaces/window-manager.interface.ts';
 import { createWindowManager } from '../windows/presenter/window-manager.presenter.ts';
 import { openWindowMenu } from '../windows/presenter/window-menu.presenter.ts';
@@ -136,7 +137,7 @@ export async function startDesktop({
             id: 'language',
             title: t('Language'),
             detail: locale === 'th' ? 'English' : 'ภาษาไทย',
-            run: (): void => changeLocale(locale === 'th' ? 'en' : 'th'),
+            run: (): void => changeLocale(otherLocale(locale)),
         },
         {
             id: 'window.menu',
@@ -177,7 +178,7 @@ export async function startDesktop({
         onMenu: openUserMenu,
         onPalette: () => palette(),
         onThemes: () => palette(t('Theme')),
-        onLanguage: () => changeLocale(locale === 'th' ? 'en' : 'th'),
+        onLanguage: () => changeLocale(otherLocale(locale)),
         onPanels: (at) => desktop.managePanels(at),
         spaceCount: SPACE_COUNT,
         onSpace: (index) => workspace.switchSpace(index),
@@ -244,7 +245,7 @@ export async function startDesktop({
             isHidden: true,
             run: () => workspace.switchSpace(i),
         })),
-        ...Array.from({ length: 9 }, (_, i) => ({
+        ...Array.from({ length: NUMBERED_WINDOWS }, (_, i) => ({
             keys: [`Alt+${i + 1}`],
             label: t('Go to window {number}', { number: i + 1 }),
             isHidden: true,

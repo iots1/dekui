@@ -1,7 +1,7 @@
 import { h } from '../core/dom.util.ts';
 import type { IBinding } from '../core/interfaces/binding.interface.ts';
 import { LOCALE_TAGS } from '../i18n/constants/locale.constants.ts';
-import { locale } from '../i18n/i18n.util.ts';
+import { locale, otherLocale } from '../i18n/i18n.util.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
 import { formatDateLong, todayIso } from '../utils/date.util.ts';
@@ -142,7 +142,7 @@ export function createShell(
                     onclick: onLanguage,
                 },
                 // The language one would change to, in its own words.
-                h('span', { lang: locale === 'th' ? 'en' : 'th' }, locale === 'th' ? 'EN' : 'ไทย'),
+                h('span', { lang: otherLocale(locale) }, locale === 'th' ? 'EN' : 'ไทย'),
             ),
             clock,
         ),

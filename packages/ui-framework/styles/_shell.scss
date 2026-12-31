@@ -1,7 +1,7 @@
 @use 'mixins' as *;
 @use 'config' as c;
 
-// macOS-like desktop: menu bar, screen, dock, function-key bar.
+// A desktop: menu bar, screen, dock, function-key bar.
 .shell {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -57,7 +57,7 @@
         }
     }
 
-    // Spotlight-style entry point.
+    // The way into search: it looks like a field in the middle of the menu bar.
     button.menubar__search {
         @include raised;
         display: flex;

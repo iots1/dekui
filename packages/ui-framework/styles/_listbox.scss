@@ -17,7 +17,7 @@
             background: var(--color-hover);
         }
 
-        // Solid accent selection, like macOS menus: unmissable when driven by arrows.
+        // Solid accent selection, as in a menu: unmissable when driven by arrows.
         &[aria-selected='true'] {
             @include selected;
 

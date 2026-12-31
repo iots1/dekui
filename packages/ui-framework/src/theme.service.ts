@@ -37,7 +37,7 @@ const loadFile = async (id: string): Promise<unknown> => {
 };
 
 /** The theme with everything it extends; `above` are the themes that led to it. */
-function resolveTheme(
+export function resolveTheme(
     id: string,
     files: ReadonlyMap<string, ThemeFile>,
     above: readonly string[] = [],

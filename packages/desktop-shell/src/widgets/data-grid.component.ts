@@ -14,7 +14,7 @@ import { createPagination } from './pagination.component.ts';
  * The one data table: driven from a search box, always paged.
  *
  * Paging is either local (hand setRows() every row) or by the server (hand setRows() one page
- * with `meta`, a PageInfo, and load the page `onPage` asks for).
+ * with `meta`, an IPageInfo, and load the page `onPage` asks for).
  * Sorting follows the same split: local rows are sorted here; a server-paged list is reloaded
  * with `sortParam` when `onSort` says it changed.
  */

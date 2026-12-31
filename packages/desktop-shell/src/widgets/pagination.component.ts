@@ -14,7 +14,7 @@ function savedSize(): number {
 }
 
 /**
- * Table footer. Feed it a PageInfo; `onPage(page)` asks for another page
+ * Table footer. Feed it an IPageInfo; `onPage(page)` asks for another page
  * and `onSize()` says the page size (`pageSize`) changed. The page buttons never take focus:
  * keyboard users turn pages with PageUp/PageDown.
  */

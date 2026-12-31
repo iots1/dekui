@@ -10,13 +10,10 @@ const bare = (code: string): string => norm(code).replace(/^0+(?=\d)/, '');
 function rank(option: IOption<unknown>, query: string): number | null {
     const q = norm(query);
     const label = norm(option.label);
-    const aliases = (option.aliases ?? []).map(norm);
     if (option.code !== undefined && bare(option.code) === bare(q)) return 0;
     if (label === q) return 1;
-    if (aliases.includes(q)) return 2;
-    if (label.startsWith(q)) return 3;
-    if (label.includes(q)) return 4;
-    if (aliases.some((a) => a.startsWith(q))) return 5;
+    if (label.startsWith(q)) return 2;
+    if (label.includes(q)) return 3;
     return null;
 }
 

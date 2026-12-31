@@ -269,13 +269,11 @@ export function createField<Values>(def: FieldDef<Values>, form: IFormApi<Values
         get: () => control.get() ?? null,
         set: control.set,
         formatError: () => control.error?.() ?? null,
-        refresh({ isVisible, required, note, flag }): void {
+        refresh({ isVisible, required, note }): void {
             el.hidden = !isVisible;
-            el.classList.toggle('field--flag', flag !== '');
             el.classList.toggle('field--required', required);
             control.input.required = required;
-            hint.textContent =
-                [control.hint?.() ?? '', flag, note].find((text) => text !== '') ?? '';
+            hint.textContent = [control.hint?.() ?? '', note].find((text) => text !== '') ?? '';
         },
         setError(message): void {
             error.textContent = message ?? '';

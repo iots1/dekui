@@ -1,4 +1,4 @@
-import type { CalendarViewName } from '../../../../../packages/desktop-shell/src/widgets/types/calendar-view-name.type.ts';
+import type { CalendarViewName } from '@dekui/desktop-shell';
 
 export interface ICalendarArgs {
     view: CalendarViewName;

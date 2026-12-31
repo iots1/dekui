@@ -1,4 +1,4 @@
-// Every visual value comes from themes/*.json as a CSS variable (see src/core/theme.js).
+// Every visual value comes from themes/*.json as a CSS variable (see src/theme.service.ts).
 // These fallbacks only keep the app legible if a theme file fails to load.
 :root {
     --font-family: system-ui, sans-serif;
@@ -22,7 +22,6 @@
         --glass-blur: 0px !important;
         --glass-bar: var(--glass-solid) !important;
         --glass-window: var(--glass-solid) !important;
-        --glass-sidebar: var(--glass-solid) !important;
         --glass-panel: var(--glass-solid) !important;
         --glass-popup: var(--glass-solid) !important;
     }

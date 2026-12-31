@@ -44,9 +44,9 @@ so layouts respond to their window with `@container`, not to the screen.
 | `_listbox` | `.listbox`, `.listbox--popup`, `.combobox` |
 | `_overlay` | `.dialog`, `.menu`, `.keys` |
 | `_feedback` | `.toast`, `.notice`, `.badge`, `.alert`, `.tag`, `.empty`, `.skeleton` |
-| `_data` | `.grid`, `.data-grid`, `.pager`, `.toolbar`, `.records`, `.stats`, `.preview` |
-| `_navigation` | `.segmented`, `.steps` |
-| `_layout` | `.panel`, `.list-page`, `.record` (header and side navigation), `.banner`, `.login` |
+| `_data` | `.grid`, `.data-grid`, `.pager`, `.toolbar`, `.records`, `.stats` |
+| `_navigation` | `.segmented` |
+| `_layout` | `.panel`, `.list-page` |
 | `_desktop` | `.space`, `.desktop`, `.icons`, `.icon`, `.tile__mark`, `.dock` |
 
 States use attributes where HTML has them: `aria-selected`, `aria-current`, `aria-pressed`,

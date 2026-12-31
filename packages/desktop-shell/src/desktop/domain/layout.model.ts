@@ -1,5 +1,5 @@
 /**
- * Icons sit on a grid of cells. Like macOS, a column fills before the next one starts.
+ * Icons sit on a grid of cells. A column fills before the next one starts.
  */
 import { ARROW_CELL_DIRECTIONS } from './constants/grid.constants.ts';
 import type { IBox } from './interfaces/box.interface.ts';

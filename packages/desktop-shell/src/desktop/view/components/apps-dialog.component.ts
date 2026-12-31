@@ -4,7 +4,6 @@ import { finishDialog, openDialog } from '../../../widgets/dialog.component.ts';
 import type { IPoint } from '../../../widgets/interfaces/point.interface.ts';
 import { findEntries } from '../../domain/dock.model.ts';
 import type { IProgramTile } from '../../domain/interfaces/program-tile.interface.ts';
-import { dragShortcut } from '../drag.util.ts';
 import type { IAppsDialogOptions } from '../interfaces/apps-dialog-options.interface.ts';
 import { isMenuKey, menuPoint } from '../menu-key.util.ts';
 import { mark } from './mark.component.ts';
@@ -53,12 +52,8 @@ export function openAppsDialog({
                 class: 'apps__item',
                 tabindex: -1,
                 title: entry.detail,
-                draggable: false,
                 'aria-disabled': shortcut === null ? 'true' : 'false',
                 onclick: () => launch(app),
-                ondragstart: (event) => {
-                    if (shortcut !== null) dragShortcut(event, shortcut);
-                },
                 oncontextmenu: (event) => {
                     event.preventDefault();
                     options(app, menuPoint(button, event));

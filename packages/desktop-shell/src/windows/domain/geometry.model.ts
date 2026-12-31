@@ -67,8 +67,8 @@ export function snapZone({ x, y }: IPoint, area: ISize): Side | 'max' | null {
 
 /**
  * Keyframes from a window's rect (`from`) to its entry in the dock (`to`), in screen pixels.
- * The lower edge is drawn to the slot first and the rest follows it down, like macOS. Played
- * backwards it brings the window out again.
+ * The lower edge is drawn to the slot first and the rest follows it down, as if poured
+ * into the entry. Played backwards it brings the window out again.
  */
 export function flightFrames(from: IScreenRect, to: IScreenRect): FlightFrame[] {
     const within = (x: number): number =>

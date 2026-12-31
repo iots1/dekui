@@ -1,41 +1,5 @@
 @use 'mixins' as *;
 
-.steps {
-    display: flex;
-    gap: var(--space-xs);
-
-    margin: 0;
-    padding: var(--space-xs) var(--space-lg);
-    border-bottom: $line;
-
-    font-size: var(--text-sm);
-    list-style: none;
-    counter-reset: step;
-
-    li {
-        flex: 1;
-
-        padding: var(--space-xxs) var(--space-sm);
-        border-radius: var(--radius-control);
-
-        background: var(--color-hover);
-        color: var(--color-muted);
-        text-align: center;
-        counter-increment: step;
-
-        &::before {
-            content: counter(step) '. ';
-        }
-        &.done {
-            color: var(--color-success);
-        }
-        &[aria-current='step'] {
-            @include selected;
-            font-weight: var(--font-weight-strong);
-        }
-    }
-}
-
 // One of a few, side by side, such as the views of a page.
 .segmented {
     display: flex;

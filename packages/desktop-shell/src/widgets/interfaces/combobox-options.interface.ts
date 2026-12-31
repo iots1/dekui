@@ -7,7 +7,5 @@ export interface IComboboxOptions<Item extends IOption> {
     getOptions: () => Item[];
     /** Text that matches nothing is kept as the value. */
     canBeFreeText?: boolean;
-    /** A box that must always hold something returns to this value instead of empty. */
-    fallback?: OptionValue;
     onCommit?: (value: OptionValue | null, option: Item | undefined) => void;
 }

@@ -67,7 +67,7 @@
     background: var(--color-warning-bg);
 }
 
-// Notification-centre style, top right.
+// Notices stack in the top right corner.
 .toasts {
     position: fixed;
     top: 3rem;
@@ -131,15 +131,6 @@
         background: var(--color-danger-bg);
         color: var(--color-danger);
     }
-    &--warn {
-        background: var(--color-warning-bg);
-        color: var(--color-warning);
-    }
-}
-
-.abnormal {
-    color: var(--color-danger);
-    font-weight: var(--font-weight-strong);
 }
 
 .tag {

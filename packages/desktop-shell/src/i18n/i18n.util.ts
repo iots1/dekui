@@ -35,8 +35,9 @@ export function createTranslator<Key extends string>(
     return (key, values) => filled(lang === 'th' ? thai[key] : key, values);
 }
 
+export const otherLocale = (lang: Locale): Locale => (lang === 'th' ? 'en' : 'th');
+
 /** The chosen language, or the other one when that side is empty. */
 export function localized(value: ILocalizedText | null | undefined, lang: Locale = locale): string {
-    const other = lang === 'th' ? 'en' : 'th';
-    return value?.[lang] ?? value?.[other] ?? '';
+    return value?.[lang] ?? value?.[otherLocale(lang)] ?? '';
 }

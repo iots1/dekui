@@ -3,7 +3,6 @@ import { t } from '../i18n/shell.text.ts';
 import { getPath, setPath } from '../utils/object.util.ts';
 import { createField } from './field.component.ts';
 import type { IChangeHandler } from './interfaces/change-handler.interface.ts';
-import type { IDrawnSection } from './interfaces/drawn-section.interface.ts';
 import type { IField } from './interfaces/field.interface.ts';
 import type { IFormApi } from './interfaces/form-api.interface.ts';
 import type { IFormError } from './interfaces/form-error.interface.ts';
@@ -23,10 +22,9 @@ import type { FieldValue } from './types/field-value.type.ts';
  */
 export function createForm<Values extends object>(
     schema: readonly IFormSection<Values>[],
-    { onChange, onSection, submitButton }: IFormOptions = {},
+    { submitButton }: IFormOptions = {},
 ): IForm<Values> {
     const fields = new Map<string, IField<Values>>();
-    const sections: IDrawnSection<Values>[] = [];
     let baseline = '';
     let isSubmitted = false;
     let isSilent = true;
@@ -56,7 +54,6 @@ export function createForm<Values extends object>(
             }
             refresh();
             if (isSubmitted) validate();
-            onChange?.(name);
         },
     };
 
@@ -69,19 +66,16 @@ export function createForm<Values extends object>(
             { class: 'form__section', 'aria-labelledby': headingId },
             h('h2', { id: headingId }, section.title),
         );
-        const names: string[] = [];
         for (const group of section.groups) {
             const grid = h('div', { class: 'form__grid' });
             for (const def of group.fields) {
                 const field = createField(def, api);
                 fields.set(def.name, field);
-                names.push(def.name);
                 grid.append(field.el);
             }
             if (group.title !== undefined) block.append(h('h3', {}, group.title));
             block.append(grid);
         }
-        sections.push({ ...section, el: block, names });
         el.append(block);
     }
 
@@ -108,7 +102,6 @@ export function createForm<Values extends object>(
                 isVisible: resolve(field.def.isVisible, values, true),
                 required: resolve(field.def.required, values, false),
                 note: resolve(field.def.hint, values, ''),
-                flag: resolve(field.def.flag, values, ''),
             });
         }
     }
@@ -139,32 +132,10 @@ export function createForm<Values extends object>(
         return errors;
     }
 
-    const navigable = (): FieldInput[] =>
-        [...el.querySelectorAll<FieldInput>('[data-nav]')].filter(
-            (n) => n.closest('[hidden]') === null && !n.disabled,
-        );
-
-    /** Tab goes past fields already filled for the user; Shift+Tab still visits them. */
-    function skipFilled(event: KeyboardEvent, from: FieldInput): void {
-        const values = api.values();
-        const list = navigable();
-        const after = list.slice(list.indexOf(from) + 1);
-        const isSkipped = (input: FieldInput): boolean =>
-            fields.get(input.name)?.def.shouldSkip?.(values, from.name) === true;
-        const next = after.find((input) => !isSkipped(input));
-        if (next === undefined || next === after[0]) return; // the browser's own Tab
-        event.preventDefault();
-        next.focus();
-    }
-
     el.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
         const input = event.target as FieldInput;
         if (!('nav' in input.dataset)) return;
-        if (event.key === 'Tab' && !event.shiftKey) {
-            skipFilled(event, input);
-            return;
-        }
         // Already used: an open list took it to pick a row. Shift+Enter is the page's to use.
         if (event.key !== 'Enter' || event.defaultPrevented || event.shiftKey) return;
         if (input instanceof HTMLTextAreaElement) return; // a new line
@@ -173,25 +144,12 @@ export function createForm<Values extends object>(
         if (!event.repeat) submitButton?.click();
     });
 
-    const sectionIndex = (): number =>
-        sections.findIndex((s) => s.el.contains(document.activeElement));
-
     el.addEventListener('focusin', (event) => {
         (event.target as Element).closest('.field')?.scrollIntoView({ block: 'nearest' });
-        const section = sections[sectionIndex()];
-        if (section !== undefined) onSection?.(section.id);
     });
-
-    function focusSection(id: string): void {
-        const section = sections.find((s) => s.id === id);
-        const first = navigable().find((n) => section?.el.contains(n) === true);
-        first?.focus({ preventScroll: true });
-        if (first !== undefined) section?.el.scrollIntoView({ block: 'start' });
-    }
 
     return Object.assign(api, {
         el,
-        sections,
         refresh,
         validate() {
             isSubmitted = true;
@@ -211,11 +169,5 @@ export function createForm<Values extends object>(
         setError: (name: string, message: string | null) => fields.get(name)?.setError(message),
         isDirty: () => JSON.stringify(api.values()) !== baseline,
         focus: (name: string) => fields.get(name)?.input.focus(),
-        focusSection,
-        stepSection(delta: number) {
-            const current = Math.max(0, sectionIndex());
-            const to = sections[Math.min(sections.length - 1, Math.max(0, current + delta))];
-            if (to !== undefined) focusSection(to.id);
-        },
     });
 }

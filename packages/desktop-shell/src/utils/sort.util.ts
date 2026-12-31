@@ -45,10 +45,3 @@ export function sortParam(fields: string[], direction: Direction): string {
         })
         .join(',');
 }
-
-/** Back to the fields and directions, for an API that writes them differently. */
-export const parseSort = (sort: string): { field: string; direction: Direction }[] =>
-    sort.split(',').map((part) => {
-        const [field = '', direction] = part.split(':');
-        return { field, direction: direction === 'desc' ? 'desc' : 'asc' };
-    });

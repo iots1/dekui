@@ -202,7 +202,7 @@ body.has-wallpaper {
     }
 }
 
-// Every program, Launchpad style, in a dialog.
+// Every program as a tile with its name, in a dialog.
 .dialog--apps {
     width: var(--size-dialog);
 }
@@ -355,7 +355,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
     pointer-events: none;
 }
 
-// App icons, Launchpad style.
+// App icons: a rounded square with a symbol on it.
 .tile__mark {
     display: grid;
     place-items: center;
@@ -457,7 +457,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
     &__bin {
         @include tile;
         display: grid;
-        // Like macOS, everything shrinks rather than leaving the screen.
+        // Everything shrinks rather than leaving the screen.
         flex: 0 1 auto;
         justify-items: center;
         align-content: center;
@@ -479,7 +479,7 @@ $cell-width: calc(var(--size-cell-width) / 2 + #{$cell-height} * 0.45);
         }
     }
 
-    // macOS magnification: the one pointed at grows, its neighbours a little.
+    // Magnification: the one pointed at grows, its neighbours a little.
     &--magnify {
         .tile__mark {
             transition: transform var(--motion-fast);

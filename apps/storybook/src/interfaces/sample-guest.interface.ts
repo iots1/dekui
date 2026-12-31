@@ -1,4 +1,4 @@
-import type { ILocalizedText } from '../../../../packages/desktop-shell/src/i18n/interfaces/localized-text.interface.ts';
+import type { ILocalizedText } from '@dekui/desktop-shell';
 
 /** Made-up guests, in the shape the API sends them. */
 export interface ISampleGuest {

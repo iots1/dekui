@@ -4,6 +4,7 @@ import {
     createCalendar,
     createMiniMonth,
     createSegmented,
+    DAY_MINUTES,
     h,
     toast,
     todayIso,
@@ -28,14 +29,14 @@ function sampleEntries(): ICalendarEntry[] {
         { title: t('Interview'), color: 'purple', day: 2, from: 840, to: 870, detail: t('Lobby') },
         { title: t('Fire drill'), color: 'red', day: 3, from: 840, to: 900, detail: t('Lobby') },
         { title: t('Pool cleaning'), color: 'yellow', day: 4, from: 480, to: 600 },
-        { title: t('Trade fair'), color: 'grey', day: 2, from: 0, to: 3 * 1440 },
+        { title: t('Trade fair'), color: 'grey', day: 2, from: 0, to: 3 * DAY_MINUTES },
     ];
     return samples.map(({ day, from, to, ...sample }, index) => ({
         ...sample,
         id: String(index + 1),
         start: atOf(addDays(first, day), from),
         end: atOf(addDays(first, day), to),
-        isAllDay: to - from >= 1440,
+        isAllDay: to - from >= DAY_MINUTES,
         canMove: true,
         canResize: true,
     }));

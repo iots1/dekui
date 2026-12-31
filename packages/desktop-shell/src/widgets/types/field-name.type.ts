@@ -1,7 +1,7 @@
 import type { OptionValue } from './option-value.type.ts';
 
 /**
- * A column of the data that a field can hold, or one of a nested object: 'order.clinic_id'. A name
+ * A column of the data that a field can hold, or one of a nested object: the 'name.th' of a guest. A name
  * that the data does not have does not compile.
  */
 export type FieldName<Values> = {

@@ -2,9 +2,8 @@
 // A page that switches themes reads the JSON at run time (src/theme.service.ts).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
-import type { ITheme } from '../src/interfaces/theme.interface.ts';
 import { isThemeFile, isThemeIndex } from '../src/theme-file.util.ts';
-import { mergeTheme, toCssVariables } from '../src/theme.service.ts';
+import { resolveTheme, toCssVariables } from '../src/theme.service.ts';
 import type { ThemeFile } from '../src/types/theme-file.type.ts';
 
 const read = async (id: string): Promise<unknown> =>
@@ -18,16 +17,13 @@ const readTheme = async (id: string): Promise<ThemeFile> => {
     if (!isThemeFile(file)) throw new Error(`themes/${id}.json is not a theme`);
     return file;
 };
-const whole = (file: ThemeFile): ITheme => ({ ...file, tokens: file.tokens ?? {} });
 
 const index = await read('index');
 if (!isThemeIndex(index)) throw new Error('themes/index.json is not a list of themes');
+const files = new Map<string, ThemeFile>();
+for (const id of index.themes) files.set(id, await readTheme(id));
 for (const id of index.themes) {
-    const own = await readTheme(id);
-    const theme =
-        own.extends === undefined
-            ? whole(own)
-            : mergeTheme(whole(await readTheme(own.extends)), own);
+    const theme = resolveTheme(id, files);
     const selector = id === index.default ? ':root' : `[data-theme='${id}']`;
     const lines = toCssVariables(theme.tokens).map(([name, value]) => `    ${name}: ${value};`);
     lines.unshift(`    color-scheme: ${theme.colorScheme ?? 'light'};`);

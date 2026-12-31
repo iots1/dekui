@@ -25,7 +25,7 @@
         margin-top: var(--space-lg);
     }
 
-    // Spotlight
+    // The command palette: one wide box near the top of the screen.
     &--palette {
         width: min(var(--size-palette), var(--size-screen-fit));
         margin-top: 12vh;
@@ -113,10 +113,6 @@
 
     width: min(var(--size-dialog-wide), 94vw);
     max-height: 90vh;
-
-    .form {
-        padding-bottom: 0;
-    }
 }
 
 // Shown while the arrows move or resize a window.

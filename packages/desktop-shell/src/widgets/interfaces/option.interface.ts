@@ -8,5 +8,4 @@ export interface IOption<Value = OptionValue | null> {
     text?: string;
     /** Tells options apart when values repeat. */
     key?: string;
-    aliases?: string[];
 }

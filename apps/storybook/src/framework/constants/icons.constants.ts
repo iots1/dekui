@@ -10,8 +10,6 @@ export const ICON_NAMES: readonly string[] = [
     'template',
     'trash',
     'user',
-    'user-circle',
-    'user-plus',
     'users',
     'x',
 ];

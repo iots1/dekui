@@ -17,7 +17,6 @@ export function createCombobox<Item extends IOption>({
     id,
     getOptions,
     canBeFreeText = false,
-    fallback,
     onCommit,
 }: IComboboxOptions<Item>): ICombobox {
     const input = h('input', {
@@ -109,11 +108,6 @@ export function createCombobox<Item extends IOption>({
             canBeFreeText,
         });
         close();
-        if (result.value === null && fallback !== undefined) {
-            const option = getOptions().find((o) => o.value === fallback);
-            if (option !== undefined) choose(option);
-            return;
-        }
         apply(result);
     }
 

@@ -1,4 +1,4 @@
-import type { CalendarColor } from '../../../../../packages/desktop-shell/src/widgets/types/calendar-color.type.ts';
+import type { CalendarColor } from '@dekui/desktop-shell';
 
 export interface ISample {
     title: string;

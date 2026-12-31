@@ -10,5 +10,4 @@ export interface IDockCallbacks {
     /** Right-click on the dock itself. */
     onBackground: (at: IPoint) => void;
     onWindow: (id: string) => void;
-    /** A desktop icon was dropped on the bin. */
 }

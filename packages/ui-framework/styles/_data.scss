@@ -53,12 +53,6 @@
         max-width: var(--size-search);
         padding-block: var(--space-sm);
     }
-    &__count {
-        margin-right: auto;
-
-        color: var(--color-muted);
-        white-space: nowrap;
-    }
 }
 
 .data-grid {
@@ -106,16 +100,7 @@
     visibility: hidden;
 }
 
-.toolbar__filter {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-
-    color: var(--color-muted);
-    white-space: nowrap;
-}
-
-// Finder list view: striped rows, solid accent selection.
+// List view: striped rows, solid accent selection.
 .grid {
     width: 100%;
     border-collapse: collapse;
@@ -207,24 +192,6 @@
     }
 }
 
-.preview {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    overflow: auto;
-
-    padding: var(--space-lg);
-
-    dl {
-        display: grid;
-        gap: var(--space-xs) var(--space-md);
-        grid-template-columns: auto 1fr;
-    }
-    dt {
-        color: var(--color-muted);
-    }
-}
-
 .records {
     display: grid;
     gap: var(--space-hair);
@@ -265,8 +232,7 @@
         &:focus-visible {
             @include selected;
 
-            .tag,
-            .abnormal {
+            .tag {
                 color: inherit;
             }
         }
@@ -281,18 +247,4 @@
     .records {
         justify-self: stretch;
     }
-}
-
-.toolbar--wrap {
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-}
-
-.thumb {
-    @include field-box;
-    flex-shrink: 0;
-
-    width: 6rem;
-    height: 4rem;
-    object-fit: cover;
 }

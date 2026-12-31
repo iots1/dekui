@@ -1,6 +1,7 @@
 import { h } from '../../core/dom.util.ts';
 import { t } from '../../i18n/shell.text.ts';
 import { prefersReducedMotion } from '../../utils/motion.util.ts';
+import { NUMBERED_WINDOWS } from '../domain/constants/window-number.constants.ts';
 import { flightFrames } from '../domain/geometry.model.ts';
 import type { IPoint } from '../domain/interfaces/point.interface.ts';
 import { trapTab } from './focus-trap.util.ts';
@@ -127,7 +128,7 @@ export function createWindowView(on: IWindowCallbacks): IWindowView {
             title.textContent = text;
             el.setAttribute('aria-label', text);
             dirty.hidden = !isDirty;
-            number.hidden = index === null || index >= 9;
+            number.hidden = index === null || index >= NUMBERED_WINDOWS;
             number.textContent = index === null ? '' : String(index + 1);
         },
         place({ bounds, isMaximized, isHidden, isActive, depth: next }): void {

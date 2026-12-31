@@ -1,6 +1,7 @@
 import { h } from '../../../core/dom.util.ts';
 import { t } from '../../../i18n/shell.text.ts';
 import { glyph } from '../../../widgets/glyph.component.ts';
+import { NUMBERED_WINDOWS } from '../../../windows/domain/constants/window-number.constants.ts';
 import type { IDesktopShortcut } from '../../domain/interfaces/desktop-shortcut.interface.ts';
 import type { IProgramTile } from '../../domain/interfaces/program-tile.interface.ts';
 import { DOCK_ARROW_STEPS } from '../constants/dock-keys.constants.ts';
@@ -181,7 +182,9 @@ export function createDock(on: IDockCallbacks): IDock {
                             onmousedown: (event) => event.preventDefault(),
                             onclick: () => onWindow(win.id),
                         },
-                        win.index >= 0 && win.index < 9 ? h('kbd', {}, win.index + 1) : null,
+                        win.index >= 0 && win.index < NUMBERED_WINDOWS
+                            ? h('kbd', {}, win.index + 1)
+                            : null,
                         h('span', {}, win.title),
                         win.index < 0
                             ? h('small', {}, t('Space {number}', { number: win.space + 1 }))
