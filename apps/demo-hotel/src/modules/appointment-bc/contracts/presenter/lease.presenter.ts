@@ -2,7 +2,6 @@
 import {
     formatDate,
     formatDateLong,
-    holdKeyboard,
     joinFacts,
     localized,
     messageOf,
@@ -11,8 +10,8 @@ import {
     type IPageContext,
 } from '@dekui/desktop-shell';
 
+import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
-import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
@@ -35,7 +34,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms, reservations } = ctx.services;
     const id = ctx.params['contract'] ?? '';
     let shown: { contract: Contract; guest: IGuest; room: IRoom } | null = null;
-    const reading = createSingleRead();
+    const reading = createHeldRead();
 
     const scans = createContractFiles(ctx, () => view);
     const view = createLeaseDocumentView({
@@ -147,10 +146,8 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         if (shown === null) return;
         const { contract, guest, room } = shown;
         try {
-            const holding = await reading(() =>
-                holdKeyboard(reservations.findHoldingRoom(room.id)),
-            );
-            if (holding === undefined || holding === null) return;
+            const holding = await reading(() => reservations.findHoldingRoom(room.id));
+            if (holding === undefined) return;
             const stays = holding.value;
             const outcome = sign(contract, { guest, room, stays, today: todayIso() });
             if (outcome.error !== undefined) {

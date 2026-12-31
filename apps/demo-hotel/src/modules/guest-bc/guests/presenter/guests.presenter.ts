@@ -1,5 +1,6 @@
-import { holdKeyboard, localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
+import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
 
+import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import {
     confirmDelete,
     showLoadError,
@@ -7,7 +8,6 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
-import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUESTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
@@ -22,7 +22,7 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
 
     const canAdd = ctx.isAllowed(GUESTS_PERMISSIONS.create);
     const canUpdate = ctx.isAllowed(GUESTS_PERMISSIONS.update);
-    const reading = createSingleRead();
+    const reading = createHeldRead();
 
     const view = createGuestsView({
         canAdd,
@@ -63,8 +63,7 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
         const row = view.grid.current;
         if (row === null) return;
         const hasStays = async (id: string): Promise<boolean | undefined> => {
-            // Both are null or missing when there is no answer to act on.
-            const stays = await reading(() => holdKeyboard(guestStays.hasAny(id)));
+            const stays = await reading(() => guestStays.hasAny(id));
             return stays?.value;
         };
         if (!(await mayDelete(row, { hasStays, toast: ctx.toast }))) return;

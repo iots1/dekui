@@ -1,5 +1,6 @@
 import { messageOf, type IPage, type IPageContext } from '@dekui/desktop-shell';
 
+import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import {
     confirmDelete,
     showLoadError,
@@ -7,7 +8,6 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
-import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
 import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
@@ -21,7 +21,7 @@ import { readContractPage } from './contract-page.util.ts';
 export function createContractsPresenter(ctx: IPageContext): IPage {
     const { contracts } = ctx.services;
     let shownContracts: Contract[] = [];
-    const reading = createSingleRead();
+    const reading = createHeldRead();
 
     const open = (id: string): void => {
         ctx.workspace.open(CONTRACTS_ROUTES.document, { contract: id });

@@ -9,7 +9,7 @@ import {
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
+import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
@@ -35,7 +35,7 @@ export function createStayActions(
     { data, reload }: IStayActionsDeps,
 ): IStayActions {
     const { reservations, rooms, guests } = ctx.services;
-    const reading = createSingleRead();
+    const reading = createHeldRead();
 
     async function findGuests(keyword: string): Promise<ILookupItem[]> {
         try {
@@ -131,7 +131,8 @@ export function createStayActions(
             let choices: IBookingChoices | undefined;
             try {
                 const services = { reservations, guests };
-                choices = await reading(() => readBookingChoices(request.guest_id, services));
+                const held = await reading(() => readBookingChoices(request.guest_id, services));
+                choices = held?.value;
             } catch (error) {
                 ctx.toast(messageOf(error), 'error');
                 return;

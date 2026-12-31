@@ -8,7 +8,7 @@ import {
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import type { SingleRead } from '../../../../shared/presenter/types/single-read.type.ts';
+import type { HeldRead } from '../../../../shared/presenter/types/held-read.type.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import { t } from '../contracts.text.ts';
@@ -21,16 +21,16 @@ import { readTermsChoices } from './terms-choices.util.ts';
 
 const tenantItemOf = ({ id, name }: IGuest): ILookupItem => ({ id, label: localized(name) });
 
-/** -> the saved contract, or null when cancelled or already being opened. */
+/** -> the saved contract, or null when cancelled, given up or already being opened. */
 export async function editTerms(
     ctx: IPageContext,
-    reading: SingleRead,
+    reading: HeldRead,
     contract?: Contract,
 ): Promise<Contract | null> {
     const { contracts, guests, rooms } = ctx.services;
     const choices = await reading(() => readTermsChoices(contract?.guest_id, { guests, rooms }));
     if (choices === undefined) return null;
-    const { tenant, rooms: allRooms } = choices;
+    const { tenant, rooms: allRooms } = choices.value;
     const findTenants = async (keyword: string): Promise<ILookupItem[]> => {
         try {
             return (await guests.search(keyword, GUEST_PICK_LIMIT)).map(tenantItemOf);

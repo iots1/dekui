@@ -20,8 +20,9 @@ steps), `Enter` keeps the result and `Esc` puts it back.
 A menu that has to read its entries first opens at once and keeps the keyboard. The first number
 typed meanwhile picks that entry when it arrives; `Esc` closes the menu.
 
-A question that has to read something first, such as deleting a guest or marking a contract as
-signed, keeps the keyboard the same way: what is typed meanwhile is dropped, and `Esc` gives up.
+A question or a form that has to read something first, such as deleting a guest, marking a contract
+as signed, or writing a new contract or reservation, keeps the keyboard the same way: what is typed
+meanwhile is dropped, and `Esc` gives up.
 
 ## The calendar
 
