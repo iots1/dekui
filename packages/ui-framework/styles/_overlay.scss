@@ -70,6 +70,11 @@
     display: grid;
     gap: var(--space-hair);
 
+    // The line shown while the items are read starts where their numbers will.
+    > p {
+        padding: var(--space-xs) var(--space-sm);
+    }
+
     &__item {
         @include bare;
         display: flex;
