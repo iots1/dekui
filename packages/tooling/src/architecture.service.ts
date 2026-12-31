@@ -12,6 +12,7 @@ import {
     SHELL_PACKAGE,
     WIRING_SHELL_NAMES,
 } from './constants/architecture.constants.ts';
+import { WHOLE_MODULE } from './constants/imports.constants.ts';
 import {
     OPERATIONS_FOLDER,
     SHARED_FOLDER,
@@ -206,6 +207,12 @@ export function layerViolations(appRoot: string): string[] {
                     say(`${layer}/ does not see the application`);
                 }
                 if (from === SHELL_PACKAGE) {
+                    // All of the kit holds what the layer may not use, or see.
+                    const reaches = rule.hidden.length > 0 ? names : values;
+                    if (reaches.includes(WHOLE_MODULE)) {
+                        say(`${layer}/ may not take all of ${SHELL_PACKAGE}: name what it uses`);
+                        continue;
+                    }
                     const refused = values.filter((name) => !rule.isAllowed(name));
                     if (refused.length > 0) say(`${layer}/ may not use ${refused.join(', ')}`);
                     continue;

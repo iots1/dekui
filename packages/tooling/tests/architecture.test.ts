@@ -248,3 +248,73 @@ test('the manifest of a facade is given the services, and builds only its own', 
     assert.match(problems, /c-with-d\.module\.ts imports .*a-with-b-operations.*deps\.services/);
     assert.equal(layerViolations(app).length, before + 3, problems);
 });
+
+test('all of a file is a value taken, whichever way it is written, unless only its types', async () => {
+    const module = 'src/modules/x-bc/whole';
+    const before = layerViolations(app).length;
+    await write(
+        `${module}/view/types.view.ts`,
+        [
+            "import type * as rules from '../domain/a.model.ts';",
+            "export type * from '../domain/b.model.ts';",
+            "export type * as shapes from '../domain/c.model.ts';",
+            "export type { D } from '../domain/d.model.ts';",
+            "export { type E } from '../domain/e.model.ts';",
+        ].join('\n'),
+    );
+    await write(
+        `${module}/presenter/types.presenter.ts`,
+        "import type * as kit from '@dekui/desktop-shell';\n",
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    const forms = {
+        namespace: "import * as rules from '../domain/a.model.ts';",
+        star: "export * from '../domain/a.model.ts';",
+        'star-as': "export * as rules from '../domain/a.model.ts';",
+        named: "export { rule } from '../domain/a.model.ts';",
+        bare: "import '../domain/a.model.ts';",
+    };
+    for (const [name, code] of Object.entries(forms)) {
+        await write(`${module}/view/${name}.view.ts`, code);
+    }
+    const problems = layerViolations(app).join('\n');
+    for (const name of Object.keys(forms)) {
+        assert.match(
+            problems,
+            new RegExp(`whole/view/${name}\\.view\\.ts imports .*a view takes only types`),
+        );
+    }
+    assert.equal(layerViolations(app).length, before + 5, problems);
+});
+
+test('no layer takes all of the kit, which holds what it may not use', async () => {
+    const module = 'src/modules/x-bc/kit';
+    const before = layerViolations(app).length;
+    const files = {
+        'view/all.view.ts': "import * as kit from '@dekui/desktop-shell';",
+        'view/seen.view.ts': "import type * as kit from '@dekui/desktop-shell';",
+        'presenter/all.presenter.ts': "export * from '@dekui/desktop-shell';",
+        'api/all.service.ts': "const kit = () => import('@dekui/desktop-shell');",
+    };
+    for (const [path, code] of Object.entries(files)) await write(`${module}/${path}`, code);
+    const problems = layerViolations(app).join('\n');
+    for (const path of Object.keys(files)) {
+        assert.match(problems, new RegExp(`kit/${path} imports .*may not take all of`));
+    }
+    assert.equal(layerViolations(app).length, before + 4, problems);
+});
+
+test('a facade builds no second service through a namespace either', async () => {
+    const before = layerViolations(app).length;
+    await write(
+        'src/operations/e-with-f/e-with-f.module.ts',
+        [
+            "import type * as types from '../../modules/p-bc/e/api/e.service.ts';",
+            "import * as api from '../../modules/q-bc/f/api/f.service.ts';",
+        ].join('\n'),
+    );
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /e-with-f\.module\.ts imports .*f\.service\.ts.*deps\.services/);
+    assert.equal(layerViolations(app).length, before + 1, problems);
+});

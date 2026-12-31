@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 
+import { WHOLE_MODULE } from './constants/imports.constants.ts';
 import type { IImported } from './interfaces/imported.interface.ts';
 
 /** Folders that hold no source of the workspace they stand in. */
@@ -19,6 +20,18 @@ export function filesIn(folder: string): string[] {
         if (entry.isDirectory()) return isPassedOver(entry.name) ? [] : filesIn(path);
         return entry.isFile() && entry.name.endsWith('.ts') ? [path] : [];
     });
+}
+
+/** `* as x`, `export *` and a bare import name nothing, and reach everything. */
+function takesAll(node: ts.ImportDeclaration | ts.ExportDeclaration): boolean {
+    if (ts.isExportDeclaration(node)) {
+        return node.exportClause === undefined || ts.isNamespaceExport(node.exportClause);
+    }
+    const bindings = node.importClause?.namedBindings;
+    return (
+        node.importClause === undefined ||
+        (bindings !== undefined && ts.isNamespaceImport(bindings))
+    );
 }
 
 /** `import`, `export … from` and `import()` of one file. */
@@ -49,7 +62,8 @@ export function importsOf(file: string): IImported[] {
             const isTypeOnly = ts.isImportDeclaration(node)
                 ? clause?.phaseModifier === ts.SyntaxKind.TypeKeyword
                 : node.isTypeOnly;
-            const names = elements.map((e) => (e.propertyName ?? e.name).text);
+            const whole = takesAll(node) ? [WHOLE_MODULE] : [];
+            const names = [...elements.map((e) => (e.propertyName ?? e.name).text), ...whole];
             if (clause?.name !== undefined) names.push(clause.name.text);
             const values = isTypeOnly
                 ? []
@@ -58,6 +72,7 @@ export function importsOf(file: string): IImported[] {
                           .filter((e) => !e.isTypeOnly)
                           .map((e) => (e.propertyName ?? e.name).text),
                       ...(clause?.name === undefined ? [] : [clause.name.text]),
+                      ...whole,
                   ];
             found.push({ from: node.moduleSpecifier.text, values, names });
         } else if (
@@ -66,7 +81,7 @@ export function importsOf(file: string): IImported[] {
         ) {
             const [argument] = node.arguments;
             if (argument !== undefined && ts.isStringLiteral(argument)) {
-                found.push({ from: argument.text, values: ['*'], names: [] });
+                found.push({ from: argument.text, values: [WHOLE_MODULE], names: [WHOLE_MODULE] });
             }
         }
         ts.forEachChild(node, visit);
