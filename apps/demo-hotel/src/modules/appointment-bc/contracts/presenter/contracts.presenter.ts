@@ -61,9 +61,10 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
             const saved = await editTerms(ctx, reading, contract);
             if (saved === null) return;
             ctx.toast(t('Saved'), 'success');
-            await list.reload();
-            // A new one is wanted on paper next.
+            // A new one is wanted on paper next. Opened before the list is read again: until the
+            // paper has the keyboard, what is typed lands in the list.
             if (contract === undefined) open(saved.id);
+            await list.reload();
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
             await list.reload();

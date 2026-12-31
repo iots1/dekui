@@ -164,9 +164,9 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
         }
+        // Drawing the list again keeps the keyboard on its box. Focusing it here, after the read,
+        // would take the keyboard back from wherever it has gone meanwhile.
         await load();
-        // The list was drawn again: the keyboard goes back to the box it was on.
-        view.el.querySelector<HTMLElement>(`input[data-id="${id}"]`)?.focus();
     }
 
     async function findEventItems(keyword: string): Promise<ILookupItem[]> {
