@@ -165,7 +165,7 @@ export function createLeaseDocumentView({
             const page = scroller.firstElementChild;
             if (page === null) return;
             document.querySelector('.print-sheet')?.remove();
-            const sheet = h('div', { class: 'print-sheet' }, page.cloneNode(true) as HTMLElement);
+            const sheet = h('div', { class: 'print-sheet' }, document.importNode(page, true));
             document.body.append(sheet);
             const tidy = (): void => {
                 sheet.remove();

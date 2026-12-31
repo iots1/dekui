@@ -9,7 +9,7 @@ const api = new ApiClient({
     baseUrl: '/api',
     fetch: (): Promise<never> => Promise.reject(new Error()),
 });
-const routes = modules.flatMap((m) => m.routes ?? []).map(({ name }) => name);
+const routes = modules.flatMap((module) => module.routes ?? []).map(({ name }) => name);
 
 test('every facade stands after what it takes, and no two modules name a service alike', () => {
     assert.doesNotThrow(() => buildServices(modules, { api }));

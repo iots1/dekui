@@ -352,12 +352,12 @@ test('calendar: a changed occurrence stands in for its own, and a cancelled one 
         ends_at: '2027-01-06T10:00',
     });
     const found = occurrencesOf([daily, moved, gone], '2027-01-04', '2027-01-08');
-    assert.deepEqual(found.map((o) => o.starts_at).sort(), [
+    assert.deepEqual(found.map((shown) => shown.starts_at).sort(), [
         '2027-01-04T09:00',
         '2027-01-05T13:00',
         '2027-01-07T09:00',
     ]);
-    assert.equal(found.find((o) => o.event.id === 'm')?.key, 's@2027-01-05T09:00');
+    assert.equal(found.find((shown) => shown.event.id === 'm')?.key, 's@2027-01-05T09:00');
     // Without its series there is nothing to stand in for.
     assert.deepEqual(occurrencesOf([moved], '2027-01-04', '2027-01-08'), []);
 });
@@ -522,7 +522,7 @@ test('calendar: a search looks at the words and the people, and finds the next t
         event('o', { location: 'Pool', starts_at: '2027-01-02T09:00' }),
     ];
     assert.deepEqual(
-        findEvents(events, ' malee ', '2027-01-12').map((f) => f.starts_at),
+        findEvents(events, ' malee ', '2027-01-12').map((match) => match.starts_at),
         ['2027-01-18T09:00'],
     );
     assert.equal(findEvents(events, 'pool', '2027-01-12')[0]?.event.id, 'o');
@@ -617,7 +617,7 @@ test('calendar: a series and its changes are written and read back', async () =>
     await service.apply(removeOccurrence(events, target, 'this'));
     const left = occurrencesOf(await service.findAll(), '2027-01-04', '2027-01-09');
     assert.deepEqual(
-        left.map((o) => o.starts_at.slice(8, 10)),
+        left.map((shown) => shown.starts_at.slice(8, 10)),
         ['04', '06', '07', '08'],
     );
 });

@@ -95,7 +95,7 @@ test('the lists of the day, late guests included', () => {
         departure_date: TODAY,
     };
     const ids = (view: Parameters<typeof staysOf>[1]): string[] =>
-        staysOf([stay, late, leaving], view, TODAY).map((s) => s.id);
+        staysOf([stay, late, leaving], view, TODAY).map((row) => row.id);
     assert.deepEqual(ids('arrivals'), ['s1', 'late']);
     assert.deepEqual(ids('in-house'), ['leaving']);
     assert.deepEqual(ids('departures'), ['leaving']);
