@@ -182,7 +182,9 @@ that only look alike today stay apart.
   given a `session`. A table says what each request needs in `permissions`: `read`, `create`, `update`,
   `delete`, `download`, each a permission, a list of which one is enough, or a function of the write. To a
   user with a `permissions` list, what names none is closed. A permission held under a condition is weighed by
-  the table's `conditions`. What a page of another context does with a table is added in the application's
+  the table's `conditions`. A table may also leave columns out of an answer, `withheld: { columns, unless }`:
+  they are absent for who holds none of `unless`, and a query that names one is refused, so the narrow read
+  has its own type and guard of what is always there. What a page of another context does with a table is added in the application's
   `mock/`, here `other-contexts.util.ts`. A table that nobody edits, such as the sessions, is `isReadOnly`:
   read from its seed every time.
 - Nothing the server answers is typed until it is checked: `findAll`, `findPage`, `findOne`, `create`, `update` and

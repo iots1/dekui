@@ -16,6 +16,8 @@ anybody with the address of the API, does not run our code. So ask these before 
 - The guard of a record stands in its module's `domain/`, and **checks every field the type promises**: a union against
   its members, `null` only where the type has it. A new field goes into the type and into the guard in one change.
 - Test a guard with a good row, one without a field, and one with a status that does not exist.
+- A server may leave fields out by right. Then the narrow read has its own interface and guard, such as `IGuestName`
+  and `isGuestName`: never make the fields of the whole record optional.
 - A number that arrives as text is checked after `Number(…)`, with `Number.isInteger` or `Number.isFinite`: NaN passes
   through `Math.max`, and every comparison with it is false.
 - An id in a path goes through `encodeURIComponent`.
