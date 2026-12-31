@@ -7,6 +7,7 @@ import { formatCombo } from '../keymap/keyboard.service.ts';
 import { formatDateLong, todayIso } from '../utils/date.util.ts';
 import { prefersReducedMotion } from '../utils/motion.util.ts';
 import { glyph } from '../widgets/glyph.component.ts';
+import { isTypedKey } from '../windows/domain/typed-key.model.ts';
 import type { IShellOptions } from './interfaces/shell-options.interface.ts';
 import type { IShell } from './interfaces/shell.interface.ts';
 
@@ -53,6 +54,13 @@ export function createShell(
     const windowsEl = h('div', { class: 'windows' });
     const message = h('p', { class: 'windows__message', role: 'status' });
     const space = h('div', { class: 'space' }, windowsEl);
+    const parking = h('div', {
+        class: 'sr-only',
+        tabindex: -1,
+        onkeydown: (event) => {
+            if (isTypedKey(event)) event.preventDefault();
+        },
+    });
     const spaces = Array.from({ length: spaceCount }, (_, index) =>
         h(
             'button',
@@ -148,6 +156,7 @@ export function createShell(
         ),
         space,
         statusEl,
+        parking,
     );
 
     const tick = (): void => {
@@ -209,6 +218,10 @@ export function createShell(
                 void transition.finished.finally(() => {
                     if (latestSlide === transition) delete page.dataset['slide'];
                 });
+            },
+            parkKeyboard: () => parking.focus(),
+            unparkKeyboard(): void {
+                if (document.activeElement === parking) parking.blur();
             },
             setFlying(isFlying): void {
                 space.classList.toggle('space--flying', isFlying);

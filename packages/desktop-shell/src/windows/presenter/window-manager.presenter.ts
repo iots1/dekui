@@ -17,6 +17,7 @@ import type { IFocusOptions } from './interfaces/focus-options.interface.ts';
 import type { IManagedWindow } from './interfaces/managed-window.interface.ts';
 import type { IWindowManagerOptions } from './interfaces/window-manager-options.interface.ts';
 import type { IWindowManager } from './interfaces/window-manager.interface.ts';
+import { createSpaceSwitch } from './space-switch.presenter.ts';
 
 /**
  * Independent windows on several workspaces ("spaces").
@@ -33,8 +34,7 @@ export function createWindowManager({
 }: IWindowManagerOptions): IWindowManager {
     const windows: IManagedWindow[] = []; // in opening order, which gives the Alt+number
     let active: IManagedWindow | null = null;
-    let space = 0;
-    let heading = 0; // where a slide in progress is going; `space` follows a frame later
+    const workspaces = createSpaceSwitch(screen);
     let depth = 0;
     let sequence = 0;
     let hidden: IManagedWindow[] = []; // what "show desktop" put away
@@ -60,7 +60,7 @@ export function createWindowManager({
         return path;
     }
 
-    const here = (): IManagedWindow[] => windows.filter((win) => win.space === space);
+    const here = (): IManagedWindow[] => windows.filter((win) => win.space === workspaces.space);
     const front = (): IManagedWindow | null =>
         here()
             .filter((win) => !win.isMinimized)
@@ -81,7 +81,7 @@ export function createWindowManager({
             win.view.place({
                 bounds: win.bounds,
                 isMaximized: win.isMaximized,
-                isHidden: win.space !== space || win.isMinimized,
+                isHidden: win.space !== workspaces.space || win.isMinimized,
                 isActive: win === active,
                 depth: win.depth,
             });
@@ -91,7 +91,7 @@ export function createWindowManager({
 
     /** Play the trip to or from the dock; call after render(), when the dock is up to date. */
     function fly(win: IManagedWindow, { isLeaving }: { isLeaving: boolean }): void {
-        if (win.space !== space) return;
+        if (win.space !== workspaces.space) return;
         flying += 1;
         screen.setFlying(true);
         void win.view.fly(dockSlot(win.id), { isLeaving }).finally(() => {
@@ -114,22 +114,9 @@ export function createWindowManager({
         view.holdFocus();
     }
 
-    function goTo(index: number, then: () => void): void {
-        if (index === heading) {
-            then();
-            return;
-        }
-        const direction = index > heading ? 'forward' : 'back';
-        heading = index;
-        screen.slide(direction, () => {
-            space = index;
-            then();
-        });
-    }
-
     function focus(win: IAppWindow, options?: IFocusOptions): void {
         const own = managed(win);
-        if (own !== undefined) goTo(own.space, () => reveal(own, options));
+        if (own !== undefined) workspaces.goTo(own.space, () => reveal(own, options));
     }
 
     function reveal(win: IManagedWindow, { isByPointer = false }: IFocusOptions = {}): void {
@@ -226,7 +213,7 @@ export function createWindowManager({
             path,
             title: route.title,
             view,
-            space,
+            space: workspaces.space,
             bounds: bounds ?? cascade(here().length, screen.clear()),
             isMaximized: false,
             isMinimized: false,
@@ -369,8 +356,8 @@ export function createWindowManager({
     }
 
     function switchSpace(index: number): void {
-        if (index === heading || index < 0 || index >= SPACE_COUNT) return;
-        goTo(index, settle);
+        if (index === workspaces.heading || index < 0 || index >= SPACE_COUNT) return;
+        workspaces.goTo(index, settle);
     }
 
     /** The window leaves; the user stays on the space they are on. */
@@ -393,7 +380,7 @@ export function createWindowManager({
             for (const win of shown) fly(win, { isLeaving: true });
             return;
         }
-        const back = hidden.filter((win) => win.space === space);
+        const back = hidden.filter((win) => win.space === workspaces.space);
         for (const win of back) win.isMinimized = false;
         const last = back.at(-1);
         if (last !== undefined) focus(last);
@@ -450,7 +437,7 @@ export function createWindowManager({
             return active;
         },
         get space(): number {
-            return space;
+            return workspaces.space;
         },
     };
 }

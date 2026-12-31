@@ -14,6 +14,9 @@
 | `Alt+1` … `Alt+9` | go to a window of this workspace |
 | `Alt+Shift+1` … `4` | go to a workspace |
 
+Changing workspace takes the keyboard from the one being left at once. What is typed before the new
+one has it is dropped; shortcuts with `Ctrl/⌘` or `Alt` still work, so a second switch needs no pause.
+
 After **Move** or **Resize** in the window menu the arrows act on the window (`Shift` for small
 steps), `Enter` keeps the result and `Esc` puts it back.
 
