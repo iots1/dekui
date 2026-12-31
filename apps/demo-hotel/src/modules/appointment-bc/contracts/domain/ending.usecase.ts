@@ -2,20 +2,36 @@
  * Ending a signed contract: when the room is handed back, what happens to the deposit, and by when
  * money is due. Only damage and money owed come out of a deposit; it is never forfeited.
  */
-import { addDays, daysBetween } from '@dekui/desktop-shell';
+import {
+    addDays,
+    daysBetween,
+    guardOf,
+    isNumber,
+    isText,
+    keyOf,
+    type Guard,
+} from '@dekui/desktop-shell';
 
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IReservation } from '../../reservations/domain/interfaces/reservation.interface.ts';
+import { holdsRoom } from '../../reservations/domain/reservation.model.ts';
+import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
+import type { CancelRefusal } from '../../reservations/domain/types/cancel-refusal.type.ts';
+import type { RescheduleRefusal } from '../../reservations/domain/types/reschedule-refusal.type.ts';
 import {
     DEPOSIT_RETURN_DAYS,
     NOTICE_DAYS,
     PREPAID_REFUND_DAYS,
 } from './constants/ending.constants.ts';
+import { CONTRACT_END_REFUSAL_NAMES_ROOM } from './constants/refusals.constants.ts';
 import { departureOf } from './contract.model.ts';
 import type { IEndingInput } from './interfaces/ending-input.interface.ts';
 import type { IEndingProblem } from './interfaces/ending-problem.interface.ts';
 import type { IEnding } from './interfaces/ending.interface.ts';
 import type { ISettlement } from './interfaces/settlement.interface.ts';
 import type { Breach } from './types/breach.type.ts';
+import type { ContractEndRefusal } from './types/contract-end-refusal.type.ts';
 import type { Contract } from './types/contract.type.ts';
 import type { EndedBy } from './types/ended-by.type.ts';
 import type { EndingCode } from './types/ending-code.type.ts';
@@ -23,6 +39,23 @@ import type { EndingRefusal } from './types/ending-refusal.type.ts';
 
 export const isEndedBy = (value: unknown): value is EndedBy =>
     value === 'TENANT' || value === 'LESSOR' || value === 'TERM';
+
+export const isEndingInput: Guard<IEndingInput> = guardOf<IEndingInput>({
+    ended_by: isEndedBy,
+    notice_date: isText,
+    move_out_date: isText,
+    damage_amount: isNumber,
+    unpaid_amount: isNumber,
+    prepaid_rent: isNumber,
+});
+
+const isContractEndCode = guardOf<{ code: ContractEndRefusal['code'] }>({
+    code: keyOf(CONTRACT_END_REFUSAL_NAMES_ROOM),
+});
+
+export const isContractEndRefusal = (value: unknown): value is ContractEndRefusal =>
+    isContractEndCode(value) &&
+    (!CONTRACT_END_REFUSAL_NAMES_ROOM[value.code] || ('room' in value && isText(value.room)));
 
 export function settlementOf(contract: Contract, input: IEndingInput): ISettlement {
     const { move_out_date, notice_date, damage_amount, unpaid_amount, prepaid_rent } = input;
@@ -114,4 +147,22 @@ export function endContract(
     return {
         result: { ending: { ...input, deposit_refund, refund_due_date, tenant_owes }, settlement },
     };
+}
+
+/**
+ * The stay that signing booked, as it is once the room is handed back on `moveOut`: cancelled, or
+ * ending that day. Null when it is left as it is.
+ */
+export function freedStayOf(
+    stay: IReservation,
+    moveOut: string,
+    { stays, room, today }: { stays: IReservation[]; room: IRoom; today: string },
+): Outcome<IReservation | null, CancelRefusal | RescheduleRefusal> {
+    // Checked out or cancelled already: the room is free.
+    if (!holdsRoom(stay)) return { result: null };
+    if (moveOut <= stay.arrival_date) return cancel(stay);
+    if (moveOut >= stay.departure_date) return { result: null };
+    const { room_id, arrival_date } = stay;
+    const place = { room_id, arrival_date, departure_date: moveOut };
+    return reschedule(stay, place, { stays, room, today });
 }

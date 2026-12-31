@@ -1,11 +1,12 @@
 /** Signing and ending a contract are each one request: every row is written, or none. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, ApiError, todayIso, type MockSession } from '@dekui/desktop-shell';
+import { addDays, addMonths, ApiError, todayIso, type MockSession } from '@dekui/desktop-shell';
 
 import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import { ContractService } from '../contracts/api/contract.service.ts';
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
+import type { IEndingInput } from '../contracts/domain/interfaces/ending-input.interface.ts';
 import { paperOf } from '../contracts/domain/signing.usecase.ts';
 import type { Contract } from '../contracts/domain/types/contract.type.ts';
 import { signingFailureTextOf } from '../contracts/presenter/refusal-text.util.ts';
@@ -43,6 +44,40 @@ const ROWS = {
     contracts: [{ id: 'c1', status: 'DRAFT', ...terms }],
 };
 
+const LIVED_FROM = addDays(todayIso(), -60);
+const LEAVING: IEndingInput = {
+    ended_by: 'LESSOR',
+    notice_date: todayIso(),
+    move_out_date: addDays(todayIso(), 10),
+    damage_amount: 1500,
+    unpaid_amount: 0,
+    prepaid_rent: 0,
+};
+
+/** A signed contract of that room, and the stay that signing it booked. */
+const signedRows = (arrival_date: string, status: string): Record<string, object[]> => ({
+    ...ROWS,
+    reservations: [
+        {
+            id: 's1',
+            guest_id: 'g1',
+            room_id: 'r1',
+            arrival_date,
+            departure_date: addMonths(arrival_date, 12),
+            status,
+        },
+    ],
+    contracts: [
+        {
+            id: 'c1',
+            status: 'SIGNED',
+            ...terms,
+            start_date: arrival_date,
+            reservation_id: 's1',
+        },
+    ],
+});
+
 interface Office {
     contracts: ContractService;
     reservations: ReservationService;
@@ -51,8 +86,15 @@ interface Office {
     states: () => Promise<{ contract: Contract; stays: IReservation[] }>;
 }
 
-function hotel(options: { session?: MockSession; isStopping?: boolean } = {}): Office {
-    const { api, stored } = office(ROWS, options);
+function hotel({
+    rows = ROWS,
+    ...options
+}: {
+    rows?: Record<string, object[]>;
+    session?: MockSession;
+    isStopping?: boolean;
+} = {}): Office {
+    const { api, stored } = office(rows, options);
     const contracts = new ContractService({ api });
     const reservations = new ReservationService({ api });
     return {
@@ -154,5 +196,69 @@ test('a signing that stops after the stay is booked leaves no stay and a draft',
     const paper = await shownPaper(services);
     const before = await services.stored();
     await assert.rejects(services.contracts.sign('c1', paper), { status: 500 });
+    assert.equal(await services.stored(), before);
+});
+
+test('ending writes the facts and cuts the stay short, in one request', async () => {
+    const services = hotel({ rows: signedRows(LIVED_FROM, 'CHECKED_IN') });
+    await services.contracts.end('c1', LEAVING);
+    const { contract, stays } = await services.states();
+    assert.deepEqual([contract.status, contract.deposit_refund], ['ENDED', 8500]);
+    assert.deepEqual(
+        stays.map(({ status, departure_date }) => [status, departure_date]),
+        [['CHECKED_IN', LEAVING.move_out_date]],
+    );
+});
+
+test('ending before the tenant arrives cancels the stay', async () => {
+    const services = hotel({ rows: signedRows(START, 'BOOKED') });
+    await services.contracts.end('c1', { ...LEAVING, move_out_date: START });
+    const { contract, stays } = await services.states();
+    assert.deepEqual([contract.status, stays[0]?.status], ['ENDED', 'CANCELLED']);
+});
+
+test('the second front desk to end a contract is refused, and nothing changes', async () => {
+    const services = hotel({ rows: signedRows(LIVED_FROM, 'CHECKED_IN') });
+    await services.contracts.end('c1', LEAVING);
+    const before = await services.stored();
+    const later = { ...LEAVING, move_out_date: addDays(todayIso(), 2) };
+    const error = await failureOf(services.contracts.end('c1', later));
+    assert.deepEqual(refusalCodeOf(error), [409, 'NOT_SIGNED']);
+    assert.equal(await services.stored(), before);
+});
+
+test('a tenant who has checked in meanwhile can no longer be cancelled by an ending', async () => {
+    // The page read the stay as booked; it is checked in by now.
+    const services = hotel({ rows: signedRows(todayIso(), 'CHECKED_IN') });
+    const before = await services.stored();
+    const error = await failureOf(
+        services.contracts.end('c1', { ...LEAVING, move_out_date: todayIso() }),
+    );
+    assert.deepEqual(refusalCodeOf(error), [409, 'CANCEL_NOT_BOOKED']);
+    assert.equal(await services.stored(), before);
+});
+
+test('who may not end a contract is refused, though they may change its stay', async () => {
+    const services = hotel({
+        rows: signedRows(LIVED_FROM, 'CHECKED_IN'),
+        session: {
+            permissions: [
+                CONTRACTS_PERMISSIONS.document,
+                RESERVATIONS_PERMISSIONS.cancel,
+                RESERVATIONS_PERMISSIONS.reschedule,
+            ],
+        },
+    });
+    const before = await services.stored();
+    const error = await failureOf(services.contracts.end('c1', LEAVING));
+    assert.deepEqual(refusalCodeOf(error), [403, 'FORBIDDEN']);
+    assert.equal(await services.stored(), before);
+});
+
+test('an ending that stops after the stay is written leaves the stay and the contract', async (context) => {
+    context.mock.method(console, 'error', () => undefined);
+    const services = hotel({ rows: signedRows(LIVED_FROM, 'CHECKED_IN'), isStopping: true });
+    const before = await services.stored();
+    await assert.rejects(services.contracts.end('c1', LEAVING), { status: 500 });
     assert.equal(await services.stored(), before);
 });

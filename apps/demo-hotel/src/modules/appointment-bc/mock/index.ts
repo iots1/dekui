@@ -12,7 +12,7 @@ import {
     stayCreateNeedOf,
     stayUpdateNeedOf,
 } from './access.util.ts';
-import { signContract } from './contract-actions.util.ts';
+import { endSignedContract, signContract } from './contract-actions.util.ts';
 import type { ISeedContract } from './interfaces/seed-contract.interface.ts';
 import type { ISeedStay } from './interfaces/seed-stay.interface.ts';
 import { onToday, startingFrom } from './seed.util.ts';
@@ -32,7 +32,7 @@ export const mockResources: IMockResource[] = [
             read: [
                 RESERVATIONS_PERMISSIONS.list,
                 RESERVATIONS_PERMISSIONS.calendar,
-                // Signing and ending a contract look at the stays of the room.
+                // The page of a contract looks at the stays of the room before it signs.
                 CONTRACTS_PERMISSIONS.document,
             ],
             create: stayCreateNeedOf,
@@ -90,6 +90,10 @@ export const mockResources: IMockResource[] = [
             [CONTRACT_ACTIONS.sign]: {
                 permission: CONTRACTS_PERMISSIONS.sign,
                 run: signContract,
+            },
+            [CONTRACT_ACTIONS.end]: {
+                permission: CONTRACTS_PERMISSIONS.end,
+                run: endSignedContract,
             },
         },
     },

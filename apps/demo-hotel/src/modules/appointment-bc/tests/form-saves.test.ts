@@ -1,12 +1,12 @@
 /** What the forms of this context write when they are confirmed, and what they refuse to write. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ApiError } from '@dekui/desktop-shell';
 
-import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IEndingInput } from '../contracts/domain/interfaces/ending-input.interface.ts';
 import type { ContractDraft } from '../contracts/domain/types/contract-draft.type.ts';
 import type { Contract } from '../contracts/domain/types/contract.type.ts';
 import { createEndingSave } from '../contracts/presenter/ending-save.util.ts';
-import type { IEndingSaveDeps } from '../contracts/presenter/interfaces/ending-save-deps.interface.ts';
 import { createTermsSave } from '../contracts/presenter/terms-save.util.ts';
 import type { IReservationDraft } from '../reservations/domain/interfaces/reservation-draft.interface.ts';
 import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
@@ -21,15 +21,6 @@ const stay: IReservation = {
     arrival_date: '2027-01-01',
     departure_date: '2028-01-01',
     status: 'CHECKED_IN',
-};
-const room: IRoom = {
-    id: 'r1',
-    number: '101',
-    floor: 1,
-    type_code: 'SINGLE',
-    type: { th: 'เตียงเดี่ยว', en: 'Single' },
-    rate: 1200,
-    status: 'READY',
 };
 const terms = {
     guest_id: 'g1',
@@ -125,45 +116,30 @@ test('contract form: a new one takes the next number, a draft keeps its own', as
     assert.equal(edited.written.length, 1);
 });
 
-/** The office while a contract is ended: every write in order, and one that can be refused. */
-function ending({ isAgreed = true, refused = '' }: { isAgreed?: boolean; refused?: string } = {}): {
-    writes: string[];
-    refuse: (write: string) => void;
+/** The office while a contract is ended: what it was asked for, and how the server answers. */
+function ending({
+    isAgreed = true,
+    failure = null,
+}: {
+    isAgreed?: boolean;
+    failure?: Error | null;
+}): {
+    asked: [string, IEndingInput][];
     save: ReturnType<typeof createEndingSave>;
 } {
-    const writes: string[] = [];
-    let failing = refused;
-    let held = stay;
-    const write = <Value>(name: string, value: Value): Promise<Value> => {
-        if (name === failing) return Promise.reject(new Error(`${name} refused`));
-        writes.push(name);
-        return Promise.resolve(value);
-    };
-    const reservations: IEndingSaveDeps['reservations'] = {
-        findById: () => Promise.resolve(held),
-        findHoldingRoom: () => Promise.resolve([held]),
-        setStatus: () => write('stay status', held),
-        reschedule: async (_id, next) => {
-            await write('stay days', next);
-            held = next;
-            return next;
-        },
-    };
+    const asked: [string, IEndingInput][] = [];
     const save = createEndingSave({
         contract: signed,
-        room,
         today: TODAY,
-        reservations,
-        contracts: { end: () => write('contract', signed) },
+        contracts: {
+            end: (id, input) => {
+                asked.push([id, input]);
+                return failure === null ? Promise.resolve(signed) : Promise.reject(failure);
+            },
+        },
         confirm: () => Promise.resolve(isAgreed),
     });
-    return {
-        writes,
-        refuse: (name): void => {
-            failing = name;
-        },
-        save,
-    };
+    return { asked, save };
 }
 
 const leaving = {
@@ -172,24 +148,28 @@ const leaving = {
     move_out_date: '2027-09-15',
 };
 
-test('ending form: the stay is cut short, then the contract is ended', async () => {
-    const { writes, save } = ending();
+test('ending form: one request ends the contract, with every field', async () => {
+    const { asked, save } = ending({});
     assert.equal((await save(leaving))?.id, 'c1');
-    assert.deepEqual(writes, ['stay days', 'contract']);
+    const nothing = { damage_amount: 0, unpaid_amount: 0, prepaid_rent: 0 };
+    assert.deepEqual(asked, [['c1', { ...leaving, ...nothing }]]);
 });
 
-test('ending form: a rule refuses, or the answer is not yet, and nothing is written', async () => {
-    const early = ending();
+test('ending form: a rule refuses, or the answer is not yet, and nothing is asked', async () => {
+    const early = ending({});
     await assert.rejects(early.save({ ...leaving, move_out_date: '2026-12-01' }), Error);
     const waiting = ending({ isAgreed: false });
     assert.equal(await waiting.save(leaving), null);
-    assert.deepEqual([...early.writes, ...waiting.writes], []);
+    assert.deepEqual([...early.asked, ...waiting.asked], []);
 });
 
-test('ending form: confirmed again after the contract was refused, the stay is left alone', async () => {
-    const { writes, refuse, save } = ending({ refused: 'contract' });
-    await assert.rejects(save(leaving), Error);
-    refuse('');
-    await save(leaving);
-    assert.deepEqual(writes, ['stay days', 'contract']);
+test('ending form: a refusal of the server is told in the words of the rule', async () => {
+    const refusal = new ApiError(409, {
+        status: { code: 409001, message: 'Refused' },
+        errors: [{ code: 'NOT_SIGNED', title: 'Conflict', detail: 'Refused: NOT_SIGNED' }],
+    });
+    const { save } = ending({ failure: refusal });
+    await assert.rejects(save(leaving), { message: 'Only a signed contract can be ended' });
+    const away = ending({ failure: new Error('The server is away') });
+    await assert.rejects(away.save(leaving), { message: 'The server is away' });
 });

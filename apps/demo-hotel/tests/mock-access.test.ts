@@ -325,9 +325,16 @@ const WRITES: Write[] = [
     },
     {
         name: 'end a contract',
-        method: 'PUT',
-        path: '/contracts/to-come',
-        body: { status: 'ENDED' },
+        method: 'POST',
+        path: '/contracts/to-come/end',
+        body: {
+            ended_by: 'LESSOR',
+            notice_date: TODAY,
+            move_out_date: TODAY,
+            damage_amount: 0,
+            unpaid_amount: 0,
+            prepaid_rent: 0,
+        },
         needs: [CONTRACTS.end],
     },
     {
@@ -523,6 +530,7 @@ test('a status that only an action writes is written by no other request', async
     const writes: [string, object][] = [
         ['/reservations/in', { status: 'CHECKED_OUT' }],
         ['/contracts/draft', { status: 'SIGNED' }],
+        ['/contracts/to-come', { status: 'ENDED' }],
     ];
     for (const [path, body] of writes) {
         assert.equal(await statusOf(hotel, 'PUT', path, body), 403, path);

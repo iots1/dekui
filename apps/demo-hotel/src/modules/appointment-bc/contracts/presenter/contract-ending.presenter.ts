@@ -3,7 +3,6 @@ import { formatDate, joinFacts, todayIso, type IPageContext } from '@dekui/deskt
 
 import { readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { t } from '../contracts.text.ts';
 import { formatAmount } from '../domain/baht.util.ts';
 import { ENDED_BY_LABELS } from '../domain/constants/ending.constants.ts';
@@ -46,11 +45,11 @@ function summaryOf(settlement: ISettlement): string {
 /** -> true when the contract was ended. */
 export async function endSigned(
     ctx: IPageContext,
-    { contract, room }: { contract: Contract; room: IRoom },
+    { contract }: { contract: Contract },
     reload: () => Promise<void>,
 ): Promise<boolean> {
     const today = todayIso();
-    const { reservations, contracts } = ctx.services;
+    const { contracts } = ctx.services;
     const confirm = async (settlement: ISettlement): Promise<boolean> => {
         const isConfirmed = await ctx.dialog({
             title: t('End this contract?'),
@@ -62,7 +61,7 @@ export async function endSigned(
         });
         return isConfirmed === true;
     };
-    const deps = { contract, room, today, reservations, contracts, confirm };
+    const deps = { contract, today, contracts, confirm };
     const ended = await askEnding(
         {
             values: {

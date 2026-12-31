@@ -1,13 +1,12 @@
 /** Why a rule of a contract, or of the stay it booked, refused: in words. */
 import { messageOf, refusalIn } from '@dekui/desktop-shell';
 
-import type { CancelRefusal } from '../../reservations/domain/types/cancel-refusal.type.ts';
-import type { RescheduleRefusal } from '../../reservations/domain/types/reschedule-refusal.type.ts';
 import { t } from '../contracts.text.ts';
 import { isSigningRefusal } from '../domain/signing.usecase.ts';
 import type { Breach } from '../domain/types/breach.type.ts';
+import type { ContractEndRefusal } from '../domain/types/contract-end-refusal.type.ts';
 import type { SigningRefusal } from '../domain/types/signing-refusal.type.ts';
-import { TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
+import { ENDING_TEXTS, TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
 
 export function signingTextOf(refusal: SigningRefusal): string {
     switch (refusal.code) {
@@ -50,8 +49,16 @@ export function breachTextOf(breach: Breach): string {
     }
 }
 
-export function stayChangeTextOf(refusal: CancelRefusal | RescheduleRefusal): string {
+export function endingTextOf(refusal: ContractEndRefusal): string {
     switch (refusal.code) {
+        case 'NOT_SIGNED':
+        case 'NOTICE_IN_FUTURE':
+        case 'ENDS_BEFORE_START':
+        case 'ENDS_AFTER_TERM':
+        case 'ENDS_BEFORE_NOTICE':
+        case 'TERM_NOT_OVER':
+        case 'NEGATIVE_AMOUNT':
+            return ENDING_TEXTS[refusal.code];
         case 'CANCEL_NOT_BOOKED':
             return t('Only a booked stay can be cancelled');
         case 'STAY_CLOSED':

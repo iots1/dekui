@@ -4,6 +4,7 @@ import type { Guard } from '@dekui/desktop-shell';
 
 import { isContractFile } from '../contracts/domain/contract-file.model.ts';
 import { isContract } from '../contracts/domain/contract.model.ts';
+import { isContractEndRefusal, isEndingInput } from '../contracts/domain/ending.usecase.ts';
 import { isContractPaper, isSigningRefusal } from '../contracts/domain/signing.usecase.ts';
 import { isCheckOutRefusal, isReservation } from '../reservations/domain/reservation.model.ts';
 
@@ -114,4 +115,25 @@ test('a refused signing is known by its code, and names the room where its words
     assert.equal(isSigningRefusal({ code: 'ROOM_TAKEN', room: '101' }), true);
     assert.equal(isSigningRefusal({ code: 'ROOM_TAKEN' }), false);
     assert.equal(isSigningRefusal({ code: 'NOT_CHECKED_IN' }), false);
+});
+
+test('what ends a contract has every field and a known side that ended it', () => {
+    const input = {
+        ended_by: 'TENANT',
+        notice_date: '2027-08-01',
+        move_out_date: '2027-09-15',
+        damage_amount: 0,
+        unpaid_amount: 0,
+        prepaid_rent: 0,
+    };
+    assertEveryField(isEndingInput, input);
+    assert.equal(isEndingInput({ ...input, ended_by: 'BANK' }), false);
+    assert.equal(isEndingInput({ ...input, damage_amount: '0' }), false);
+});
+
+test('a refused ending is known by its code, and names the room where its words do', () => {
+    assert.equal(isContractEndRefusal({ code: 'NOT_SIGNED' }), true);
+    assert.equal(isContractEndRefusal({ code: 'ROOM_CLOSED', room: '101' }), true);
+    assert.equal(isContractEndRefusal({ code: 'ROOM_CLOSED' }), false);
+    assert.equal(isContractEndRefusal({ code: 'ALREADY_SIGNED' }), false);
 });

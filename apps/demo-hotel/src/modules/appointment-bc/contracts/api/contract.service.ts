@@ -5,7 +5,7 @@ import { CONTRACT_ACTIONS } from '../domain/constants/actions.constants.ts';
 import { isContract, numberPrefixOf } from '../domain/contract.model.ts';
 import type { IContractListQuery } from '../domain/interfaces/contract-list-query.interface.ts';
 import type { IContractPaper } from '../domain/interfaces/contract-paper.interface.ts';
-import type { IEnding } from '../domain/interfaces/ending.interface.ts';
+import type { IEndingInput } from '../domain/interfaces/ending-input.interface.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { CONTRACTS_PATH } from './constants/paths.constants.ts';
@@ -82,9 +82,10 @@ export class ContractService {
         return this.#api.act(`${contract}/${CONTRACT_ACTIONS.sign}`, isContract, paper);
     }
 
-    end(id: string, ending: IEnding): Promise<Contract> {
-        const body = { ...ending, status: 'ENDED' };
-        return this.#api.update(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, isContract, body);
+    /** Ends a signed contract and frees its room from the day it is handed back: one request. */
+    end(id: string, input: IEndingInput): Promise<Contract> {
+        const contract = `${CONTRACTS_PATH}/${encodeURIComponent(id)}`;
+        return this.#api.act(`${contract}/${CONTRACT_ACTIONS.end}`, isContract, input);
     }
 
     remove(id: string): Promise<void> {

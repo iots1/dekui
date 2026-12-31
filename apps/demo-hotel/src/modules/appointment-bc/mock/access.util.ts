@@ -25,13 +25,10 @@ export const contractCreateNeedOf = ({ values }: IMockWrite): MockNeed =>
         ? CONTRACTS_PERMISSIONS.create
         : [];
 
-/** A draft is rewritten, a signed contract is ended; signing is an action. Nothing else is written. */
+/** A draft is rewritten. Signing and ending are actions, and no other write of one is taken. */
 export function contractUpdateNeedOf({ values, row }: IMockWrite): MockNeed {
-    const before = row?.['status'];
-    const after = values['status'] ?? before;
-    if (before === 'DRAFT' && after === 'DRAFT') return CONTRACTS_PERMISSIONS.update;
-    if (before === 'SIGNED' && after === 'ENDED') return CONTRACTS_PERMISSIONS.end;
-    return [];
+    const isDraft = row?.['status'] === 'DRAFT' && (values['status'] ?? 'DRAFT') === 'DRAFT';
+    return isDraft ? CONTRACTS_PERMISSIONS.update : [];
 }
 
 /** Whether the stay that the contract of a file booked still keeps its room. */
