@@ -45,8 +45,8 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     const { timeline } = view;
 
     function render({ stays, guests, rooms }: IStayData): void {
-        const rows = byFloor([...rooms.values()]).flatMap(({ rooms: own }) =>
-            own.map((room) => ({
+        const rows = byFloor([...rooms.values()]).flatMap(({ rooms: floorRooms }) =>
+            floorRooms.map((room) => ({
                 id: room.id,
                 title: room.number,
                 detail: localized(room.type),

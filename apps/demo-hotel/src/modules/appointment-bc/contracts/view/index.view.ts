@@ -34,7 +34,7 @@ export function createContractsView({
         onDone: () => input.focus(),
         columns: [
             text(t('Number'), (row) => row.contract_number),
-            text(t('Tenant'), (row) => row.who),
+            text(t('Tenant'), (row) => row.tenant),
             text(t('Room'), (row) => row.room),
             {
                 title: t('Starts'),

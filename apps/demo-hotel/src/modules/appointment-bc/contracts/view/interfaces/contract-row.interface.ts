@@ -2,7 +2,7 @@
 export interface IContractRow {
     id: string;
     contract_number: string;
-    who: string;
+    tenant: string;
     room: string;
     start_date: string;
     months: number;

@@ -41,11 +41,11 @@ const isNotTyping = (): boolean =>
     !(document.activeElement?.matches('input:not([type="checkbox"]), textarea, select') ?? false);
 
 export function createCalendarPresenter(ctx: IPageContext): IPage {
-    const { calendar: service, calendarLists } = ctx.services;
+    const { calendarLists } = ctx.services;
     let data: ICalendarPageData | null = null;
     /** What each entry on screen stands for. */
-    const events = new Map<string, IOccurrence>();
-    const stays = new Map<string, IReservation>();
+    const occurrencesByEntryId = new Map<string, IOccurrence>();
+    const staysByEntryId = new Map<string, IReservation>();
 
     const asked = ctx.params['view'];
     const first: CalendarViewName = isCalendarView(asked) ? asked : 'month';
@@ -62,7 +62,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         onOpen: (entry) => void open(entry),
         onCreate: (range) => void actions.add(range),
         onChange: (entry, to) => {
-            const occurrence = events.get(entry.id);
+            const occurrence = occurrencesByEntryId.get(entry.id);
             if (occurrence !== undefined) void actions.move(occurrence, to);
         },
     });
@@ -76,41 +76,45 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     function entriesOf(from: string, to: string): ICalendarEntry[] {
         if (data === null) return [];
-        const shown = new Map(
+        const visibleCalendars = new Map(
             data.calendars
                 .filter(({ is_visible }) => is_visible)
                 .map((eventCalendar) => [eventCalendar.id, eventCalendar]),
         );
-        const own = occurrencesOf(data.events, from, to).flatMap((occurrence): ICalendarEntry[] => {
-            const { event, key, starts_at, ends_at } = occurrence;
-            const info = shown.get(event.calendar_id);
-            if (info === undefined) return [];
-            events.set(key, occurrence);
-            const attendees = event.attendees ?? [];
-            const where = [
-                event.location ?? '',
-                event.room_id === null ? '' : t('Room {room}', { room: roomNumber(event.room_id) }),
-            ].filter((place) => place !== '');
-            return [
-                {
-                    id: key,
-                    title: localized(event.title),
-                    ...(where.length === 0 ? {} : { detail: joinFacts(where) }),
-                    color: info.color,
-                    start: starts_at,
-                    end: ends_at,
-                    isAllDay: event.is_all_day,
-                    canMove: true,
-                    canResize: true,
-                    isFaded:
-                        attendees.length > 0 &&
-                        attendees.every(({ response }) => response === 'DECLINED'),
-                },
-            ];
-        });
-        const stayCalendar = [...shown.values()].find(({ code }) => code === STAYS_CODE);
-        if (stayCalendar === undefined) return own;
-        const booked = data.stays
+        const eventEntries = occurrencesOf(data.events, from, to).flatMap(
+            (occurrence): ICalendarEntry[] => {
+                const { event, key, starts_at, ends_at } = occurrence;
+                const eventCalendar = visibleCalendars.get(event.calendar_id);
+                if (eventCalendar === undefined) return [];
+                occurrencesByEntryId.set(key, occurrence);
+                const attendees = event.attendees ?? [];
+                const locationFacts = [
+                    event.location ?? '',
+                    event.room_id === null
+                        ? ''
+                        : t('Room {room}', { room: roomNumber(event.room_id) }),
+                ].filter((place) => place !== '');
+                return [
+                    {
+                        id: key,
+                        title: localized(event.title),
+                        ...(locationFacts.length === 0 ? {} : { detail: joinFacts(locationFacts) }),
+                        color: eventCalendar.color,
+                        start: starts_at,
+                        end: ends_at,
+                        isAllDay: event.is_all_day,
+                        canMove: true,
+                        canResize: true,
+                        isFaded:
+                            attendees.length > 0 &&
+                            attendees.every(({ response }) => response === 'DECLINED'),
+                    },
+                ];
+            },
+        );
+        const stayCalendar = [...visibleCalendars.values()].find(({ code }) => code === STAYS_CODE);
+        if (stayCalendar === undefined) return eventEntries;
+        const stayEntries = data.stays
             .filter(
                 (stay) =>
                     stay.status !== 'CANCELLED' &&
@@ -119,7 +123,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             )
             .map((stay): ICalendarEntry => {
                 const id = `stay:${stay.id}`;
-                stays.set(id, stay);
+                staysByEntryId.set(id, stay);
                 return {
                     id,
                     title: joinFacts([
@@ -133,7 +137,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
                     isAllDay: true,
                 };
             });
-        return [...own, ...booked];
+        return [...eventEntries, ...stayEntries];
     }
 
     function draw(): void {
@@ -151,15 +155,15 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
 
     async function load(): Promise<void> {
         try {
-            const [calendars, list, booked, guests, rooms] = await Promise.all([
+            const [calendars, events, stays, guests, rooms] = await Promise.all([
                 calendarLists.findAll(),
-                service.findAll(),
+                ctx.services.calendar.findAll(),
                 ctx.services.reservations.findAll(),
                 ctx.services.guests.findAll(),
                 ctx.services.rooms.findAll(),
             ]);
             const isFirst = data === null;
-            data = { calendars, events: list, stays: booked, guests, rooms };
+            data = { calendars, events, stays, guests, rooms };
             const day = ctx.params['day'];
             draw();
             if (isFirst && day !== undefined) calendar.goTo(day);
@@ -264,9 +268,9 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     }
 
     function open(entry: ICalendarEntry): Promise<void> {
-        const stay = stays.get(entry.id);
+        const stay = staysByEntryId.get(entry.id);
         if (stay !== undefined) return openStay(stay);
-        const occurrence = events.get(entry.id);
+        const occurrence = occurrencesByEntryId.get(entry.id);
         return occurrence === undefined ? Promise.resolve() : actions.open(occurrence);
     }
 
@@ -274,13 +278,13 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         const { entry } = calendar;
         if (calendar.adjust(kind)) return;
         if (entry === null) ctx.toast(t('Put the cursor on an event first'));
-        else if (stays.has(entry.id)) ctx.toast(t('Stays are changed in the Rooms view'));
+        else if (staysByEntryId.has(entry.id)) ctx.toast(t('Stays are changed in the Rooms view'));
         else ctx.toast(t('This event cannot be changed that way'));
     }
 
     function remove(): void {
         const { entry } = calendar;
-        const occurrence = entry === null ? undefined : events.get(entry.id);
+        const occurrence = entry === null ? undefined : occurrencesByEntryId.get(entry.id);
         if (occurrence !== undefined) void actions.remove(occurrence);
         else if (entry === null) ctx.toast(t('Put the cursor on an event first'));
         else ctx.toast(t('Stays are changed in the Rooms view'));

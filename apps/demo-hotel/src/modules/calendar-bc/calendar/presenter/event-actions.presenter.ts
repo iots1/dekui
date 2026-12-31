@@ -114,18 +114,18 @@ export function createEventActions(
     }
 
     function fill(title: string, draft: IEventDraft): ReturnType<typeof askEvent> {
-        const known = data();
+        const eventData = data();
         return askEvent({
             title,
             values: formOf(draft),
-            calendars: (known?.calendars ?? [])
+            calendars: (eventData?.calendars ?? [])
                 .filter(({ code }) => code !== STAYS_CODE)
                 .map((calendar, index) => ({
                     value: calendar.id,
                     code: String(index + 1),
                     label: localized(calendar.name),
                 })),
-            rooms: byFloor(known?.rooms ?? []).flatMap(({ rooms }) =>
+            rooms: byFloor(eventData?.rooms ?? []).flatMap(({ rooms }) =>
                 rooms.map((room) => ({
                     value: room.id,
                     code: room.number,
@@ -143,20 +143,20 @@ export function createEventActions(
     async function edit(occurrence: IOccurrence): Promise<void> {
         const before = currentOf(occurrence);
         const values = await fill(t('Edit event'), before);
-        const known = data();
-        if (values === null || known === null) return;
+        const eventData = data();
+        if (values === null || eventData === null) return;
         const draft = draftFromForm(values, before.attendees);
         // A new rule is of the series, not of one day of it.
         const scope = await askScope(occurrence, t('Change which events?'), {
             canBeAlone: draft.recurrence_rule === before.recurrence_rule,
         });
         if (scope === null) return;
-        await change(changeOccurrence(known.events, occurrence, draft, scope), t('Saved'));
+        await change(changeOccurrence(eventData.events, occurrence, draft, scope), t('Saved'));
     }
 
     async function remove(occurrence: IOccurrence): Promise<void> {
-        const known = data();
-        if (known === null) return;
+        const eventData = data();
+        if (eventData === null) return;
         let scope: Scope | null;
         if (occurrence.series === null) {
             const title = localized(occurrence.event.title);
@@ -164,18 +164,18 @@ export function createEventActions(
             scope = isConfirmed ? 'this' : null;
         } else scope = await askScope(occurrence, t('Delete which events?'));
         if (scope === null) return;
-        await change(removeOccurrence(known.events, occurrence, scope), t('Deleted'));
+        await change(removeOccurrence(eventData.events, occurrence, scope), t('Deleted'));
     }
 
     async function write(occurrence: IOccurrence, draft: IEventDraft): Promise<void> {
-        const known = data();
+        const eventData = data();
         const scope = await askScope(occurrence, t('Change which events?'));
         // What was dragged goes back to where it was.
-        if (scope === null || known === null) {
+        if (scope === null || eventData === null) {
             redraw();
             return;
         }
-        await change(changeOccurrence(known.events, occurrence, draft, scope), t('Saved'));
+        await change(changeOccurrence(eventData.events, occurrence, draft, scope), t('Saved'));
     }
 
     async function answer(occurrence: IOccurrence): Promise<void> {
@@ -207,12 +207,12 @@ export function createEventActions(
 
     return {
         async add(range): Promise<void> {
-            const known = data();
-            const home = known?.calendars.find(
+            const eventData = data();
+            const defaultCalendar = eventData?.calendars.find(
                 (calendar) => calendar.code !== STAYS_CODE && calendar.is_visible,
             );
             const values = await fill(t('New event'), {
-                calendar_id: home?.id ?? '',
+                calendar_id: defaultCalendar?.id ?? '',
                 title_th: '',
                 title_en: null,
                 description: null,
@@ -234,9 +234,9 @@ export function createEventActions(
 
         async open(occurrence): Promise<void> {
             const { event, series } = occurrence;
-            const known = data();
-            const info = known?.calendars.find(({ id }) => id === event.calendar_id);
-            const room = known?.rooms.find(({ id }) => id === event.room_id);
+            const eventData = data();
+            const eventCalendar = eventData?.calendars.find(({ id }) => id === event.calendar_id);
+            const room = eventData?.rooms.find(({ id }) => id === event.room_id);
             const attendees = event.attendees ?? [];
             const chosen = await ctx.dialog<'edit' | 'delete' | 'answer'>({
                 title: localized(event.title),
@@ -245,7 +245,7 @@ export function createEventActions(
                     { label: t('Repeats'), value: describeRule(series?.recurrence_rule ?? null) },
                     { label: t('Location'), value: event.location ?? '' },
                     { label: t('Room'), value: room?.number ?? '' },
-                    { label: t('Calendars'), value: localized(info?.name) },
+                    { label: t('Calendars'), value: localized(eventCalendar?.name) },
                     {
                         label: t('People invited'),
                         value: attendees

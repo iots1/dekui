@@ -103,13 +103,12 @@ export function nextNumber(contracts: Pick<Contract, 'contract_number'>[], year:
     return `${prefix}${String(highest + 1).padStart(4, '0')}`;
 }
 
-export function searchContracts<Row extends { contract_number: string; who: string; room: string }>(
-    rows: Row[],
-    keyword = '',
-): Row[] {
+export function searchContracts<
+    Row extends { contract_number: string; tenant: string; room: string },
+>(rows: Row[], keyword = ''): Row[] {
     const needle = keyword.trim().toLowerCase();
     return rows.filter((row) =>
-        `${row.contract_number}\n${row.who}\n${row.room}`.toLowerCase().includes(needle),
+        `${row.contract_number}\n${row.tenant}\n${row.room}`.toLowerCase().includes(needle),
     );
 }
 

@@ -23,8 +23,8 @@ import { createStayActions, readStayData } from './stay-actions.presenter.ts';
 
 export function createReservationsPresenter(ctx: IPageContext): IPage {
     // Opened for one guest or one room, the list starts with everything about them.
-    const { guest: ofGuest, room: ofRoom } = ctx.params;
-    const isNarrowed = ofGuest !== undefined || ofRoom !== undefined;
+    const { guest: guestId, room: roomId } = ctx.params;
+    const isNarrowed = guestId !== undefined || roomId !== undefined;
     const start: StayView = isNarrowed ? 'all' : 'arrivals';
     let data: IStayData | null = null;
 
@@ -35,11 +35,11 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
         onAdd: () => void add(),
     });
 
-    function toRow(stay: IReservation, { guests: who, rooms: where }: IStayData): IReservationRow {
+    function toRow(stay: IReservation, { guests, rooms }: IStayData): IReservationRow {
         return {
             id: stay.id,
-            guest: localized(who.get(stay.guest_id)?.name),
-            room: where.get(stay.room_id)?.number ?? '?',
+            guest: localized(guests.get(stay.guest_id)?.name),
+            room: rooms.get(stay.room_id)?.number ?? '?',
             arrival_date: stay.arrival_date,
             departure_date: stay.departure_date,
             nights: nightsOf(stay),
@@ -48,14 +48,14 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     }
 
     function render(options?: { shouldReset?: boolean }): void {
-        const known = data;
-        if (known === null) return;
+        const stayData = data;
+        if (stayData === null) return;
         const needle = view.keyword.trim().toLowerCase();
-        const rows = staysOf(known.stays, view.filter, todayIso())
-            .filter((stay) => ofGuest === undefined || stay.guest_id === ofGuest)
-            .filter((stay) => ofRoom === undefined || stay.room_id === ofRoom)
+        const rows = staysOf(stayData.stays, view.filter, todayIso())
+            .filter((stay) => guestId === undefined || stay.guest_id === guestId)
+            .filter((stay) => roomId === undefined || stay.room_id === roomId)
             .sort((a, b) => a.arrival_date.localeCompare(b.arrival_date))
-            .map((stay) => toRow(stay, known))
+            .map((stay) => toRow(stay, stayData))
             .filter((row) => `${row.guest}\n${row.room}`.toLowerCase().includes(needle));
         view.show(rows, options);
     }
@@ -63,14 +63,14 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     async function load(): Promise<void> {
         view.grid.showLoading();
         try {
-            data = await readStayData(ctx, { guest: ofGuest, room: ofRoom });
-            const who = ofGuest === undefined ? undefined : data.guests.get(ofGuest);
-            const number = ofRoom === undefined ? undefined : data.rooms.get(ofRoom)?.number;
-            if (who !== undefined) {
-                ctx.setTitle(t('Reservations of {name}', { name: localized(who.name) }));
+            data = await readStayData(ctx, { guest: guestId, room: roomId });
+            const guest = guestId === undefined ? undefined : data.guests.get(guestId);
+            const room = roomId === undefined ? undefined : data.rooms.get(roomId);
+            if (guest !== undefined) {
+                ctx.setTitle(t('Reservations of {name}', { name: localized(guest.name) }));
             }
-            if (number !== undefined) {
-                ctx.setTitle(t('Reservations of room {room}', { room: number }));
+            if (room !== undefined) {
+                ctx.setTitle(t('Reservations of room {room}', { room: room.number }));
             }
             render();
         } catch (error) {
@@ -102,8 +102,8 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
 
     function add(): Promise<void> {
         const request: Partial<IBookingRequest> = {};
-        if (ofGuest !== undefined) request.guest_id = ofGuest;
-        if (ofRoom !== undefined) request.room_id = ofRoom;
+        if (guestId !== undefined) request.guest_id = guestId;
+        if (roomId !== undefined) request.room_id = roomId;
         return actions.book(request);
     }
 

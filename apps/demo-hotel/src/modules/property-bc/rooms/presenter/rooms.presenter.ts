@@ -27,13 +27,13 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
 
     const view = createRoomsView({ onOpen: (id) => openActions(id) });
 
-    function render(today: IRoomToday[]): void {
-        const roomsToday = new Map(today.map((entry) => [entry.room.id, entry]));
+    function render(roomPlan: IRoomToday[]): void {
+        const entriesByRoomId = new Map(roomPlan.map((entry) => [entry.room.id, entry]));
         view.show(
-            byFloor(today.map(({ room }) => room)).map(({ floor, rooms: own }) => ({
+            byFloor(roomPlan.map(({ room }) => room)).map(({ floor, rooms: floorRooms }) => ({
                 floor,
-                rooms: own.flatMap((room) => {
-                    const entry = roomsToday.get(room.id);
+                rooms: floorRooms.flatMap((room) => {
+                    const entry = entriesByRoomId.get(room.id);
                     if (entry === undefined) return [];
                     return [
                         {

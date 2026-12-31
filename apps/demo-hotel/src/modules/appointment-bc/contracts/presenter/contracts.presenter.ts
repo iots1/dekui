@@ -19,7 +19,7 @@ import { editTerms } from './contract-form.presenter.ts';
 
 export function createContractsPresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms } = ctx.services;
-    let all: Contract[] = [];
+    let allContracts: Contract[] = [];
     let rows: IContractRow[] | null = null;
 
     const open = (id: string): void => {
@@ -38,19 +38,19 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
     async function load(): Promise<void> {
         view.grid.showLoading();
         try {
-            const listRead = contracts.findAll();
+            const contractsRead = contracts.findAll();
             const readTenants = async (): Promise<IGuest[]> =>
-                guests.findByIds((await listRead).map(({ guest_id }) => guest_id));
-            const [list, tenants, allRooms] = await Promise.all([
-                listRead,
+                guests.findByIds((await contractsRead).map(({ guest_id }) => guest_id));
+            const [foundContracts, tenants, allRooms] = await Promise.all([
+                contractsRead,
                 readTenants(),
                 rooms.findAll(),
             ]);
-            all = list;
-            rows = list.map((contract) => ({
+            allContracts = foundContracts;
+            rows = foundContracts.map((contract) => ({
                 id: contract.id,
                 contract_number: contract.contract_number,
-                who: localized(tenants.find(({ id }) => id === contract.guest_id)?.name),
+                tenant: localized(tenants.find(({ id }) => id === contract.guest_id)?.name),
                 room: allRooms.find(({ id }) => id === contract.room_id)?.number ?? '?',
                 start_date: contract.start_date,
                 months: contract.months,
@@ -65,7 +65,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
 
     /** A signed contract is a paper someone holds: it is read, not rewritten. */
     function draftAt(row: IContractRow | null): Contract | null {
-        const contract = all.find(({ id }) => id === row?.id);
+        const contract = allContracts.find(({ id }) => id === row?.id);
         if (contract === undefined) return null;
         if (contract.status === 'DRAFT') return contract;
         ctx.toast(t('A signed contract cannot be changed'), 'error');

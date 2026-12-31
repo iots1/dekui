@@ -140,8 +140,8 @@ test('contracts: numbers count on within a year', () => {
 
 test('contracts: a search matches the number, the tenant or the room', () => {
     const rows = [
-        { contract_number: 'L-2027-0001', who: 'Sample Tenant', room: '101' },
-        { contract_number: 'L-2027-0002', who: 'คนอื่น', room: '205' },
+        { contract_number: 'L-2027-0001', tenant: 'Sample Tenant', room: '101' },
+        { contract_number: 'L-2027-0002', tenant: 'คนอื่น', room: '205' },
     ];
     assert.deepEqual(searchContracts(rows, ' 205 '), [rows[1]]);
     assert.deepEqual(searchContracts(rows, 'sample'), [rows[0]]);

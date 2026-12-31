@@ -70,9 +70,9 @@ export function createStayActions(
     }
 
     function find(id: string | undefined): { stay: IReservation; room: IRoom } | null {
-        const known = data();
-        const stay = known?.stays.find((stay) => stay.id === id);
-        const room = stay === undefined ? undefined : known?.rooms.get(stay.room_id);
+        const stayData = data();
+        const stay = stayData?.stays.find((stay) => stay.id === id);
+        const room = stay === undefined ? undefined : stayData?.rooms.get(stay.room_id);
         return stay === undefined || room === undefined ? null : { stay, room };
     }
 
@@ -137,8 +137,8 @@ export function createStayActions(
         },
 
         async book(request): Promise<void> {
-            const known = data();
-            if (known === null) return;
+            const stayData = data();
+            if (stayData === null) return;
             // The form offers every guest and any night: more than a page may have read.
             let holdingStays: IReservation[];
             let allGuests: IGuest[];
@@ -153,14 +153,14 @@ export function createStayActions(
             }
             const today = todayIso();
             const freeRooms = ({ arrival_date, nights }: Partial<IBookingRequest>): IRoom[] => {
-                const all = [...known.rooms.values()].filter(
+                const bookableRooms = [...stayData.rooms.values()].filter(
                     (room) => room.status !== 'MAINTENANCE',
                 );
                 if (arrival_date === undefined || nights === undefined || !(nights >= 1)) {
-                    return all;
+                    return bookableRooms;
                 }
                 const departure = addDays(arrival_date, Math.floor(nights));
-                return all.filter(({ id }) =>
+                return bookableRooms.filter(({ id }) =>
                     isRoomFree(holdingStays, id, arrival_date, departure),
                 );
             };
@@ -191,11 +191,11 @@ export function createStayActions(
         },
 
         async reschedule(id, place): Promise<void> {
-            const known = data();
-            const stay = known?.stays.find((stay) => stay.id === id);
-            const room = known?.rooms.get(place.room_id);
-            if (known === null || stay === undefined || room === undefined) return;
-            const context = { stays: known.stays, room, today: todayIso() };
+            const stayData = data();
+            const stay = stayData?.stays.find((stay) => stay.id === id);
+            const room = stayData?.rooms.get(place.room_id);
+            if (stayData === null || stay === undefined || room === undefined) return;
+            const context = { stays: stayData.stays, room, today: todayIso() };
             const outcome = reschedule(stay, place, context);
             if (outcome.error !== undefined) {
                 ctx.toast(stayRefusalTextOf(outcome.error), 'error');
