@@ -173,6 +173,29 @@ nobody can read a file by putting its key in a record of their own.
 A table of a context names the permissions of its own pages and actions. What a page of another context
 reads or writes of it is added in the application's `mock/`, which may import them all.
 
+### What the mock leaves out
+
+A reader of a row need not be given all of it: a page that only shows a name has no use for the address
+behind it. `withheld` names the columns that are given only with one of the permissions in `unless`:
+
+```ts
+withheld: { columns: ['phone', 'email', 'address'], unless: GUESTS_PERMISSIONS.list },
+```
+
+To anybody else who may read the table, those columns are not there:
+
+- They are absent from a list, from one row and from the answer to a write. Absent, not `null`: `null`
+  says that the row holds nothing, and a form filled from it would save that.
+- A query that names one in `filter`, `or`, `s`, `sort` or `fields` is refused as an unknown field
+  (`400002`), so that no value can be guessed from what comes back.
+- A permission held under a condition gives the columns of the rows that the condition allows, and no query.
+
+So the type says what is always there. Give the narrow read its own interface and guard, such as
+`IGuestName` and `isGuestName`, and keep the whole record for the pages that hold the permission: its
+guard refuses a row that lacks a column. Name both sides of a two-language column. Without a `session`,
+or for a user without a `permissions` list, nothing is left out. A `unique` column is still compared
+with every row on a write, so it tells a writer that a value is taken.
+
 For a real server, give `ApiClient` its `baseUrl`, the browser's `fetch` and a `headers` function,
 and delete each `mock/`.
 

@@ -63,6 +63,7 @@ export { createMockFetch, seedFrom } from './mock/mock-server.service.ts';
 export type { IMockResource } from './mock/interfaces/mock-resource.interface.ts';
 export type { IMockRow } from './mock/interfaces/mock-row.interface.ts';
 export type { IMockPermissions } from './mock/interfaces/mock-permissions.interface.ts';
+export type { IMockWithheld } from './mock/interfaces/mock-withheld.interface.ts';
 export type { IMockWrite } from './mock/interfaces/mock-write.interface.ts';
 export type { MockCondition } from './mock/types/mock-condition.type.ts';
 export type { MockNeed } from './mock/types/mock-need.type.ts';

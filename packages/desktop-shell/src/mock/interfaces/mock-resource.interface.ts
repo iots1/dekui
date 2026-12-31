@@ -1,5 +1,6 @@
 import type { MockCondition } from '../types/mock-condition.type.ts';
 import type { IMockPermissions } from './mock-permissions.interface.ts';
+import type { IMockWithheld } from './mock-withheld.interface.ts';
 
 /** A table of the pretend backend. */
 export interface IMockResource {
@@ -23,6 +24,8 @@ export interface IMockResource {
      * A permission without one counts as held.
      */
     conditions?: Readonly<Record<string, MockCondition>>;
+    /** Columns that not every reader of a row is given. Looked at as `permissions` are. */
+    withheld?: IMockWithheld;
     /**
      * Rows that the application ships and nobody edits: asked of `seed` on every request, never
      * stored, and no write is taken. Give each row its `id`.

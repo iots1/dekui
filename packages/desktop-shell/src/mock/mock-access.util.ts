@@ -7,6 +7,7 @@ import type { IMockRow } from './interfaces/mock-row.interface.ts';
 import type { IMockWrite } from './interfaces/mock-write.interface.ts';
 import type { MockAction } from './types/mock-action.type.ts';
 import type { MockCondition } from './types/mock-condition.type.ts';
+import type { MockNeed } from './types/mock-need.type.ts';
 import type { MockRowsOf } from './types/mock-rows-of.type.ts';
 import type { MockSession } from './types/mock-session.type.ts';
 
@@ -21,6 +22,9 @@ export function writeOf(values: Record<string, unknown>, row: IMockRow | undefin
     return { values, row, changed };
 }
 
+const listOfNeed = (need: MockNeed): readonly string[] =>
+    typeof need === 'string' ? [need] : need;
+
 function needsOf(
     { permissions }: IMockResource,
     action: MockAction,
@@ -28,14 +32,39 @@ function needsOf(
 ): readonly string[] {
     const rule = permissions?.[action];
     if (rule === undefined) return [];
-    const need = typeof rule === 'function' ? rule(write) : rule;
-    return typeof need === 'string' ? [need] : need;
+    return listOfNeed(typeof rule === 'function' ? rule(write) : rule);
+}
+
+/**
+ * For which rows the asker holds one of these permissions: `everyRow` when held outright, null for
+ * none at all. Without `session`, or for a user without a `permissions` list, there is no access
+ * control.
+ */
+function heldOf(
+    { conditions: conditionsBy }: IMockResource,
+    needs: readonly string[],
+    session: (() => MockSession | undefined) | undefined,
+): MockCondition | null {
+    if (session === undefined || needs.includes(MOCK_ANYONE)) return everyRow;
+    const user = session();
+    if (user === undefined) return null;
+    const { permissions, conditional_permissions = [] } = user;
+    if (permissions === undefined || needs.some((need) => permissions.includes(need))) {
+        return everyRow;
+    }
+    const conditions = needs
+        .filter((need) => conditional_permissions.includes(need))
+        .map((need) => conditionsBy?.[need] ?? everyRow);
+    if (conditions.length === 0) return null;
+    return async (row: IMockRow, rowsOf: MockRowsOf): Promise<boolean> => {
+        const answers = await Promise.all(conditions.map((holds) => holds(row, rowsOf)));
+        return answers.includes(true);
+    };
 }
 
 /**
  * Which rows the asker may act on this way: null for none at all. To a session with a `permissions`
- * list, what names no permission is closed, as a page is. Without `session`, or for a user without
- * that list, there is no access control.
+ * list, what names no permission is closed, as a page is.
  */
 export function grantOf(
     resource: IMockResource,
@@ -45,21 +74,24 @@ export function grantOf(
 ): MockCondition | null {
     const isReading = action === 'read' || action === 'download';
     if (resource.isReadOnly === true && !isReading) return null;
-    if (session === undefined) return everyRow;
-    const needs = needsOf(resource, action, write);
-    if (needs.includes(MOCK_ANYONE)) return everyRow;
-    const user = session();
-    if (user === undefined) return null;
-    const { permissions, conditional_permissions = [] } = user;
-    if (permissions === undefined || needs.some((need) => permissions.includes(need))) {
-        return everyRow;
-    }
-    const conditions = needs
-        .filter((need) => conditional_permissions.includes(need))
-        .map((need) => resource.conditions?.[need] ?? everyRow);
-    if (conditions.length === 0) return null;
-    return async (row: IMockRow, rowsOf: MockRowsOf): Promise<boolean> => {
-        const answers = await Promise.all(conditions.map((holds) => holds(row, rowsOf)));
-        return answers.includes(true);
-    };
+    return heldOf(resource, needsOf(resource, action, write), session);
+}
+
+/**
+ * The columns that the asker is not given of this row. Without a row, those not given of every row:
+ * a permission held under a condition does not count there, as a query would answer for rows that
+ * the condition refuses.
+ */
+export async function withheldOf(
+    resource: IMockResource,
+    row: IMockRow | undefined,
+    session: (() => MockSession | undefined) | undefined,
+    rowsOf: MockRowsOf,
+): Promise<readonly string[]> {
+    const { withheld } = resource;
+    if (withheld === undefined) return [];
+    const held = heldOf(resource, listOfNeed(withheld.unless), session);
+    if (held === everyRow) return [];
+    if (held === null || row === undefined) return withheld.columns;
+    return (await held(row, rowsOf)) ? [] : withheld.columns;
 }

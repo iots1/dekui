@@ -21,7 +21,7 @@ import type { IMockWrite } from './interfaces/mock-write.interface.ts';
 import type { ITickets } from './interfaces/tickets.interface.ts';
 import type { IWarning } from './interfaces/warning.interface.ts';
 import { collapsed, flattened } from './localized.util.ts';
-import { grantOf, writeOf } from './mock-access.util.ts';
+import { grantOf, withheldOf, writeOf } from './mock-access.util.ts';
 import { createMockDb } from './mock-db.store.ts';
 import { createMemoryFiles } from './mock-files.store.ts';
 import { createLinks, createTickets, refusalOf, storedFile } from './mock-upload.service.ts';
@@ -36,11 +36,15 @@ const meta = (extra: object = {}): { timestamp: string } => ({
     timestamp: new Date().toISOString(),
 });
 
-/** Every column of the table is answered, as a database does: null where nothing was written. */
+/**
+ * Every column of the table is answered, as a database does: null where nothing was written. A
+ * withheld one is not there at all, as null would say that the row holds nothing.
+ */
 function resourceOf(
     { type, columns }: IMockResource,
     row: IMockRow,
-    fields: string[] | null = null,
+    withheld: readonly string[],
+    fields: string[] | null,
 ): IResource {
     const blank = Object.fromEntries(columns.map((column) => [column, null]));
     const attributes = Object.fromEntries(
@@ -49,6 +53,7 @@ function resourceOf(
                 key !== 'id' &&
                 key !== 'is_deleted' &&
                 key !== 'deleted_at' &&
+                !withheld.includes(key) &&
                 (fields === null || fields.includes(key)),
         ),
     );
@@ -149,6 +154,16 @@ async function readable(
     return rows.filter((_, i) => answers[i] === true);
 }
 
+/** A row as this asker is given it. */
+async function answeredRow(
+    { resource, session, rowsOf }: IAsked,
+    row: IMockRow,
+    fields: string[] | null = null,
+): Promise<IResource> {
+    const withheld = await withheldOf(resource, row, session, rowsOf);
+    return resourceOf(resource, row, withheld, fields);
+}
+
 /** A record keeps the file it was made with. */
 function changes(
     resource: IMockResource,
@@ -167,7 +182,11 @@ async function answer(asked: IAsked): Promise<IAnswer> {
     const { type } = resource;
 
     if (id === undefined && method === 'GET') {
-        const columns = [...SERVER_COLUMNS, ...resource.columns];
+        // To a query, a withheld column is no column: nothing can be asked about what it holds.
+        const withheld = await withheldOf(resource, undefined, asked.session, asked.rowsOf);
+        const columns = [...SERVER_COLUMNS, ...resource.columns].filter(
+            (column) => !withheld.includes(column),
+        );
         const list = listed(await readable(asked, live), url.searchParams, columns);
         const { page, page_size, total_pages, is_large_dataset } = list.pagination;
         const at = (number: number): string => `${path}?page=${number}&limit=${page_size}`;
@@ -182,7 +201,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             : { self: `${path}${url.search}` };
         return success(
             is_large_dataset === true ? 200002 : 200000,
-            list.rows.map((row) => resourceOf(resource, row, list.fields)),
+            await Promise.all(list.rows.map((row) => answeredRow(asked, row, list.fields))),
             links,
             { pagination: list.pagination },
         );
@@ -208,14 +227,17 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             is_deleted: false,
         };
         db.save(resource, [...rows, row]);
-        return success(201000, resourceOf(resource, row), { self: `${path}/${row.id}`, warnings });
+        return success(201000, await answeredRow(asked, row), {
+            self: `${path}/${row.id}`,
+            warnings,
+        });
     }
 
     const own = live.find((row) => row.id === id);
     if (own === undefined) throw notFound(type);
     if (method === 'GET') {
         await permit(asked, 'read', own, writeOf({}, own));
-        return success(200000, resourceOf(resource, own), { self: path });
+        return success(200000, await answeredRow(asked, own), { self: path });
     }
     if (method === 'PUT') {
         const { values, warnings } = writtenBy(resource, bodyOf(sent));
@@ -226,7 +248,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             resource,
             rows.map((other) => (other.id === id ? row : other)),
         );
-        return success(200000, resourceOf(resource, row), { self: path, warnings });
+        return success(200000, await answeredRow(asked, row), { self: path, warnings });
     }
     if (method === 'DELETE') {
         await permit(asked, 'delete', own, writeOf({}, own));
@@ -240,7 +262,7 @@ async function answer(asked: IAsked): Promise<IAnswer> {
             links.drop(key);
             await files.remove(key);
         }
-        return success(200000, resourceOf(resource, row), { self: path });
+        return success(200000, await answeredRow(asked, row), { self: path });
     }
     throw notFound(`${method} ${path}`);
 }

@@ -15,6 +15,8 @@ To give a housekeeper a `phone`:
    `{ name: 'phone', label: t('Phone'), maxLength: 30, span: 6 }`
 4. `housekeepers.text.ts`: add `Phone: 'โทรศัพท์'`.
 5. `mock/index.ts` of the context: add `'phone'` to the table's `columns` (and to `required` if it must be filled).
+   Where the table has `withheld`, decide whether the field belongs in its `columns` too
+   ([what the mock leaves out](../guide.md#what-the-mock-leaves-out)).
 6. `data/housekeepers.json` and the test: add the value.
 7. Raise `MOCK_DATA_VERSION` in the application's `src/constants/mock.constants.ts` when the guard requires the new field, or a
    field changed its type: the rows a browser already holds would not pass. They are removed and seeded again.

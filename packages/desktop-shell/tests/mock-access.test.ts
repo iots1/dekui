@@ -302,3 +302,109 @@ test('a refusal is told as a sentence in both languages', async () => {
         'คุณไม่มีสิทธิ์ทำรายการนี้',
     );
 });
+
+const people: IMockResource = {
+    type: 'people',
+    columns: ['name_th', 'name_en', 'phone', 'note_th', 'note_en', 'owner'],
+    required: ['name_th'],
+    seed: () =>
+        Promise.resolve([
+            { id: 'a', name_th: 'ก', name_en: 'A', phone: '081', note_th: 'ข', owner: 'mine' },
+            { id: 'b', name_th: 'ค', name_en: 'C', phone: '099', owner: 'theirs' },
+        ]),
+    permissions: {
+        read: ['people:names', 'people:read'],
+        create: 'people:create',
+        update: 'people:update',
+        delete: 'people:delete',
+    },
+    withheld: { columns: ['phone', 'note_th', 'note_en'], unless: 'people:read' },
+};
+
+const WHOLE = ['name', 'phone', 'note', 'owner', 'created_at', 'updated_at'];
+const NARROW = ['name', 'owner', 'created_at', 'updated_at'];
+
+const keysOf = ({ rows }: Sent): string[][] =>
+    rows.map(({ attributes }) => Object.keys(attributes).sort());
+
+test('a withheld column is not in a list or a row, unless the asker holds the right', async () => {
+    const narrow = server(holding('people:names'), [people]).send;
+    const whole = server(holding('people:read'), [people]).send;
+    for (const path of ['/people', '/people/a', '/people?ignore_limit=true']) {
+        for (const keys of keysOf(await narrow('GET', path))) {
+            assert.deepEqual(keys, [...NARROW].sort(), path);
+        }
+        for (const keys of keysOf(await whole('GET', path))) {
+            assert.deepEqual(keys, [...WHOLE].sort(), path);
+        }
+    }
+});
+
+test('the answer to a write leaves it out too, and the stored row keeps it', async () => {
+    const user = holding('people:names', 'people:create', 'people:update', 'people:delete');
+    const { send, all } = server(user, [people]);
+    const added = await send('POST', '/people', { name_th: 'ง', phone: '055' });
+    const id = added.rows[0]?.id ?? '';
+    const changed = await send('PUT', `/people/${id}`, { phone: '066' });
+    assert.equal(((await attributesOf(all, `/people/${id}`)) as { phone: string }).phone, '066');
+    const removed = await send('DELETE', `/people/${id}`);
+    for (const answer of [added, changed, removed]) {
+        assert.deepEqual(keysOf(answer), [[...NARROW].sort()]);
+    }
+});
+
+const PROBES = [
+    'filter=phone||$digits||081',
+    'filter=phone||$cont||081',
+    'filter=phone||$eq||081',
+    'filter=phone||$isnull',
+    'or=name_th||$cont||ก&or=phone||$digits||081',
+    's={"phone":{"$starts":"0"}}',
+    'sort=phone',
+    'sort=name_th,phone:desc',
+    'fields=phone',
+    'filter=note.th||$notnull',
+];
+
+test('a query that names a withheld column is refused, whatever the column holds', async () => {
+    const narrow = server(holding('people:names'), [people]).send;
+    const whole = server(holding('people:read'), [people]).send;
+    for (const query of PROBES) {
+        const refused = await narrow('GET', `/people?${query}`);
+        assert.deepEqual([refused.status, refused.code, refused.rows], [400, 400002, []], query);
+        assert.equal((await whole('GET', `/people?${query}`)).status, 200, `whole: ${query}`);
+    }
+    // A right guess and a wrong one are answered alike.
+    const probed = async (value: string): Promise<Sent> =>
+        narrow('GET', `/people?filter=phone||$eq||${value}`);
+    assert.deepEqual(await probed('081'), await probed('000'));
+    assert.equal((await narrow('GET', '/people?filter=name_en||$eq||A')).rows.length, 1);
+    assert.equal((await narrow('GET', '/people?sort=name.en:desc')).status, 200);
+});
+
+test('a right held under a condition gives the column of those rows, and no query', async () => {
+    const mine: IMockResource = {
+        ...people,
+        conditions: { 'people:read': (row) => Promise.resolve(row['owner'] === 'mine') },
+    };
+    const user: MockSession = {
+        permissions: ['people:names'],
+        conditional_permissions: ['people:read'],
+    };
+    const { send } = server(user, [mine]);
+    assert.deepEqual(keysOf(await send('GET', '/people')), [[...WHOLE].sort(), [...NARROW].sort()]);
+    assert.deepEqual(keysOf(await send('GET', '/people/b')), [[...NARROW].sort()]);
+    assert.equal((await send('GET', '/people?filter=phone||$eq||099')).status, 400);
+});
+
+test('without access control nothing is withheld, and before sign-in it all is', async () => {
+    for (const user of [{}, holding('people:read')]) {
+        const [keys] = keysOf(await server(user, [people]).send('GET', '/people/a'));
+        assert.deepEqual(keys, [...WHOLE].sort());
+    }
+    const { all } = server(undefined, [people]);
+    assert.deepEqual(keysOf(await all('GET', '/people/a')), [[...WHOLE].sort()]);
+    const open: IMockResource = { ...people, permissions: { read: MOCK_ANYONE } };
+    const answer = await server(undefined, [open]).send('GET', '/people/a');
+    assert.deepEqual(keysOf(answer), [[...NARROW].sort()]);
+});
