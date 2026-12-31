@@ -1,18 +1,11 @@
 /** The calendar: the stays of the hotel and what the staff put beside them. */
 import {
-    addDays,
-    atOf,
-    dayOf,
-    formatDate,
     formatDateLong,
-    joinFacts,
-    localized,
     messageOf,
     todayIso,
     type CalendarViewName,
     type IBinding,
     type ICalendarEntry,
-    type IOption,
     type IPage,
     type IPageContext,
 } from '@dekui/desktop-shell';
@@ -27,12 +20,17 @@ import type { IReservation } from '../../../appointment-bc/reservations/domain/i
 import { nightsOf } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
 import { t } from '../calendar.text.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
-import { occurrencesOf } from '../domain/recurrence.usecase.ts';
-import { findEvents } from '../domain/search.usecase.ts';
 import { isCalendarView } from '../domain/view.model.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { createCalendarView } from '../view/index.view.ts';
-import { STAYS_CODE } from './constants/stays.constants.ts';
+import {
+    calendarEntriesOf,
+    calendarItemsOf,
+    guestNameOf,
+    searchOptionsOf,
+    searchPickOf,
+    stayTitleOf,
+} from './calendar-entries.util.ts';
 import { createEventActions } from './event-actions.presenter.ts';
 import type { ICalendarPageData } from './interfaces/calendar-page-data.interface.ts';
 
@@ -57,7 +55,7 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         onTurn: turn,
         onNew: () => void create(),
         onToggle: (id, isVisible) => void toggle(id, isVisible),
-        events: searchOptions,
+        events: () => searchOptionsOf(data?.events ?? [], todayIso()),
         onFind: find,
         onOpen: (entry) => void open(entry),
         onCreate: (range) => void actions.add(range),
@@ -69,88 +67,21 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     const { calendar } = view;
     const actions = createEventActions(ctx, { data: () => data, redraw: draw, reload: load });
 
-    const guestName = (id: string): string =>
-        localized(data?.guests.find((guest) => guest.id === id)?.name);
-    const roomNumber = (id: string): string =>
-        data?.rooms.find((room) => room.id === id)?.number ?? '?';
-
     function entriesOf(from: string, to: string): ICalendarEntry[] {
         if (data === null) return [];
-        const visibleCalendars = new Map(
-            data.calendars
-                .filter(({ is_visible }) => is_visible)
-                .map((eventCalendar) => [eventCalendar.id, eventCalendar]),
-        );
-        const eventEntries = occurrencesOf(data.events, from, to).flatMap(
-            (occurrence): ICalendarEntry[] => {
-                const { event, key, starts_at, ends_at } = occurrence;
-                const eventCalendar = visibleCalendars.get(event.calendar_id);
-                if (eventCalendar === undefined) return [];
-                occurrencesByEntryId.set(key, occurrence);
-                const attendees = event.attendees ?? [];
-                const locationFacts = [
-                    event.location ?? '',
-                    event.room_id === null
-                        ? ''
-                        : t('Room {room}', { room: roomNumber(event.room_id) }),
-                ].filter((place) => place !== '');
-                return [
-                    {
-                        id: key,
-                        title: localized(event.title),
-                        ...(locationFacts.length === 0 ? {} : { detail: joinFacts(locationFacts) }),
-                        color: eventCalendar.color,
-                        start: starts_at,
-                        end: ends_at,
-                        isAllDay: event.is_all_day,
-                        canMove: true,
-                        canResize: true,
-                        isFaded:
-                            attendees.length > 0 &&
-                            attendees.every(({ response }) => response === 'DECLINED'),
-                    },
-                ];
-            },
-        );
-        const stayCalendar = [...visibleCalendars.values()].find(({ code }) => code === STAYS_CODE);
-        if (stayCalendar === undefined) return eventEntries;
-        const stayEntries = data.stays
-            .filter(
-                (stay) =>
-                    stay.status !== 'CANCELLED' &&
-                    stay.arrival_date < to &&
-                    stay.departure_date > from,
-            )
-            .map((stay): ICalendarEntry => {
-                const id = `stay:${stay.id}`;
-                staysByEntryId.set(id, stay);
-                return {
-                    id,
-                    title: joinFacts([
-                        t('Room {room}', { room: roomNumber(stay.room_id) }),
-                        guestName(stay.guest_id),
-                    ]),
-                    detail: STATUS_LABELS[stay.status],
-                    color: stayCalendar.color,
-                    start: atOf(stay.arrival_date),
-                    end: atOf(stay.departure_date),
-                    isAllDay: true,
-                };
-            });
-        return [...eventEntries, ...stayEntries];
+        const calendarEntries = calendarEntriesOf(data, from, to);
+        for (const [entryId, occurrence] of calendarEntries.occurrencesByEntryId) {
+            occurrencesByEntryId.set(entryId, occurrence);
+        }
+        for (const [entryId, stay] of calendarEntries.staysByEntryId)
+            staysByEntryId.set(entryId, stay);
+        return calendarEntries.entries;
     }
 
     function draw(): void {
         calendar.show(entriesOf);
         view.refresh();
-        view.showCalendars(
-            (data?.calendars ?? []).map((eventCalendar) => ({
-                id: eventCalendar.id,
-                name: localized(eventCalendar.name),
-                color: eventCalendar.color,
-                isVisible: eventCalendar.is_visible,
-            })),
-        );
+        view.showCalendars(calendarItemsOf(data?.calendars ?? []));
     }
 
     async function load(): Promise<void> {
@@ -215,37 +146,21 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         view.el.querySelector<HTMLElement>(`input[data-id="${id}"]`)?.focus();
     }
 
-    function searchOptions(): IOption[] {
-        return findEvents(data?.events ?? [], '', todayIso()).map(({ event, starts_at }) => ({
-            value: `${event.id}@${starts_at}`,
-            label: joinFacts(
-                [localized(event.title), formatDate(starts_at), event.location].filter(
-                    (word): word is string => word !== null && word !== '',
-                ),
-            ),
-        }));
-    }
-
     /** Goes to the day, and picks the event found as Tab would. */
     function find(value: string): void {
-        const [id = '', starts_at = ''] = value.split('@');
-        const day = dayOf(starts_at);
+        const { day, entryId } = searchPickOf(data?.events ?? [], value);
         calendar.goTo(day);
         calendar.focus();
-        const found = occurrencesOf(data?.events ?? [], day, addDays(day, 1)).find(
-            ({ event }) => event.id === id,
-        );
-        if (found !== undefined) calendar.pick(found.key);
+        if (entryId !== undefined) calendar.pick(entryId);
     }
 
     async function openStay(stay: IReservation): Promise<void> {
+        if (data === null) return;
+        const guestName = guestNameOf(data.guests, stay.guest_id);
         const chosen = await ctx.dialog<'list' | 'rooms'>({
-            title: joinFacts([
-                t('Room {room}', { room: roomNumber(stay.room_id) }),
-                guestName(stay.guest_id),
-            ]),
+            title: stayTitleOf(data, stay),
             body: detailBody([
-                { label: t('Guest'), value: guestName(stay.guest_id) },
+                { label: t('Guest'), value: guestName },
                 {
                     label: t('When'),
                     value: t('{from} to {to}', {
