@@ -16,9 +16,9 @@ jobs:
     circular-dependencies:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
-            - uses: pnpm/action-setup@v6
-            - uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version: 22
                   cache: pnpm
@@ -29,16 +29,16 @@ jobs:
     check:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
-            - uses: pnpm/action-setup@v6
-            - uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version: 22
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
             # What passed in an earlier run and is reached by no change since is taken from here: each
             # context is checked and tested again only when it, or what it uses, has changed.
-            - uses: actions/cache@v6
+            - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
               with:
                   path: .turbo/cache
                   key: turbo-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -53,7 +53,7 @@ jobs:
             - if: github.event_name == 'push'
               run: mkdir "apps/$APP/dist/site/docs" && cp docs/developer-guideline.html "apps/$APP/dist/site/docs/"
             - if: github.event_name == 'push'
-              uses: actions/upload-pages-artifact@v5
+              uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
               with:
                   path: apps/${{ env.APP }}/dist/site
 
@@ -72,4 +72,4 @@ jobs:
             url: ${{ steps.deployment.outputs.page_url }}
         steps:
             - id: deployment
-              uses: actions/deploy-pages@v5
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
