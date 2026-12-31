@@ -21,9 +21,9 @@ export async function confirmDelete(
     return isConfirmed === true;
 }
 
-/** Writes, says what was done, then reads again. A refusal is shown and nothing is read. */
+/** Writes, says what was done or why not, then reads again. */
 export async function writeThenReload(
-    ctx: IPageContext,
+    ctx: Pick<IPageContext, 'toast'>,
     write: () => Promise<unknown>,
     done: string,
     reload: () => Promise<void>,
@@ -31,10 +31,11 @@ export async function writeThenReload(
     try {
         await write();
         ctx.toast(done, 'success');
-        await reload();
     } catch (error) {
         ctx.toast(messageOf(error), 'error');
     }
+    // After a refusal too: the screen must show what is really there.
+    await reload();
 }
 
 /** In the grid while it has no rows yet, as a toast after that. */

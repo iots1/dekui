@@ -27,19 +27,22 @@ export function createContractFiles(
         }
     }
 
+    /** Writes, then reads the files again: after a refusal too. */
+    async function change(write: () => Promise<unknown>, done: string): Promise<void> {
+        await guarded(async () => {
+            await write();
+            ctx.toast(done, 'success');
+        });
+        await guarded(() => load(shownId));
+    }
+
     return {
         load,
-        add: (file) =>
-            guarded(async () => {
-                view().setUploading(true);
-                try {
-                    await contractFiles.attach(shownId, file);
-                    await load(shownId);
-                    ctx.toast(t('File attached'), 'success');
-                } finally {
-                    view().setUploading(false);
-                }
-            }),
+        add: async (file): Promise<void> => {
+            view().setUploading(true);
+            await change(() => contractFiles.attach(shownId, file), t('File attached'));
+            view().setUploading(false);
+        },
         open: (file) =>
             guarded(async () => {
                 // The row is there to show what is kept; opening it is a right of its own.
@@ -65,9 +68,7 @@ export function createContractFiles(
                     ],
                 });
                 if (isConfirmed !== true) return;
-                await contractFiles.remove(file.id);
-                await load(shownId);
-                ctx.toast(t('File removed'), 'success');
+                await change(() => contractFiles.remove(file.id), t('File removed'));
             }),
     };
 }

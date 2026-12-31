@@ -84,6 +84,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
             if (contract === undefined) open(saved.id);
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
+            await load();
         }
     }
 

@@ -161,6 +161,8 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             await load();
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
+            // After a refusal too: one of the two writes may have been taken.
+            await load();
         }
     }
 
@@ -174,6 +176,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             if (await endSigned(ctx, shown.contract, shown.room)) await load();
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
+            await load();
         }
     }
 
@@ -189,6 +192,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             await load();
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
+            await load();
         }
     }
 

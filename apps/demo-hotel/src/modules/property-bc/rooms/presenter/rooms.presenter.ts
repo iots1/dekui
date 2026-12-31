@@ -84,6 +84,8 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
             }
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
+            // A refusal of the server: the screen must show what is really there.
+            await load();
         }
     }
 
