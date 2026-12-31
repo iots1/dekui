@@ -1,6 +1,7 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
 import { seedFrom, todayIso, type IMockResource } from '@dekui/desktop-shell';
 
+import { CONTRACT_ACTIONS } from '../contracts/domain/constants/actions.constants.ts';
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
 import { STAY_ACTIONS } from '../reservations/domain/constants/actions.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
@@ -11,6 +12,7 @@ import {
     stayCreateNeedOf,
     stayUpdateNeedOf,
 } from './access.util.ts';
+import { signContract } from './contract-actions.util.ts';
 import type { ISeedContract } from './interfaces/seed-contract.interface.ts';
 import type { ISeedStay } from './interfaces/seed-stay.interface.ts';
 import { onToday, startingFrom } from './seed.util.ts';
@@ -83,6 +85,12 @@ export const mockResources: IMockResource[] = [
             create: contractCreateNeedOf,
             update: contractUpdateNeedOf,
             delete: CONTRACTS_PERMISSIONS.delete,
+        },
+        actions: {
+            [CONTRACT_ACTIONS.sign]: {
+                permission: CONTRACTS_PERMISSIONS.sign,
+                run: signContract,
+            },
         },
     },
     {

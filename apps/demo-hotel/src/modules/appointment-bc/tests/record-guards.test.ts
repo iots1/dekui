@@ -4,6 +4,7 @@ import type { Guard } from '@dekui/desktop-shell';
 
 import { isContractFile } from '../contracts/domain/contract-file.model.ts';
 import { isContract } from '../contracts/domain/contract.model.ts';
+import { isContractPaper, isSigningRefusal } from '../contracts/domain/signing.usecase.ts';
 import { isCheckOutRefusal, isReservation } from '../reservations/domain/reservation.model.ts';
 
 /** Accepts the record, and refuses it when any one field is gone. */
@@ -84,4 +85,33 @@ test('a refused check-out is known by its code', () => {
     assert.equal(isCheckOutRefusal({ code: 'NOT_CHECKED_IN' }), true);
     assert.equal(isCheckOutRefusal({}), false);
     assert.equal(isCheckOutRefusal({ code: 'FORBIDDEN' }), false);
+});
+
+test('the paper that was confirmed has every term and party', () => {
+    const paper = {
+        guest_id: 'g1',
+        room_id: 'r1',
+        start_date: '2027-04-01',
+        months: 12,
+        monthly_rent: 5000,
+        deposit_amount: 10000,
+        advance_rent: 5000,
+        payment_due_day: 5,
+        lessor_name: 'a',
+        lessor_address: 'b',
+        lessor_phone: 'c',
+        lessor_signatory: 'd',
+        tenant_name: 'e',
+        tenant_address: 'f',
+        tenant_phone: 'g',
+    };
+    assertEveryField(isContractPaper, paper);
+    assert.equal(isContractPaper({ ...paper, months: '12' }), false);
+});
+
+test('a refused signing is known by its code, and names the room where its words do', () => {
+    assert.equal(isSigningRefusal({ code: 'ALREADY_SIGNED' }), true);
+    assert.equal(isSigningRefusal({ code: 'ROOM_TAKEN', room: '101' }), true);
+    assert.equal(isSigningRefusal({ code: 'ROOM_TAKEN' }), false);
+    assert.equal(isSigningRefusal({ code: 'NOT_CHECKED_IN' }), false);
 });

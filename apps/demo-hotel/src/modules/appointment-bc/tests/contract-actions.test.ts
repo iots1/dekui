@@ -1,0 +1,158 @@
+/** Signing and ending a contract are each one request: every row is written, or none. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { addDays, ApiError, todayIso, type MockSession } from '@dekui/desktop-shell';
+
+import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import { ContractService } from '../contracts/api/contract.service.ts';
+import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
+import { paperOf } from '../contracts/domain/signing.usecase.ts';
+import type { Contract } from '../contracts/domain/types/contract.type.ts';
+import { signingFailureTextOf } from '../contracts/presenter/refusal-text.util.ts';
+import { ReservationService } from '../reservations/api/reservation.service.ts';
+import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
+import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import { office } from './office.util.ts';
+
+const START = addDays(todayIso(), 20);
+
+const guest: IGuest = {
+    id: 'g1',
+    name: { th: 'ฮานะ', en: 'Hana' },
+    phone: '1',
+    email: null,
+    address: '1 ถนนตัวอย่าง',
+};
+const terms = {
+    contract_number: 'L-2027-0001',
+    guest_id: 'g1',
+    room_id: 'r1',
+    start_date: START,
+    months: 12,
+    monthly_rent: 5000,
+    deposit_amount: 10000,
+    advance_rent: 5000,
+    payment_due_day: 5,
+};
+const ROWS = {
+    guests: [{ id: 'g1', name_th: 'ฮานะ', name_en: 'Hana', phone: '1', address: guest.address }],
+    rooms: [
+        { id: 'r1', number: '101', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'READY' },
+    ],
+    reservations: [],
+    contracts: [{ id: 'c1', status: 'DRAFT', ...terms }],
+};
+
+interface Office {
+    contracts: ContractService;
+    reservations: ReservationService;
+    stored: () => Promise<string>;
+    /** The contract and the stays of the room as they are now. */
+    states: () => Promise<{ contract: Contract; stays: IReservation[] }>;
+}
+
+function hotel(options: { session?: MockSession; isStopping?: boolean } = {}): Office {
+    const { api, stored } = office(ROWS, options);
+    const contracts = new ContractService({ api });
+    const reservations = new ReservationService({ api });
+    return {
+        contracts,
+        reservations,
+        stored,
+        states: async (): Promise<{ contract: Contract; stays: IReservation[] }> => ({
+            contract: await contracts.findOne('c1'),
+            stays: await reservations.findAll(),
+        }),
+    };
+}
+
+/** What the page showed when the signing was confirmed. */
+const shownPaper = async ({ contracts }: Office): Promise<ReturnType<typeof paperOf>> =>
+    paperOf(await contracts.findOne('c1'), guest);
+
+const failureOf = (request: Promise<unknown>): Promise<unknown> =>
+    request.then(
+        () => null,
+        (error: unknown) => error,
+    );
+
+const refusalCodeOf = (error: unknown): [number, string | undefined] => {
+    assert.ok(error instanceof ApiError);
+    return [error.status, error.errors[0]?.code];
+};
+
+test('signing freezes the contract and books its room, which it then names', async () => {
+    const services = hotel();
+    await services.contracts.sign('c1', await shownPaper(services));
+    const { contract, stays } = await services.states();
+    assert.equal(contract.status, 'SIGNED');
+    assert.equal(contract.signed_date, todayIso());
+    assert.equal(contract.tenant_address, guest.address);
+    assert.deepEqual(
+        stays.map(({ id, status, arrival_date }) => [id, status, arrival_date]),
+        [[contract.reservation_id, 'BOOKED', START]],
+    );
+});
+
+test('the second front desk to sign a contract is refused, and books nothing', async () => {
+    const services = hotel();
+    const paper = await shownPaper(services);
+    await services.contracts.sign('c1', paper);
+    const before = await services.stored();
+    const error = await failureOf(services.contracts.sign('c1', paper));
+    assert.deepEqual(refusalCodeOf(error), [409, 'ALREADY_SIGNED']);
+    assert.equal(signingFailureTextOf(error), 'This contract is already signed');
+    assert.equal(await services.stored(), before);
+});
+
+test('a room booked since the page read it refuses the signing, naming the room', async () => {
+    const services = hotel();
+    const paper = await shownPaper(services);
+    await services.reservations.create({
+        guest_id: 'g1',
+        room_id: 'r1',
+        arrival_date: START,
+        departure_date: addDays(START, 2),
+        status: 'BOOKED',
+    });
+    const error = await failureOf(services.contracts.sign('c1', paper));
+    assert.deepEqual(refusalCodeOf(error), [409, 'ROOM_TAKEN']);
+    assert.equal(signingFailureTextOf(error), 'Room 101 is taken during the contract');
+    const { contract, stays } = await services.states();
+    assert.deepEqual([contract.status, stays.length], ['DRAFT', 1]);
+});
+
+test('a draft changed since its paper was shown is not signed as that paper', async () => {
+    const services = hotel();
+    const paper = await shownPaper(services);
+    await services.contracts.save({ ...terms, monthly_rent: 6000, status: 'DRAFT' }, 'c1');
+    const error = await failureOf(services.contracts.sign('c1', paper));
+    assert.deepEqual(refusalCodeOf(error), [409, 'PAPER_CHANGED']);
+    const { contract, stays } = await services.states();
+    assert.deepEqual([contract.status, stays.length], ['DRAFT', 0]);
+});
+
+test('who may not sign is refused, though the contract may be read', async () => {
+    const services = hotel({
+        session: {
+            permissions: [
+                CONTRACTS_PERMISSIONS.document,
+                CONTRACTS_PERMISSIONS.update,
+                RESERVATIONS_PERMISSIONS.create,
+            ],
+        },
+    });
+    const error = await failureOf(services.contracts.sign('c1', await shownPaper(services)));
+    assert.deepEqual(refusalCodeOf(error), [403, 'FORBIDDEN']);
+    const { contract, stays } = await services.states();
+    assert.deepEqual([contract.status, stays.length], ['DRAFT', 0]);
+});
+
+test('a signing that stops after the stay is booked leaves no stay and a draft', async (context) => {
+    context.mock.method(console, 'error', () => undefined);
+    const services = hotel({ isStopping: true });
+    const paper = await shownPaper(services);
+    const before = await services.stored();
+    await assert.rejects(services.contracts.sign('c1', paper), { status: 500 });
+    assert.equal(await services.stored(), before);
+});

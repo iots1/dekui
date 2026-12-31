@@ -1,4 +1,5 @@
 /** Marking a contract as signed on paper: it freezes, and the room is booked for its months. */
+import { guardOf, isNumber, isText, keyOf, type Guard } from '@dekui/desktop-shell';
 
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
@@ -6,11 +7,11 @@ import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.in
 import type { IReservation } from '../../reservations/domain/interfaces/reservation.interface.ts';
 import { isRoomFree } from '../../reservations/domain/reservation.model.ts';
 import { LESSOR } from './constants/lessor.constants.ts';
+import { SIGNING_REFUSAL_NAMES_ROOM } from './constants/refusals.constants.ts';
 import { checkTerms, departureOf, termsOf } from './contract.model.ts';
+import type { IContractPaper } from './interfaces/contract-paper.interface.ts';
 import type { IParties } from './interfaces/parties.interface.ts';
-import type { ISigningWriters } from './interfaces/signing-writers.interface.ts';
 import type { ISigning } from './interfaces/signing.interface.ts';
-import type { BookedNotSigned } from './types/booked-not-signed.type.ts';
 import type { Contract } from './types/contract.type.ts';
 import type { SigningRefusal } from './types/signing-refusal.type.ts';
 
@@ -35,22 +36,44 @@ export function partiesOf(contract: Contract, guest: IGuest | undefined): IParti
     };
 }
 
-/** Writes what `sign` answered: the stay, then the contract that names it. */
-export async function writeSigning(
-    contractId: string,
-    { contract, stay }: ISigning,
-    { reservations, contracts }: ISigningWriters,
-): Promise<Outcome<null, BookedNotSigned>> {
-    // A server does both in one transaction.
-    const { id } = await reservations.create(stay);
-    try {
-        await contracts.saveSigned(contractId, contract, id);
-    } catch (error) {
-        return { error: { code: 'BOOKED_NOT_SIGNED', cause: error } };
-    }
-    return { result: null };
+/** The paper of a draft as it is shown and printed now. */
+export const paperOf = (contract: Contract, guest: IGuest | undefined): IContractPaper => ({
+    ...termsOf(contract),
+    ...partiesOf(contract, guest),
+});
+
+function isSamePaper(shown: IContractPaper, stored: IContractPaper): boolean {
+    const fields = new Map(Object.entries(shown));
+    return Object.entries(stored).every(([field, value]) => fields.get(field) === value);
 }
 
+export const isContractPaper: Guard<IContractPaper> = guardOf<IContractPaper>({
+    guest_id: isText,
+    room_id: isText,
+    start_date: isText,
+    months: isNumber,
+    monthly_rent: isNumber,
+    deposit_amount: isNumber,
+    advance_rent: isNumber,
+    payment_due_day: isNumber,
+    lessor_name: isText,
+    lessor_address: isText,
+    lessor_phone: isText,
+    lessor_signatory: isText,
+    tenant_name: isText,
+    tenant_address: isText,
+    tenant_phone: isText,
+});
+
+const isSigningCode = guardOf<{ code: SigningRefusal['code'] }>({
+    code: keyOf(SIGNING_REFUSAL_NAMES_ROOM),
+});
+
+export const isSigningRefusal = (value: unknown): value is SigningRefusal =>
+    isSigningCode(value) &&
+    (!SIGNING_REFUSAL_NAMES_ROOM[value.code] || ('room' in value && isText(value.room)));
+
+/** `shown` is the paper that was confirmed as signed: a draft changed since is not that paper. */
 export function sign(
     contract: Contract,
     {
@@ -58,9 +81,19 @@ export function sign(
         room,
         stays,
         today,
-    }: { guest: IGuest; room: IRoom; stays: IReservation[]; today: string },
+        shown,
+    }: {
+        guest: IGuest;
+        room: IRoom;
+        stays: IReservation[];
+        today: string;
+        shown?: IContractPaper;
+    },
 ): Outcome<ISigning, SigningRefusal> {
     if (contract.status !== 'DRAFT') return { error: { code: 'ALREADY_SIGNED' } };
+    if (shown !== undefined && !isSamePaper(shown, paperOf(contract, guest))) {
+        return { error: { code: 'PAPER_CHANGED' } };
+    }
     const [problem] = checkTerms(contract);
     if (problem !== undefined) return { error: { code: problem.code } };
     if ((guest.address ?? '').trim() === '') {

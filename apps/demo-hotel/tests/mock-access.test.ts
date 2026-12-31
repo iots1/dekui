@@ -6,17 +6,20 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
+    addDays,
     ApiClient,
     createMemoryFiles,
     createMockFetch,
     guardOf,
     isText,
     listOf,
+    todayIso,
     type Fetch,
     type MockSession,
 } from '@dekui/desktop-shell';
 
 import { hotelTables } from '../mock/index.ts';
+import { LESSOR } from '../src/modules/appointment-bc/contracts/domain/constants/lessor.constants.ts';
 import { CONTRACTS_PERMISSIONS as CONTRACTS } from '../src/modules/appointment-bc/contracts/domain/constants/permissions.constants.ts';
 import { ReservationService } from '../src/modules/appointment-bc/reservations/api/reservation.service.ts';
 import { RESERVATIONS_PERMISSIONS as STAYS } from '../src/modules/appointment-bc/reservations/domain/constants/permissions.constants.ts';
@@ -33,8 +36,9 @@ import { ROOMS_PERMISSIONS as ROOMS } from '../src/modules/property-bc/rooms/dom
 import { RoomDeskOperationsService } from '../src/operations/room-desk/api/room-desk-operations.service.ts';
 import { writeThenReload } from '../src/shared/presenter/page-data.util.ts';
 
-const TODAY = '2027-03-10';
-const LATER = '2027-03-12';
+// The pretend server signs and ends by its own clock, so the rows stand around the real day.
+const TODAY = todayIso();
+const LATER = addDays(TODAY, 2);
 const REFUSED = 'You have no permission to do this';
 
 const stay = (id: string, status: string): object => ({
@@ -46,14 +50,24 @@ const stay = (id: string, status: string): object => ({
     status,
 });
 
+/** What is agreed. A draft starts once the stays of the room here have left it. */
+const TERMS = {
+    guest_id: 'g1',
+    room_id: 'r1',
+    start_date: LATER,
+    months: 1,
+    monthly_rent: 5000,
+    deposit_amount: 0,
+    advance_rent: 0,
+    payment_due_day: 5,
+};
+
 const contract = (id: string, status: string, reservation_id: string | null): object => ({
+    ...TERMS,
+    ...(status === 'DRAFT' ? {} : { start_date: TODAY }),
     id,
     contract_number: id,
     status,
-    guest_id: 'g1',
-    room_id: 'r1',
-    start_date: TODAY,
-    months: 1,
     reservation_id,
 });
 
@@ -212,7 +226,7 @@ const booking = {
     guest_id: 'g1',
     room_id: 'r2',
     arrival_date: LATER,
-    departure_date: '2027-03-13',
+    departure_date: addDays(LATER, 1),
     status: 'BOOKED',
 };
 
@@ -298,9 +312,15 @@ const WRITES: Write[] = [
     },
     {
         name: 'sign a contract',
-        method: 'PUT',
-        path: '/contracts/draft',
-        body: { status: 'SIGNED' },
+        method: 'POST',
+        path: '/contracts/draft/sign',
+        body: {
+            ...TERMS,
+            ...LESSOR,
+            tenant_name: 'ฮานะ',
+            tenant_address: '12 Example Road',
+            tenant_phone: '1',
+        },
         needs: [CONTRACTS.sign],
     },
     {
@@ -500,18 +520,14 @@ test('who may check out does so at the room, and may not leave a room for cleani
 test('a status that only an action writes is written by no other request', async () => {
     const hotel = await server(sessionOf('ADMIN'));
     const before = await everyRow(hotel);
-    const status = await statusOf(hotel, 'PUT', '/reservations/in', { status: 'CHECKED_OUT' });
-    assert.equal(status, 403);
-    assert.deepEqual(await everyRow(hotel), before);
-});
-
-test('who may sign a contract may cancel the stay that a half done signing leaves', () => {
-    for (const role of ROLES) {
-        const { permissions } = sessionOf(role);
-        if (!permissions.includes(CONTRACTS.sign)) continue;
-        assert.ok(permissions.includes(STAYS.cancel), role);
-        assert.ok(permissions.includes(STAYS.list), role);
+    const writes: [string, object][] = [
+        ['/reservations/in', { status: 'CHECKED_OUT' }],
+        ['/contracts/draft', { status: 'SIGNED' }],
+    ];
+    for (const [path, body] of writes) {
+        assert.equal(await statusOf(hotel, 'PUT', path, body), 403, path);
     }
+    assert.deepEqual(await everyRow(hotel), before);
 });
 
 test('the answer the calendar writes is taken as an answer, and another change is not', async () => {

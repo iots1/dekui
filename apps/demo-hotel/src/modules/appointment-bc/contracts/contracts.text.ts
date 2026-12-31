@@ -94,9 +94,8 @@ const THAI = {
     'Yes, signed': 'ใช่ ลงนามแล้ว',
     'Not yet': 'ยังก่อน',
     'Contract signed. Room {room} is booked': 'ลงนามแล้ว จองห้อง {room} ให้แล้ว',
-    'The contract is not marked as signed': 'สัญญายังไม่ถูกบันทึกว่าลงนามแล้ว',
-    'Room {room} is booked, but the contract is not marked as signed. In Reservations, show all reservations, cancel that stay, then mark the contract as signed again. ({reason})':
-        'จองห้อง {room} แล้ว แต่สัญญายังไม่ถูกบันทึกว่าลงนาม ให้ไปที่การจอง เลือกการจองทั้งหมด ยกเลิกการจองนั้น แล้วบันทึกว่าลงนามอีกครั้ง ({reason})',
+    'The contract was changed meanwhile. Check it, and print it again':
+        'สัญญาถูกแก้ไขระหว่างนี้ ตรวจอีกครั้งแล้วพิมพ์ใหม่',
     // The stay a contract booked, when it cannot be cut short.
     'Only a booked stay can be cancelled': 'ยกเลิกได้เฉพาะรายการที่จองไว้',
     'Only a booked or checked-in stay can change': 'เปลี่ยนได้เฉพาะรายการที่จองไว้หรือกำลังเข้าพัก',

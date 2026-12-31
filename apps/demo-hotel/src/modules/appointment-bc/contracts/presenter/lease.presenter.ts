@@ -20,13 +20,13 @@ import { bahtText, formatAmount } from '../domain/baht.util.ts';
 import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { canHoldScan } from '../domain/contract-file.model.ts';
 import { endDateOf } from '../domain/contract.model.ts';
-import { partiesOf, sign, writeSigning } from '../domain/signing.usecase.ts';
+import { paperOf, partiesOf, sign } from '../domain/signing.usecase.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import { createLeaseDocumentView } from '../view/lease-document.view.ts';
 import { endSigned } from './contract-ending.presenter.ts';
 import { createContractFiles } from './contract-files.presenter.ts';
 import { editTerms } from './contract-form.presenter.ts';
-import { signingTextOf } from './refusal-text.util.ts';
+import { signingFailureTextOf, signingTextOf } from './refusal-text.util.ts';
 
 const money = (amount: number): string => `${formatAmount(amount)} บาท (${bahtText(amount)})`;
 
@@ -131,17 +131,6 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         }
     }
 
-    async function tellHalfSigned(roomNumber: string, reason: string): Promise<void> {
-        await ctx.dialog({
-            title: t('The contract is not marked as signed'),
-            body: t(
-                'Room {room} is booked, but the contract is not marked as signed. In Reservations, show all reservations, cancel that stay, then mark the contract as signed again. ({reason})',
-                { room: roomNumber, reason },
-            ),
-            actions: [{ label: t('Close'), value: true, key: KEYS.back, isPrimary: true }],
-        });
-    }
-
     async function markSigned(): Promise<void> {
         if (shown === null) return;
         const { contract, guest, room } = shown;
@@ -166,18 +155,12 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
                 ],
             });
             if (isConfirmed !== true) return;
-            const services = { reservations, contracts };
-            const { error } = await writeSigning(contract.id, outcome.result, services);
-            // A dialog stays until it is read: there is something to do about it.
-            if (error !== undefined) await tellHalfSigned(room.number, messageOf(error.cause));
-            else
-                ctx.toast(
-                    t('Contract signed. Room {room} is booked', { room: room.number }),
-                    'success',
-                );
+            await contracts.sign(contract.id, paperOf(contract, guest));
+            const booked = t('Contract signed. Room {room} is booked', { room: room.number });
+            ctx.toast(booked, 'success');
             await load();
         } catch (error) {
-            ctx.toast(messageOf(error), 'error');
+            ctx.toast(signingFailureTextOf(error), 'error');
             // After a refusal too: the screen must show what is really there.
             await load();
         }

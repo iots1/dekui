@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addMonths, ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { addDays, addMonths, ApiClient, createMockFetch, todayIso } from '@dekui/desktop-shell';
 
 import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
@@ -13,13 +13,14 @@ import {
     nextNumber,
     termsOf,
 } from '../contracts/domain/contract.model.ts';
-import { partiesOf, sign } from '../contracts/domain/signing.usecase.ts';
+import { paperOf, partiesOf, sign } from '../contracts/domain/signing.usecase.ts';
 import type { Contract } from '../contracts/domain/types/contract.type.ts';
 import { buildLease } from '../contracts/lease.text.ts';
 import { readContractPage } from '../contracts/presenter/contract-page.util.ts';
 import type { IContractPageServices } from '../contracts/presenter/interfaces/contract-page-services.interface.ts';
 import { mockResources } from '../mock/index.ts';
 import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import { office } from './office.util.ts';
 
 const TODAY = '2027-03-10';
 
@@ -175,35 +176,44 @@ test('contracts: the paper has the fourteen clauses and four places to sign', ()
     assert.equal(lease.signers.length, 4);
 });
 
-const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
-    const map = new Map<string, string>();
-    return {
-        getItem: (key) => map.get(key) ?? null,
-        setItem: (key, value): void => {
-            map.set(key, value);
-        },
-    };
-};
-
 test('contracts: a draft is saved, signed and read back', async () => {
-    const resources = mockResources.map((resource) => ({
-        ...resource,
-        seed: (): Promise<unknown> => Promise.resolve([]),
-    }));
-    const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
-    const service = new ContractService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const { api } = office({
+        guests: [
+            {
+                id: guest.id,
+                name_th: guest.name.th,
+                name_en: guest.name.en,
+                phone: guest.phone,
+                address: guest.address,
+            },
+        ],
+        rooms: [
+            {
+                id: room.id,
+                number: room.number,
+                floor: room.floor,
+                type_code: room.type_code,
+                type_th: room.type.th,
+                type_en: room.type.en,
+                rate: room.rate,
+                status: room.status,
+            },
+        ],
+        contracts: [],
+        reservations: [],
+    });
+    const service = new ContractService({ api });
 
+    const start_date = addDays(todayIso(), 20);
     const added = await service.save({
-        ...termsOf(contract),
+        ...termsOf({ ...contract, start_date }),
         contract_number: contract.contract_number,
         status: 'DRAFT',
     });
-    const outcome = sign({ ...added }, { guest, room, stays: [], today: TODAY });
-    assert.ok(outcome.result !== undefined);
-    await service.saveSigned(added.id, outcome.result.contract, 's9');
+    await service.sign(added.id, paperOf(added, guest));
     const read = await service.findOne(added.id);
     assert.equal(read.status, 'SIGNED');
-    assert.equal(read.reservation_id, 's9');
+    assert.ok(read.reservation_id !== null);
     assert.equal(read.tenant_name, 'ผู้เช่า ตัวอย่าง');
     assert.equal(read.months, 12);
 });

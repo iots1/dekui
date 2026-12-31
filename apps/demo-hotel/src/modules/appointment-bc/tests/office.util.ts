@@ -5,6 +5,9 @@
 import {
     ApiClient,
     createMockFetch,
+    guardOf,
+    isText,
+    type Guard,
     type IMockAction,
     type IMockRefusal,
     type IMockResource,
@@ -14,6 +17,8 @@ import {
 import { mockResources as guestBc } from '../../guest-bc/mock/index.ts';
 import { mockResources as propertyBc } from '../../property-bc/mock/index.ts';
 import { mockResources as appointmentBc } from '../mock/index.ts';
+
+const isRow: Guard<{ id: string }> = guardOf<{ id: string }>({ id: isText });
 
 /** The same action, whose second write fails: a server that stops between the two. */
 const stoppingAfterOneWrite = (action: IMockAction): IMockAction => ({
@@ -58,8 +63,8 @@ export function office(
     { session, isStopping = false }: { session?: MockSession; isStopping?: boolean } = {},
 ): {
     api: ApiClient;
-    /** Every row of these tables as it is stored. */
-    stored: () => string;
+    /** Every row of these tables as it is stored, whoever asks. */
+    stored: () => Promise<string>;
 } {
     const saved = new Map<string, string>();
     const tables = [...guestBc, ...propertyBc, ...appointmentBc];
@@ -67,21 +72,29 @@ export function office(
         ...resource,
         seed: (): Promise<unknown> => Promise.resolve(rows[resource.type] ?? []),
     }));
-    const fetch = createMockFetch({
+    const options = {
         resources,
         storage: {
-            getItem: (key) => saved.get(key) ?? null,
-            setItem: (key, value): void => {
+            getItem: (key: string): string | null => saved.get(key) ?? null,
+            setItem: (key: string, value: string): void => {
                 saved.set(key, value);
             },
         },
         prefix: '',
         basePath: '/api',
+    };
+    const fetch = createMockFetch({
+        ...options,
         ...(session === undefined ? {} : { session: (): MockSession => session }),
     });
+    const unasked = new ApiClient({ baseUrl: '/api', fetch: createMockFetch(options) });
     return {
         api: new ApiClient({ baseUrl: '/api', fetch }),
-        stored: (): string =>
-            JSON.stringify(Object.keys(rows).map((type) => saved.get(type) ?? null)),
+        stored: async (): Promise<string> =>
+            JSON.stringify(
+                await Promise.all(
+                    Object.keys(rows).map((type) => unasked.findAll(`/${type}`, isRow)),
+                ),
+            ),
     };
 }

@@ -1,12 +1,13 @@
 /** /contracts */
 import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 
+import { CONTRACT_ACTIONS } from '../domain/constants/actions.constants.ts';
 import { isContract, numberPrefixOf } from '../domain/contract.model.ts';
 import type { IContractListQuery } from '../domain/interfaces/contract-list-query.interface.ts';
+import type { IContractPaper } from '../domain/interfaces/contract-paper.interface.ts';
 import type { IEnding } from '../domain/interfaces/ending.interface.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
-import type { SignedContract } from '../domain/types/signed-contract.type.ts';
 import { CONTRACTS_PATH } from './constants/paths.constants.ts';
 
 /** A filter that holds for one of these ids, or none at all for no id. */
@@ -72,10 +73,13 @@ export class ContractService {
             : this.#api.update(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, isContract, draft);
     }
 
-    /** Stores what signing froze, and the stay it booked. */
-    saveSigned(id: string, signed: SignedContract, reservationId: string): Promise<Contract> {
-        const body = { ...signed, reservation_id: reservationId };
-        return this.#api.update(`${CONTRACTS_PATH}/${encodeURIComponent(id)}`, isContract, body);
+    /**
+     * Marks a draft as signed and books its room: one request. `paper` is what was confirmed, so that
+     * a draft changed since is not signed as that.
+     */
+    sign(id: string, paper: IContractPaper): Promise<Contract> {
+        const contract = `${CONTRACTS_PATH}/${encodeURIComponent(id)}`;
+        return this.#api.act(`${contract}/${CONTRACT_ACTIONS.sign}`, isContract, paper);
     }
 
     end(id: string, ending: IEnding): Promise<Contract> {

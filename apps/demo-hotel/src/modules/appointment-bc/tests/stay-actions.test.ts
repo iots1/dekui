@@ -28,7 +28,7 @@ const ROWS = {
 function desk(options: { session?: MockSession; isStopping?: boolean } = {}): {
     reservations: ReservationService;
     rooms: RoomService;
-    stored: () => string;
+    stored: () => Promise<string>;
     /** What the stay and the room are now. */
     states: () => Promise<[string | undefined, string | undefined]>;
 } {
@@ -80,9 +80,9 @@ test('a check-out that stops between its two writes leaves both as they were', a
     context.mock.method(console, 'error', () => undefined);
     const { reservations, states, stored } = desk({ isStopping: true });
     assert.deepEqual(await states(), ['CHECKED_IN', 'READY']);
-    const before = stored();
+    const before = await stored();
     await assert.rejects(reservations.checkOut('in'), { status: 500 });
-    assert.equal(stored(), before);
+    assert.equal(await stored(), before);
 });
 
 test('a failure that is no refusal is told as it came', () => {

@@ -1,7 +1,10 @@
 /** Why a rule of a contract, or of the stay it booked, refused: in words. */
+import { messageOf, refusalIn } from '@dekui/desktop-shell';
+
 import type { CancelRefusal } from '../../reservations/domain/types/cancel-refusal.type.ts';
 import type { RescheduleRefusal } from '../../reservations/domain/types/reschedule-refusal.type.ts';
 import { t } from '../contracts.text.ts';
+import { isSigningRefusal } from '../domain/signing.usecase.ts';
 import type { Breach } from '../domain/types/breach.type.ts';
 import type { SigningRefusal } from '../domain/types/signing-refusal.type.ts';
 import { TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
@@ -10,6 +13,8 @@ export function signingTextOf(refusal: SigningRefusal): string {
     switch (refusal.code) {
         case 'ALREADY_SIGNED':
             return t('This contract is already signed');
+        case 'PAPER_CHANGED':
+            return t('The contract was changed meanwhile. Check it, and print it again');
         case 'NO_TENANT_ADDRESS':
             return t("Add the tenant's address in Guests first");
         case 'START_PASSED':
@@ -26,6 +31,12 @@ export function signingTextOf(refusal: SigningRefusal): string {
         case 'DUE_DAY_OUT_OF_RANGE':
             return TERMS_TEXTS[refusal.code];
     }
+}
+
+/** A signing that the server did not do, in words: a refusal by its code. */
+export function signingFailureTextOf(error: unknown): string {
+    const refusal = refusalIn(error, isSigningRefusal);
+    return refusal === null ? messageOf(error) : signingTextOf(refusal);
 }
 
 export function breachTextOf(breach: Breach): string {
