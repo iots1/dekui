@@ -3,6 +3,7 @@ import type { IPage } from '../../core/interfaces/page.interface.ts';
 import type { IRoute } from '../../core/interfaces/route.interface.ts';
 import type { Params } from '../../core/types/params.type.ts';
 import { t } from '../../i18n/shell.text.ts';
+import { pathOf, routeAt } from '../../utils/route.util.ts';
 import { SPACE_COUNT } from '../domain/constants/spaces.constants.ts';
 import { adjusted, cascade, clampBounds, halfOf, snapZone } from '../domain/geometry.model.ts';
 import type { IWindowEntry } from '../domain/interfaces/window-entry.interface.ts';
@@ -53,26 +54,10 @@ export function createWindowManager({
         return null;
     }
 
-    const buildPath = (route: IRoute, params: Params): string =>
-        route.path.replace(/:(\w+)/g, (_, key: string) => encodeURIComponent(String(params[key])));
-
-    function match(path: string): { name: string; params: Params } | null {
-        for (const route of routes.values()) {
-            const keys: string[] = [];
-            const pattern = route.path.replace(/:(\w+)/g, (_, key: string) => {
-                keys.push(key);
-                return '([^/]+)';
-            });
-            const found = new RegExp(`^${pattern}$`).exec(path);
-            if (found !== null) {
-                const params = keys.map((k, i): [string, string] => [
-                    k,
-                    decodeURIComponent(found[i + 1] ?? ''),
-                ]);
-                return { name: route.name, params: Object.fromEntries(params) };
-            }
-        }
-        return null;
+    function buildPath(route: IRoute, params: Params): string {
+        const path = pathOf(route.path, params);
+        if (path === null) throw new Error(`"${route.name}" lacks a parameter of ${route.path}`);
+        return path;
     }
 
     const here = (): IManagedWindow[] => windows.filter((w) => w.space === space);
@@ -437,7 +422,7 @@ export function createWindowManager({
             if (win !== undefined) focus(win);
         },
         openPath(path): void {
-            const found = match(path);
+            const found = routeAt(routes.values(), path);
             if (found === null || active?.path === path) return;
             // A refused path was typed into the address: take it back out.
             if (open(found.name, found.params) === null) showAddress();

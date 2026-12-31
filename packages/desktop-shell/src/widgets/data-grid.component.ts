@@ -33,6 +33,8 @@ export function createDataGrid<Row extends { id?: unknown }>({
     let selected = 0;
     let page = 1;
     let isServerPaged = false;
+    /** Before the first rows nobody knows who pages them, so a choice is passed on. */
+    const isAskedFor = (): boolean => isServerPaged || !hasRows;
     let sort: ISort | null = null;
     let hasRows = false;
     let isLoading = false;
@@ -93,7 +95,7 @@ export function createDataGrid<Row extends { id?: unknown }>({
         },
         onSize: () => {
             selected = 0;
-            if (isServerPaged) {
+            if (isAskedFor()) {
                 onPage?.(1);
                 return;
             }
@@ -182,7 +184,7 @@ export function createDataGrid<Row extends { id?: unknown }>({
             th.setAttribute('aria-sort', byDirection(i, names));
         });
         selected = 0;
-        if (isServerPaged) {
+        if (isAskedFor()) {
             onSort?.();
             return;
         }

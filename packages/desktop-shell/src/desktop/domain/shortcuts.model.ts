@@ -24,7 +24,7 @@ export function appShortcut(entry: IProgram & { command: string }): IDesktopShor
 const isParams = (value: unknown): value is Record<string, string> =>
     isRecord(value) && Object.values(value).every(isText);
 
-const isShortcut: Guard<IDesktopShortcut> = guardOf<IDesktopShortcut>({
+export const isShortcut: Guard<IDesktopShortcut> = guardOf<IDesktopShortcut>({
     key: isText,
     title: isText,
     detail: undefinedOr(isText),

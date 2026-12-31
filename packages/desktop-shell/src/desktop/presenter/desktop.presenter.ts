@@ -473,6 +473,7 @@ export function createDesktop(
                     t('Pinned "{title}" to the desktop', { title: shortcut.title }),
                     'success',
                 );
+            showIcons();
         },
     };
 }

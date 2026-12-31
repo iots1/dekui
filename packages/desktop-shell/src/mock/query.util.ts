@@ -1,5 +1,6 @@
 /** The query parameters of a list, read and refused as the backend does. */
 
+import { isRecord } from '../utils/object.util.ts';
 import {
     CAP_LIMIT,
     DEFAULT_LIMIT,
@@ -31,6 +32,14 @@ const compare = (a: unknown, b: unknown): number =>
 
 const digitsOf = (text: string): string => text.replace(/\D/g, '');
 
+/** As in SQL, a column that is empty matches no comparison. */
+const ordered =
+    (holds: (difference: number) => boolean) =>
+    (actual: unknown, value: string): boolean =>
+        actual !== null &&
+        actual !== undefined &&
+        holds(compare(actual, typeof actual === 'number' ? Number(value) : value));
+
 const operators: Record<string, (actual: unknown, value: string) => boolean> = {
     $eq: (a, v) => textOf(a) === v,
     $ne: (a, v) => textOf(a) !== v,
@@ -39,10 +48,10 @@ const operators: Record<string, (actual: unknown, value: string) => boolean> = {
     $starts: (a, v) => textOf(a).toLowerCase().startsWith(v.toLowerCase()),
     // A phone number is stored with dashes or spaces that nobody types.
     $digits: (a, v) => digitsOf(v) !== '' && digitsOf(textOf(a)).includes(digitsOf(v)),
-    $gt: (a, v) => compare(a, typeof a === 'number' ? Number(v) : v) > 0,
-    $gte: (a, v) => compare(a, typeof a === 'number' ? Number(v) : v) >= 0,
-    $lt: (a, v) => compare(a, typeof a === 'number' ? Number(v) : v) < 0,
-    $lte: (a, v) => compare(a, typeof a === 'number' ? Number(v) : v) <= 0,
+    $gt: ordered((difference) => difference > 0),
+    $gte: ordered((difference) => difference >= 0),
+    $lt: ordered((difference) => difference < 0),
+    $lte: ordered((difference) => difference <= 0),
     $isnull: (a) => a === null || a === undefined,
     $notnull: (a) => a !== null && a !== undefined,
 };
@@ -64,8 +73,8 @@ function search(text: string, columns: string[]): ((row: IMockRow) => boolean)[]
     } catch {
         throw badParameter('s', 's must be JSON');
     }
-    if (typeof parsed !== 'object' || parsed === null) throw badParameter('s', 's must be JSON');
-    return Object.entries(parsed as Record<string, unknown>).flatMap(([field, wanted]) => {
+    if (!isRecord(parsed)) throw badParameter('s', 's must be JSON');
+    return Object.entries(parsed).flatMap(([field, wanted]) => {
         const tests =
             typeof wanted === 'object' && wanted !== null
                 ? Object.entries(wanted)

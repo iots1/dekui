@@ -79,6 +79,16 @@ export function createDock(on: IDockCallbacks): IDock {
     function roam(target: HTMLButtonElement): void {
         for (const item of items()) item.tabIndex = item === target ? 0 : -1;
     }
+    /** After a redraw: the button of the same window, or else the one now in its place. */
+    function heirOf(before: HTMLButtonElement[], at: number): HTMLButtonElement {
+        const after = items();
+        const old = before[at];
+        const id = old?.dataset['window'];
+        const same = after.find((item) =>
+            id === undefined ? item === old : item.dataset['window'] === id,
+        );
+        return same ?? after[Math.min(at, after.length - 1)] ?? more;
+    }
 
     function program({ entry, shortcut }: IProgramTile<IDesktopShortcut>): HTMLButtonElement {
         const button: HTMLButtonElement = h(
@@ -150,6 +160,9 @@ export function createDock(on: IDockCallbacks): IDock {
             if (at >= 0) next.focus();
         },
         showWindows(list): void {
+            const before = items();
+            const stop = before.findIndex((item) => item.tabIndex === 0);
+            const focused = before.findIndex((item) => item === document.activeElement);
             el.classList.toggle(
                 'dock--compact',
                 list.some((w) => w.index >= 0),
@@ -177,6 +190,8 @@ export function createDock(on: IDockCallbacks): IDock {
                     ),
                 ),
             );
+            roam(heirOf(before, stop));
+            if (focused >= 0) heirOf(before, focused).focus();
         },
     };
 }

@@ -10,6 +10,7 @@ import type { IRoute } from '../core/interfaces/route.interface.ts';
 import type { ISearchResult } from '../core/interfaces/search-result.interface.ts';
 import type { IShortcut } from '../core/interfaces/shortcut.interface.ts';
 import type { IUser } from '../core/interfaces/user.interface.ts';
+import { pathOf } from './route.util.ts';
 import type { ShortcutTarget } from './types/shortcut-target.type.ts';
 
 /**
@@ -42,7 +43,7 @@ export const isCommandRefused = (user: IUser, commands: ICommand[], id: string):
 /** A saved icon may outlive what it points to, or come from another page. A command goes first. */
 export function shortcutTarget(
     user: IUser,
-    { command, route }: Pick<IShortcut, 'command' | 'route'>,
+    { command, route, params }: Pick<IShortcut, 'command' | 'route' | 'params'>,
     routes: ReadonlyMap<string, IRoute>,
     commands: ICommand[],
 ): ShortcutTarget {
@@ -52,7 +53,8 @@ export function shortcutTarget(
     }
     const page = route === undefined ? undefined : routes.get(route);
     if (page === undefined) return 'MISSING';
-    return isRouteAllowed(user, page) ? 'OPENABLE' : 'REFUSED';
+    if (!isRouteAllowed(user, page)) return 'REFUSED';
+    return pathOf(page.path, params) === null ? 'MISSING' : 'OPENABLE';
 }
 
 /** A program follows the command it runs. */

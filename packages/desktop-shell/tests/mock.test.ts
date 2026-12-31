@@ -7,6 +7,7 @@ import type { IResource } from '../src/api/interfaces/resource.interface.ts';
 import type { ISuccessBody } from '../src/api/interfaces/success-body.interface.ts';
 import type { IMockResource } from '../src/mock/interfaces/mock-resource.interface.ts';
 import { createMockFetch } from '../src/mock/mock-server.service.ts';
+import { listed } from '../src/mock/query.util.ts';
 import { uuidv7 } from '../src/mock/uuid.util.ts';
 import { guardOf, isText } from '../src/utils/guard.util.ts';
 import type { Guard } from '../src/utils/types/guard.type.ts';
@@ -113,6 +114,28 @@ test('filter, or, s and sort take `name.th` for `name_th`', async () => {
     assert.deepEqual(await codes('filter=name.th||$eq||ของ 4'), ['I004']);
     assert.deepEqual(await codes('s={"code":{"$in":"I005,I006"}}'), ['I005', 'I006']);
     assert.deepEqual(await codes('sort=qty:desc&limit=2'), ['I025', 'I024']);
+});
+
+test('a column that is empty matches no comparison, as in SQL', () => {
+    const rows = [
+        { id: 'none', end_date: null },
+        { id: 'unset' },
+        { id: 'may', end_date: '2027-05-01' },
+    ];
+    const ids = (operator: string): string[] => {
+        const query = new URLSearchParams({ filter: `end_date||${operator}||2027-05-01` });
+        return listed(rows, query, ['end_date']).rows.map(({ id }) => id);
+    };
+    assert.deepEqual(ids('$gt'), []);
+    assert.deepEqual(ids('$gte'), ['may']);
+    assert.deepEqual(ids('$lt'), []);
+    assert.deepEqual(ids('$lte'), ['may']);
+});
+
+test('`s` is an object: an array is refused', async () => {
+    const { status, body } = await server().send<IErrorBody>('GET', '/room-items?s=[]');
+    assert.equal(status, 400);
+    assert.equal(body.errors[0]?.source?.parameter, 's');
 });
 
 test('an unknown parameter or field is refused, naming the parameter', async () => {

@@ -157,6 +157,35 @@ test('a saved icon with a command and a route follows the command', () => {
     assert.equal(both('stays.list', 'removed'), 'OPENABLE');
 });
 
+test('a saved icon without what its page needs leads to nothing', () => {
+    const paged = new Map<string, IRoute>([
+        [
+            'stays.of',
+            {
+                name: 'stays.of',
+                path: 'guests/:guest/rooms/:room',
+                title: 'Stays of a guest',
+                permission: 'page:view_stays',
+                create: (): Promise<never> => Promise.reject(new Error()),
+            },
+        ],
+    ]);
+    const target = (user: IUser, params?: Record<string, string>): string =>
+        shortcutTarget(
+            user,
+            { route: 'stays.of', ...(params === undefined ? {} : { params }) },
+            paged,
+            commands,
+        );
+
+    assert.equal(target(clerk, { guest: 'g', room: 'r' }), 'OPENABLE');
+    for (const params of [undefined, {}, { guest: 'g' }, { guest: '', room: 'r' }]) {
+        assert.equal(target(clerk, params), 'MISSING', JSON.stringify(params));
+    }
+    // Who may not see the page is told that, whatever the icon holds.
+    assert.equal(target(nobody, {}), 'REFUSED');
+});
+
 test('a refused key is not there, and the shell’s own use of it does not take over', () => {
     const page: IBinding[] = [
         { keys: ['Alt+D'], label: 'Delete', permission: 'stay:delete', run },

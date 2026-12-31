@@ -116,6 +116,48 @@ test('a save from an older version, or a broken one, keeps what can be used', ()
     assert.equal(savedDesktop('text'), null);
 });
 
+test('a saved icon needs a cell, and each optional field it has is of its type', () => {
+    const bare = { key: 'app:a', title: 'A', mark: 'A', col: 0, row: 0 };
+    const full = {
+        ...bare,
+        detail: 'd',
+        icon: 'user',
+        color: 'peach',
+        command: 'a',
+        route: 'r',
+        params: { id: '1' },
+    };
+    const bad = [
+        { ...bare, detail: null },
+        { ...bare, icon: 1 },
+        { ...bare, color: {} },
+        { ...bare, command: 5 },
+        { ...bare, route: {} },
+        { ...bare, params: null },
+        { ...bare, params: ['1'] },
+        { ...bare, params: { id: 1 } },
+        { ...bare, col: '0' },
+        { key: 'app:a', title: 'A', mark: 'A', col: 0 },
+    ];
+    assert.deepEqual(savedDesktop({ items: [bare, ...bad, full] })?.items, [bare, full]);
+});
+
+test('only a picture that the desktop wrote itself is a wallpaper again', () => {
+    const image = 'data:image/jpeg;base64,/9j/4AAQSkZJRg+a/b==';
+    assert.deepEqual(savedDesktop({ wallpaper: { image } })?.wallpaper, { image });
+    for (const bad of [
+        '',
+        'https://example.com/a.jpg',
+        'data:text/html;base64,PGI+',
+        `${image}"), url("https://example.com/a.jpg`,
+        `${image}\\`,
+        `${image}\n`,
+        'data:image/svg+xml,<svg/>',
+    ]) {
+        assert.equal(savedDesktop({ wallpaper: { image: bad } })?.wallpaper, null, bad);
+    }
+});
+
 test('windows cascade, stay reachable, and snap to the edges', () => {
     const area = { width: 1400, height: 800 };
     assert.ok(cascade(1, area).x > cascade(0, area).x);
