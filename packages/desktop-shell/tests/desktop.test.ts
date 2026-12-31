@@ -27,7 +27,12 @@ import {
 } from '../src/desktop/domain/layout.model.ts';
 import { dockPanel, panelSpots, placePanel } from '../src/desktop/domain/panels.model.ts';
 import { savedDesktop } from '../src/desktop/domain/saved-desktop.model.ts';
-import { defaultItems, notOnDesktop, withIcons } from '../src/desktop/domain/shortcuts.model.ts';
+import {
+    defaultItems,
+    notOnDesktop,
+    shortcutOf,
+    withIcons,
+} from '../src/desktop/domain/shortcuts.model.ts';
 import {
     adjusted,
     cascade,
@@ -246,4 +251,46 @@ test('the arrows move or resize a window, and never out of reach', () => {
     });
     assert.equal(adjusted(bounds, 'move', { x: 0, y: -900 }, area).y, 0);
     assert.equal(adjusted(bounds, 'resize', { x: -900, y: 0 }, area).width, 360);
+});
+
+test('a dragged shortcut is taken with or without what is optional', () => {
+    const bare = { key: 'app:a', title: 'A', mark: 'A' };
+    const full = {
+        ...bare,
+        detail: 'Guests of the house',
+        icon: 'users',
+        color: 'mint',
+        command: 'a',
+        route: 'guests.edit',
+        params: { id: '1' },
+    };
+    assert.deepEqual(shortcutOf(JSON.stringify(bare)), bare);
+    assert.deepEqual(shortcutOf(JSON.stringify(full)), full);
+});
+
+test('a drag from another page that is no shortcut is refused', () => {
+    const good = { key: 'app:a', title: 'A', mark: 'A' };
+    const bad = [
+        { title: 'A', mark: 'A' },
+        { key: 'app:a', mark: 'A' },
+        { key: 'app:a', title: 'A' },
+        { ...good, key: 1 },
+        { ...good, detail: null },
+        { ...good, icon: 1 },
+        { ...good, color: true },
+        { ...good, command: ['a'] },
+        { ...good, route: {} },
+        { ...good, params: 'id' },
+        { ...good, params: ['1'] },
+        { ...good, params: null },
+        { ...good, params: { id: 1 } },
+        [good],
+        null,
+        'app:a',
+    ];
+    for (const value of bad) {
+        const text = JSON.stringify(value);
+        assert.equal(shortcutOf(text), null, text);
+    }
+    for (const text of ['', '{', 'app:a']) assert.equal(shortcutOf(text), null, text);
 });

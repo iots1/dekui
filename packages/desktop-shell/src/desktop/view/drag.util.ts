@@ -1,5 +1,6 @@
 /** What the browser's drag and drop carries here. Icons on the desktop move by pointer. */
 import type { IDesktopShortcut } from '../domain/interfaces/desktop-shortcut.interface.ts';
+import { shortcutOf } from '../domain/shortcuts.model.ts';
 import { DOCKED_DRAG_TYPE, SHORTCUT_DRAG_TYPE } from './constants/drag.constants.ts';
 import type { IDropped } from './interfaces/dropped.interface.ts';
 
@@ -35,8 +36,7 @@ export function dropped(event: DragEvent): IDropped {
     const shortcut = read(SHORTCUT_DRAG_TYPE);
     return {
         dockKey: read(DOCKED_DRAG_TYPE),
-        // Only dragShortcut() writes this type.
-        shortcut: shortcut === null ? null : (JSON.parse(shortcut) as IDesktopShortcut),
+        shortcut: shortcut === null ? null : shortcutOf(shortcut),
         file: event.dataTransfer?.files[0] ?? null,
     };
 }

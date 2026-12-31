@@ -1,3 +1,6 @@
+import { guardOf, isText, undefinedOr } from '../../utils/guard.util.ts';
+import { isRecord } from '../../utils/object.util.ts';
+import type { Guard } from '../../utils/types/guard.type.ts';
 import type { IDesktopShortcut } from './interfaces/desktop-shortcut.interface.ts';
 import type { IGrid } from './interfaces/grid.interface.ts';
 import type { IKeyed } from './interfaces/keyed.interface.ts';
@@ -16,6 +19,31 @@ export function appShortcut(entry: IProgram & { command: string }): IDesktopShor
     if (icon !== undefined) shortcut.icon = icon;
     if (color !== undefined) shortcut.color = color;
     return shortcut;
+}
+
+const isParams = (value: unknown): value is Record<string, string> =>
+    isRecord(value) && Object.values(value).every(isText);
+
+const isShortcut: Guard<IDesktopShortcut> = guardOf<IDesktopShortcut>({
+    key: isText,
+    title: isText,
+    detail: undefinedOr(isText),
+    icon: undefinedOr(isText),
+    mark: isText,
+    color: undefinedOr(isText),
+    command: undefinedOr(isText),
+    route: undefinedOr(isText),
+    params: undefinedOr(isParams),
+});
+
+/** The text of a drag, which any page can write; null when it is no shortcut. */
+export function shortcutOf(text: string): IDesktopShortcut | null {
+    try {
+        const value: unknown = JSON.parse(text);
+        return isShortcut(value) ? value : null;
+    } catch {
+        return null;
+    }
 }
 
 /** Shortcuts saved before there were icons. Every record saved so far is a person. */
