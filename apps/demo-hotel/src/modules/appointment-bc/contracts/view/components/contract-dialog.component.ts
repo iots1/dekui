@@ -1,4 +1,4 @@
-import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
+import { openFormDialog, type FormSave, type IFormSection } from '@dekui/desktop-shell';
 
 import { t } from '../../contracts.text.ts';
 import type { IContractTerms } from '../../domain/interfaces/contract-terms.interface.ts';
@@ -97,13 +97,15 @@ const schema = (
     },
 ];
 
-/** -> the terms, or null when cancelled. */
-export const askTerms = (
+/** -> what was saved, or null when cancelled. */
+export const askTerms = <Saved>(
     options: IContractDialogOptions,
-): Promise<Partial<IContractTerms> | null> =>
+    save: FormSave<IContractTerms, Saved>,
+): Promise<Saved | null> =>
     openFormDialog({
         title: options.title,
         schema: schema(options),
         values: options.values,
         check: options.check,
+        save,
     });

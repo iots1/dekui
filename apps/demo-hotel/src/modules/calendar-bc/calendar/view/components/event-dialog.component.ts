@@ -1,27 +1,26 @@
 /** The form of an event. */
-import { openFormDialog } from '@dekui/desktop-shell';
+import { openFormDialog, type FormSave } from '@dekui/desktop-shell';
 
 import { t, weekdayName } from '../../calendar.text.ts';
 import { WEEKDAYS } from '../../constants/weekdays.constants.ts';
 import type { IEventForm } from '../../domain/interfaces/event-form.interface.ts';
 import type { IEventDialogOptions } from '../interfaces/event-dialog-options.interface.ts';
 
-export function askEvent({
-    title,
-    values,
-    calendars,
-    rooms,
-    check,
-}: IEventDialogOptions): Promise<Partial<IEventForm> | null> {
+/** -> what was saved, or null when cancelled. */
+export function askEvent<Saved>(
+    { title, values, calendars, rooms, check }: IEventDialogOptions,
+    save: FormSave<IEventForm, Saved>,
+): Promise<Saved | null> {
     const isTimed = (values: Partial<IEventForm>): boolean => values.is_all_day !== true;
     const isRepeating = (values: Partial<IEventForm>): boolean =>
         values.repeat !== undefined && values.repeat !== 'NONE';
     const isWeekly = (values: Partial<IEventForm>): boolean => values.repeat === 'WEEKLY';
 
-    return openFormDialog<IEventForm>({
+    return openFormDialog<IEventForm, Saved>({
         title,
         values,
         check,
+        save,
         schema: [
             {
                 title: t('Event'),

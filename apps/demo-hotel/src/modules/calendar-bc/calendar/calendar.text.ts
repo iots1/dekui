@@ -96,6 +96,7 @@ const THAI = {
     'All events': 'ทั้งหมด',
     'Delete this event?': 'ลบกิจกรรมนี้?',
     Saved: 'บันทึกแล้ว',
+    'Only a part was written: {reason}': 'บันทึกได้เพียงบางส่วน: {reason}',
     Deleted: 'ลบแล้ว',
 
     // A stay, drawn on the calendar

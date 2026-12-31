@@ -10,6 +10,7 @@ import {
 } from '@dekui/desktop-shell';
 
 import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
+import { readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuestName } from '../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
@@ -22,6 +23,7 @@ import { book, cancel, checkIn, checkOut } from '../domain/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
 import { askBooking } from '../view/components/reservation-dialog.component.ts';
 import { readBookingChoices } from './booking-choices.util.ts';
+import { createBookingSave } from './booking-save.util.ts';
 import type { IBookingChoices } from './interfaces/booking-choices.interface.ts';
 import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
 import type { IStayActions } from './interfaces/stay-actions.interface.ts';
@@ -152,28 +154,33 @@ export function createStayActions(
                     isRoomFree(holdingStays, id, arrival_date, departure),
                 );
             };
-            const values = await askBooking({
-                values: { arrival_date: today, nights: 1, ...request },
-                findGuests,
-                guest: guest === undefined ? undefined : guestItemOf(guest),
-                rooms: (typed) =>
-                    freeRooms(typed).map((room) => ({
-                        value: room.id,
-                        code: room.number,
-                        label: joinFacts([room.number, localized(room.type), room.rate]),
-                    })),
-                check: (typed) => {
-                    if (!isBookingRequest(typed)) return [];
-                    const { error } = book(typed, holdingStays, today);
-                    return error === undefined
-                        ? []
-                        : [{ field: 'room_id', message: stayRefusalTextOf(error) }];
+            const booked = await askBooking(
+                {
+                    values: { arrival_date: today, nights: 1, ...request },
+                    findGuests,
+                    guest: guest === undefined ? undefined : guestItemOf(guest),
+                    rooms: (typed) =>
+                        freeRooms(typed).map((room) => ({
+                            value: room.id,
+                            code: room.number,
+                            label: joinFacts([room.number, localized(room.type), room.rate]),
+                        })),
+                    check: (typed) => {
+                        if (!isBookingRequest(typed)) return [];
+                        const { error } = book(typed, holdingStays, today);
+                        return error === undefined
+                            ? []
+                            : [{ field: 'room_id', message: stayRefusalTextOf(error) }];
+                    },
                 },
-            });
-            if (values === null || !isBookingRequest(values)) return;
-            const outcome = book(values, holdingStays, today);
-            if (outcome.error !== undefined) return;
-            await change(() => reservations.create(outcome.result), t('Reservation made'));
+                readAgainOnRefusal(
+                    createBookingSave({ reservations, stays: holdingStays, today }),
+                    reload,
+                ),
+            );
+            if (booked === null) return;
+            ctx.toast(t('Reservation made'), 'success');
+            await reload();
         },
 
         async reschedule(id, place): Promise<void> {

@@ -1,4 +1,4 @@
-import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
+import { openFormDialog, type FormSave, type IFormSection } from '@dekui/desktop-shell';
 
 import { t } from '../../contracts.text.ts';
 import type { IEndingInput } from '../../domain/interfaces/ending-input.interface.ts';
@@ -59,12 +59,16 @@ const schema = ({ reasons }: IContractEndingOptions): IFormSection<IEndingInput>
     },
 ];
 
-/** -> how it ends, or null when cancelled. */
-export const askEnding = (options: IContractEndingOptions): Promise<Partial<IEndingInput> | null> =>
+/** -> what was saved, or null when cancelled. */
+export const askEnding = <Saved>(
+    options: IContractEndingOptions,
+    save: FormSave<IEndingInput, Saved>,
+): Promise<Saved | null> =>
     openFormDialog({
         title: t('End the contract'),
         schema: schema(options),
         values: options.values,
         check: options.check,
         submitLabel: t('Continue'),
+        save,
     });

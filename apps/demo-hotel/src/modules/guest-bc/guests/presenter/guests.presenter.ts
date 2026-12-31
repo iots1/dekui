@@ -3,6 +3,7 @@ import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
 import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import {
     confirmDelete,
+    readAgainOnRefusal,
     showLoadError,
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
@@ -49,14 +50,13 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     });
 
     async function edit(row?: IGuest): Promise<void> {
-        const values = await editGuest(row === undefined ? undefined : toGuestForm(row));
-        if (values === null) return;
-        await writeThenReload(
-            ctx,
-            () => guests.save(toGuestDraft(values), row?.id),
-            t('Guest saved'),
-            list.reload,
+        const saved = await editGuest(
+            row === undefined ? undefined : toGuestForm(row),
+            readAgainOnRefusal((values) => guests.save(toGuestDraft(values), row?.id), list.reload),
         );
+        if (saved === null) return;
+        ctx.toast(t('Guest saved'), 'success');
+        await list.reload();
     }
 
     async function remove(): Promise<void> {

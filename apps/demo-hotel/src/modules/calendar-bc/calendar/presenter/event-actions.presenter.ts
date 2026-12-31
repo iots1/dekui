@@ -7,30 +7,36 @@ import {
     messageOf,
     openMenu,
     timeOf,
+    type FormSave,
     type IDialogAction,
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
+import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
+import { confirmDelete, readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import { checkForm, draftFromForm, formOf, ruleAfterEdit } from '../domain/event-form.usecase.ts';
+import { checkForm, formOf } from '../domain/event-form.usecase.ts';
 import { draftOf } from '../domain/event.model.ts';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
+import type { IEventForm } from '../domain/interfaces/event-form.interface.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
 import { changeOccurrence, removeOccurrence } from '../domain/series.usecase.ts';
 import type { Answer } from '../domain/types/answer.type.ts';
+import type { PartlyApplied } from '../domain/types/partly-applied.type.ts';
 import type { Scope } from '../domain/types/scope.type.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { askEvent } from '../view/components/event-dialog.component.ts';
+import type { IEventDialogOptions } from '../view/interfaces/event-dialog-options.interface.ts';
 import { ANSWERS } from './constants/answers.constants.ts';
 import { FORM_REFUSAL_TEXTS } from './constants/form-refusals.constants.ts';
 import { STAYS_CODE } from './constants/stays.constants.ts';
 import { describeReminder, describeRule } from './describe.util.ts';
+import { createEventEditSave, createNewEventSave } from './event-save.util.ts';
 import type { IEventActionsDeps } from './interfaces/event-actions-deps.interface.ts';
 import type { IEventActions } from './interfaces/event-actions.interface.ts';
 import type { IMenuChoice } from './interfaces/menu-choice.interface.ts';
@@ -74,15 +80,29 @@ export function createEventActions(
     ctx: IPageContext,
     { data, redraw, reload }: IEventActionsDeps,
 ): IEventActions {
+    function tell({ error }: Outcome<null, PartlyApplied>, done: string): void {
+        if (error === undefined) ctx.toast(done, 'success');
+        else {
+            const reason = messageOf(error.cause);
+            ctx.toast(t('Only a part was written: {reason}', { reason }), 'error');
+        }
+    }
+
     /** Writes, then reads again. */
     async function change(changes: IChanges, done: string): Promise<void> {
         try {
-            await ctx.services.calendar.apply(changes);
-            ctx.toast(done, 'success');
+            tell(await ctx.services.calendar.apply(changes), done);
         } catch (error) {
             ctx.toast(messageOf(error), 'error');
         }
         // After a refusal too: the screen must show what is really there.
+        await reload();
+    }
+
+    /** After a form has saved and closed. null: it was cancelled. */
+    async function finish(saved: Outcome<null, PartlyApplied> | null): Promise<void> {
+        if (saved === null) return;
+        tell(saved, t('Saved'));
         await reload();
     }
 
@@ -132,9 +152,14 @@ export function createEventActions(
         });
     }
 
-    function fill(title: string, draft: IEventDraft): ReturnType<typeof askEvent> {
+    /** The form over the page, which `save` writes before it closes. */
+    function fill<Saved>(
+        title: string,
+        draft: IEventDraft,
+        save: FormSave<IEventForm, Saved>,
+    ): Promise<Saved | null> {
         const eventData = data();
-        return askEvent({
+        const options: IEventDialogOptions = {
             title,
             values: formOf(draft),
             calendars: (eventData?.calendars ?? [])
@@ -156,27 +181,21 @@ export function createEventActions(
                     field,
                     message: FORM_REFUSAL_TEXTS[code],
                 })),
-        });
+        };
+        return askEvent(options, readAgainOnRefusal(save, reload));
     }
 
     async function edit(occurrence: IOccurrence): Promise<void> {
         const before = currentOf(occurrence);
-        const values = await fill(t('Edit event'), before);
-        if (values === null) return;
-        const draft = {
-            ...draftFromForm(values, before.attendees),
-            recurrence_rule: ruleAfterEdit(before, values),
-        };
-        // A new rule is of the series, not of one day of it.
-        const scope = await askScope(occurrence, t('Change which events?'), {
-            canBeAlone: draft.recurrence_rule === before.recurrence_rule,
-        });
-        if (scope === null) return;
-        await changeSeries(
+        const save = createEventEditSave({
+            calendar: ctx.services.calendar,
             occurrence,
-            (standIns) => changeOccurrence(standIns, occurrence, draft, scope),
-            t('Saved'),
-        );
+            before,
+            // Asked over the form, which stays as typed when the answer is to go back.
+            askScope: (canBeAlone) =>
+                askScope(occurrence, t('Change which events?'), { canBeAlone }),
+        });
+        await finish(await fill(t('Edit event'), before, save));
     }
 
     async function remove(occurrence: IOccurrence): Promise<void> {
@@ -241,7 +260,7 @@ export function createEventActions(
             const defaultCalendar = eventData?.calendars.find(
                 (calendar) => calendar.code !== STAYS_CODE && calendar.is_visible,
             );
-            const values = await fill(t('New event'), {
+            const draft: IEventDraft = {
                 calendar_id: defaultCalendar?.id ?? '',
                 title_th: '',
                 title_en: null,
@@ -257,9 +276,9 @@ export function createEventActions(
                 status: 'CONFIRMED',
                 attendees: [],
                 reminder_minutes: range.isAllDay ? [] : [10],
-            });
-            if (values === null) return;
-            await change({ create: [draftFromForm(values)], update: [], remove: [] }, t('Saved'));
+            };
+            const save = createNewEventSave(ctx.services.calendar);
+            await finish(await fill(t('New event'), draft, save));
         },
 
         async open(occurrence): Promise<void> {

@@ -189,12 +189,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             ctx.toast(t('Only a signed contract can be ended'), 'error');
             return;
         }
-        try {
-            if (await endSigned(ctx, shown.contract, shown.room)) await load();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-            await load();
-        }
+        if (await endSigned(ctx, shown, load)) await load();
     }
 
     async function edit(): Promise<void> {
@@ -204,7 +199,8 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             return;
         }
         try {
-            if ((await editTerms(ctx, reading, shown.contract)) === null) return;
+            const deps = { reading, reload: load };
+            if ((await editTerms(ctx, deps, shown.contract)) === null) return;
             ctx.toast(t('Saved'), 'success');
             await load();
         } catch (error) {

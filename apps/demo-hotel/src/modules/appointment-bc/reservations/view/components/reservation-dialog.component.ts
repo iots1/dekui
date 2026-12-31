@@ -1,4 +1,4 @@
-import { openFormDialog, type IFormSection } from '@dekui/desktop-shell';
+import { openFormDialog, type FormSave, type IFormSection } from '@dekui/desktop-shell';
 
 import type { IBookingRequest } from '../../domain/interfaces/booking-request.interface.ts';
 import { t } from '../../reservations.text.ts';
@@ -46,14 +46,16 @@ const schema = ({
     },
 ];
 
-/** -> what was asked for, or null when cancelled. */
-export const askBooking = (
+/** -> what was booked, or null when cancelled. */
+export const askBooking = <Saved>(
     options: IBookingDialogOptions,
-): Promise<Partial<IBookingRequest> | null> =>
+    save: FormSave<IBookingRequest, Saved>,
+): Promise<Saved | null> =>
     openFormDialog({
         title: t('New reservation'),
         schema: schema(options),
         values: options.values,
         check: options.check,
         submitLabel: t('Book'),
+        save,
     });

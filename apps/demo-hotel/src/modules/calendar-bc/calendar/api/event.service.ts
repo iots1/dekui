@@ -1,11 +1,13 @@
 /** /events */
 import { addMinutes, atOf, type ApiClient, type IServiceDeps } from '@dekui/desktop-shell';
 
+import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import { isCalendarEvent } from '../domain/event.model.ts';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
 import { longestOf, missingSeriesIds, onceEach } from '../domain/range.usecase.ts';
+import type { PartlyApplied } from '../domain/types/partly-applied.type.ts';
 import { EVENTS_PATH } from './constants/events-path.constants.ts';
 import { SEARCHED_COLUMNS } from './constants/searched-columns.constants.ts';
 
@@ -97,13 +99,27 @@ export class EventService {
 
     /**
      * One after another. What is new comes first, so that a failure part of the way leaves an
-     * event twice rather than not at all.
+     * event twice rather than not at all. It throws when nothing was written.
      */
-    async apply({ create, update, remove }: IChanges): Promise<void> {
+    async apply({ create, update, remove }: IChanges): Promise<Outcome<null, PartlyApplied>> {
+        const writes: (() => Promise<unknown>)[] = [
+            ...create.map((draft) => () => this.create(draft)),
+            ...update.map(
+                ({ id, draft }) =>
+                    () =>
+                        this.#api.update(pathOf(id), isCalendarEvent, draft),
+            ),
+            ...remove.map((id) => () => this.#api.remove(pathOf(id))),
+        ];
         // A server does both in one transaction.
-        for (const draft of create) await this.create(draft);
-        for (const { id, draft } of update)
-            await this.#api.update(pathOf(id), isCalendarEvent, draft);
-        for (const id of remove) await this.#api.remove(pathOf(id));
+        for (const [index, write] of writes.entries()) {
+            try {
+                await write();
+            } catch (error) {
+                if (index === 0) throw error;
+                return { error: { code: 'PARTLY_APPLIED', cause: error } };
+            }
+        }
+        return { result: null };
     }
 }

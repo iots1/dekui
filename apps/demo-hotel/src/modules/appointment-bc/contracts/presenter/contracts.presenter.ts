@@ -58,7 +58,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
 
     async function edit(contract?: Contract): Promise<void> {
         try {
-            const saved = await editTerms(ctx, reading, contract);
+            const saved = await editTerms(ctx, { reading, reload: list.reload }, contract);
             if (saved === null) return;
             ctx.toast(t('Saved'), 'success');
             // A new one is wanted on paper next. Opened before the list is read again: until the
