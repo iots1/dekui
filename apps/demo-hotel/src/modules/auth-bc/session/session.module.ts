@@ -3,6 +3,7 @@ import type { IAppModule } from '@dekui/desktop-shell';
 
 import { SessionService } from './api/session.service.ts';
 import type { ISessionServices } from './interfaces/session-services.interface.ts';
+import { t } from './session.text.ts';
 
 declare module '@dekui/desktop-shell' {
     interface Services extends ISessionServices {}
@@ -11,6 +12,14 @@ declare module '@dekui/desktop-shell' {
 const session: IAppModule = {
     id: 'session',
     services: (deps): ISessionServices => ({ sessions: new SessionService(deps) }),
+    userMenu: (app) => [
+        {
+            id: 'session.sign-in-as',
+            order: 10,
+            title: t('Sign in as…'),
+            run: async () => (await import('./presenter/sign-in-as.presenter.ts')).askSignInAs(app),
+        },
+    ],
 };
 
 export default session;

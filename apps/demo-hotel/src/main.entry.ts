@@ -11,6 +11,7 @@ import {
 
 import { mockResources } from '../mock/index.ts';
 import { APP_ID } from './constants/app.constants.ts';
+import { createSessionChoiceStore } from './modules/auth-bc/session/api/session-choice.store.ts';
 import { SessionService } from './modules/auth-bc/session/api/session.service.ts';
 import { demoSessionOf, userOf } from './modules/auth-bc/session/domain/session.model.ts';
 import { t } from './modules/auth-bc/session/session.text.ts';
@@ -37,7 +38,8 @@ async function signedInUser(): Promise<IUser> {
     // The modules' services are built with the desktop, which needs the user first. This one is
     // for this one question, and keeps nothing.
     const sessions = await new SessionService({ api }).findAll();
-    const session = demoSessionOf(sessions, null);
+    const chosenId = createSessionChoiceStore(window.localStorage, APP_ID).load();
+    const session = demoSessionOf(sessions, chosenId);
     if (session === undefined) throw new Error(t('No demo user to sign in as'));
     return userOf(session);
 }
