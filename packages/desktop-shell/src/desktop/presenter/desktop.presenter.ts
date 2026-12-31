@@ -55,7 +55,7 @@ import type { IDesktop } from './interfaces/desktop.interface.ts';
  */
 export function createDesktop(app: IApp, workspace: IWindowManager): IDesktop {
     const store = createDesktopStore(window.localStorage, `${app.id}.desktop.${app.user.id}`);
-    const entries = app.modules.flatMap((m) => m.launcher ?? []);
+    const entries = app.launcher;
     const saved = store.load();
     const savedItems = saved?.items ?? null;
     let items: DesktopItem[] | null = savedItems === null ? null : withIcons(savedItems, entries);
@@ -421,7 +421,7 @@ export function createDesktop(app: IApp, workspace: IWindowManager): IDesktop {
     async function refresh(): Promise<void> {
         let data: IDashboard[];
         try {
-            data = await Promise.all(app.modules.flatMap((m) => m.dashboard?.(app) ?? []));
+            data = await app.dashboards();
         } catch (error) {
             app.toast(messageOf(error), 'error');
             return;

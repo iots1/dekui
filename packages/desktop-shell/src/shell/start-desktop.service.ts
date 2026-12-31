@@ -62,7 +62,8 @@ export async function startDesktop({
     const app: IApp = {
         id,
         services,
-        modules,
+        launcher: modules.flatMap((m) => m.launcher ?? []),
+        dashboards: () => Promise.all(modules.flatMap((m) => m.dashboard?.(app) ?? [])),
         user,
         toast,
         dialog: openDialog,
