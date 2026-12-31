@@ -41,8 +41,10 @@ is `<module>/<page>`. Then:
 
 1. Replace the sample fields `code` and `name`, in the module and in `mock/index.ts` of its context. See [docs/recipes/add-a-field.md](docs/recipes/add-a-field.md).
 2. Put rules in `domain/` and test them.
-3. In an application with sessions, such as `demo-hotel`, give the new `page:view_<page>` to the rows
-   of `data/sessions.json` that may open it, `ADMIN` at least ("Who may do what").
+3. In an application with sessions, such as `demo-hotel`, give the new `page:view_<page>`, and
+   `<record>:create`, `:update` and `:delete`, to the rows of `data/sessions.json` that may use them,
+   `ADMIN` at least ("Who may do what"). Then say in `demo-hotel`'s `tests/permissions.test.ts` and
+   `tests/mock-access.test.ts` what each role opens and writes of the page.
 4. Run `pnpm check && pnpm test`.
 5. Run `pnpm dev` and do the whole task in a browser with the keyboard only. Check the console.
 
