@@ -21,7 +21,17 @@ workspaces there are. How the workspaces are set up is in AGENTS.md, "Each conte
   hold its part, and let the application put the parts together.
 - A context depends on another only when it has to: each arrow makes the one behind it run again.
 
+## One process never takes in a whole application
+
+At 44 contexts, ESLint over the whole application in one process ran out of memory, and took 25 s before it did.
+So `check` leaves out the workspaces inside the one it runs in, and `pnpm dev` checks only the workspace that was
+saved, with the types of the application. Keep it so: no script, hook or test that lints, formats or parses every
+context in one process. Turborepo runs the workspaces one by one, and skips those that did not change.
+
 ## CI
+
+- A workspace gives those that use it a hash without its `tests/` and its `*.md` (`build` in `turbo.json`), so a
+  change to a test runs only its own workspace again. A file that others do read stays out of `tests/`.
 
 - Do not use `--affected` or `--filter` in `ci.yml`. The kept cache does the same work, and a context that failed in
   the last push is not in it, so it runs again. `--affected` would pass over it.

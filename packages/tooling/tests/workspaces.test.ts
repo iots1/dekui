@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test';
 
 import { withDependency, workspaceFiles } from '../src/generate/workspace-templates.util.ts';
 import { filesIn } from '../src/imports.util.ts';
-import { nestedWorkspaces, ownFiles } from '../src/own-files.util.ts';
+import { nestedWorkspaces, ownFiles, workspaceOf } from '../src/own-files.util.ts';
 import { unnamedLinks } from '../src/workspace-links.util.ts';
 
 const ROOMS = 'src/modules/property-bc';
@@ -50,6 +50,14 @@ test('an application leaves out the workspaces inside it, unless it is asked for
     assert.deepEqual(nestedWorkspaces(app), [ROOMS, STAYS]);
     assert.deepEqual(names(ownFiles(app, ['src', 'missing'])), ['src/main.entry.ts']);
     assert.equal(ownFiles(app, ['src'], []).length, 3);
+});
+
+test('a file belongs to the nearest workspace above it, the application at the furthest', () => {
+    assert.equal(
+        workspaceOf(join(app, STAYS, 'stays/domain/stay.model.ts'), app),
+        join(app, STAYS),
+    );
+    assert.equal(workspaceOf(join(app, 'src/main.entry.ts'), app), app);
 });
 
 test('an import of another workspace that package.json does not name is reported', async () => {

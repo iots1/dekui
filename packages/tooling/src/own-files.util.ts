@@ -3,7 +3,7 @@
  * each is checked by itself, so the application leaves them out.
  */
 import { existsSync, readdirSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 
 import { SOURCE_FOLDERS } from './constants/source-folders.constants.ts';
 import { filesIn, isPassedOver } from './imports.util.ts';
@@ -38,4 +38,11 @@ export function ownFiles(
             const path = relative(root, file).split(sep).join('/');
             return !nested.some((inner) => path.startsWith(`${inner}/`));
         });
+}
+
+/** The folder of the workspace that `file` belongs to, `root` at the furthest. */
+export function workspaceOf(file: string, root: string): string {
+    let folder = dirname(file);
+    while (folder !== root && !existsSync(join(folder, 'package.json'))) folder = dirname(folder);
+    return folder;
 }

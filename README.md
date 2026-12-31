@@ -43,7 +43,7 @@ it, builds the packages a workspace depends on first, and caches what has not ch
 
 | Command | Does |
 |---|---|
-| `pnpm dev` | every dev server and watcher: the demo, Storybook and the packages |
+| `pnpm dev` | every dev server and watcher: the demo, Storybook and the packages; a save is checked in its own workspace |
 | `pnpm storybook` | Storybook and the packages it uses |
 | `pnpm build` | checks, then builds `dist/` of every workspace |
 | `pnpm preview` | serves the built demo on <http://localhost:5180>; run `pnpm build` first |

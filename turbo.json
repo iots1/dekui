@@ -13,9 +13,12 @@
     "cacheMaxAge": "14d",
     "tasks": {
         // `^build`: the packages this one uses are built first. Their hash is part of this one's, so
-        // a change in one of them runs the tasks of what uses it again.
+        // a change in one of them runs the tasks of what uses it again. A context has no build script,
+        // and still has this hash. Its tests and documents are left out of it: they change nothing for
+        // whoever uses it, so they run nothing of theirs again.
         "build": {
-            "dependsOn": ["check", "^build"],
+            "dependsOn": ["^build"],
+            "inputs": ["$TURBO_DEFAULT$", "!tests/**", "!**/*.md"],
             "outputs": ["dist/**"]
         },
         "check": { "dependsOn": ["^build"], "outputLogs": "new-only" },

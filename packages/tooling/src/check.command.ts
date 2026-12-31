@@ -10,21 +10,35 @@ import { styleText } from 'node:util';
 import { LINTED_GLOB, STYLES_GLOB } from './constants/source-folders.constants.ts';
 import { misplacedDeclarations } from './declarations.util.ts';
 import { badFileNames } from './file-names.util.ts';
+import type { ICheckOptions } from './interfaces/check-options.interface.ts';
+import type { ICheckStep } from './interfaces/check-step.interface.ts';
 import { nestedWorkspaces, sourceFolders } from './own-files.util.ts';
 import { repeatedStyles } from './repeated-styles.util.ts';
 
 const bin = fileURLToPath(new URL('../../../node_modules/.bin', import.meta.url));
-/** `nested` are the workspaces inside this one, which are checked by themselves. */
-function stepsWithout(nested: string[]): { name: string; command: string; args: string[] }[] {
-    const own = existsSync('src') ? LINTED_GLOB : '**/*.ts';
+/**
+ * `nested` are the workspaces inside the one at `root`, which are checked by themselves. `alsoTypesOf` is
+ * the application a context belongs to: a change in one context can break the types of another.
+ */
+function stepsOf(root: string, nested: string[], alsoTypesOf?: string): ICheckStep[] {
+    const own = existsSync(join(root, 'src')) ? LINTED_GLOB : '**/*.ts';
     return [
         ...['.', 'tests', 'scripts']
-            .filter((folder) => existsSync(join(folder, 'tsconfig.json')))
+            .filter((folder) => existsSync(join(root, folder, 'tsconfig.json')))
             .map((folder) => ({
                 name: folder === '.' ? 'types' : `types: ${folder}`,
                 command: 'tsc',
                 args: ['--pretty', '-p', folder],
             })),
+        ...(alsoTypesOf === undefined
+            ? []
+            : [
+                  {
+                      name: 'types: application',
+                      command: 'tsc',
+                      args: ['--pretty', '-p', alsoTypesOf],
+                  },
+              ]),
         {
             name: 'lint',
             command: 'eslint',
@@ -59,9 +73,14 @@ function stepsWithout(nested: string[]): { name: string; command: string; args: 
 }
 
 /** Resolves to what the command printed, or to null when it found nothing wrong. */
-function run(command: string, args: string[], signal?: AbortSignal): Promise<string | null> {
+function run(
+    { command, args }: ICheckStep,
+    root: string,
+    signal?: AbortSignal,
+): Promise<string | null> {
     return new Promise((resolve) => {
         const child = spawn(join(bin, command), args, {
+            cwd: root,
             // Windows needs a shell to run the .cmd shim.
             shell: process.platform === 'win32',
             ...(signal === undefined ? {} : { signal }),
@@ -82,32 +101,33 @@ function run(command: string, args: string[], signal?: AbortSignal): Promise<str
 }
 
 /**
- * Runs every step, so one report names everything there is to fix. `isWhole` takes in the workspaces
- * inside this one too: while developing, one report is for the whole application.
+ * Runs every step for the workspace at `root`, so one report names everything there is to fix. The
+ * workspaces inside it are left out: one process over a whole application runs out of memory as it grows.
  */
 export async function check({
     signal,
-    isWhole = false,
-}: { signal?: AbortSignal; isWhole?: boolean } = {}): Promise<boolean> {
-    const nested = isWhole ? [] : nestedWorkspaces(process.cwd());
+    root = process.cwd(),
+    alsoTypesOf,
+}: ICheckOptions = {}): Promise<boolean> {
+    const nested = nestedWorkspaces(root);
     const results = await Promise.all(
-        stepsWithout(nested).map(async ({ name, command, args }) => ({
-            name,
-            problem: await run(command, args, signal),
+        stepsOf(root, nested, alsoTypesOf).map(async (step) => ({
+            name: step.name,
+            problem: await run(step, root, signal),
         })),
     );
     if (signal?.aborted === true) return false;
-    const misnamed = badFileNames(process.cwd(), sourceFolders(process.cwd()), nested);
+    const misnamed = badFileNames(root, sourceFolders(root), nested);
     results.push({
         name: 'file names',
         problem: misnamed.length === 0 ? null : misnamed.join('\n'),
     });
-    const misplaced = misplacedDeclarations(process.cwd(), nested);
+    const misplaced = misplacedDeclarations(root, nested);
     results.push({
         name: 'declarations',
         problem: misplaced.length === 0 ? null : misplaced.join('\n'),
     });
-    const repeated = await repeatedStyles(process.cwd());
+    const repeated = await repeatedStyles(root);
     results.push({
         name: 'style values',
         problem: repeated.length === 0 ? null : repeated.join('\n'),

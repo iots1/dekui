@@ -100,6 +100,7 @@ and in CI. It knows that from `package.json` alone, so:
 - When a context starts to use another, add `../<context>-bc/*/*.module.ts` to `include` in its
   `tsconfig.json`, so that it sees the services of that context.
 - A test stands with the context it tests. The application's `tests/` holds only what needs all of them.
+  Nothing outside a workspace reads its `tests/`: a change there runs no other workspace again.
 - A file that every context uses makes every change a full run. Read
   [.claude/rules/keep-changes-small.md](.claude/rules/keep-changes-small.md) before adding one to `shared/`.
 
