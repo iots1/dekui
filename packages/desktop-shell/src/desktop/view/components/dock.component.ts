@@ -166,7 +166,7 @@ export function createDock(on: IDockCallbacks): IDock {
             const focused = before.findIndex((item) => item === document.activeElement);
             el.classList.toggle(
                 'dock--compact',
-                list.some((w) => w.index >= 0),
+                list.some((win) => win.index >= 0),
             );
             windows.replaceChildren(
                 ...list.map((win) =>

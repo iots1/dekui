@@ -26,7 +26,7 @@ import {
     selectionOf,
     startShowing,
 } from './timeline.util.ts';
-import type { Direction } from './types/direction.type.ts';
+import type { ArrowDirection } from './types/arrow-direction.type.ts';
 
 const weekdayOf = (day: string): string =>
     new Date(`${day}T00:00:00Z`).toLocaleDateString(LOCALE_TAGS[locale], {
@@ -83,7 +83,7 @@ export function createTimeline({
 
     function describe(): string {
         const span = moving?.to ?? selection();
-        const row = rows.find((r) => r.id === span?.rowId);
+        const row = rows.find((candidate) => candidate.id === span?.rowId);
         if (span === null || row === undefined) return '';
         const bar = moving?.bar ?? barAt(rowId, day);
         const dates = bar !== null && anchor === null ? (moving?.to ?? bar) : span;
@@ -234,7 +234,7 @@ export function createTimeline({
                 ? rows.map(rowElement)
                 : [h('p', { class: 'timeline__empty' }, t('Nothing to show'))]),
         );
-        const row = rows.findIndex((r) => r.id === rowId);
+        const row = rows.findIndex((candidate) => candidate.id === rowId);
         const column = Array.from({ length: days }, (_, i) => addDays(start, i)).indexOf(day);
         const active = grid.querySelector(`#${cellId(row, column)}`);
         if (active === null) grid.removeAttribute('aria-activedescendant');
@@ -262,9 +262,9 @@ export function createTimeline({
         render();
     }
 
-    function move(direction: Direction, isSelecting: boolean): void {
+    function move(direction: ArrowDirection, isSelecting: boolean): void {
         if (direction === 'up' || direction === 'down') {
-            const index = rows.findIndex((r) => r.id === rowId) + (direction === 'up' ? -1 : 1);
+            const index = rows.findIndex((row) => row.id === rowId) + (direction === 'up' ? -1 : 1);
             const next = rows[index];
             if (next === undefined) return;
             rowId = next.id;
@@ -292,12 +292,12 @@ export function createTimeline({
                     if (moving === null) return;
                     const horizontal = by.x < 0 ? 'left' : 'right';
                     const vertical = by.y < 0 ? 'up' : 'down';
-                    const direction: Direction = by.x === 0 ? vertical : horizontal;
+                    const direction: ArrowDirection = by.x === 0 ? vertical : horizontal;
                     const change = { direction, kind, step: isShift ? WEEK_DAYS : 1 };
                     const next = changed(
                         moving.to,
                         change,
-                        rows.map((r) => r.id),
+                        rows.map((row) => row.id),
                     );
                     moving = { bar, to: next };
                     // The cursor rides along, so the screen follows the bar.

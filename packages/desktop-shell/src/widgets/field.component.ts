@@ -48,8 +48,8 @@ const fieldTypes: {
             el: input,
             input,
             get: () => orNull(input.value.trim()),
-            set: (v): void => {
-                input.value = toText(v);
+            set: (value): void => {
+                input.value = toText(value);
             },
         };
     },
@@ -59,8 +59,8 @@ const fieldTypes: {
             el: input,
             input,
             get: () => orNull(input.value.trim()),
-            set: (v): void => {
-                input.value = toText(v);
+            set: (value): void => {
+                input.value = toText(value);
             },
         };
     },
@@ -75,8 +75,8 @@ const fieldTypes: {
             el: input,
             input,
             get: () => orNull(input.value),
-            set: (v): void => {
-                input.value = toText(v);
+            set: (value): void => {
+                input.value = toText(value);
             },
         };
     },
@@ -88,8 +88,8 @@ const fieldTypes: {
             el: input,
             input,
             get: parsed,
-            set: (v): void => {
-                input.value = toText(v);
+            set: (value): void => {
+                input.value = toText(value);
             },
             error: () =>
                 input.value.trim() !== '' && parsed() === null ? t('Type a number') : null,
@@ -110,8 +110,8 @@ const fieldTypes: {
             el: lookup.el,
             input: lookup.input,
             get: () => held.valueOf(lookup.input.value),
-            set: (v): void => {
-                lookup.input.value = held.load(toText(v));
+            set: (value): void => {
+                lookup.input.value = held.load(toText(value));
             },
             error: () => (held.isUnmatched(lookup.input.value) ? t('No such option') : null),
         };
@@ -131,8 +131,8 @@ const fieldTypes: {
             el: input,
             input,
             get: iso,
-            set: (v): void => {
-                input.value = formatDate(toText(v));
+            set: (value): void => {
+                input.value = formatDate(toText(value));
             },
             error: () => parseDate(input.value)?.error ?? null,
             hint: () => formatDateLong(iso()),
@@ -152,8 +152,8 @@ const fieldTypes: {
                 const parsed = parseTime(input.value);
                 return parsed !== null && 'time' in parsed ? parsed.time : null;
             },
-            set: (v): void => {
-                input.value = toText(v).slice(0, 5);
+            set: (value): void => {
+                input.value = toText(value).slice(0, 5);
             },
             error: () => parseTime(input.value)?.error ?? null,
         };
@@ -165,11 +165,11 @@ const fieldTypes: {
     select(id, def) {
         const blank = def.required === true ? t('— Select —') : t('— None —');
         const rows: IOption[] = [{ value: null, label: blank }, ...def.options];
-        const text = (o: IOption): string =>
-            o.code !== undefined ? joinFacts([o.code, o.label]) : o.label;
+        const text = (row: IOption): string =>
+            row.code !== undefined ? joinFacts([row.code, row.label]) : row.label;
         let typed = ''; // codes past 9 take two digits
         let timer: ReturnType<typeof setTimeout> | undefined;
-        const has = (code: string): boolean => rows.some((o) => o.code === code);
+        const has = (code: string): boolean => rows.some((row) => row.code === code);
         const input = h(
             'select',
             {
@@ -185,13 +185,13 @@ const fieldTypes: {
                     timer = setTimeout(() => {
                         typed = '';
                     }, 1000);
-                    const index = rows.findIndex((o) => o.code === typed);
+                    const index = rows.findIndex((row) => row.code === typed);
                     if (index < 0 || index === input.selectedIndex) return;
                     input.selectedIndex = index;
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                 },
             },
-            rows.map((o) => h('option', {}, text(o))),
+            rows.map((row) => h('option', {}, text(row))),
         );
         let unlisted: FieldValue = null;
         return {
@@ -199,14 +199,14 @@ const fieldTypes: {
             input,
             get: () =>
                 input.selectedIndex < rows.length ? rows[input.selectedIndex]?.value : unlisted,
-            set: (v): void => {
+            set: (value): void => {
                 input.options.length = rows.length;
                 unlisted = null;
-                let index = rows.findIndex((o) => o.value === v);
+                let index = rows.findIndex((row) => row.value === value);
                 // A saved code that is no longer offered stays, rather than being lost.
-                if (index < 0 && v !== null && v !== undefined) {
-                    unlisted = v;
-                    input.append(h('option', {}, String(v)));
+                if (index < 0 && value !== null && value !== undefined) {
+                    unlisted = value;
+                    input.append(h('option', {}, String(value)));
                     index = rows.length;
                 }
                 input.selectedIndex = Math.max(0, index);
@@ -229,8 +229,8 @@ const fieldTypes: {
             el: input,
             input,
             get: () => input.checked,
-            set: (v): void => {
-                input.checked = v === true || v === 'true';
+            set: (value): void => {
+                input.checked = value === true || value === 'true';
             },
         };
     },

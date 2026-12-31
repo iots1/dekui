@@ -30,8 +30,8 @@ function client(): void {
         for (const link of links) {
             const url = new URL(link.href);
             url.searchParams.set('v', String(Date.now()));
-            // The DOM types say Node, but a copy of a link is a link.
-            const next = link.cloneNode() as HTMLLinkElement;
+            // Copies the element without its children, and is typed as what it copies.
+            const next = document.importNode(link);
             next.href = url.href;
             // The old sheet stays until the new one is in, so nothing flashes unstyled.
             next.onload = (): void => {

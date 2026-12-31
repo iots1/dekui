@@ -139,7 +139,7 @@ export function createDesktop(
         change(addItem(placed(), shortcut, view.gridSize(), cell));
 
     function remove(key: string): void {
-        const item = placed().find((i) => i.key === key);
+        const item = placed().find((candidate) => candidate.key === key);
         if (item === undefined) return;
         change(removeItem(placed(), key));
         app.toast(t('Removed "{title}". Press Alt+A to add it back', { title: item.title }));
@@ -196,7 +196,7 @@ export function createDesktop(
 
     /** What can be done with a program, wherever it was right-clicked. */
     function appActions(shortcut: IDesktopShortcut, after?: () => void): IMenuItem[] {
-        const isOnDesktop = placed().some((i) => i.key === shortcut.key);
+        const isOnDesktop = placed().some((item) => item.key === shortcut.key);
         return [
             isOnDesktop
                 ? {
@@ -246,7 +246,7 @@ export function createDesktop(
 
     function showPanels(): void {
         view.showPanels(
-            panels.filter((p) => !hiddenPanels.includes(p.id)),
+            panels.filter((panel) => !hiddenPanels.includes(panel.id)),
             spots,
         );
     }
@@ -267,7 +267,7 @@ export function createDesktop(
 
     function panelMenu(id: string, at: IPoint): void {
         void openMenu({
-            title: panels.find((p) => p.id === id)?.title ?? t('Panel'),
+            title: panels.find((panel) => panel.id === id)?.title ?? t('Panel'),
             at,
             items: [
                 { title: t('Remove this panel'), run: (): void => hidePanel(id) },
@@ -285,15 +285,15 @@ export function createDesktop(
     }
 
     function managePanels(at?: IPoint): void {
-        const ids = panels.map((p) => p.id);
+        const ids = panels.map((panel) => panel.id);
         const isClear = ids.every((id) => hiddenPanels.includes(id));
         void openMenu({
             title: t('Desktop panels'),
             at,
             items: [
-                ...panels.map((p) => ({
-                    title: `${hiddenPanels.includes(p.id) ? t('Add') : t('Remove')}: ${p.title}`,
-                    run: (): void => hidePanel(p.id),
+                ...panels.map((panel) => ({
+                    title: `${hiddenPanels.includes(panel.id) ? t('Add') : t('Remove')}: ${panel.title}`,
+                    run: (): void => hidePanel(panel.id),
                 })),
                 isClear
                     ? { title: t('Add every panel'), run: (): void => setHidden([]) }
@@ -314,7 +314,7 @@ export function createDesktop(
     }
 
     function iconMenu(item: DesktopItem, at: IPoint): void {
-        const isApp = apps.some((a) => a.shortcut?.key === item.key);
+        const isApp = apps.some((tile) => tile.shortcut?.key === item.key);
         void openMenu({
             title: item.title,
             at,
@@ -366,7 +366,7 @@ export function createDesktop(
     }
 
     function showWallpaper(): void {
-        const preset = presets.find((p) => p.id === wallpaper?.preset);
+        const preset = presets.find((candidate) => candidate.id === wallpaper?.preset);
         const image = wallpaper?.image === undefined ? null : `url("${wallpaper.image}")`;
         view.setWallpaper(preset?.image ?? image);
     }
@@ -396,9 +396,9 @@ export function createDesktop(
             title: t('Desktop wallpaper'),
             items: [
                 { title: t('From the theme'), run: (): void => setWallpaper(null) },
-                ...presets.map((p) => ({
-                    title: localized(p.label),
-                    run: (): void => setWallpaper({ preset: p.id }),
+                ...presets.map((preset) => ({
+                    title: localized(preset.label),
+                    run: (): void => setWallpaper({ preset: preset.id }),
                 })),
                 { title: t('Choose an image from this computer…'), run: view.pickImage },
             ],
@@ -420,9 +420,9 @@ export function createDesktop(
             app.toast(messageOf(error), 'error');
             return;
         }
-        const lists = data.flatMap((d) => d.lists ?? []);
-        records = lists.flatMap((list) => list.items.flatMap((i) => i.shortcut ?? []));
-        const stats = data.flatMap((d) => d.stats ?? []);
+        const lists = data.flatMap((dashboard) => dashboard.lists ?? []);
+        records = lists.flatMap((list) => list.items.flatMap((item) => item.shortcut ?? []));
+        const stats = data.flatMap((dashboard) => dashboard.stats ?? []);
         panels = [{ id: 'stats', title: t('Today'), stats }, ...lists];
         showPanels();
     }

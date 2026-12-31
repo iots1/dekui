@@ -48,8 +48,8 @@ export function createDesktopView(on: IDesktopCallbacks): IDesktopView {
         onResize: on.resize,
         cover: () =>
             // A dock that hides itself takes no room: it comes and goes over the icons.
-            [input, ...(dock.el.offsetHeight > 0 ? [dockBody()] : [])].map((e) =>
-                e.getBoundingClientRect(),
+            [input, ...(dock.el.offsetHeight > 0 ? [dockBody()] : [])].map((element) =>
+                element.getBoundingClientRect(),
             ),
     });
     // The dock grows with the windows listed in it, which moves no icon's own box.
@@ -136,7 +136,7 @@ export function createDesktopView(on: IDesktopCallbacks): IDesktopView {
             // With nothing down the side, the icons get the whole width.
             el.classList.toggle(
                 'desktop--clear',
-                list.every((p) => spots[p.id] !== undefined),
+                list.every((panel) => spots[panel.id] !== undefined),
             );
             // Not on the next panel's ×: a second Enter would put that one away too.
             if (hadFocus && !widgets.el.contains(document.activeElement)) input.focus();

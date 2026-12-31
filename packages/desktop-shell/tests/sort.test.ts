@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { nextSort, sortParam, sortRows } from '../src/utils/sort.util.ts';
-import type { Direction } from '../src/utils/types/direction.type.ts';
+import type { SortDirection } from '../src/utils/types/sort-direction.type.ts';
 import type { SortValue } from '../src/utils/types/sort-value.type.ts';
 
 test('a column goes ascending, descending, then back to the list order', () => {
@@ -16,7 +16,7 @@ test('a column goes ascending, descending, then back to the list order', () => {
 });
 
 test('numbers, Thai text and empty values sort as a reader expects', () => {
-    const order = (values: SortValue[], direction: Direction): SortValue[] =>
+    const order = (values: SortValue[], direction: SortDirection): SortValue[] =>
         sortRows(values, (v) => v, direction);
     assert.deepEqual(order(['10', '2', '1'], 'asc'), ['1', '2', '10']);
     // A leading vowel is sorted after its consonant, as in a Thai dictionary.

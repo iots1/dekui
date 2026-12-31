@@ -37,13 +37,15 @@ export function formatCombo(combo: string): string {
 }
 
 export function findBinding(bindings: IBinding[], combo: string): IBinding | undefined {
-    return bindings.find((b) => b.keys.includes(combo) && (b.isEnabled?.() ?? true));
+    return bindings.find(
+        (binding) => binding.keys.includes(combo) && (binding.isEnabled?.() ?? true),
+    );
 }
 
 /** Enter belongs to what has the keyboard before it belongs to the page. */
 export function keepsEnter(target: EventTarget | null): boolean {
     // A target need not be an element: the document takes keys too.
-    const element = target as Partial<Element> | null;
+    const element: Partial<Element> | null = target;
     return (element?.closest?.(KEEPS_ENTER_SELECTOR) ?? null) !== null;
 }
 

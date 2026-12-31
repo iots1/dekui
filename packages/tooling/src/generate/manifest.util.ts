@@ -53,7 +53,7 @@ function keyOf(property: ts.Node): string | undefined {
 
 function valueOf(list: ts.Node, key: string): ts.Expression | undefined {
     if (!ts.isObjectLiteralExpression(list)) return undefined;
-    const property = list.properties.find((p) => keyOf(p) === key);
+    const property = list.properties.find((candidate) => keyOf(candidate) === key);
     return property !== undefined && ts.isPropertyAssignment(property)
         ? property.initializer
         : undefined;

@@ -6,7 +6,7 @@ import type { IBox } from './interfaces/box.interface.ts';
 import type { ICell } from './interfaces/cell.interface.ts';
 import type { IGrid } from './interfaces/grid.interface.ts';
 import type { IKeyed } from './interfaces/keyed.interface.ts';
-import type { Direction } from './types/direction.type.ts';
+import type { GridStep } from './types/grid-step.type.ts';
 
 /** The size of the first of the grid's tracks. A page without a theme has none: `fallback`. */
 export function cellSizeOf(tracks: string, fallback: number): number {
@@ -30,10 +30,10 @@ export const reachedBy =
         row * height < box.bottom &&
         (row + 1) * height > box.top;
 
-export const directionOf = (key: string): Direction | null => ARROW_CELL_DIRECTIONS[key] ?? null;
+export const directionOf = (key: string): GridStep | null => ARROW_CELL_DIRECTIONS[key] ?? null;
 
 const at = <Item extends ICell>(items: Item[], { col, row }: ICell): Item | null =>
-    items.find((i) => i.col === col && i.row === row) ?? null;
+    items.find((item) => item.col === col && item.row === row) ?? null;
 const isCovered = (cell: ICell, grid: IGrid): boolean => grid.isCovered?.(cell) === true;
 const clamp = (value: number, max: number): number =>
     Math.min(Math.max(value, 0), Math.max(max - 1, 0));
@@ -57,15 +57,16 @@ export function moveItem<Item extends IKeyed & ICell>(
     cell: ICell,
     grid: IGrid,
 ): Item[] {
-    const item = items.find((i) => i.key === key);
+    const item = items.find((candidate) => candidate.key === key);
     if (item === undefined) return items;
     const target = { col: clamp(cell.col, grid.cols), row: clamp(cell.row, grid.rows) };
     if (isCovered(target, grid)) return items;
     const other = at(items, target);
-    return items.map((i) => {
-        if (i.key === key) return { ...i, ...target };
-        if (other !== null && i.key === other.key) return { ...i, col: item.col, row: item.row };
-        return i;
+    return items.map((current) => {
+        if (current.key === key) return { ...current, ...target };
+        if (other !== null && current.key === other.key)
+            return { ...current, col: item.col, row: item.row };
+        return current;
     });
 }
 
@@ -73,10 +74,10 @@ export function moveItem<Item extends IKeyed & ICell>(
 export function nudgeItem<Item extends IKeyed & ICell>(
     items: Item[],
     key: string,
-    [dx, dy]: Direction,
+    [dx, dy]: GridStep,
     grid: IGrid,
 ): Item[] {
-    const item = items.find((i) => i.key === key);
+    const item = items.find((candidate) => candidate.key === key);
     if (item === undefined) return items;
     let cell = { col: item.col + dx, row: item.row + dy };
     while (isCovered(cell, grid)) cell = { col: cell.col + dx, row: cell.row + dy };
@@ -91,7 +92,7 @@ export function addItem<Item extends IKeyed>(
     grid: IGrid,
     cell: ICell | null = null,
 ): (Item & ICell)[] {
-    if (items.some((i) => i.key === shortcut.key)) {
+    if (items.some((item) => item.key === shortcut.key)) {
         return cell === null ? items : moveItem(items, shortcut.key, cell, grid);
     }
     const isFree = cell !== null && at(items, cell) === null && !isCovered(cell, grid);
@@ -100,7 +101,7 @@ export function addItem<Item extends IKeyed>(
 }
 
 export const removeItem = <Item extends IKeyed>(items: Item[], key: string): Item[] =>
-    items.filter((i) => i.key !== key);
+    items.filter((item) => item.key !== key);
 
 /** Each of `items` in turn goes to the first cell that `placed` leaves free. */
 const settle = <Item extends ICell>(items: Item[], placed: Item[], grid: IGrid): Item[] =>
@@ -117,9 +118,9 @@ export const tidy = <Item extends ICell>(items: Item[], grid: IGrid): Item[] =>
 /** Icons saved on a bigger screen move into free cells instead of going out of sight. */
 export function fitToGrid<Item extends ICell>(items: Item[], grid: IGrid): Item[] {
     const inside = items.filter(
-        (i) => i.col < grid.cols && i.row < grid.rows && !isCovered(i, grid),
+        (item) => item.col < grid.cols && item.row < grid.rows && !isCovered(item, grid),
     );
-    const outside = items.filter((i) => !inside.includes(i));
+    const outside = items.filter((item) => !inside.includes(item));
     return settle(outside, inside, grid);
 }
 
@@ -127,9 +128,9 @@ export function fitToGrid<Item extends ICell>(items: Item[], grid: IGrid): Item[
 export function neighbour(
     items: (IKeyed & ICell)[],
     key: string,
-    [dx, dy]: Direction,
+    [dx, dy]: GridStep,
 ): string | null {
-    const from = items.find((i) => i.key === key);
+    const from = items.find((item) => item.key === key);
     if (from === undefined) return null;
     const scored = items
         .map((item) => {
@@ -139,7 +140,7 @@ export function neighbour(
             const across = Math.abs(col * dy) + Math.abs(row * dx);
             return { item, along, score: along + across * 100 };
         })
-        .filter((c) => c.along > 0)
+        .filter((candidate) => candidate.along > 0)
         .sort((a, b) => a.score - b.score);
     return scored[0]?.item.key ?? null;
 }

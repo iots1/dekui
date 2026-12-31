@@ -33,8 +33,8 @@ export async function openCommandPalette({
     async function update(): Promise<void> {
         const query = input.value.trim().toLowerCase();
         const current = ++ticket;
-        const matched = commands.filter((c) =>
-            `${c.title} ${c.detail ?? ''}`.toLowerCase().includes(query),
+        const matched = commands.filter((command) =>
+            `${command.title} ${command.detail ?? ''}`.toLowerCase().includes(query),
         );
         // The commands at once: Enter pressed while records are still on their way must not run
         // a command that what was typed has ruled out.

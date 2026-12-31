@@ -24,7 +24,6 @@ export function askEvent({
         check,
         schema: [
             {
-                id: 'event',
                 title: t('Event'),
                 groups: [
                     {

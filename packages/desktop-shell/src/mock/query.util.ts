@@ -41,19 +41,20 @@ const ordered =
         holds(compare(actual, typeof actual === 'number' ? Number(value) : value));
 
 const operators: Record<string, (actual: unknown, value: string) => boolean> = {
-    $eq: (a, v) => textOf(a) === v,
-    $ne: (a, v) => textOf(a) !== v,
-    $in: (a, v) => v.split(',').includes(textOf(a)),
-    $cont: (a, v) => textOf(a).toLowerCase().includes(v.toLowerCase()),
-    $starts: (a, v) => textOf(a).toLowerCase().startsWith(v.toLowerCase()),
+    $eq: (actual, value) => textOf(actual) === value,
+    $ne: (actual, value) => textOf(actual) !== value,
+    $in: (actual, value) => value.split(',').includes(textOf(actual)),
+    $cont: (actual, value) => textOf(actual).toLowerCase().includes(value.toLowerCase()),
+    $starts: (actual, value) => textOf(actual).toLowerCase().startsWith(value.toLowerCase()),
     // A phone number is stored with dashes or spaces that nobody types.
-    $digits: (a, v) => digitsOf(v) !== '' && digitsOf(textOf(a)).includes(digitsOf(v)),
+    $digits: (actual, value) =>
+        digitsOf(value) !== '' && digitsOf(textOf(actual)).includes(digitsOf(value)),
     $gt: ordered((difference) => difference > 0),
     $gte: ordered((difference) => difference >= 0),
     $lt: ordered((difference) => difference < 0),
     $lte: ordered((difference) => difference <= 0),
-    $isnull: (a) => a === null || a === undefined,
-    $notnull: (a) => a !== null && a !== undefined,
+    $isnull: (actual) => actual === null || actual === undefined,
+    $notnull: (actual) => actual !== null && actual !== undefined,
 };
 
 /** `field||$operator||value` */
@@ -75,10 +76,10 @@ function search(text: string, columns: string[]): ((row: IMockRow) => boolean)[]
     }
     if (!isRecord(parsed)) throw badParameter('s', 's must be JSON');
     return Object.entries(parsed).flatMap(([field, wanted]) => {
-        const tests =
+        const tests: [string, unknown][] =
             typeof wanted === 'object' && wanted !== null
                 ? Object.entries(wanted)
-                : [['$eq', wanted] as [string, unknown]];
+                : [['$eq', wanted]];
         return tests.map(([operator, value]) =>
             condition(`${field}||${operator}||${textOf(value)}`, 's', columns),
         );
@@ -100,10 +101,10 @@ export function listed(all: IMockRow[], query: URLSearchParams, columns: string[
             throw badParameter(name, `property ${name} should not exist`);
     }
     const filters = [
-        ...query.getAll('filter').map((f) => condition(f, 'filter', columns)),
+        ...query.getAll('filter').map((filter) => condition(filter, 'filter', columns)),
         ...search(query.get('s') ?? '{}', columns),
     ];
-    const alternatives = query.getAll('or').map((f) => condition(f, 'or', columns));
+    const alternatives = query.getAll('or').map((filter) => condition(filter, 'or', columns));
     const excluded = (query.get('exclude_ids') ?? '').split(',');
     const rows = all.filter(
         (row) =>

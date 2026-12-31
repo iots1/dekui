@@ -60,14 +60,15 @@ export function createWindowManager({
         return path;
     }
 
-    const here = (): IManagedWindow[] => windows.filter((w) => w.space === space);
+    const here = (): IManagedWindow[] => windows.filter((win) => win.space === space);
     const front = (): IManagedWindow | null =>
         here()
-            .filter((w) => !w.isMinimized)
+            .filter((win) => !win.isMinimized)
             .sort((a, b) => b.depth - a.depth)[0] ?? null;
 
     /** A page keeps its window after it has closed, so what it hands back is looked up. */
-    const managed = (win: IAppWindow): IManagedWindow | undefined => windows.find((w) => w === win);
+    const managed = (win: IAppWindow): IManagedWindow | undefined =>
+        windows.find((candidate) => candidate === win);
 
     function render(): void {
         const onSpace = here();
@@ -276,7 +277,7 @@ export function createWindowManager({
         const route = openable(name);
         if (route === null) return null;
         const path = buildPath(route, params);
-        let win = windows.find((w) => w.path === path);
+        let win = windows.find((candidate) => candidate.path === path);
         if (win === undefined) {
             win = build(route, params, path);
             windows.push(win);
@@ -287,7 +288,7 @@ export function createWindowManager({
 
     function remove(win: IManagedWindow): void {
         windows.splice(windows.indexOf(win), 1);
-        hidden = hidden.filter((w) => w !== win);
+        hidden = hidden.filter((other) => other !== win);
         win.view.el.remove();
         if (active === win) settle();
         else render();
@@ -308,7 +309,7 @@ export function createWindowManager({
         const route = openable(name);
         if (route === null) return;
         const path = buildPath(route, params);
-        if (windows.some((w) => w.path === path)) {
+        if (windows.some((other) => other.path === path)) {
             remove(win);
             open(name, params);
             return;
@@ -384,7 +385,7 @@ export function createWindowManager({
 
     /** Put every window on this space away, or bring them back. */
     function toggleDesktop(): void {
-        const shown = here().filter((w) => !w.isMinimized);
+        const shown = here().filter((win) => !win.isMinimized);
         if (shown.length > 0) {
             hidden = shown.sort((a, b) => a.depth - b.depth);
             for (const win of shown) win.isMinimized = true;
@@ -392,7 +393,7 @@ export function createWindowManager({
             for (const win of shown) fly(win, { isLeaving: true });
             return;
         }
-        const back = hidden.filter((w) => w.space === space);
+        const back = hidden.filter((win) => win.space === space);
         for (const win of back) win.isMinimized = false;
         const last = back.at(-1);
         if (last !== undefined) focus(last);
@@ -418,7 +419,7 @@ export function createWindowManager({
             if (win !== undefined) focus(win);
         },
         focusWindow(id): void {
-            const win = windows.find((w) => w.id === id);
+            const win = windows.find((candidate) => candidate.id === id);
             if (win !== undefined) focus(win);
         },
         openPath(path): void {
@@ -428,21 +429,21 @@ export function createWindowManager({
             if (open(found.name, found.params) === null) showAddress();
         },
         refreshTitles: render,
-        hasDirty: () => windows.some((w) => w.page.isDirty?.() === true),
+        hasDirty: () => windows.some((win) => win.page.isDirty?.() === true),
         fit(): void {
             for (const win of windows) win.bounds = clampBounds(win.bounds, screen.size());
             render();
         },
         get list(): IWindowEntry[] {
             const onSpace = here();
-            return windows.map((w) => ({
-                id: w.id,
-                title: w.title,
-                space: w.space,
-                index: onSpace.indexOf(w),
-                isActive: w === active,
-                isMinimized: w.isMinimized,
-                isDirty: w.page.isDirty?.() === true,
+            return windows.map((win) => ({
+                id: win.id,
+                title: win.title,
+                space: win.space,
+                index: onSpace.indexOf(win),
+                isActive: win === active,
+                isMinimized: win.isMinimized,
+                isDirty: win.page.isDirty?.() === true,
             }));
         },
         get active(): IManagedWindow | null {

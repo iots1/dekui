@@ -13,7 +13,7 @@ function render(count: number): HTMLElement {
         render: (guest) => localized(guest.name),
         onOpen: (guest) => toast(t('Opened {name}', { name: localized(guest.name) })),
         onRemove: (guest) => {
-            guests = guests.filter((g) => g.id !== guest.id);
+            guests = guests.filter((other) => other.id !== guest.id);
             list.set(guests);
             toast(t('Removed {name}', { name: localized(guest.name) }));
         },

@@ -193,7 +193,7 @@ export async function startDesktop({
             const { list, space } = workspace;
             const counts = Array.from(
                 { length: SPACE_COUNT },
-                (_, i) => list.filter((w) => w.space === i).length,
+                (_, i) => list.filter((win) => win.space === i).length,
             );
             shell.renderSpaces(space, counts);
             desktop.showWindows(list);

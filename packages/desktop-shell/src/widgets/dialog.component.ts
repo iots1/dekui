@@ -61,27 +61,27 @@ export function openDialog<Value = unknown>({
         // Press and release must both be outside, so a text selection dragged out of the
         // box does not dismiss it. The backdrop reports the dialog itself as the target.
         let isPressedOutside = false;
-        const isOutside = (e: MouseEvent): boolean => {
-            if (e.target !== dialog) return false;
+        const isOutside = (event: MouseEvent): boolean => {
+            if (event.target !== dialog) return false;
             const box = dialog.getBoundingClientRect();
             return (
-                e.clientX < box.left ||
-                e.clientX > box.right ||
-                e.clientY < box.top ||
-                e.clientY > box.bottom
+                event.clientX < box.left ||
+                event.clientX > box.right ||
+                event.clientY < box.top ||
+                event.clientY > box.bottom
             );
         };
 
-        const buttons = actions.map((a) =>
+        const buttons = actions.map((action) =>
             h(
                 'button',
                 {
                     type: 'button',
-                    class: `btn ${lookOf(a)}`,
-                    onclick: () => run(a),
+                    class: `btn ${lookOf(action)}`,
+                    onclick: () => run(action),
                 },
-                a.label,
-                a.key === undefined ? null : h('kbd', {}, a.key),
+                action.label,
+                action.key === undefined ? null : h('kbd', {}, action.key),
             ),
         );
 
@@ -90,48 +90,49 @@ export function openDialog<Value = unknown>({
             {
                 class: `dialog ${className}`,
                 'aria-labelledby': titleId,
-                oncancel: (e) => {
-                    e.preventDefault();
+                oncancel: (event) => {
+                    event.preventDefault();
                     void dismiss();
                 },
-                onpointerdown: (e) => {
-                    isPressedOutside = isOutside(e);
+                onpointerdown: (event) => {
+                    isPressedOutside = isOutside(event);
                 },
-                onclick: (e) => {
-                    if (isPressedOutside && isOutside(e)) void dismiss();
+                onclick: (event) => {
+                    if (isPressedOutside && isOutside(event)) void dismiss();
                 },
-                onkeydown: (e) => {
+                onkeydown: (event) => {
                     // Taken at the key: a browser stops honouring preventDefault on `cancel`
                     // the second time and closes the dialog, losing what was typed.
-                    if (e.key === 'Escape') {
-                        if (e.defaultPrevented) return;
-                        e.preventDefault();
+                    if (event.key === 'Escape') {
+                        if (event.defaultPrevented) return;
+                        event.preventDefault();
                         void dismiss();
                         return;
                     }
-                    const primary = actions.find((a) => a.isPrimary === true);
+                    const primary = actions.find((candidate) => candidate.isPrimary === true);
                     // The exact combination: Shift+Enter and Alt+Enter never submit.
-                    const combo = comboFromEvent(e);
+                    const combo = comboFromEvent(event);
                     const isSubmit =
                         combo === 'Mod+Enter' ||
-                        (combo === 'Enter' && !e.repeat && !keepsEnter(e.target));
-                    if (primary !== undefined && !e.defaultPrevented && isSubmit) {
-                        e.preventDefault();
+                        (combo === 'Enter' && !event.repeat && !keepsEnter(event.target));
+                    if (primary !== undefined && !event.defaultPrevented && isSubmit) {
+                        event.preventDefault();
                         blurActive();
                         run(primary);
                         return;
                     }
                     const action = actions.find(
-                        (a) => a.key !== undefined && e.code === `Key${a.key}`,
+                        (candidate) =>
+                            candidate.key !== undefined && event.code === `Key${candidate.key}`,
                     );
                     if (
                         action !== undefined &&
-                        !e.ctrlKey &&
-                        !e.metaKey &&
-                        !e.altKey &&
-                        !(e.target instanceof HTMLInputElement)
+                        !event.ctrlKey &&
+                        !event.metaKey &&
+                        !event.altKey &&
+                        !(event.target instanceof HTMLInputElement)
                     ) {
-                        e.preventDefault();
+                        event.preventDefault();
                         run(action);
                     }
                 },
@@ -143,7 +144,7 @@ export function openDialog<Value = unknown>({
 
         document.body.append(dialog);
         dialog.showModal();
-        buttons[actions.findIndex((a) => a.isPrimary === true)]?.focus();
+        buttons[actions.findIndex((action) => action.isPrimary === true)]?.focus();
         finishers.set(dialog, (value) => finish(value as Value | null));
     });
 }

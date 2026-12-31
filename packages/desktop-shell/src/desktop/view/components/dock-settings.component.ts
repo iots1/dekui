@@ -79,7 +79,7 @@ export function openDockSettings({ settings, onChange }: IDockSettingsOptions): 
             shown.el,
             hidden.el,
         ),
-        sliders.map((s) => s.el),
+        sliders.map(({ el }) => el),
         h('label', { class: 'settings__choice' }, magnify, t('Magnify icons on hover')),
     );
 

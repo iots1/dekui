@@ -10,7 +10,6 @@ const schema = ({
     rooms,
 }: IBookingDialogOptions): IFormSection<IBookingRequest>[] => [
     {
-        id: 'booking',
         title: t('Reservation'),
         groups: [
             {

@@ -35,8 +35,8 @@ function render({ count, state }: IGridArgs): HTMLElement {
     const guests = sampleGuests(count);
     const show = (): void => {
         const keyword = input.value.trim().toLowerCase();
-        const rows = guests.filter((g) =>
-            `${localized(g.name)} ${g.phone}`.toLowerCase().includes(keyword),
+        const rows = guests.filter((guest) =>
+            `${localized(guest.name)} ${guest.phone}`.toLowerCase().includes(keyword),
         );
         grid.setRows(rows, { shouldReset: true });
     };

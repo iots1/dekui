@@ -27,8 +27,8 @@ export function routeAt(
         const found = new RegExp(`^${pattern}$`).exec(path);
         if (found === null) continue;
         try {
-            const params = keys.map((k, i): [string, string] => [
-                k,
+            const params = keys.map((key, i): [string, string] => [
+                key,
                 decodeURIComponent(found[i + 1] ?? ''),
             ]);
             return { name: route.name, params: Object.fromEntries(params) };

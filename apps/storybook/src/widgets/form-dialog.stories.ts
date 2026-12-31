@@ -7,7 +7,6 @@ import type { IGuestDraft } from './interfaces/guest-draft.interface.ts';
 async function edit(values?: IGuestDraft): Promise<void> {
     const schema: IFormSection<IGuestDraft>[] = [
         {
-            id: 'guest',
             title: t('Guest'),
             groups: [
                 {

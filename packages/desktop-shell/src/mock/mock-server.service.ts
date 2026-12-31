@@ -8,6 +8,7 @@
 import { CODE_SPAN } from '../api/constants/status-code.constants.ts';
 import type { IResource } from '../api/interfaces/resource.interface.ts';
 import type { Fetch } from '../api/types/fetch.type.ts';
+import { isRecord } from '../utils/object.util.ts';
 import { SERVER_COLUMNS } from './constants/columns.constants.ts';
 import { STORAGE_PATH } from './constants/upload.constants.ts';
 import type { IAnswer } from './interfaces/answer.interface.ts';
@@ -61,12 +62,12 @@ function bodyOf(sent: RequestInit['body']): Record<string, unknown> {
     } catch {
         parsed = null;
     }
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    if (!isRecord(parsed)) {
         throw new Problem(400000, 'Body must be a JSON object', [
             { code: 'BAD_REQUEST', title: 'Bad Request', detail: 'Body must be a JSON object' },
         ]);
     }
-    return parsed as Record<string, unknown>;
+    return parsed;
 }
 
 const isBlank = (value: unknown): boolean => value === null || value === undefined || value === '';
@@ -354,7 +355,7 @@ export function createMockFetch({
         if (type === STORAGE_PATH && method === 'PUT') {
             return store(files, tickets, [id, ...rest].join('/'), body);
         }
-        const resource = resources.find((r) => r.type === type);
+        const resource = resources.find((candidate) => candidate.type === type);
         let result: IAnswer;
         try {
             if (resource === undefined) throw notFound(`${method} ${url.pathname}`);

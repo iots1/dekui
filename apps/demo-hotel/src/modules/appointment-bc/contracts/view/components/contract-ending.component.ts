@@ -6,7 +6,6 @@ import type { IContractEndingOptions } from '../interfaces/contract-ending-optio
 
 const schema = ({ reasons }: IContractEndingOptions): IFormSection<IEndingInput>[] => [
     {
-        id: 'ending',
         title: t('Handing back the room'),
         groups: [
             {

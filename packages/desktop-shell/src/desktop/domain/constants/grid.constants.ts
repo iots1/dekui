@@ -1,6 +1,6 @@
-import type { Direction } from '../types/direction.type.ts';
+import type { GridStep } from '../types/grid-step.type.ts';
 
-export const ARROW_CELL_DIRECTIONS: Readonly<Record<string, Direction>> = {
+export const ARROW_CELL_DIRECTIONS: Readonly<Record<string, GridStep>> = {
     ArrowLeft: [-1, 0],
     ArrowRight: [1, 0],
     ArrowUp: [0, -1],

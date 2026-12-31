@@ -28,9 +28,9 @@ function fakeRoot(): { variables: Map<string, string>; root: HTMLElement } {
 const memory = (entries: [string, string][] = []): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map(entries);
     return {
-        getItem: (k) => map.get(k) ?? null,
-        setItem: (k, v): void => {
-            map.set(k, v);
+        getItem: (key) => map.get(key) ?? null,
+        setItem: (key, value): void => {
+            map.set(key, value);
         },
     };
 };

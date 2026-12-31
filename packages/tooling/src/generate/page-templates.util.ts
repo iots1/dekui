@@ -267,7 +267,7 @@ export function create${Page}View({
 `;
 
 /** The fields of a record, as its dialog asks for them. */
-export const form = ({ module, page, record, Record, title }: IPageNames): string =>
+export const form = ({ module, record, Record, title }: IPageNames): string =>
     `import type { IFormSection } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
@@ -275,7 +275,6 @@ import { t } from '../../${module}.text.ts';
 
 export const ${screaming(record)}_FORM: readonly IFormSection<I${Record}Draft>[] = [
     {
-        id: '${page}',
         title: t(${title}),
         groups: [
             {

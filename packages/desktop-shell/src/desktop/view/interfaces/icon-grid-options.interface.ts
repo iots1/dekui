@@ -1,12 +1,12 @@
 import type { IPoint } from '../../../widgets/interfaces/point.interface.ts';
 import type { ICell } from '../../domain/interfaces/cell.interface.ts';
 import type { DesktopItem } from '../../domain/types/desktop-item.type.ts';
-import type { Direction } from '../../domain/types/direction.type.ts';
+import type { GridStep } from '../../domain/types/grid-step.type.ts';
 
 export interface IIconGridOptions {
     onOpen: (item: DesktopItem) => void;
     /** Shift+arrow: one cell that way. */
-    onNudge: (key: string, direction: Direction) => void;
+    onNudge: (key: string, direction: GridStep) => void;
     onRemove: (key: string) => void;
     /** Dragged with the pointer to a cell that is free for it. */
     onDrop: (key: string, cell: ICell) => void;

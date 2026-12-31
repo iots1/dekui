@@ -56,7 +56,7 @@ export const withIcons = <Item extends Pick<IDesktopShortcut, 'icon' | 'route' |
         const icon =
             item.route !== undefined
                 ? 'user'
-                : entries.find((e) => e.command === item.command)?.icon;
+                : entries.find((entry) => entry.command === item.command)?.icon;
         return icon === undefined ? item : { ...item, icon };
     });
 
@@ -71,7 +71,7 @@ export const defaultItems = (entries: IProgram[], grid: IGrid): DesktopItem[] =>
 
 export const notOnDesktop = <Item extends IKeyed>(shortcuts: Item[], items: IKeyed[]): Item[] =>
     shortcuts.filter(
-        (s, i) =>
-            !items.some((item) => item.key === s.key) &&
-            shortcuts.findIndex((other) => other.key === s.key) === i,
+        (shortcut, i) =>
+            !items.some((item) => item.key === shortcut.key) &&
+            shortcuts.findIndex((other) => other.key === shortcut.key) === i,
     );

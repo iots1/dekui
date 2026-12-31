@@ -21,7 +21,7 @@ export const toCssVariables = (tokens: Tokens): [name: string, value: string][] 
 export function mergeTheme(base: ITheme, theme: ThemeFile): ITheme {
     const groups = new Set([...Object.keys(base.tokens), ...Object.keys(theme.tokens ?? {})]);
     const tokens = Object.fromEntries(
-        [...groups].map((g) => [g, { ...base.tokens[g], ...theme.tokens?.[g] }]),
+        [...groups].map((group) => [group, { ...base.tokens[group], ...theme.tokens?.[group] }]),
     );
     return { ...base, ...theme, tokens };
 }

@@ -9,30 +9,31 @@ import { appShortcut, availableApps, isInUse } from './shortcuts.model.ts';
 import type { DockSize } from './types/dock-size.type.ts';
 
 export const defaultDock = (entries: IProgram[]): string[] =>
-    availableApps(entries).map((s) => s.key);
+    availableApps(entries).map((shortcut) => shortcut.key);
 
 export const pin = (keys: string[], key: string): string[] =>
     keys.includes(key) ? keys : [...keys, key];
 
-export const unpin = (keys: string[], key: string): string[] => keys.filter((k) => k !== key);
+export const unpin = (keys: string[], key: string): string[] =>
+    keys.filter((pinned) => pinned !== key);
 
 /** The launcher entries in the dock, in pinned order; keys of programs that are gone drop out. */
 export function pinnedEntries<Entry extends IProgram>(
     entries: Entry[],
     keys: string[],
 ): (Entry & { command: string })[] {
-    const byKey = new Map(entries.filter(isInUse).map((e) => [appShortcut(e).key, e]));
+    const byKey = new Map(entries.filter(isInUse).map((entry) => [appShortcut(entry).key, entry]));
     return keys.flatMap((key) => byKey.get(key) ?? []);
 }
 
 export const toggle = (list: string[], id: string): string[] =>
-    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+    list.includes(id) ? list.filter((other) => other !== id) : [...list, id];
 
 /** Typed text against what a program is called and what it is for. */
 export function findEntries<Entry extends IProgram>(entries: Entry[], query: string): Entry[] {
     const wanted = query.trim().toLowerCase();
-    return entries.filter((e) =>
-        [e.title, e.detail, e.mark].join(' ').toLowerCase().includes(wanted),
+    return entries.filter((entry) =>
+        [entry.title, entry.detail, entry.mark].join(' ').toLowerCase().includes(wanted),
     );
 }
 

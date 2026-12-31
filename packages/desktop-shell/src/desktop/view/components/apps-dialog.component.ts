@@ -73,14 +73,14 @@ export function openAppsDialog({
 
     /** Redraw after a search or a change to the dock, keeping the caret where it was. */
     function draw(): void {
-        const at = tiles().findIndex((t) => t === document.activeElement);
+        const at = tiles().findIndex((button) => button === document.activeElement);
         const wanted = new Set(
             findEntries(
-                apps.map((a) => a.entry),
+                apps.map((app) => app.entry),
                 input.value,
             ),
         );
-        shown = apps.filter((a) => wanted.has(a.entry));
+        shown = apps.filter((app) => wanted.has(app.entry));
         grid.replaceChildren(...shown.map(tile));
         empty.hidden = shown.length > 0;
         const [first] = tiles();
@@ -90,7 +90,7 @@ export function openAppsDialog({
 
     function move(from: number, key: string): void {
         const list = tiles();
-        const perRow = list.filter((t) => t.offsetTop === list[0]?.offsetTop).length;
+        const perRow = list.filter((button) => button.offsetTop === list[0]?.offsetTop).length;
         const steps: Record<string, number> = {
             ArrowRight: 1,
             ArrowLeft: -1,
@@ -118,7 +118,7 @@ export function openAppsDialog({
         if (event.key.startsWith('Arrow')) {
             event.preventDefault();
             move(
-                tiles().findIndex((t) => t === event.target),
+                tiles().findIndex((button) => button === event.target),
                 event.key,
             );
         } else if (event.key.length === 1 && event.key !== ' ') {

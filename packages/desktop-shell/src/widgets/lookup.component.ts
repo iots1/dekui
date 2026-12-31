@@ -28,9 +28,9 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
 
     const list = createListbox<Item>({
         className: 'listbox listbox--popup',
-        renderItem: (o) => [
-            o.code !== undefined ? h('b', {}, o.code) : null,
-            h('span', {}, o.label),
+        renderItem: (option) => [
+            option.code !== undefined ? h('b', {}, option.code) : null,
+            h('span', {}, option.label),
         ],
         onPick: (option) => choose(option),
         onHighlight: (_, itemId) => input.setAttribute('aria-activedescendant', itemId ?? ''),

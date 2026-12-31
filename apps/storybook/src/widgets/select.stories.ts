@@ -15,7 +15,8 @@ export const Filter: StoryObj = {
             label: t('Room type'),
             options,
             value: 'single',
-            onChange: (value) => toast(options.find((o) => o.value === value)?.label ?? ''),
+            onChange: (value) =>
+                toast(options.find((option) => option.value === value)?.label ?? ''),
         }).el;
     },
 };

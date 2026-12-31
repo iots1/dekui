@@ -37,9 +37,9 @@ export function createCombobox<Item extends IOption>({
 
     const list = createListbox<Item>({
         className: 'listbox listbox--popup',
-        renderItem: (o) => [
-            o.code !== undefined ? h('b', {}, o.code) : null,
-            h('span', {}, o.label),
+        renderItem: (option) => [
+            option.code !== undefined ? h('b', {}, option.code) : null,
+            h('span', {}, option.label),
         ],
         onPick: (option) => {
             choose(option);
@@ -174,7 +174,7 @@ export function createCombobox<Item extends IOption>({
         input,
         get: () => value,
         set(next): void {
-            const option = getOptions().find((o) => o.value === next);
+            const option = getOptions().find((candidate) => candidate.value === next);
             value = next ?? null;
             pickedKey = undefined;
             isUnmatched = false;

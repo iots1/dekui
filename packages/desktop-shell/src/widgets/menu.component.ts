@@ -28,7 +28,7 @@ export async function openMenu({ title, items, at }: IMenuOptions): Promise<void
             tabindex: -1,
             onkeydown: (event) => {
                 if (event.ctrlKey || event.metaKey || event.altKey) return;
-                const at = buttons.findIndex((b) => b === document.activeElement);
+                const at = buttons.findIndex((button) => button === document.activeElement);
                 const digit = /^(?:Digit|Numpad)([1-9])$/.exec(event.code)?.[1];
                 const numbered = digit === undefined ? undefined : shown[Number(digit) - 1];
                 if (isReading && digit !== undefined) {

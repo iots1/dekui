@@ -1,4 +1,4 @@
-import type { PressKind } from '../types/press-kind.type.ts';
+import type { ChangeKind } from '../types/change-kind.type.ts';
 import type { ICalendarEntry } from './calendar-entry.interface.ts';
 import type { ICalendarRange } from './calendar-range.interface.ts';
 import type { IPoint } from './point.interface.ts';
@@ -21,7 +21,7 @@ export interface IDrawState {
     entries: ICalendarEntry[];
     /** An entry on its way somewhere else, as it would be. */
     preview: ICalendarEntry | null;
-    onPress: (event: MouseEvent, entry: ICalendarEntry, kind: PressKind) => void;
+    onPress: (event: MouseEvent, entry: ICalendarEntry, kind: ChangeKind) => void;
     onDayView: (day: string) => void;
     /** All the entries of a day are asked for, at that point of the screen. */
     onDayList: (day: string, at: IPoint) => void;

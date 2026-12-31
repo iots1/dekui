@@ -3,7 +3,7 @@ import type { ICell } from '../../domain/interfaces/cell.interface.ts';
 import type { IDesktopShortcut } from '../../domain/interfaces/desktop-shortcut.interface.ts';
 import type { ISpot } from '../../domain/interfaces/spot.interface.ts';
 import type { DesktopItem } from '../../domain/types/desktop-item.type.ts';
-import type { Direction } from '../../domain/types/direction.type.ts';
+import type { GridStep } from '../../domain/types/grid-step.type.ts';
 
 export interface IDesktopCallbacks {
     more: () => void;
@@ -16,7 +16,7 @@ export interface IDesktopCallbacks {
     returnPanel: (id: string) => void;
     panelMenu: (id: string, at: IPoint) => void;
     open: (shortcut: IDesktopShortcut) => void;
-    nudge: (key: string, direction: Direction) => void;
+    nudge: (key: string, direction: GridStep) => void;
     move: (key: string, cell: ICell) => void;
     add: (shortcut: IDesktopShortcut, cell: ICell) => void;
     remove: (key: string) => void;

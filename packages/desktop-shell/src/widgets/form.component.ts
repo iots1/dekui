@@ -10,8 +10,6 @@ import type { IFormOptions } from './interfaces/form-options.interface.ts';
 import type { IFormSection } from './interfaces/form-section.interface.ts';
 import type { IForm } from './interfaces/form.interface.ts';
 import type { ILookupItem } from './interfaces/lookup-item.interface.ts';
-import type { FieldDef } from './types/field-def.type.ts';
-import type { FieldInput } from './types/field-input.type.ts';
 import type { FieldValue } from './types/field-value.type.ts';
 
 /**
@@ -57,7 +55,11 @@ export function createForm<Values extends object>(
         },
     };
 
-    const el = h('form', { class: 'form', novalidate: true, onsubmit: (e) => e.preventDefault() });
+    const el = h('form', {
+        class: 'form',
+        novalidate: true,
+        onsubmit: (event) => event.preventDefault(),
+    });
 
     for (const section of schema) {
         const headingId = uid('section');
@@ -79,18 +81,23 @@ export function createForm<Values extends object>(
         el.append(block);
     }
 
-    // A field's own value always has the type its `def` expects; the compiler sees only the union.
-    function reportChange(def: FieldDef<Values>, value: FieldValue, option?: ILookupItem): void {
-        (def as IChangeHandler<Values>).onChange?.(value, api, option);
+    // A field's own value always has the type its `def` expects. The compiler sees only the union,
+    // and takes each member for an IChangeHandler because those declare methods.
+    function reportChange(
+        def: IChangeHandler<Values>,
+        value: FieldValue,
+        option?: ILookupItem,
+    ): void {
+        def.onChange?.(value, api, option);
     }
 
-    function resolve<Answer>(
+    function resolve<Answer extends boolean | string>(
         rule: Answer | ((values: Partial<Values>) => Answer) | undefined,
         values: Partial<Values>,
         fallback: Answer,
     ): Answer {
         if (typeof rule === 'function') {
-            return (rule as (values: Partial<Values>) => Answer)(values);
+            return rule(values);
         }
         return rule ?? fallback;
     }
@@ -122,8 +129,8 @@ export function createForm<Values extends object>(
                     message = t('{label} is required', { label: field.def.label });
                 }
                 if (message === null && value !== null) {
-                    message =
-                        (field.def as IChangeHandler<Values>).validate?.(value, values) ?? null;
+                    const handler: IChangeHandler<Values> = field.def;
+                    message = handler.validate?.(value, values) ?? null;
                 }
             }
             field.setError(message);
@@ -134,8 +141,8 @@ export function createForm<Values extends object>(
 
     el.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-        const input = event.target as FieldInput;
-        if (!('nav' in input.dataset)) return;
+        const input = event.target;
+        if (!(input instanceof HTMLElement) || !('nav' in input.dataset)) return;
         // Already used: an open list took it to pick a row. Shift+Enter is the page's to use.
         if (event.key !== 'Enter' || event.defaultPrevented || event.shiftKey) return;
         if (input instanceof HTMLTextAreaElement) return; // a new line
@@ -145,7 +152,8 @@ export function createForm<Values extends object>(
     });
 
     el.addEventListener('focusin', (event) => {
-        (event.target as Element).closest('.field')?.scrollIntoView({ block: 'nearest' });
+        if (!(event.target instanceof Element)) return;
+        event.target.closest('.field')?.scrollIntoView({ block: 'nearest' });
     });
 
     return Object.assign(api, {
@@ -159,7 +167,12 @@ export function createForm<Values extends object>(
             isSilent = true;
             isSubmitted = false;
             for (const [name, field] of fields) {
-                field.set((getPath(values, name) ?? null) as FieldValue);
+                const value = getPath(values, name);
+                const isHeld =
+                    typeof value === 'string' ||
+                    typeof value === 'number' ||
+                    typeof value === 'boolean';
+                field.set(isHeld ? value : null);
                 field.setError(null);
             }
             isSilent = false;

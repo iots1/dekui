@@ -238,7 +238,7 @@ export function createIconGrid({
             const hadFocus = el.contains(document.activeElement);
             // Where each icon that changes cell was, so that it can slide from there.
             const moving = next.flatMap((item) => {
-                const old = items.find((i) => i.key === item.key);
+                const old = items.find((candidate) => candidate.key === item.key);
                 const button = buttons.get(item.key);
                 const isMoved = old !== undefined && (old.col !== item.col || old.row !== item.row);
                 return isMoved && button !== undefined

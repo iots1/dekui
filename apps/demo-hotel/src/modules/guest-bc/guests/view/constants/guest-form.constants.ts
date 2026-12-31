@@ -5,7 +5,6 @@ import { t } from '../../guests.text.ts';
 
 export const GUEST_FORM: readonly IFormSection<IGuestDraft>[] = [
     {
-        id: 'guest',
         title: t('Guest'),
         groups: [
             {

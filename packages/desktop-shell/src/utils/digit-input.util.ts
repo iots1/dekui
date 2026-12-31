@@ -2,10 +2,10 @@ import { THAI_NUMBER_ROW } from './constants/thai-keyboard.constants.ts';
 
 /** "-" typed on a Thai keyboard meant "3". Only use where a number was expected. */
 export const thaiRowToDigits = (text: string): string =>
-    Array.from(text, (c) => THAI_NUMBER_ROW[c] ?? c).join('');
+    Array.from(text, (character) => THAI_NUMBER_ROW[character] ?? character).join('');
 
 export const thaiDigitsToArabic = (text: string): string =>
-    text.replace(/[๐-๙]/g, (c) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)));
+    text.replace(/[๐-๙]/g, (digit) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(digit)));
 
 export const onlyDigits = (text: string): string => thaiDigitsToArabic(text).replace(/\D/g, '');
 

@@ -66,7 +66,10 @@ function lanesElement(state: IDrawState, week: string[]): HTMLElement {
     const limit = isHidden ? Number.POSITIVE_INFINITY : MONTH_LANES;
     const more = week.map((day, column) => {
         const count = places.filter(
-            (p) => p.lane >= limit && p.column <= column && column < p.column + p.length,
+            (place) =>
+                place.lane >= limit &&
+                place.column <= column &&
+                column < place.column + place.length,
         ).length;
         if (count === 0) return null;
         const button = h(

@@ -35,7 +35,7 @@ export function createSelect<Value>({
             if (isPicking) onDone?.();
         },
     });
-    el.append(...options.map((o) => h('option', {}, o.label)));
+    el.append(...options.map((option) => h('option', {}, option.label)));
 
     const get = (): Value => {
         const option = options[el.selectedIndex];
@@ -45,7 +45,7 @@ export function createSelect<Value>({
     const set = (next: Value): void => {
         el.selectedIndex = Math.max(
             0,
-            options.findIndex((o) => o.value === next),
+            options.findIndex((option) => option.value === next),
         );
     };
     set(value);

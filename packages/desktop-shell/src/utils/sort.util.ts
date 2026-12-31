@@ -3,7 +3,7 @@
  * { value(row), fields }, `fields` being the data source's columns; a leading '-' runs that one backwards.
  */
 import type { ISort } from './interfaces/sort.interface.ts';
-import type { Direction } from './types/direction.type.ts';
+import type { SortDirection } from './types/sort-direction.type.ts';
 import type { SortValue } from './types/sort-value.type.ts';
 
 /** Choosing a column again reverses it; a third time returns the list's own order. */
@@ -24,7 +24,7 @@ const compare = (a: SortValue, b: SortValue): number =>
 export function sortRows<Row>(
     rows: Row[],
     value: (row: Row) => SortValue,
-    direction: Direction,
+    direction: SortDirection,
 ): Row[] {
     const sign = direction === 'desc' ? -1 : 1;
     return [...rows].sort((a, b) => {
@@ -36,7 +36,7 @@ export function sortRows<Row>(
 }
 
 /** What a list is asked to be sorted by: "given:asc,family:asc". */
-export function sortParam(fields: string[], direction: Direction): string {
+export function sortParam(fields: string[], direction: SortDirection): string {
     return fields
         .map((field) => {
             const isReversed = field.startsWith('-');

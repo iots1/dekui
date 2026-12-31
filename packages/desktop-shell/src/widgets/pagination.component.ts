@@ -29,7 +29,7 @@ export function createPagination({ onPage, onSize, onDone }: IPaginationOptions)
                 type: 'button',
                 class: 'btn',
                 tabindex: -1,
-                onmousedown: (e) => e.preventDefault(),
+                onmousedown: (event) => event.preventDefault(),
                 onclick: () => turn(delta),
             },
             label,
@@ -41,9 +41,12 @@ export function createPagination({ onPage, onSize, onDone }: IPaginationOptions)
     const position = h('span', { class: 'num' });
     const size = createSelect({
         label: t('Rows per page'),
-        options: PAGE_SIZES.map((n) => ({ value: n, label: t('{count} rows', { count: n }) })),
+        options: PAGE_SIZES.map((rows) => ({
+            value: rows,
+            label: t('{count} rows', { count: rows }),
+        })),
         value: pageSize,
-        onChange: (n) => resize(n),
+        onChange: (rows) => resize(rows),
         onDone,
     });
 
@@ -52,10 +55,10 @@ export function createPagination({ onPage, onSize, onDone }: IPaginationOptions)
         if (target !== meta.page) onPage(target);
     }
 
-    function resize(n: number): void {
-        pageSize = n;
-        size.set(n);
-        localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(n));
+    function resize(rows: number): void {
+        pageSize = rows;
+        size.set(rows);
+        localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(rows));
         onSize();
     }
 

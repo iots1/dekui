@@ -59,10 +59,10 @@ import type { IPoint } from './interfaces/point.interface.ts';
 import type { IPress } from './interfaces/press.interface.ts';
 import type { ISpot } from './interfaces/spot.interface.ts';
 import { openMenu } from './menu.component.ts';
+import type { ArrowDirection } from './types/arrow-direction.type.ts';
 import type { CalendarSource } from './types/calendar-source.type.ts';
 import type { CalendarViewName } from './types/calendar-view-name.type.ts';
-import type { Direction } from './types/direction.type.ts';
-import type { PressKind } from './types/press-kind.type.ts';
+import type { ChangeKind } from './types/change-kind.type.ts';
 
 /** The cell beneath the pointer, however many entries lie over it. */
 function spotAt({ clientX, clientY }: MouseEvent): ISpot | null {
@@ -342,7 +342,7 @@ export function createCalendar({
         else goTo(addDays(listStart, step * AGENDA_DAYS));
     }
 
-    function move(direction: Direction, isSelecting: boolean): void {
+    function move(direction: ArrowDirection, isSelecting: boolean): void {
         pickedId = null;
         const isSideways = direction === 'left' || direction === 'right';
         const sign = direction === 'left' || direction === 'up' ? -1 : 1;
@@ -441,7 +441,7 @@ export function createCalendar({
     }
 
     /** Puts the cursor where a range begins, or ends. */
-    function follow(range: ICalendarRange, kind: 'move' | 'resize'): void {
+    function follow(range: ICalendarRange, kind: ChangeKind): void {
         const at = kind === 'move' ? range.start : addMinutes(range.end, -SLOT_MINUTES);
         setDay(kind === 'move' ? daysOf(range).first : daysOf(range).last);
         if (isTimed()) {
@@ -452,8 +452,8 @@ export function createCalendar({
 
     function stepped(
         { entry, to }: { entry: ICalendarEntry; to: ICalendarRange },
-        direction: Direction,
-        kind: 'move' | 'resize',
+        direction: ArrowDirection,
+        kind: ChangeKind,
     ): ICalendarRange {
         const isSideways = direction === 'left' || direction === 'right';
         const sign = direction === 'left' || direction === 'up' ? -1 : 1;
@@ -464,7 +464,7 @@ export function createCalendar({
         return kind === 'move' ? shifted(to, by) : lengthened(to, by);
     }
 
-    function adjust(kind: 'move' | 'resize'): boolean {
+    function adjust(kind: ChangeKind): boolean {
         const entry = under();
         const canAdjust = kind === 'move' ? entry?.canMove : entry?.canResize;
         if (entry === null || canAdjust !== true) return false;
@@ -485,7 +485,7 @@ export function createCalendar({
                     if (moving === null) return;
                     const vertical = by.y < 0 ? 'up' : 'down';
                     const horizontal = by.x < 0 ? 'left' : 'right';
-                    const direction: Direction = by.x === 0 ? vertical : horizontal;
+                    const direction: ArrowDirection = by.x === 0 ? vertical : horizontal;
                     moving = { entry, to: stepped(moving, direction, kind) };
                     follow(moving.to, kind);
                     render();
@@ -515,7 +515,7 @@ export function createCalendar({
         if (!isAllDay) minutes = minutesOf(at);
     }
 
-    function onPress(event: MouseEvent, entry: ICalendarEntry, kind: PressKind): void {
+    function onPress(event: MouseEvent, entry: ICalendarEntry, kind: ChangeKind): void {
         if (event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();

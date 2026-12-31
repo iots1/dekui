@@ -30,7 +30,6 @@ const schema = (
     suggest = suggester(),
 ): IFormSection<IContractTerms>[] => [
     {
-        id: 'contract',
         title: t('Rental contract'),
         groups: [
             {

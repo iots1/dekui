@@ -34,13 +34,8 @@ export function createWidgets({
     const el = h('aside', { class: 'desktop__widgets', 'aria-label': t('Today') }, panels);
     const made = new Map<string, IDrawnPanel>(); // by panel id; kept, so focus and a drag survive a refresh
 
-    const stat = (s: IPanelStat): HTMLElement =>
-        h(
-            'div',
-            {},
-            h('dt', {}, s.label),
-            h('dd', {}, s.value.toLocaleString(LOCALE_TAGS[locale])),
-        );
+    const stat = ({ label, value }: IPanelStat): HTMLElement =>
+        h('div', {}, h('dt', {}, label), h('dd', {}, value.toLocaleString(LOCALE_TAGS[locale])));
 
     const row = ({ shortcut, ...item }: IFoundRecord): HTMLElement =>
         h(
@@ -106,11 +101,18 @@ export function createWidgets({
         const box = section.getBoundingClientRect();
         const grab = { x: start.x - box.left, y: start.y - box.top };
         let spot: ISpot | null = null;
-        const move = (e: PointerEvent): void => {
-            if (spot === null && Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_SLACK)
+        const move = (pointer: PointerEvent): void => {
+            if (
+                spot === null &&
+                Math.hypot(pointer.clientX - start.x, pointer.clientY - start.y) < DRAG_SLACK
+            )
                 return;
             const now = section.getBoundingClientRect();
-            spot = moved(section, e.clientX - grab.x - now.left, e.clientY - grab.y - now.top);
+            spot = moved(
+                section,
+                pointer.clientX - grab.x - now.left,
+                pointer.clientY - grab.y - now.top,
+            );
             put(section, spot);
         };
         const stop = (): void => {
@@ -188,18 +190,18 @@ export function createWidgets({
     return {
         el,
         show(list, spots): void {
-            const sections = list.map((p) => {
-                const drawn = made.get(p.id) ?? panel(p);
-                made.set(p.id, drawn);
+            const sections = list.map((data) => {
+                const drawn = made.get(data.id) ?? panel(data);
+                made.set(data.id, drawn);
                 const { section, body } = drawn;
-                body.replaceChildren(content(p));
-                put(section, spots[p.id]);
+                body.replaceChildren(content(data));
+                put(section, spots[data.id]);
                 return section;
             });
             el.hidden = list.length === 0;
             const isSame =
                 sections.length === panels.children.length &&
-                sections.every((s, i) => s === panels.children[i]);
+                sections.every((section, i) => section === panels.children[i]);
             // Moving a node drops its focus, so leave them be when nothing changed.
             if (!isSame) panels.replaceChildren(...sections);
         },

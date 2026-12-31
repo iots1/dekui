@@ -8,7 +8,7 @@ import { thaiDigitsToArabic } from './digit-input.util.ts';
 import type { Parsed } from './types/parsed.type.ts';
 
 const shownYear = (year: number, lang: Locale): number => (lang === 'th' ? year + BE_OFFSET : year);
-const pad = (n: number): string => String(n).padStart(2, '0');
+const pad = (part: number): string => String(part).padStart(2, '0');
 
 /** The date of a day or of a moment. */
 export const dayOf = (at: string): string => at.slice(0, 10);

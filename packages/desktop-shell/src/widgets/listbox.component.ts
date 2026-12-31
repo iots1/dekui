@@ -33,7 +33,7 @@ export function createListbox<Item>({
                     {
                         role: 'option',
                         id: `${id}-${i}`,
-                        onmousedown: (e) => e.preventDefault(), // keep focus in the input
+                        onmousedown: (event) => event.preventDefault(), // keep focus in the input
                         onclick: () => onPick(item),
                     },
                     renderItem(item),

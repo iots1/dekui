@@ -160,18 +160,18 @@ export function createShell(
     function renderStatus(bindings: IBinding[]): void {
         statusEl.replaceChildren(
             ...bindings
-                .filter((b) => b.isHidden !== true && (b.isEnabled?.() ?? true))
-                .map((b) =>
+                .filter((binding) => binding.isHidden !== true && (binding.isEnabled?.() ?? true))
+                .map((binding) =>
                     h(
                         'button',
                         {
                             type: 'button',
                             tabindex: -1,
                             onmousedown: keepFocus,
-                            onclick: b.run,
+                            onclick: binding.run,
                         },
-                        h('kbd', {}, formatCombo(b.keys[0] ?? '')),
-                        b.label,
+                        h('kbd', {}, formatCombo(binding.keys[0] ?? '')),
+                        binding.label,
                     ),
                 ),
         );
@@ -214,7 +214,7 @@ export function createShell(
                 space.classList.toggle('space--flying', isFlying);
             },
             highlightSpace(index): void {
-                spaces.forEach((b, i) => b.classList.toggle('is-target', i === index));
+                spaces.forEach((button, i) => button.classList.toggle('is-target', i === index));
             },
         },
         renderSpaces(current, counts): void {

@@ -14,7 +14,7 @@ import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
 import type { IColumnPlace } from './interfaces/column-place.interface.ts';
 import type { ILanePlace } from './interfaces/lane-place.interface.ts';
 
-const pad = (n: number): string => String(n).padStart(2, '0');
+const pad = (part: number): string => String(part).padStart(2, '0');
 
 /** `2027-02` */
 export const monthOf = (day: string): string => day.slice(0, 7);

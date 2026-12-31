@@ -110,9 +110,11 @@ export async function appsIn(root: string): Promise<string[]> {
     const entries = await readdir(join(root, APPS_FOLDER), { withFileTypes: true }).catch(() => []);
     return entries
         .filter(
-            (e) => e.isDirectory() && existsSync(join(root, APPS_FOLDER, e.name, REGISTRY_PATH)),
+            (entry) =>
+                entry.isDirectory() &&
+                existsSync(join(root, APPS_FOLDER, entry.name, REGISTRY_PATH)),
         )
-        .map((e) => e.name);
+        .map((entry) => entry.name);
 }
 
 /** The app that was named, or the only one there is. */
@@ -165,7 +167,7 @@ export async function planApp(
 
 async function foldersIn(path: string): Promise<string[]> {
     const entries = await readdir(path, { withFileTypes: true }).catch(() => []);
-    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+    return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 }
 
 async function modulesIn(root: string, folder: string): Promise<IModuleAt[]> {
@@ -483,40 +485,47 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
     const table = `import { ${routes} } from './domain/constants/routes.constants.ts';`;
     const rights = `import { ${permissions} } from './domain/constants/permissions.constants.ts';`;
     const steps: ((code: string) => string)[] = [
-        (c): string => (c.includes(`./${module}.text.ts`) ? c : addImport(c, words)),
-        (c): string =>
-            c.includes('./domain/constants/routes.constants.ts') ? c : addImport(c, table),
-        (c): string =>
-            c.includes('./domain/constants/permissions.constants.ts') ? c : addImport(c, rights),
-        (c): string =>
-            isBlank ? c : addImport(c, `import { ${Service} } from './api/${record}.service.ts';`),
-        (c): string =>
+        (source): string =>
+            source.includes(`./${module}.text.ts`) ? source : addImport(source, words),
+        (source): string =>
+            source.includes('./domain/constants/routes.constants.ts')
+                ? source
+                : addImport(source, table),
+        (source): string =>
+            source.includes('./domain/constants/permissions.constants.ts')
+                ? source
+                : addImport(source, rights),
+        (source): string =>
             isBlank
-                ? c
-                : addService(c, {
+                ? source
+                : addImport(source, `import { ${Service} } from './api/${record}.service.ts';`),
+        (source): string =>
+            isBlank
+                ? source
+                : addService(source, {
                       key: serviceKey,
                       Service,
                       name: `I${pascal(module)}Services`,
                       from: `./interfaces/${module}-services.interface.ts`,
                   }),
-        (c): string =>
+        (source): string =>
             addToProperty(
-                c,
+                source,
                 'routes',
                 // The page is fetched when it is first opened, not when the application starts.
                 `{ name: ${route}, path: '${page}', title: t(${title}), permission: ${permission}, create: async (ctx) => (await import('./presenter/${page}.presenter.ts')).create${Page}Presenter(ctx) }`,
                 (item) => `routes: [${item}]`,
             ),
-        (c): string =>
+        (source): string =>
             addToProperty(
-                c,
+                source,
                 'commands',
                 `{ id: ${route}, title: t(${title}), permission: ${permission}, ${open} }`,
                 (item) => `commands: (app) => [${item}]`,
             ),
-        (c): string =>
+        (source): string =>
             addToProperty(
-                c,
+                source,
                 'launcher',
                 `{ icon: 'template', mark: '${Page.slice(0, 2)}', title: t(${title}), detail: '', command: ${route} }`,
                 (item) => `launcher: [${item}]`,

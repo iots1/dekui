@@ -3,7 +3,7 @@ import { t } from '../i18n/shell.text.ts';
 import type { ISort } from '../utils/interfaces/sort.interface.ts';
 import { paginate } from '../utils/paginate.util.ts';
 import { nextSort, sortParam, sortRows } from '../utils/sort.util.ts';
-import type { Direction } from '../utils/types/direction.type.ts';
+import type { SortDirection } from '../utils/types/sort-direction.type.ts';
 import { PLACEHOLDER_ROWS, SLOW_LOAD_MS } from './constants/data-grid.constants.ts';
 import type { IDataGridOptions } from './interfaces/data-grid-options.interface.ts';
 import type { IDataGrid } from './interfaces/data-grid.interface.ts';
@@ -44,9 +44,9 @@ export function createDataGrid<Row extends { id?: unknown }>({
     const tbody = h('tbody');
     // Apart from `tbody`, so that nothing here can be selected or opened.
     const placeholder = h('tbody', { class: 'grid__placeholder', 'aria-hidden': 'true' });
-    const headings = columns.map((c, i) =>
-        c.sort === undefined
-            ? h('th', { scope: 'col' }, c.title)
+    const headings = columns.map((column, i) =>
+        column.sort === undefined
+            ? h('th', { scope: 'col' }, column.title)
             : h(
                   'th',
                   { scope: 'col', 'aria-sort': 'none' },
@@ -55,10 +55,10 @@ export function createDataGrid<Row extends { id?: unknown }>({
                       {
                           type: 'button',
                           tabindex: -1,
-                          onmousedown: (e) => e.preventDefault(),
+                          onmousedown: (event) => event.preventDefault(),
                           onclick: () => sortBy(i),
                       },
-                      c.title,
+                      column.title,
                   ),
               ),
     );
@@ -127,18 +127,20 @@ export function createDataGrid<Row extends { id?: unknown }>({
                     'tr',
                     {
                         id: `${id}-${i}`,
-                        onmousedown: (e) => {
-                            e.preventDefault();
+                        onmousedown: (event) => {
+                            event.preventDefault();
                             select(i);
                         },
                         ondblclick: open,
                     },
-                    columns.map((c) => h('td', { class: c.className ?? '' }, c.render(row))),
+                    columns.map((column) =>
+                        h('td', { class: column.className ?? '' }, column.render(row)),
+                    ),
                 ),
             ),
         );
         empty.hidden = rows.length > 0;
-        const kept = rows.findIndex((r) => r.id === keptId);
+        const kept = rows.findIndex((row) => row.id === keptId);
         select(kept === -1 ? selected : kept);
     }
 
@@ -173,7 +175,7 @@ export function createDataGrid<Row extends { id?: unknown }>({
     }
 
     /** What to show for a column, by the way it is sorted. */
-    const byDirection = (index: number, shown: Record<Direction | 'none', string>): string =>
+    const byDirection = (index: number, shown: Record<SortDirection | 'none', string>): string =>
         shown[sort?.column === index ? sort.direction : 'none'];
 
     function sortBy(index: number): void {
@@ -197,10 +199,15 @@ export function createDataGrid<Row extends { id?: unknown }>({
         const marks = { asc: ' ▲', desc: ' ▼', none: '' };
         void openMenu({
             title: t('Sort by (pick again to reverse or clear)'),
-            items: columns.flatMap((c, i) =>
-                c.sort === undefined
+            items: columns.flatMap((column, i) =>
+                column.sort === undefined
                     ? []
-                    : [{ title: `${c.title}${byDirection(i, marks)}`, run: (): void => sortBy(i) }],
+                    : [
+                          {
+                              title: `${column.title}${byDirection(i, marks)}`,
+                              run: (): void => sortBy(i),
+                          },
+                      ],
             ),
         });
     }

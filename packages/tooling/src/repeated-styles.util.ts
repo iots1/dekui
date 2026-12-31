@@ -57,8 +57,8 @@ export async function repeatedStyles(root: string): Promise<string[]> {
         withFileTypes: true,
     }).catch(() => []);
     const files = entries
-        .filter((e) => e.isFile() && e.name.endsWith('.scss'))
-        .map((e) => join(e.parentPath, e.name))
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.scss'))
+        .map((entry) => join(entry.parentPath, entry.name))
         .sort();
     const places = new Map<string, Map<string, string>>();
     for (const file of files) {

@@ -5,12 +5,11 @@ import { roomTypes, sampleGuests } from '../sample.util.ts';
 import { t } from '../storybook.text.ts';
 import type { IBooking } from './interfaces/booking.interface.ts';
 
-const companies = sampleGuests(5).map((g) => ({ label: g.name.en ?? '' }));
+const companies = sampleGuests(5).map((guest) => ({ label: guest.name.en ?? '' }));
 const guests = sampleGuests(5).map((guest) => ({ id: guest.id, label: guest.name.en ?? '' }));
 
 const schema = (): IFormSection<IBooking>[] => [
     {
-        id: 'stay',
         title: t('Stay'),
         groups: [
             {
@@ -27,7 +26,10 @@ const schema = (): IFormSection<IBooking>[] => [
                         name: 'room',
                         label: t('Room'),
                         type: 'combobox',
-                        options: ['101', '102', '201', '202'].map((n) => ({ value: n, label: n })),
+                        options: ['101', '102', '201', '202'].map((room) => ({
+                            value: room,
+                            label: room,
+                        })),
                         span: 3,
                     },
                     { name: 'arrival_date', label: t('Arrival'), type: 'date', required: true },
@@ -40,8 +42,8 @@ const schema = (): IFormSection<IBooking>[] => [
                         type: 'lookup',
                         search: (keyword) =>
                             Promise.resolve(
-                                companies.filter((c) =>
-                                    c.label.toLowerCase().includes(keyword.toLowerCase()),
+                                companies.filter((company) =>
+                                    company.label.toLowerCase().includes(keyword.toLowerCase()),
                                 ),
                             ),
                         span: 6,
