@@ -4,10 +4,12 @@ To give a housekeeper a `phone`:
 
 1. `domain/interfaces/`: add `phone: string` to `IHousekeeper` (`housekeeper.interface.ts`) and
    `IHousekeeperDraft` (`housekeeper-draft.interface.ts`). In `domain/housekeeper.model.ts`, set it
-   in `toHousekeeperDraft` and `toHousekeeperForm`, and search it if people will. Add `phone: isText` to
-   `isHousekeeper` there, which checks what the server answers; it does not compile without.
+   in `toHousekeeperDraft` and `toHousekeeperForm`. Add `phone: isText` to `isHousekeeper` there, which
+   checks what the server answers; it does not compile without. If people will search it, add `'phone'` to
+   `api/constants/housekeepers-searched-columns.constants.ts`.
 2. `view/index.view.ts`: add a column.
    `{ title: t('Phone'), render: (row): string => row.phone }`
+   To sort by it, the server sorts: `sort: { value: (row): string => row.phone, fields: ['phone'] }`.
 3. `view/components/housekeeper-dialog.component.ts`: add it to the form. The order in the list is the `Tab`
    order, and `span` is out of 12.
    `{ name: 'phone', label: t('Phone'), maxLength: 30, span: 6 }`

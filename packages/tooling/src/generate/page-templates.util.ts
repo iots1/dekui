@@ -25,10 +25,17 @@ export const ${routes} = {} as const;
 
 export const permissions = ({ permissions }: IPageNames): string =>
     `/**
- * Who may open each page of the module, as the server names it. It counts only for a user whose
- * session lists \`permissions\`, and hiding is a courtesy: the server refuses.
+ * Who may open each page of the module, and add, change and delete its records, as the server names
+ * it. It counts only for a user whose session lists \`permissions\`, and hiding is a courtesy: the
+ * server refuses.
  */
 export const ${permissions} = {} as const;
+`;
+
+/** The columns the list is searched by. */
+export const searchedColumns = ({ page }: IPageNames): string =>
+    `/** The columns a server looks into for a word. */
+export const ${screaming(page)}_SEARCHED_COLUMNS: readonly string[] = ['code', 'name_th', 'name_en'];
 `;
 
 /** Where the API keeps the records of a page. */
@@ -38,12 +45,14 @@ export const path = ({ page }: IPageNames): string =>
 
 export const service = ({ page, record, Record }: IPageNames): string =>
     `/** /${page} */
-import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 
+import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
 import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
 import { is${Record} } from '../domain/${record}.model.ts';
 import { ${screaming(page)}_PATH } from './constants/${page}-path.constants.ts';
+import { ${screaming(page)}_SEARCHED_COLUMNS } from './constants/${page}-searched-columns.constants.ts';
 
 export class ${Record}Service {
     readonly #api: ApiClient;
@@ -52,8 +61,17 @@ export class ${Record}Service {
         this.#api = api;
     }
 
-    findAll(): Promise<I${Record}[]> {
-        return this.#api.findAll(${screaming(page)}_PATH, is${Record}, { sort: 'code:asc' });
+    /** One page of those whose code or name holds what was typed, by code unless asked otherwise. */
+    findListPage({ page, limit, sort, search }: IListQuery): Promise<IPagedRows<I${Record}>> {
+        // \`||\` separates the parts of a filter, so a run of bars that was typed counts as one.
+        const needle = search.trim().replace(/\\|{2,}/g, '|');
+        const columns = needle === '' ? [] : ${screaming(page)}_SEARCHED_COLUMNS;
+        return this.#api.findPage(${screaming(page)}_PATH, is${Record}, {
+            page,
+            limit,
+            sort: sort ?? 'code:asc',
+            or: columns.map((column) => \`\${column}||$cont||\${needle}\`),
+        });
     }
 
     save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
@@ -91,6 +109,7 @@ export interface I${Record}Draft {
 export const viewShape = ({ record, Page, Record }: IPageNames): string =>
     `import type { IDataGrid } from '@dekui/desktop-shell';
 
+import type { IShownPage } from '../../../../../shared/view/interfaces/shown-page.interface.ts';
 import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
 
 export interface I${Page}View {
@@ -98,15 +117,17 @@ export interface I${Page}View {
     grid: IDataGrid<I${Record}>;
     readonly keyword: string;
     focus: () => void;
-    show: (rows: I${Record}[], options?: { shouldReset?: boolean }) => void;
+    show: (rows: I${Record}[], shown: IShownPage) => void;
 }
 `;
 
 export const viewOptionsShape = ({ record, Page, Record }: IPageNames): string =>
-    `import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
+    `import type { IPagedViewOptions } from '../../../../../shared/view/interfaces/paged-view-options.interface.ts';
+import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
 
-export interface I${Page}ViewOptions {
-    onFilter: () => void;
+export interface I${Page}ViewOptions extends IPagedViewOptions {
+    /** Whether to offer a button for a new record. */
+    canAdd: boolean;
     onOpen: (row: I${Record}) => void;
     onAdd: () => void;
 }
@@ -134,7 +155,7 @@ export interface I${pascal(module)}Services {
 }
 `;
 
-export const model = ({ record, Page, Record }: IPageNames): string =>
+export const model = ({ record, Record }: IPageNames): string =>
     `import { guardOf, isLocalizedText, isText, type Guard } from '@dekui/desktop-shell';
 
 import type { I${Record}Draft } from './interfaces/${record}-draft.interface.ts';
@@ -162,17 +183,10 @@ export const to${Record}Form = ({ code, name }: I${Record}): I${Record}Draft => 
     name_th: name.th ?? '',
     name_en: name.en,
 });
-
-export function search${Page}(rows: I${Record}[], keyword = ''): I${Record}[] {
-    const needle = keyword.trim().toLowerCase();
-    return rows.filter(({ code, name }) =>
-        [code, name.th, name.en].some((text) => text?.toLowerCase().includes(needle) === true),
-    );
-}
 `;
 
 export const view = ({ module, page, record, Page, Record, title }: IPageNames): string =>
-    `import { createDataGrid, h, localized } from '@dekui/desktop-shell';
+    `import { createDataGrid, h, locale, localized } from '@dekui/desktop-shell';
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
@@ -181,7 +195,15 @@ import { t } from '../${module}.text.ts';
 import type { I${Page}ViewOptions } from './interfaces/${page}-view-options.interface.ts';
 import type { I${Page}View } from './interfaces/${page}-view.interface.ts';
 
-export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptions): I${Page}View {
+export function create${Page}View({
+    canAdd,
+    onFilter,
+    onPage,
+    onSort,
+    onSearchKey,
+    onOpen,
+    onAdd,
+}: I${Page}ViewOptions): I${Page}View {
     const input = h('input', {
         type: 'text',
         autocomplete: 'off',
@@ -193,21 +215,26 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptio
     const grid = createDataGrid<I${Record}>({
         emptyText: t('Nothing here'),
         onOpen,
+        onPage,
+        onSort,
         onDone: () => input.focus(),
         columns: [
             {
                 title: t('Code'),
                 render: (row): string => row.code,
-                sort: { value: (row): string => row.code },
+                sort: { value: (row): string => row.code, fields: ['code'] },
             },
             {
                 title: t('Name'),
                 render: (row): string => localized(row.name),
-                sort: { value: (row): string => localized(row.name) },
+                sort: {
+                    value: (row): string => localized(row.name),
+                    fields: locale === 'th' ? ['name_th', 'name_en'] : ['name_en', 'name_th'],
+                },
             },
         ],
     });
-    connectSearch(input, grid, onFilter);
+    connectSearch(input, grid, onFilter, onSearchKey);
 
     return {
         el: h(
@@ -218,12 +245,14 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptio
                 'div',
                 { class: 'toolbar' },
                 input,
-                h(
-                    'button',
-                    { type: 'button', class: 'btn btn--primary', onclick: onAdd },
-                    t('Add'),
-                    h('kbd', {}, KEYS.add),
-                ),
+                canAdd
+                    ? h(
+                          'button',
+                          { type: 'button', class: 'btn btn--primary', onclick: onAdd },
+                          t('Add'),
+                          h('kbd', {}, KEYS.add),
+                      )
+                    : null,
             ),
             grid.el,
         ),
@@ -232,7 +261,7 @@ export function create${Page}View({ onFilter, onOpen, onAdd }: I${Page}ViewOptio
             return input.value;
         },
         focus: () => input.focus(),
-        show: (rows, options) => grid.setRows(rows, options),
+        show: (rows, shown) => grid.setRows(rows, shown),
     };
 }
 `;
@@ -290,6 +319,10 @@ export const presenter = ({
     Page,
     Record,
     serviceKey,
+    permissions,
+    createKey,
+    updateKey,
+    deleteKey,
 }: IPageNames): string =>
     `import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
 
@@ -299,36 +332,44 @@ import {
     writeThenReload,
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
+import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import { ${permissions} } from '../domain/constants/permissions.constants.ts';
 import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
-import { search${Page}, to${Record}Draft, to${Record}Form } from '../domain/${record}.model.ts';
+import { to${Record}Draft, to${Record}Form } from '../domain/${record}.model.ts';
 import { t } from '../${module}.text.ts';
 import { create${Page}View } from '../view/${viewName}.view.ts';
 import { edit${Record} } from '../view/components/${record}-dialog.component.ts';
 
 export function create${Page}Presenter(ctx: IPageContext): IPage {
     const { ${serviceKey} } = ctx.services;
-    let rows: I${Record}[] | null = null;
+    // Hiding is a courtesy: the server refuses.
+    const canAdd = ctx.isAllowed(${permissions}.${createKey});
+    const canUpdate = ctx.isAllowed(${permissions}.${updateKey});
 
     const view = create${Page}View({
-        onFilter: () => render({ shouldReset: true }),
-        onOpen: (row) => void edit(row),
+        canAdd,
+        onFilter: () => list.search(),
+        onPage: (page) => list.turn(page),
+        onSort: () => list.resort(),
+        onSearchKey: (event) => list.hold(event),
+        onOpen: (row) => {
+            if (canUpdate) void edit(row);
+        },
         onAdd: () => void edit(),
     });
-    const render = (options?: { shouldReset?: boolean }): void => {
-        // Until the list is here, a filter has nothing to say about it.
-        if (rows !== null) view.show(search${Page}(rows, view.keyword), options);
-    };
-
-    async function load(): Promise<void> {
-        view.grid.showLoading();
-        try {
-            rows = await ${serviceKey}.findAll();
-            render();
-        } catch (error) {
-            showLoadError(ctx, view.grid, error, load);
-        }
-    }
+    const list = createPagedList({
+        grid: view.grid,
+        keyword: () => view.keyword,
+        read: (query) => ${serviceKey}.findListPage(query),
+        show: ({ rows, pagination }, shouldReset) => {
+            view.show(rows, { meta: pagination, shouldReset });
+        },
+        onError: (error) => showLoadError(ctx, view.grid, error, list.reload),
+        onNothing: () => {
+            if (canAdd) void edit();
+        },
+    });
 
     async function edit(row?: I${Record}): Promise<void> {
         const values = await edit${Record}(row === undefined ? undefined : to${Record}Form(row));
@@ -337,7 +378,7 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
             ctx,
             () => ${serviceKey}.save(to${Record}Draft(values), row?.id),
             t('Saved'),
-            load,
+            list.reload,
         );
     }
 
@@ -346,19 +387,31 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
         if (row === null) return;
         const name = \`\${row.code} \${localized(row.name)}\`;
         if (!(await confirmDelete(ctx, t('Delete this record?'), name))) return;
-        await writeThenReload(ctx, () => ${serviceKey}.remove(row.id), t('Deleted'), load);
+        await writeThenReload(ctx, () => ${serviceKey}.remove(row.id), t('Deleted'), list.reload);
     }
 
     return {
         el: view.el,
         keymap: [
-            { keys: [KEYS.add, 'Enter'], label: t('Add'), run: () => edit() },
-            { keys: [KEYS.remove], label: t('Delete'), run: remove },
+            {
+                keys: [KEYS.add, 'Enter'],
+                label: t('Add'),
+                permission: ${permissions}.${createKey},
+                run: () => edit(),
+            },
+            {
+                keys: [KEYS.remove],
+                label: t('Delete'),
+                permission: ${permissions}.${deleteKey},
+                run: (): void => {
+                    list.whenShown(() => void remove());
+                },
+            },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],
         focusDefault: view.focus,
-        onActivate: load,
+        onActivate: list.reload,
     };
 }
 `;
@@ -427,38 +480,46 @@ export const mockResources: IMockResource[] = [];
 `;
 
 /** The table the pretend backend keeps for the page. */
-export const resource = ({ page }: IPageNames): string =>
+export const resource = ({
+    page,
+    permissions,
+    routeKey,
+    createKey,
+    updateKey,
+    deleteKey,
+}: IPageNames): string =>
     `{
     type: '${page}',
     columns: ['code', 'name_th', 'name_en'],
     required: ['code', 'name_th'],
     unique: ['code'],
     seed: seedFrom('data/${page}.json'),
+    permissions: {
+        read: ${permissions}.${routeKey},
+        create: ${permissions}.${createKey},
+        update: ${permissions}.${updateKey},
+        delete: ${permissions}.${deleteKey},
+    },
 }`;
 
 export const test = (
-    { module, page, record, Page, Record }: IPageNames,
+    {
+        module,
+        page,
+        record,
+        Record,
+        permissions,
+        routeKey,
+        createKey,
+        updateKey,
+        deleteKey,
+    }: IPageNames,
     { hasMock }: { hasMock: boolean },
 ): string => {
     const imports = `import assert from 'node:assert/strict';
 import { test } from 'node:test';
 `;
-    const rules = `import {
-    is${Record},
-    search${Page},
-    to${Record}Draft,
-} from '../${module}/domain/${record}.model.ts';
-
-test('${page}: a search matches the code or the name in either language', () => {
-    const rows = [
-        { id: '1', code: 'A1', name: { th: 'หนึ่ง', en: 'First' } },
-        { id: '2', code: 'B2', name: { th: 'สอง', en: null } },
-    ];
-    assert.deepEqual(search${Page}(rows, ' b2 '), [rows[1]]);
-    assert.deepEqual(search${Page}(rows, 'FIRST'), [rows[0]]);
-    assert.deepEqual(search${Page}(rows, 'สอง'), [rows[1]]);
-    assert.deepEqual(search${Page}(rows), rows);
-});
+    const rules = `import { is${Record}, to${Record}Draft } from '../${module}/domain/${record}.model.ts';
 
 test('${page}: what the server answers is taken only as a whole record', () => {
     const record = { id: '1', code: 'A1', name: { th: 'ก', en: null } };
@@ -476,10 +537,11 @@ test('${page}: typed text is trimmed, and an empty optional field is null', () =
 });
 `;
     if (!hasMock) return `${imports}\n${rules}`;
-    return `${imports}import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
+    return `${imports}import { ApiClient, ApiError, createMockFetch, type IUser } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
 import { ${Record}Service } from '../${module}/api/${record}.service.ts';
+import { ${permissions} } from '../${module}/domain/constants/permissions.constants.ts';
 ${rules}
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map<string, string>();
@@ -491,22 +553,78 @@ const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     };
 };
 
-test('${page}: saving adds, then changes, and removing takes it out', async () => {
+/** The service on the tables of this context, started with these rows. */
+function serviceOn(rows: object[], held?: () => string[]): ${Record}Service {
     const resources = mockResources.map((resource) => ({
         ...resource,
-        seed: (): Promise<unknown> => Promise.resolve([]),
+        seed: (): Promise<unknown> => Promise.resolve(rows),
     }));
-    const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
-    const service = new ${Record}Service({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const fetch = createMockFetch({
+        resources,
+        storage: memory(),
+        prefix: '',
+        basePath: '/api',
+        ...(held === undefined
+            ? {}
+            : {
+              session: (): IUser => ({ id: 'u1', fullname: 'A. Clerk', permissions: held() }),
+          }),
+    });
+    return new ${Record}Service({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+}
 
+const all = { page: 1, limit: 100, sort: undefined, search: '' };
+
+test('${page}: saving adds, then changes, and removing takes it out', async () => {
+    const service = serviceOn([]);
     const added = await service.save({ code: 'A1', name_th: 'ก', name_en: null });
     await service.save({ code: 'A1', name_th: 'ก', name_en: 'A' }, added.id);
     assert.deepEqual(
-        (await service.findAll()).map((row) => row.name),
+        (await service.findListPage(all)).rows.map((row) => row.name),
         [{ th: 'ก', en: 'A' }],
     );
     await service.remove(added.id);
-    assert.deepEqual(await service.findAll(), []);
+    assert.deepEqual((await service.findListPage(all)).rows, []);
+});
+
+test('${page}: the list is searched, ordered and cut into pages by the server', async () => {
+    const service = serviceOn([
+        { id: '1', code: 'B2', name_th: 'สอง', name_en: null },
+        { id: '2', code: 'A1', name_th: 'หนึ่ง', name_en: 'First' },
+        { id: '3', code: 'C3', name_th: 'สาม', name_en: 'Third' },
+    ]);
+    const codes = async (query: Partial<typeof all>): Promise<string[]> =>
+        (await service.findListPage({ ...all, ...query })).rows.map(({ code }) => code);
+    assert.deepEqual(await codes({}), ['A1', 'B2', 'C3']);
+    assert.deepEqual(await codes({ search: ' b2 ' }), ['B2']);
+    assert.deepEqual(await codes({ search: 'FIRST' }), ['A1']);
+    assert.deepEqual(await codes({ search: 'สอง' }), ['B2']);
+    assert.deepEqual(await codes({ search: 'nothing' }), []);
+    const second = await service.findListPage({ ...all, page: 2, limit: 2 });
+    assert.deepEqual(
+        second.rows.map(({ code }) => code),
+        ['C3'],
+    );
+    assert.equal(second.pagination.total, 3);
+});
+
+test('${page}: the table takes each request only from a user who holds its permission', async () => {
+    let held: string[] = [];
+    const service = serviceOn([], () => held);
+    const draft = { code: 'A1', name_th: 'ก', name_en: null };
+    const isRefused = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
+
+    await assert.rejects(service.findListPage(all), isRefused);
+    held = [${permissions}.${routeKey}];
+    await assert.rejects(service.save(draft), isRefused);
+    held = [${permissions}.${createKey}];
+    const added = await service.save(draft);
+    await assert.rejects(service.save(draft, added.id), isRefused);
+    held = [${permissions}.${updateKey}];
+    await service.save(draft, added.id);
+    await assert.rejects(service.remove(added.id), isRefused);
+    held = [${permissions}.${deleteKey}];
+    await service.remove(added.id);
 });
 `;
 };

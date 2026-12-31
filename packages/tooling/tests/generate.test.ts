@@ -190,7 +190,9 @@ test('a generated record is checked before the service hands it on', async () =>
     const model = await readFile(join(module, 'domain/round.model.ts'), 'utf8');
     assert.match(model, /export const isRound: Guard<IRound> = guardOf<IRound>/);
     const service = await readFile(join(module, 'api/round.service.ts'), 'utf8');
-    assert.match(service, /findAll\(ROUNDS_PATH, isRound, /);
+    assert.match(service, /findPage\(ROUNDS_PATH, isRound, /);
+    // A table that grows is not read whole: a new page has no way to.
+    assert.doesNotMatch(service, /findAll/);
     assert.doesNotMatch(service, /#api\.\w+</);
     const rules = await readFile(join(app, CONTEXT, 'tests/rounds.test.ts'), 'utf8');
     assert.match(rules, /assert\.equal\(isRound\(record\), true\)/);
@@ -209,6 +211,47 @@ test('each constant the generator writes stands in constants/', async () => {
         /export const HOUSEKEEPER_FORM: readonly IFormSection<IHousekeeperDraft>\[\]/,
     );
     assert.ok(existsSync(join(app, 'src/shared/view/constants/keys.constants.ts')));
+});
+
+test('a generated list page asks the server for one page, through what the pages share', async () => {
+    const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
+    const presenter = await readFile(join(module, 'presenter/rounds.presenter.ts'), 'utf8');
+    assert.match(presenter, /createPagedList\(\{/);
+    assert.match(presenter, /rounds\.findListPage\(query\)/);
+    assert.ok(existsSync(join(app, 'src/shared/presenter/paged-list.util.ts')));
+});
+
+test('adding, changing and deleting have permissions, which the page and its table name', async () => {
+    const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
+    const permissions = await readFile(
+        join(module, 'domain/constants/permissions.constants.ts'),
+        'utf8',
+    );
+    for (const part of [
+        "create: 'housekeeper:create'",
+        "update: 'housekeeper:update'",
+        "delete: 'housekeeper:delete'",
+        // A second page of the module is told apart by its record.
+        "createRound: 'round:create'",
+        "updateRound: 'round:update'",
+        "deleteRound: 'round:delete'",
+    ]) {
+        assert.ok(permissions.includes(part), part);
+    }
+    // A blank page writes nothing.
+    assert.doesNotMatch(permissions, /board:(create|update|delete)/);
+    const presenter = await readFile(join(module, 'presenter/rounds.presenter.ts'), 'utf8');
+    for (const part of [
+        'ctx.isAllowed(HOUSEKEEPERS_PERMISSIONS.createRound)',
+        'ctx.isAllowed(HOUSEKEEPERS_PERMISSIONS.updateRound)',
+        'permission: HOUSEKEEPERS_PERMISSIONS.deleteRound',
+    ]) {
+        assert.ok(presenter.includes(part), part);
+    }
+    const tables = await readFile(join(app, CONTEXT, 'mock/index.ts'), 'utf8');
+    assert.match(tables, /read: HOUSEKEEPERS_PERMISSIONS\.rounds,/);
+    assert.match(tables, /delete: HOUSEKEEPERS_PERMISSIONS\.deleteRound,/);
+    assert.equal(tables.match(/permissions\.constants\.ts/g)?.length, 1);
 });
 
 test('a blank page is a view and a presenter, without a table', async () => {

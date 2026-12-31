@@ -3,8 +3,11 @@
  * page calls these, so that no page holds a copy of its own.
  */
 
+import { pagedListFiles } from './paged-list-templates.util.ts';
+
 /** By path, from src/shared/. */
 export const sharedFiles: Record<string, string> = {
+    ...pagedListFiles,
     'shared.text.ts': `/** Words that the pages share, or the code in shared/ shows. A module spreads them in. */
 import { createTranslator, type Translate } from '@dekui/desktop-shell';
 
@@ -60,9 +63,9 @@ export async function confirmDelete(
     return isConfirmed === true;
 }
 
-/** Writes, says what was done, then reads again. A refusal is shown and nothing is read. */
+/** Writes, says what was done or why not, then reads again. */
 export async function writeThenReload(
-    ctx: IPageContext,
+    ctx: Pick<IPageContext, 'toast'>,
     write: () => Promise<unknown>,
     done: string,
     reload: () => Promise<void>,
@@ -70,10 +73,11 @@ export async function writeThenReload(
     try {
         await write();
         ctx.toast(done, 'success');
-        await reload();
     } catch (error) {
         ctx.toast(messageOf(error), 'error');
     }
+    // After a refusal too: the screen must show what is really there.
+    await reload();
 }
 
 /** In the grid while it has no rows yet, as a toast after that. */
@@ -89,18 +93,22 @@ export function showLoadError<Row>(
 `,
     'view/search-box.util.ts': `import type { IDataGrid } from '@dekui/desktop-shell';
 
-/** A search box over a grid: typing filters, the arrows drive the grid, Escape clears. */
+/**
+ * A search box over a grid: typing filters, the arrows drive the grid, Escape clears. A list that
+ * the server answers gives \`hold\`, which keeps a key until its rows are there.
+ */
 export function connectSearch<Row>(
     input: HTMLInputElement,
     grid: IDataGrid<Row>,
     onFilter: () => void,
+    hold?: (event: KeyboardEvent) => boolean,
 ): void {
     input.setAttribute('aria-controls', grid.id);
     input.addEventListener('input', () => {
         onFilter();
     });
     input.addEventListener('keydown', (event) => {
-        if (grid.handleKey(event)) return;
+        if (hold?.(event) === true || grid.handleKey(event)) return;
         if (event.key === 'Escape' && input.value !== '') {
             event.preventDefault();
             input.value = '';

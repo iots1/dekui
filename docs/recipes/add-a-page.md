@@ -16,12 +16,12 @@ You get, in `src/modules/housekeeping-bc/housekeepers/`:
 
 | File | Holds |
 |---|---|
-| `domain/housekeeper.model.ts` | the fields and the search rule |
-| `api/housekeeper.service.ts` | requests to `/housekeepers` |
+| `domain/housekeeper.model.ts` | the fields and the check of what the server answers |
+| `api/housekeeper.service.ts` | requests to `/housekeepers`, the list one page at a time |
 | `domain/interfaces/`, `view/interfaces/` | the shapes of the record and of the view |
 | `domain/constants/routes.constants.ts` | the name each page of the module opens by |
-| `domain/constants/permissions.constants.ts` | who may open each page: `page:view_<page>` |
-| `api/constants/`, `view/constants/` | the path of the API, the fields of the form |
+| `domain/constants/permissions.constants.ts` | who may open each page, and add, change and delete |
+| `api/constants/`, `view/constants/` | the path of the API and the searched columns, the fields of the form |
 | `view/index.view.ts` | search box and table |
 | `view/components/housekeeper-dialog.component.ts` | the add and edit form |
 | `presenter/housekeepers.presenter.ts` | what happens, and the page's keys |
@@ -38,18 +38,15 @@ You also get its table in `src/modules/housekeeping-bc/mock/index.ts`, `data/hou
 `src/modules/housekeeping-bc/tests/housekeepers.test.ts`. The page already works: `Alt+A`
 adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.
 
-The route and its command name `page:view_<page>`. It counts only for a user whose session lists
-`permissions`, and then the server has to grant it. Adding, editing and deleting name nothing: give
-them the server's permissions when some users may not ([guide](../guide.md#who-may-do-what)).
+The server searches, sorts and pages the list, so it is never read whole. A column that is to be
+searched goes into `api/constants/housekeepers-searched-columns.constants.ts`; one that is to be sorted
+names its columns in `sort.fields`.
 
-`demo-hotel` has sessions, so a new page is closed to every demo user until its permission is in
-`data/sessions.json`: add it to the `ADMIN` row, which a test asks for, and to each role that may open
-the page. Reload, and the new lists are read.
-
-Its mock table is closed too, and the generator does not open it: name what each request needs in the
-table's `permissions`, or the page says "You have no permission to do this". Reading is the page's
-permission; adding, changing and deleting are the server's, added to `permissions.constants.ts` and to
-the same rows of `data/sessions.json`.
+The page names four permissions: `page:view_housekeepers` for the route and its command, and
+`housekeeper:create`, `housekeeper:update` and `housekeeper:delete` for its keys, its button and the
+edit dialog. A second page of the module has its own, such as `createRound`. They count only for a user
+whose session lists `permissions`, and then the server has to grant them; use the names your server has
+([guide](../guide.md#who-may-do-what)). The mock table names the same four:
 
 ```ts
 permissions: {
@@ -60,4 +57,9 @@ permissions: {
 },
 ```
 
-See [what the mock refuses](../guide.md#what-the-mock-refuses).
+`demo-hotel` has sessions, so a new page is closed to every demo user until its permissions are in
+`data/sessions.json`: add all four to the `ADMIN` row, which a test asks for, and to each role that may
+use the page. Reload, and the new lists are read. See [what the mock refuses](../guide.md#what-the-mock-refuses).
+
+The demo also writes down what each role opens, reads and writes, in `tests/permissions.test.ts` and
+`tests/mock-access.test.ts`. They fail for a new page until you have added it there.

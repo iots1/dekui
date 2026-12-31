@@ -19,4 +19,8 @@ export interface IPageNames {
     /** The module's table of permissions, and what the server calls the right to open this page. */
     permissions: string;
     permission: string;
+    /** The places in that table of the rights to add, change and delete a record of the page. */
+    createKey: string;
+    updateKey: string;
+    deleteKey: string;
 }

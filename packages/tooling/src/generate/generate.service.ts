@@ -237,6 +237,8 @@ export async function planPage(
     const modules = await modulesIn(root, folder);
     const at = placeOf(modules, module, options.context);
     const plan = new Plan(root);
+    // The first page of a module has the plain names; a later one is told apart by its record.
+    const writeOf = page === module ? '' : pascal(record);
     const names: IPageNames = {
         context: at.context,
         module,
@@ -252,6 +254,9 @@ export async function planPage(
         routeKey: page === module ? 'list' : camel(page),
         permissions: `${screaming(module)}_PERMISSIONS`,
         permission: `page:view_${snake(page)}`,
+        createKey: `create${writeOf}`,
+        updateKey: `update${writeOf}`,
+        deleteKey: `delete${writeOf}`,
     };
     await refuseClashes(plan, modules, folder, {
         route: names.route,
@@ -287,7 +292,7 @@ export async function planPage(
     }
 
     await planRoute(plan, base, names);
-    await planPermission(plan, base, names);
+    await planPermissions(plan, base, names, { isBlank });
 
     const manifest = manifestOf(folder, at);
     if (!modules.includes(at)) {
@@ -329,15 +334,38 @@ async function planRoute(plan: Plan, base: string, names: IPageNames): Promise<v
     });
 }
 
-/** Names the right to open the page, unless the module already has one under that key. */
-async function planPermission(plan: Plan, base: string, names: IPageNames): Promise<void> {
-    const { permissions, routeKey, permission } = names;
+/**
+ * Names the right to open the page, and for a page with a table the rights to write it, unless the
+ * module already has one under that key.
+ */
+async function planPermissions(
+    plan: Plan,
+    base: string,
+    names: IPageNames,
+    { isBlank }: { isBlank: boolean },
+): Promise<void> {
+    const { permissions, record, routeKey, permission, createKey, updateKey, deleteKey } = names;
     const path = `${base}/domain/constants/permissions.constants.ts`;
     if (!plan.exists(path)) plan.create(path, templates.permissions(names));
+    const resource = snake(record);
+    const wanted: [string, string][] = [
+        [routeKey, permission],
+        ...(isBlank
+            ? []
+            : ([
+                  [createKey, `${resource}:create`],
+                  [updateKey, `${resource}:update`],
+                  [deleteKey, `${resource}:delete`],
+              ] satisfies [string, string][])),
+    ];
     await plan.update(path, (code) =>
-        keysOfConst(code, permissions).includes(routeKey)
-            ? code
-            : addToConst(code, permissions, `${routeKey}: ${quote(permission)}`),
+        wanted
+            .filter(([key]) => !keysOfConst(code, permissions).includes(key))
+            .reduce(
+                (result, [key, value]) =>
+                    addToConst(result, permissions, `${key}: ${quote(value)}`),
+                code,
+            ),
     );
 }
 
@@ -355,6 +383,10 @@ async function planTable(plan: Plan, folder: string, names: IPageNames): Promise
     };
     for (const [path, content] of Object.entries(declarations))
         plan.create(`${base}/${path}`, content);
+    plan.create(
+        `${base}/api/constants/${page}-searched-columns.constants.ts`,
+        templates.searchedColumns(names),
+    );
     plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
     plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
     plan.create(`${base}/view/${viewName}.view.ts`, templates.view(names));
@@ -409,10 +441,15 @@ async function planServices(plan: Plan, base: string, names: IPageNames): Promis
 }
 
 function addResource(code: string, names: IPageNames): string {
+    const { module, permissions } = names;
     const seeded = code.includes('seedFrom')
         ? code
         : addImport(code, "import { seedFrom } from '@dekui/desktop-shell';");
-    return addToConst(seeded, 'mockResources', templates.resource(names));
+    const from = `../${module}/domain/constants/permissions.constants.ts`;
+    const named = seeded.includes(from)
+        ? seeded
+        : addImport(seeded, `import { ${permissions} } from '${from}';`);
+    return addToConst(named, 'mockResources', templates.resource(names));
 }
 
 /** Adds what the module's words do not have yet, its own and those it spreads in. */
