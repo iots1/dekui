@@ -70,6 +70,10 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
     }
 
     input.addEventListener('input', () => void show());
+    // As in a combobox: typing over a name already there asks for another one.
+    input.addEventListener('focus', () => {
+        input.select();
+    });
     input.addEventListener('blur', close);
     input.addEventListener('keydown', (event) => {
         // Until the rows are in, Enter (Mod+Enter included) may not save half a name or take
