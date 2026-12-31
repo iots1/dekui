@@ -4,18 +4,17 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
 
-import type { IThemeIndex } from '../src/interfaces/theme-index.interface.ts';
+import { isThemeFile, isThemeIndex } from '../src/theme-file.util.ts';
 import { createThemeManager, toCssVariables } from '../src/theme.service.ts';
-import type { ThemeFile } from '../src/types/theme-file.type.ts';
 import type { Tokens } from '../src/types/tokens.type.ts';
 
 const load = async (id: string): Promise<unknown> =>
     JSON.parse(await readFile(new URL(`../themes/${id}.json`, import.meta.url), 'utf8'));
 
 async function tokensOf(id: string): Promise<Tokens> {
-    const { tokens } = (await load(id)) as ThemeFile;
-    assert.ok(tokens !== undefined, `${id} has no tokens`);
-    return tokens;
+    const file = await load(id);
+    assert.ok(isThemeFile(file) && file.tokens !== undefined, `${id} is no theme with tokens`);
+    return file.tokens;
 }
 
 function fakeRoot(): { variables: Map<string, string>; root: HTMLElement } {
@@ -62,7 +61,9 @@ test('every variable the styles use is defined by the default theme', async () =
 
 test('other themes only override tokens that exist', async () => {
     const base = new Set(toCssVariables(await tokensOf('default-theme')).map(([name]) => name));
-    for (const id of ((await load('index')) as IThemeIndex).themes) {
+    const index = await load('index');
+    assert.ok(isThemeIndex(index));
+    for (const id of index.themes) {
         const unknown = toCssVariables(await tokensOf(id)).filter(([name]) => !base.has(name));
         assert.deepEqual(unknown, [], id);
     }

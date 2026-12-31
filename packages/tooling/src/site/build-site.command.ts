@@ -29,8 +29,7 @@ for (const path of [
     'desktop-shell/dist',
     'ui-framework/assets',
     'ui-framework/themes',
-    'ui-framework/dist/framework.css',
-    'ui-framework/dist/theme.service.js',
+    'ui-framework/dist',
 ]) {
     await publish(`packages/${path}`, workspace);
 }
