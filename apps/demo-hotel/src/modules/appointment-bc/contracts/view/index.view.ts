@@ -10,6 +10,9 @@ import type { IContractsView } from './interfaces/contracts-view.interface.ts';
 export function createContractsView({
     canAdd,
     onFilter,
+    onPage,
+    onSort,
+    onSearchKey,
     onOpen,
     onAdd,
 }: IContractsViewOptions): IContractsView {
@@ -21,41 +24,44 @@ export function createContractsView({
         'aria-label': t('Search'),
         placeholder: t('Search by number, tenant or room'),
     });
-    const text = (
-        title: string,
-        value: (row: IContractRow) => string,
-    ): {
-        title: string;
-        render: (row: IContractRow) => string;
-        sort: { value: (row: IContractRow) => string };
-    } => ({ title, render: value, sort: { value } });
     const grid = createDataGrid<IContractRow>({
         emptyText: t('No contract yet'),
         onOpen,
+        onPage,
+        onSort,
         onDone: () => input.focus(),
+        // The server cannot order contracts by the name of a tenant or the number of a room.
         columns: [
-            text(t('Number'), (row) => row.contract_number),
-            text(t('Tenant'), (row) => row.tenant),
-            text(t('Room'), (row) => row.room),
+            {
+                title: t('Number'),
+                render: (row): string => row.contract_number,
+                sort: { value: (row): string => row.contract_number, fields: ['contract_number'] },
+            },
+            { title: t('Tenant'), render: (row): string => row.tenant },
+            { title: t('Room'), render: (row): string => row.room },
             {
                 title: t('Starts'),
                 render: (row): string => formatDate(row.start_date),
-                sort: { value: (row): string => row.start_date },
+                sort: { value: (row): string => row.start_date, fields: ['start_date'] },
             },
             {
                 title: t('Months'),
                 render: (row): number => row.months,
-                sort: { value: (row): number => row.months },
+                sort: { value: (row): number => row.months, fields: ['months'] },
             },
             {
                 title: t('Rent'),
                 render: (row): string => row.monthly_rent.toLocaleString('en-US'),
-                sort: { value: (row): number => row.monthly_rent },
+                sort: { value: (row): number => row.monthly_rent, fields: ['monthly_rent'] },
             },
-            text(t('Status'), (row) => row.status),
+            {
+                title: t('Status'),
+                render: (row): string => row.status,
+                sort: { value: (row): string => row.status, fields: ['status'] },
+            },
         ],
     });
-    connectSearch(input, grid, onFilter);
+    connectSearch(input, grid, onFilter, onSearchKey);
 
     return {
         el: h(
@@ -82,6 +88,6 @@ export function createContractsView({
             return input.value;
         },
         focus: () => input.focus(),
-        show: (rows, options) => grid.setRows(rows, options),
+        show: (rows, shown) => grid.setRows(rows, shown),
     };
 }

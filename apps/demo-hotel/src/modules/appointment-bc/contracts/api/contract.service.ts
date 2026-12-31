@@ -1,12 +1,19 @@
 /** /contracts */
-import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 
 import { isContract, numberPrefixOf } from '../domain/contract.model.ts';
+import type { IContractListQuery } from '../domain/interfaces/contract-list-query.interface.ts';
 import type { IEnding } from '../domain/interfaces/ending.interface.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
 import type { SignedContract } from '../domain/types/signed-contract.type.ts';
 import { CONTRACTS_PATH } from './constants/paths.constants.ts';
+
+/** A filter that holds for one of these ids, or none at all for no id. */
+const oneOf = (column: string, ids: string[]): string[] =>
+    ids.length === 0
+        ? []
+        : [`${column}||$in||${ids.map((id) => encodeURIComponent(id)).join(',')}`];
 
 export class ContractService {
     readonly #api: ApiClient;
@@ -17,6 +24,34 @@ export class ContractService {
 
     findAll(): Promise<Contract[]> {
         return this.#api.findAll(CONTRACTS_PATH, isContract, { sort: 'contract_number:desc' });
+    }
+
+    /** One page of the list, the latest number first unless another order is asked for. */
+    findListPage({
+        page,
+        limit,
+        sort,
+        search,
+        guestIds,
+        roomIds,
+    }: IContractListQuery): Promise<IPagedRows<Contract>> {
+        // `||` separates the parts of a filter, so a run of bars that was typed counts as one.
+        const needle = search.trim().replace(/\|{2,}/g, '|');
+        const or =
+            needle === ''
+                ? []
+                : [
+                      `contract_number||$cont||${needle}`,
+                      ...oneOf('guest_id', guestIds),
+                      ...oneOf('room_id', roomIds),
+                  ];
+        return this.#api.findPage(CONTRACTS_PATH, isContract, {
+            page,
+            limit,
+            or,
+            // Contracts that are alike in the order asked for stay in the order of their numbers.
+            sort: sort === undefined ? 'contract_number:desc' : `${sort},contract_number:desc`,
+        });
     }
 
     /** Those numbered in a year, which the next number is counted on from. */

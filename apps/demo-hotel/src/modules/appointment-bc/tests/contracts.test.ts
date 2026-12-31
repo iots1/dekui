@@ -11,12 +11,13 @@ import {
     endDateOf,
     isContractTerms,
     nextNumber,
-    searchContracts,
     termsOf,
 } from '../contracts/domain/contract.model.ts';
 import { partiesOf, sign } from '../contracts/domain/signing.usecase.ts';
 import type { Contract } from '../contracts/domain/types/contract.type.ts';
 import { buildLease } from '../contracts/lease.text.ts';
+import { readContractPage } from '../contracts/presenter/contract-page.util.ts';
+import type { IContractPageServices } from '../contracts/presenter/interfaces/contract-page-services.interface.ts';
 import { mockResources } from '../mock/index.ts';
 import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
 
@@ -138,16 +139,6 @@ test('contracts: numbers count on within a year', () => {
     assert.equal(nextNumber(before, '2027'), 'L-2027-0010');
 });
 
-test('contracts: a search matches the number, the tenant or the room', () => {
-    const rows = [
-        { contract_number: 'L-2027-0001', tenant: 'Sample Tenant', room: '101' },
-        { contract_number: 'L-2027-0002', tenant: 'คนอื่น', room: '205' },
-    ];
-    assert.deepEqual(searchContracts(rows, ' 205 '), [rows[1]]);
-    assert.deepEqual(searchContracts(rows, 'sample'), [rows[0]]);
-    assert.deepEqual(searchContracts(rows), rows);
-});
-
 test('contracts: amounts are written out in Thai', () => {
     const expected: [number, string][] = [
         [0, 'ศูนย์บาทถ้วน'],
@@ -249,4 +240,81 @@ test('the contracts of a year are those the next number is counted on from', asy
         assert.ok(narrowed.every((one) => one.contract_number.startsWith(`L-${year}-`)));
         assert.equal(nextNumber(narrowed, year), nextNumber(all, year));
     }
+});
+
+/** The page reader on the tables of this context, with the guests and rooms handed to it. */
+function listServices(): IContractPageServices {
+    const rows = [
+        { ...contract, id: 'first', contract_number: 'L-2027-0001', monthly_rent: 7000 },
+        { ...contract, id: 'second', contract_number: 'L-2027-0002', guest_id: 'g2' },
+        { ...contract, id: 'third', contract_number: 'L-2027-0003', room_id: 'r2' },
+    ];
+    const resources = mockResources.map((resource) => ({
+        ...resource,
+        seed: (): Promise<unknown> => Promise.resolve(resource.type === 'contracts' ? rows : []),
+    }));
+    const saved = new Map<string, string>();
+    const storage = {
+        getItem: (key: string): string | null => saved.get(key) ?? null,
+        setItem: (key: string, value: string): void => {
+            saved.set(key, value);
+        },
+    };
+    const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
+    const guests = [guest, { ...guest, id: 'g2', name: { th: 'คนอื่น', en: 'Somebody Else' } }];
+    return {
+        contracts: new ContractService({ api: new ApiClient({ baseUrl: '/api', fetch }) }),
+        guests: {
+            findByName: (keyword): ReturnType<IContractPageServices['guests']['findByName']> => {
+                const named = guests.filter(
+                    ({ name }) => name.en?.toLowerCase().includes(keyword) === true,
+                );
+                const total = named.length;
+                const pagination = { page: 1, page_size: 100, total, total_records: total };
+                return Promise.resolve({
+                    rows: named,
+                    pagination: { ...pagination, total_pages: 1 },
+                });
+            },
+            findByIds: (ids) => Promise.resolve(guests.filter(({ id }) => ids.includes(id))),
+        },
+        rooms: {
+            findAll: (): Promise<IRoom[]> =>
+                Promise.resolve([
+                    { ...room, id: 'r1', number: '101' },
+                    { ...room, id: 'r2', number: '205' },
+                ]),
+        },
+    };
+}
+
+test('contracts: the list is searched by number, tenant or room, the latest number first', async () => {
+    const services = listServices();
+    const numbers = async (search: string): Promise<string[]> => {
+        const query = { page: 1, limit: 20, sort: undefined, search };
+        const { rows } = await readContractPage(query, services);
+        return rows.map(({ contract_number }) => contract_number.slice(-1));
+    };
+    assert.deepEqual(await numbers(''), ['3', '2', '1']);
+    assert.deepEqual(await numbers(' 205 '), ['3']);
+    assert.deepEqual(await numbers('sample'), ['3', '1']);
+    assert.deepEqual(await numbers('l-2027-0002'), ['2']);
+    assert.deepEqual(await numbers('nothing'), []);
+});
+
+test('contracts: a page of the list is ordered and cut by the server, its names filled in', async () => {
+    const query = { page: 1, limit: 2, sort: 'monthly_rent:desc', search: '' };
+    const { rows, pagination, contracts } = await readContractPage(query, listServices());
+    assert.equal(pagination.total, 3);
+    assert.deepEqual(
+        rows.map((row) => [row.id, row.tenant, row.room]),
+        [
+            ['first', 'Sample Tenant', '101'],
+            ['third', 'Sample Tenant', '205'],
+        ],
+    );
+    assert.deepEqual(
+        contracts.map(({ id }) => id),
+        ['first', 'third'],
+    );
 });

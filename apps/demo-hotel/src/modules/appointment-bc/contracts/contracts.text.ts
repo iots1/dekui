@@ -4,6 +4,7 @@ import { createTranslator, type Translate } from '@dekui/desktop-shell';
 import { COMMON_THAI } from '../../../shared/shared.text.ts';
 
 const THAI = {
+    'Too many guests match: type more of the name': 'มีผู้เข้าพักตรงกันมากเกินไป พิมพ์ชื่อเพิ่ม',
     'File attached': 'แนบไฟล์แล้ว',
     'The browser did not open a new tab': 'เบราว์เซอร์ไม่เปิดแท็บใหม่',
     'Remove this file?': 'ลบไฟล์นี้ใช่ไหม',
