@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
+import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
 import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
@@ -20,6 +21,7 @@ import { readContractPage } from './contract-page.util.ts';
 export function createContractsPresenter(ctx: IPageContext): IPage {
     const { contracts } = ctx.services;
     let shownContracts: Contract[] = [];
+    const reading = createSingleRead();
 
     const open = (id: string): void => {
         ctx.workspace.open(CONTRACTS_ROUTES.document, { contract: id });
@@ -56,7 +58,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
 
     async function edit(contract?: Contract): Promise<void> {
         try {
-            const saved = await editTerms(ctx, contract);
+            const saved = await editTerms(ctx, reading, contract);
             if (saved === null) return;
             ctx.toast(t('Saved'), 'success');
             await list.reload();

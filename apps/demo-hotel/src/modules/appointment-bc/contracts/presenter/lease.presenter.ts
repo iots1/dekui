@@ -11,6 +11,7 @@ import {
 } from '@dekui/desktop-shell';
 
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
+import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
@@ -33,6 +34,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms, reservations } = ctx.services;
     const id = ctx.params['contract'] ?? '';
     let shown: { contract: Contract; guest: IGuest; room: IRoom } | null = null;
+    const reading = createSingleRead();
 
     const scans = createContractFiles(ctx, () => view);
     const view = createLeaseDocumentView({
@@ -133,7 +135,8 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         if (shown === null) return;
         const { contract, guest, room } = shown;
         try {
-            const stays = await reservations.findHoldingRoom(room.id);
+            const stays = await reading(() => reservations.findHoldingRoom(room.id));
+            if (stays === undefined) return;
             const outcome = sign(contract, { guest, room, stays, today: todayIso() });
             if (outcome.error !== undefined) {
                 ctx.toast(signingTextOf(outcome.error), 'error');
@@ -187,7 +190,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
             return;
         }
         try {
-            if ((await editTerms(ctx, shown.contract)) === null) return;
+            if ((await editTerms(ctx, reading, shown.contract)) === null) return;
             ctx.toast(t('Saved'), 'success');
             await load();
         } catch (error) {

@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
+import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUESTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
@@ -20,6 +21,7 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
 
     const canAdd = ctx.isAllowed(GUESTS_PERMISSIONS.create);
     const canUpdate = ctx.isAllowed(GUESTS_PERMISSIONS.update);
+    const reading = createSingleRead();
 
     const view = createGuestsView({
         canAdd,
@@ -59,7 +61,9 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     async function remove(): Promise<void> {
         const row = view.grid.current;
         if (row === null) return;
-        if (await guestStays.hasAny(row.id)) {
+        const hasStays = await reading(() => guestStays.hasAny(row.id));
+        if (hasStays === undefined) return;
+        if (hasStays) {
             const name = localized(row.name);
             ctx.toast(t('{name} has reservations and cannot be deleted', { name }), 'error');
             return;

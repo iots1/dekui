@@ -8,6 +8,7 @@ import {
     type IPageContext,
 } from '@dekui/desktop-shell';
 
+import { createSingleRead } from '../../../../shared/presenter/single-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
@@ -39,6 +40,7 @@ export function createStayActions(
     { data, reload }: IStayActionsDeps,
 ): IStayActions {
     const { reservations, rooms, guests } = ctx.services;
+    const reading = createSingleRead();
 
     /** Writes, then reads again. */
     async function change(write: () => Promise<unknown>, done: string): Promise<void> {
@@ -126,10 +128,11 @@ export function createStayActions(
             let holdingStays: IReservation[];
             let allGuests: IGuest[];
             try {
-                [holdingStays, allGuests] = await Promise.all([
-                    reservations.findHolding(),
-                    guests.findAll(),
-                ]);
+                const read = await reading(() =>
+                    Promise.all([reservations.findHolding(), guests.findAll()]),
+                );
+                if (read === undefined) return;
+                [holdingStays, allGuests] = read;
             } catch (error) {
                 ctx.toast(messageOf(error), 'error');
                 return;

@@ -1,6 +1,7 @@
 /** Asking for the terms of a contract, new or still a draft. */
 import { joinFacts, localized, todayIso, type IPageContext } from '@dekui/desktop-shell';
 
+import type { SingleRead } from '../../../../shared/presenter/types/single-read.type.ts';
 import { t } from '../contracts.text.ts';
 import { checkTerms, isContractTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
@@ -8,10 +9,16 @@ import type { Contract } from '../domain/types/contract.type.ts';
 import { askTerms } from '../view/components/contract-dialog.component.ts';
 import { TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
 
-/** -> the saved contract, or null when cancelled. */
-export async function editTerms(ctx: IPageContext, contract?: Contract): Promise<Contract | null> {
+/** -> the saved contract, or null when cancelled or already being opened. */
+export async function editTerms(
+    ctx: IPageContext,
+    reading: SingleRead,
+    contract?: Contract,
+): Promise<Contract | null> {
     const { contracts, guests, rooms } = ctx.services;
-    const [allGuests, allRooms] = await Promise.all([guests.findAll(), rooms.findAll()]);
+    const read = await reading(() => Promise.all([guests.findAll(), rooms.findAll()]));
+    if (read === undefined) return null;
+    const [allGuests, allRooms] = read;
     const values = await askTerms({
         title: contract === undefined ? t('New contract') : t('Edit contract'),
         values:

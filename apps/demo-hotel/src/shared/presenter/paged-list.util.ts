@@ -7,6 +7,7 @@ import type { IPagedRows } from '@dekui/desktop-shell';
 import { ROW_KEYS, SEARCH_DELAY_MS } from './constants/paged-list.constants.ts';
 import type { IPagedListOptions } from './interfaces/paged-list-options.interface.ts';
 import type { IPagedList } from './interfaces/paged-list.interface.ts';
+import { createLatest } from './latest.util.ts';
 import type { HeldKey } from './types/held-key.type.ts';
 
 export function createPagedList<Answer extends IPagedRows<unknown>, Key extends HeldKey>({
@@ -22,7 +23,7 @@ export function createPagedList<Answer extends IPagedRows<unknown>, Key extends 
     let isStale = false;
     /** Whether the latest question is on its way. */
     let isAsking = false;
-    let asked = 0;
+    const questions = createLatest();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let held: (() => void)[] = [];
     /** Nothing is held after what acts on a row: a second Enter would open a second dialog. */
@@ -39,13 +40,13 @@ export function createPagedList<Answer extends IPagedRows<unknown>, Key extends 
     function forget(): void {
         clearTimeout(timer);
         timer = undefined;
-        asked += 1;
+        questions.drop();
         isAsking = false;
     }
 
     async function ask(): Promise<void> {
         forget();
-        const question = asked;
+        const isLatest = questions.ask();
         isAsking = true;
         grid.showLoading();
         let answer: Answer;
@@ -53,13 +54,13 @@ export function createPagedList<Answer extends IPagedRows<unknown>, Key extends 
             const { pageSize: limit, sortParam: sort } = grid;
             answer = await read({ page, limit, sort, search: keyword().trim() });
         } catch (error) {
-            if (question !== asked) return;
+            if (!isLatest()) return;
             isAsking = false;
             takeHeld();
             onError(error);
             return;
         }
-        if (question !== asked) return;
+        if (!isLatest()) return;
         const lastPage = Math.max(1, Math.ceil(answer.pagination.total / grid.pageSize));
         // The rows of the last page are gone, as after a delete.
         if (answer.rows.length === 0 && page > lastPage) {
