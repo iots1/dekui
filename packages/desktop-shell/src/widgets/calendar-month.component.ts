@@ -95,7 +95,8 @@ function lanesElement(state: IDrawState, week: string[]): HTMLElement {
               );
     return h(
         'div',
-        { class: 'calendar__lanes' },
+        // The cells beneath say all of it, those behind "+n more" too: this is the picture.
+        { class: 'calendar__lanes', 'aria-hidden': 'true' },
         ...places.filter((place) => place.lane < limit).map((place) => placed(state, place, false)),
         ...more,
         ...preview,
@@ -124,5 +125,11 @@ export function drawMonth(state: IDrawState): IDrawing {
             lanesElement(state, week),
         ),
     );
-    return { nodes: [head, h('div', { class: 'calendar__weeks' }, weeks)], activeId };
+    return {
+        nodes: [
+            head,
+            h('div', { class: 'calendar__weeks', role: 'rowgroup', tabindex: -1 }, weeks),
+        ],
+        activeId,
+    };
 }

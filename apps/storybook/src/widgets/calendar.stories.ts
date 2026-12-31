@@ -157,6 +157,17 @@ const meta: Meta<ICalendarArgs> = {
     title: 'Widgets/Calendar',
     argTypes: { view: { control: 'select', options: ['month', 'week', 'day', 'agenda'] } },
     args: { view: 'month' },
+    parameters: {
+        a11y: {
+            config: {
+                rules: [
+                    // The arrows scroll the hours, with the focus on the grid. As a Tab stop of
+                    // their own, which this rule asks for, they would keep Tab in the calendar.
+                    { id: 'scrollable-region-focusable', enabled: false },
+                ],
+            },
+        },
+    },
     render,
 };
 export default meta;

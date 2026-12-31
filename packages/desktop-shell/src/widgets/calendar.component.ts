@@ -219,7 +219,11 @@ export function createCalendar({
         };
     }
 
-    /** `isFollowing` brings the cursor into sight, which the mouse wheel must not undo. */
+    /**
+     * `isFollowing` brings the cursor into sight, which the mouse wheel must not undo. Every part
+     * that scrolls has a tabindex of -1: a browser puts it in the Tab order by itself, and Tab would
+     * then never leave the calendar.
+     */
     function render(isFollowing: boolean = true): void {
         const hours = grid.querySelector<HTMLElement>('.calendar__hours');
         if (hours?.dataset['isPlaced'] === 'true') scrolled = hours.scrollTop;
@@ -446,6 +450,11 @@ export function createCalendar({
         anchor = null;
         press = { kind, entry, at: spot.at, isAllDay: spot.isAllDay, hasMoved: false };
     }
+
+    // What scrolls inside takes the focus from a click, and loses it when it is drawn again.
+    grid.addEventListener('focusin', (event) => {
+        if (event.target !== grid) grid.focus();
+    });
 
     grid.addEventListener('mousedown', (event) => {
         const spot = event.button === 0 ? spotAt(event) : null;

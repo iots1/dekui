@@ -31,7 +31,10 @@ export function drawAgenda(state: IDrawState): IDrawing {
             { class: `calendar__item${isFirst ? ' calendar__item--first' : ''}`, role: 'row' },
             h(
                 'div',
-                { class: `calendar__when${day === todayIso() ? ' calendar__when--today' : ''}` },
+                {
+                    class: `calendar__when${day === todayIso() ? ' calendar__when--today' : ''}`,
+                    'aria-hidden': 'true', // each line says its own day
+                },
                 isFirst ? `${formatWeekday(day)} ${formatDateLong(day)}` : '',
             ),
             h(
@@ -47,6 +50,7 @@ export function drawAgenda(state: IDrawState): IDrawing {
                 },
                 h('span', { class: `calendar__dot calendar__entry--${entry.color}` }),
                 h('span', { class: 'calendar__time' }, hoursOf(entry)),
+                ' ', // not seen: it keeps the two words apart for who reads them as text
                 h('span', { class: 'calendar__name' }, wordsOf(entry)),
             ),
         );
@@ -55,10 +59,18 @@ export function drawAgenda(state: IDrawState): IDrawing {
         nodes: [
             h(
                 'div',
-                { class: 'calendar__list' },
+                { class: 'calendar__list', role: 'rowgroup', tabindex: -1 },
                 items.length > 0
                     ? items
-                    : h('p', { class: 'calendar__empty' }, t('Nothing to show')),
+                    : h(
+                          'div',
+                          { role: 'row' },
+                          h(
+                              'p',
+                              { class: 'calendar__empty', role: 'gridcell' },
+                              t('Nothing to show'),
+                          ),
+                      ),
             ),
         ],
         activeId,

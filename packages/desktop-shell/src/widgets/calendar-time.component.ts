@@ -26,7 +26,8 @@ function headerOf(state: IDrawState): HTMLElement {
     return h(
         'div',
         { class: 'calendar__days', role: 'row' },
-        h('div', { class: 'calendar__gutter', role: 'columnheader' }),
+        // An empty corner heads nothing, so it is a cell and not a header.
+        h('div', { class: 'calendar__gutter', role: 'gridcell' }),
         state.days.map((day) =>
             h(
                 'div',
@@ -101,12 +102,17 @@ function wholeRowOf(state: IDrawState): HTMLElement {
         cell.style.gridColumn = String(column + 1);
         return cell;
     });
-    const lanes = h('div', { class: 'calendar__lanes' }, put(banners, false), put(preview, true));
+    const lanes = h(
+        'div',
+        { class: 'calendar__lanes', 'aria-hidden': 'true' },
+        put(banners, false),
+        put(preview, true),
+    );
     lanes.style.gridColumn = `1 / span ${count}`;
     lanes.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
     return h(
         'div',
-        { class: 'calendar__whole', role: 'row' },
+        { class: 'calendar__whole', role: 'row', tabindex: -1 },
         h('div', { class: 'calendar__gutter', role: 'rowheader' }, t('all day')),
         h('div', { class: 'calendar__whole-days' }, cells, lanes),
     );
@@ -131,21 +137,35 @@ function blockOf(
     return el;
 }
 
-function columnOf(state: IDrawState, day: string, column: number): HTMLElement {
-    const preview = state.preview === null ? [] : columnsOf([state.preview], day);
+/** The cells of one half hour, across the days: a row, though the entries lie in columns. */
+function slotOf(state: IDrawState, slot: number): HTMLElement {
     return h(
         'div',
-        { class: 'calendar__column' },
-        Array.from({ length: DAY_SLOTS }, (_, slot) =>
-            cellOf(state, {
+        { class: 'calendar__slot', role: 'row' },
+        state.days.map((day, column) => {
+            const cell = cellOf(state, {
                 day,
                 minutes: slot * SLOT_MINUTES,
                 id: `${state.id}-${slot}-${column}`,
-            }),
-        ),
+            });
+            cell.style.gridRow = String(slot + 1);
+            cell.style.gridColumn = String(column + 2); // after the hours
+            return cell;
+        }),
+    );
+}
+
+/** The entries of a day, drawn over its cells. */
+function columnOf(state: IDrawState, day: string, column: number): HTMLElement {
+    const preview = state.preview === null ? [] : columnsOf([state.preview], day);
+    const el = h(
+        'div',
+        { class: 'calendar__column', 'aria-hidden': 'true' },
         columnsOf(state.entries, day).map((place) => blockOf(state, place, false)),
         preview.map((place) => blockOf(state, place, true)),
     );
+    el.style.gridColumn = String(column + 2);
+    return el;
 }
 
 export function drawTime(state: IDrawState): IDrawing {
@@ -155,7 +175,8 @@ export function drawTime(state: IDrawState): IDrawing {
         : `${state.id}-${state.minutes / SLOT_MINUTES}-${column}`;
     const hours = h(
         'div',
-        { class: 'calendar__hours' },
+        { class: 'calendar__hours', role: 'rowgroup', tabindex: -1 },
+        Array.from({ length: DAY_SLOTS }, (_, slot) => slotOf(state, slot)),
         h(
             'div',
             { class: 'calendar__gutter', 'aria-hidden': 'true' },

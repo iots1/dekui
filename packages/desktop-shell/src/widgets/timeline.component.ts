@@ -97,7 +97,8 @@ export function createTimeline({
         return h(
             'div',
             { class: 'timeline__row timeline__row--head', role: 'row' },
-            h('div', { class: 'timeline__title', role: 'columnheader' }),
+            // An empty corner heads nothing, so it is a cell and not a header.
+            h('div', { class: 'timeline__title', role: 'gridcell' }),
             ...Array.from({ length: days }, (_, column) => {
                 const date = addDays(start, column);
                 const classes = [

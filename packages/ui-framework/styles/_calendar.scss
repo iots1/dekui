@@ -320,8 +320,8 @@ $week-columns: repeat(7, minmax(0, 1fr));
     &__hours {
         display: grid;
         flex: 1;
+        grid-template-rows: repeat(48, var(--size-slot));
         grid-template-columns: var(--size-gutter);
-        grid-auto-flow: column;
         grid-auto-columns: minmax(0, 1fr);
         overflow-y: auto;
         scrollbar-gutter: stable;
@@ -332,29 +332,44 @@ $week-columns: repeat(7, minmax(0, 1fr));
             @include muted(xs);
             display: grid;
             grid-template-rows: repeat(24, calc(2 * var(--size-slot)));
+            grid-row: 1 / -1;
+            grid-column: 1;
 
             text-align: center;
         }
     }
 
+    // A row for who reads the grid; its cells are placed among those of the other rows.
+    &__slot {
+        display: contents;
+    }
+
+    // Over the cells of a day, from which only the entries take the pointer.
     &__column {
         position: relative;
+        grid-row: 1 / -1;
 
-        height: calc(48 * var(--size-slot));
-        border-left: $line;
+        border-left: $line-clear;
+
+        pointer-events: none;
 
         > .calendar__entry {
             position: absolute;
+
+            pointer-events: auto;
+        }
+        > .calendar__entry--moving {
+            pointer-events: none;
         }
     }
 
     &__cell--slot {
-        height: var(--size-slot);
         border-right: 0;
         border-bottom: $hairline dotted var(--color-line);
+        border-left: $line;
     }
 
-    &__cell--slot:nth-child(even) {
+    &__slot:nth-child(even) > &__cell--slot {
         border-bottom-style: solid;
     }
 
