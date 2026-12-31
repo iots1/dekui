@@ -61,14 +61,17 @@ export function importsIn(file: string, code: string): IImported[] {
                 ? clause?.phaseModifier === ts.SyntaxKind.TypeKeyword
                 : node.isTypeOnly;
             const whole = takesAll(node) ? [WHOLE_MODULE] : [];
-            const names = [...elements.map((e) => (e.propertyName ?? e.name).text), ...whole];
+            const names = [
+                ...elements.map((element) => (element.propertyName ?? element.name).text),
+                ...whole,
+            ];
             if (clause?.name !== undefined) names.push(clause.name.text);
             const values = isTypeOnly
                 ? []
                 : [
                       ...elements
-                          .filter((e) => !e.isTypeOnly)
-                          .map((e) => (e.propertyName ?? e.name).text),
+                          .filter((element) => !element.isTypeOnly)
+                          .map((element) => (element.propertyName ?? element.name).text),
                       ...(clause?.name === undefined ? [] : [clause.name.text]),
                       ...whole,
                   ];
