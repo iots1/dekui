@@ -140,6 +140,7 @@ const THAI = {
     'Restore defaults': 'คืนค่าเริ่มต้น',
     'Rows per page': 'จำนวนแถวต่อหน้า',
     Save: 'บันทึก',
+    'Saving…': 'กำลังบันทึก…',
     'Search and commands': 'ค้นหาและสั่งงาน',
     'Search apps': 'ค้นหาแอป',
     'Search records': 'ค้นหาข้อมูล',

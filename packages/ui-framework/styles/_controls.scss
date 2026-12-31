@@ -59,10 +59,10 @@ kbd {
     color: var(--color-text);
     white-space: nowrap;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
         filter: var(--filter-hover);
     }
-    &:active:not(:disabled) {
+    &:active:not(:disabled, [aria-disabled='true']) {
         filter: var(--filter-active);
     }
 
@@ -87,7 +87,9 @@ kbd {
         color: var(--color-accent-text);
     }
 
-    &:disabled {
+    // `aria-disabled` is for one that must keep the keyboard while it cannot be pressed.
+    &:disabled,
+    &[aria-disabled='true'] {
         opacity: 0.55;
         cursor: progress;
     }

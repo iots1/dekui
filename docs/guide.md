@@ -52,6 +52,39 @@ the others in place. `IAppModule` in
 `isAllowed`.
 Each page opens in its own window; do not rely on global ids.
 
+## A form that saves
+
+`openFormDialog` asks for the fields of a schema. Give it `save`, and the dialog stays open until the
+write is answered:
+
+```ts
+const saved = await openFormDialog({
+    title: t('New guest'),
+    schema: GUEST_FORM,
+    save: (values) => guests.save(toGuestDraft(values)),
+});
+if (saved === null) return; // cancelled
+```
+
+| What `save` does | What the dialog does |
+|---|---|
+| resolves with what was saved | closes, and resolves with it |
+| resolves with null | stays as it was: nothing was written, such as after "not yet" to a question `save` asked |
+| throws an `ApiError` that names a field of the form | stays open, shows the message on that field and puts the cursor there |
+| throws anything else | stays open, shows the message at the top, and the cursor stays where it was |
+
+While it saves, the fields are held, the confirm button is busy and keeps the keyboard, a second
+confirm does nothing, and neither `Esc` nor Cancel closes the dialog. A refusal of the page's own
+rules is thrown as an `Error` with its words, so it is read the same way as one of the server.
+
+- A write cannot be given up, so a `fetch` that never answers holds the form until the page is loaded
+  again. Give a real `fetch` a time limit.
+- A save that writes twice and fails at the second has written something: confirming the same form
+  again may write the first part twice. Such a `save` resolves, and the page says what was not done.
+
+Without `save` the dialog resolves with the values as soon as it is confirmed, for a form that does
+not write.
+
 ## Who may do what
 
 The server decides, and refuses what a user may not do. The kit only leaves it out of the screen, which

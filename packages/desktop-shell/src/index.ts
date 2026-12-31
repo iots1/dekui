@@ -130,6 +130,7 @@ export type { FieldDef } from './widgets/types/field-def.type.ts';
 export type { FieldName } from './widgets/types/field-name.type.ts';
 export type { FieldValue } from './widgets/types/field-value.type.ts';
 export { openFormDialog } from './widgets/form-dialog.component.ts';
+export type { FormSave } from './widgets/types/form-save.type.ts';
 export type { FormCheck } from './widgets/types/form-check.type.ts';
 export { createForm } from './widgets/form.component.ts';
 export type { IForm } from './widgets/interfaces/form.interface.ts';

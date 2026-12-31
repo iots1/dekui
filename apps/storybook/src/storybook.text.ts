@@ -38,6 +38,9 @@ const THAI = {
     'Removed {name}': 'ลบ {name} แล้ว',
     'Saved {name}': 'บันทึก {name} แล้ว',
     Cancelled: 'ยกเลิกแล้ว',
+    'The server did not take this guest': 'เซิร์ฟเวอร์ไม่รับแขกคนนี้',
+    'Refused: the phone 081-000-0001, and the Thai name "refuse"':
+        'ถูกปฏิเสธ: โทรศัพท์ 081-000-0001 และชื่อ (ไทย) "refuse"',
     'Delete this guest?': 'ลบแขกคนนี้หรือไม่',
     'This cannot be undone.': 'ย้อนกลับไม่ได้',
     'Open a dialog': 'เปิดกล่องโต้ตอบ',

@@ -18,6 +18,17 @@
         }
     }
 
+    // Why a save was refused. It stays in sight while the form is scrolled to its fields.
+    &__error.alert--danger {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+
+        // The tint of a dark theme is see-through, and fields pass under this.
+        background:
+            linear-gradient(var(--color-danger-bg), var(--color-danger-bg)), var(--glass-solid);
+    }
+
     &__grid {
         display: grid;
         align-items: start;

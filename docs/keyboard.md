@@ -27,6 +27,10 @@ A question or a form that has to read something first, such as deleting a guest,
 as signed, or writing a new contract or reservation, keeps the keyboard the same way: what is typed
 meanwhile is dropped, and `Esc` gives up.
 
+A form stays open while it saves. What is typed meanwhile is dropped, `Enter` does not save again,
+and `Esc` waits for the answer. A refused save leaves the form as it was typed, with the reason on
+the field or at the top, so it can be changed and saved again, or left with `Esc`.
+
 ## The calendar
 
 The cursor is a day in the month, and half an hour of a day in the week and day views.
