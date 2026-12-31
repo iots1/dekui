@@ -39,10 +39,11 @@ function partProblem(type: string, isAmongParts: boolean): string | null {
     return null;
 }
 
-/** `path` starts at `src/shared/`: what modules share, in the same layers. */
+/** `path` starts at `src/shared/`: what modules share, in the same layers but api/. */
 export function sharedPlacementProblem(path: string): string | null {
     const [folder = '', ...rest] = path.split('/');
     if (isDeclarationFolder(folder)) return declarationFolderProblem(folder, rest);
+    if (folder === 'api') return 'shared/ has no api/: the context that owns the data asks for it';
     if (rest.length > 0) return layerProblem(folder, rest);
     return TEXT_FILE.test(folder) ? null : 'only *.text.ts stands beside the layers of shared/';
 }

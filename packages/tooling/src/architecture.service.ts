@@ -4,7 +4,7 @@
  *     presenter -> api (storage) -> domain (rules) -> view (screen)
  */
 import { existsSync, readdirSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 import {
     CONTEXT_TYPES,
@@ -30,6 +30,7 @@ import {
     placementProblem,
     sharedPlacementProblem,
 } from './placement.util.ts';
+import { sharedContentProblems } from './shared-content.util.ts';
 import type { Layer } from './types/layer.type.ts';
 import { unnamedLinks } from './workspace-links.util.ts';
 
@@ -121,6 +122,27 @@ function relativeProblem(
     return rule.own.includes(target) ? null : `${layer}/ may not import from ${target}/`;
 }
 
+/** The modules of an application, by the manifest in each. */
+function modulesIn(modules: string): string[] {
+    if (!existsSync(modules)) return [];
+    return filesIn(modules)
+        .filter((file) => file.endsWith('.module.ts'))
+        .map((file) => basename(dirname(file)));
+}
+
+/** Code of a context in shared/, which every context would then be tested again for. */
+function sharedProblems(source: string): string[] {
+    const shared = join(source, SHARED_FOLDER);
+    const modules = modulesIn(join(source, 'modules'));
+    return (existsSync(shared) ? filesIn(shared) : [])
+        .filter((file) => !TEST_FILE.test(file))
+        .flatMap((file) =>
+            sharedContentProblems(file, modules).map(
+                (why) => `${relative(dirname(source), file)} ${why}`,
+            ),
+        );
+}
+
 /** Each entry says which file imports what it may not, or stands where it does not belong. */
 export function layerViolations(appRoot: string): string[] {
     const source = join(resolve(appRoot), 'src');
@@ -129,7 +151,11 @@ export function layerViolations(appRoot: string): string[] {
         { root: join(source, SHARED_FOLDER), problemWith: sharedPlacementProblem },
         { root: join(source, OPERATIONS_FOLDER), problemWith: operationsPlacementProblem },
     ];
-    const problems: string[] = [...contextCycles(appRoot), ...unnamedLinks(appRoot)];
+    const problems: string[] = [
+        ...contextCycles(appRoot),
+        ...unnamedLinks(appRoot),
+        ...sharedProblems(source),
+    ];
     for (const { root, problemWith } of roots) {
         for (const file of existsSync(root) ? filesIn(root) : []) {
             const misplaced = problemWith(relative(root, file).split(sep).join('/'));

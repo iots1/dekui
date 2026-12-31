@@ -67,8 +67,8 @@ Those that the files beside the layers use, such as a module's services, stand i
 `view/components/*.component.ts`.
 
 `src/shared/` holds what more than two places of an application use, in the same layers
-(`shared/presenter/`, `shared/view/`, …). The same import rules hold, and `shared/` knows no
-module. A list page takes its keys, delete question, load error and search box from there.
+(`shared/presenter/`, `shared/view/`, …) but `api/`. The same import rules hold, and `shared/` knows no
+module: no record, no stored status, nothing named for one. A list page takes its keys, delete question, load error and search box from there.
 
 So a presenter never calls `h()`, and a view never sees `ctx` or `services`. Another module is used
 only through its `domain/`; its services arrive in `ctx.services`. Each app's

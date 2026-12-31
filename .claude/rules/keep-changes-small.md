@@ -31,6 +31,14 @@ workspaces there are. How the workspaces are set up is in AGENTS.md, "Each conte
 
 ## What enforces this
 
-`tests/architecture.test.ts` reports an import that `package.json` does not name, and `shared/` importing a module.
-`pnpm analyze:circular` reports a circle. Nothing notices code of one context written straight into `shared/`, nor a
-file that everyone starts to use: that is yours to see.
+| Mistake | Reported by |
+|---|---|
+| an import that `package.json` does not name | `tests/architecture.test.ts` |
+| `shared/` imports a module, or has an `api/` | `tests/architecture.test.ts` |
+| code of a context in `shared/`: `ApiClient`, a path such as `'/guests'`, a `snake_case` key, a stored value such as `'CHECKED_IN'`, a name taken from a module | `tests/architecture.test.ts` |
+| contexts in a circle | `pnpm analyze:circular` |
+
+When it reports code in `shared/`, move the code to its owner. Do not rename it until the test is quiet.
+
+Nothing notices a rule of one context in `shared/` that has none of these marks, nor a file that everyone starts to
+use: that is yours to see.
