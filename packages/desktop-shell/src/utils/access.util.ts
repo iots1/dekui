@@ -8,7 +8,9 @@ import type { IDashboard } from '../core/interfaces/dashboard.interface.ts';
 import type { ILauncherEntry } from '../core/interfaces/launcher-entry.interface.ts';
 import type { IRoute } from '../core/interfaces/route.interface.ts';
 import type { ISearchResult } from '../core/interfaces/search-result.interface.ts';
+import type { IShortcut } from '../core/interfaces/shortcut.interface.ts';
 import type { IUser } from '../core/interfaces/user.interface.ts';
+import type { ShortcutTarget } from './types/shortcut-target.type.ts';
 
 /**
  * Whether to offer this user something that names `permission`. A user without a `permissions` list
@@ -36,6 +38,22 @@ export const offeredItems = <Item extends Pick<ICommand, 'permission'>>(
 /** False for an id that no command has: that is not a matter of permission. */
 export const isCommandRefused = (user: IUser, commands: ICommand[], id: string): boolean =>
     commands.some((command) => command.id === id && !isAllowed(user, command.permission));
+
+/** A saved icon may outlive what it points to, or come from another page. A command goes first. */
+export function shortcutTarget(
+    user: IUser,
+    { command, route }: Pick<IShortcut, 'command' | 'route'>,
+    routes: ReadonlyMap<string, IRoute>,
+    commands: ICommand[],
+): ShortcutTarget {
+    if (command !== undefined) {
+        if (isCommandRefused(user, commands, command)) return 'REFUSED';
+        return commands.some(({ id }) => id === command) ? 'OPENABLE' : 'MISSING';
+    }
+    const page = route === undefined ? undefined : routes.get(route);
+    if (page === undefined) return 'MISSING';
+    return isRouteAllowed(user, page) ? 'OPENABLE' : 'REFUSED';
+}
 
 /** A program follows the command it runs. */
 export const offeredLauncher = (

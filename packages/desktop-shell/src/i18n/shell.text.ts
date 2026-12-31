@@ -172,6 +172,7 @@ const THAI = {
     Workspaces: 'พื้นที่ทำงาน',
     'You have no permission to do this': 'คุณไม่มีสิทธิ์ทำรายการนี้',
     'You have no permission to open {title}': 'คุณไม่มีสิทธิ์เปิด {title}',
+    '{title} is no longer in this application': 'ไม่มี {title} ในแอปนี้แล้ว',
     '{count} rows': '{count} แถว',
     '{first}–{last} of {total}': '{first}–{last} จาก {total} รายการ',
     '{label} is required': 'กรุณากรอก{label}',

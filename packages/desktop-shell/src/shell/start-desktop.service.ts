@@ -4,6 +4,7 @@ import { createThemeManager } from '@dekui/ui-framework/theme';
 import type { IApp } from '../core/interfaces/app.interface.ts';
 import type { IBinding } from '../core/interfaces/binding.interface.ts';
 import type { ICommand } from '../core/interfaces/command.interface.ts';
+import type { IShortcut } from '../core/interfaces/shortcut.interface.ts';
 import type { IUserMenuItem } from '../core/interfaces/user-menu-item.interface.ts';
 import { createDesktop } from '../desktop/presenter/desktop.presenter.ts';
 import type { IDesktop } from '../desktop/presenter/interfaces/desktop.interface.ts';
@@ -13,13 +14,13 @@ import { initComposingGuard, initKeyboard, isOverlayOpen } from '../keymap/keybo
 import { openCommandPalette } from '../palette/command-palette.component.ts';
 import {
     isAllowed,
-    isCommandRefused,
     isRouteAllowed,
     offeredBindings,
     offeredDashboards,
     offeredItems,
     offeredLauncher,
     offeredResults,
+    shortcutTarget,
 } from '../utils/access.util.ts';
 import { messageOf } from '../utils/error.util.ts';
 import { openDialog } from '../widgets/dialog.component.ts';
@@ -269,16 +270,29 @@ export async function startDesktop({
     // Commands may need what the modules have just started with.
     app.launcher = offeredLauncher(user, app.launcher, allCommands());
 
-    /** For a saved icon: runs its command, or says why not. */
-    function runCommand(id: string, title: string): void {
-        if (isCommandRefused(user, allCommands(), id)) refuse(title);
-        else
-            app.commands()
-                .find((command) => command.id === id)
-                ?.run();
+    /** For a saved icon: opens what it points to, or says why not. */
+    function openShortcut(shortcut: IShortcut): void {
+        const { command, route, params, title } = shortcut;
+        switch (shortcutTarget(user, shortcut, routes, allCommands())) {
+            case 'MISSING':
+                toast(t('{title} is no longer in this application', { title }), 'error');
+                break;
+            case 'REFUSED':
+                // A refused page is named by the workspace, as wherever else it is opened from.
+                if (command === undefined && route !== undefined) workspace.open(route, params);
+                else refuse(title);
+                break;
+            case 'OPENABLE':
+                if (command !== undefined)
+                    app.commands()
+                        .find(({ id }) => id === command)
+                        ?.run();
+                else if (route !== undefined) workspace.open(route, params);
+                break;
+        }
     }
 
-    const desktop: IDesktop = createDesktop(app, workspace, runCommand);
+    const desktop: IDesktop = createDesktop(app, workspace, openShortcut);
     shell.mount(desktop.el, desktop.dockEl);
     // Clicking or tabbing to the desktop gives it the keyboard.
     for (const type of ['pointerdown', 'focusin']) {

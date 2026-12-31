@@ -18,6 +18,7 @@ import {
     offeredItems,
     offeredLauncher,
     offeredResults,
+    shortcutTarget,
 } from '../src/utils/access.util.ts';
 
 const run = (): void => {};
@@ -126,6 +127,34 @@ test('a record follows its permission, and the page or command its shortcut lead
         commands,
     );
     assert.deepEqual(titlesOf(dashboard?.lists?.[0]?.items ?? []), offered);
+});
+
+test('a saved icon leads to what is there, to what is refused, or to nothing any more', () => {
+    const target = (user: IUser, shortcut: { command?: string; route?: string }): string =>
+        shortcutTarget(user, shortcut, routes, commands);
+
+    assert.equal(target(clerk, { command: 'stays.list' }), 'OPENABLE');
+    assert.equal(target(clerk, { command: 'rates.list' }), 'REFUSED');
+    assert.equal(target(clerk, { route: 'stays.list' }), 'OPENABLE');
+    assert.equal(target(clerk, { route: 'rates.list' }), 'REFUSED');
+    assert.equal(target(clerk, { route: 'notes.list' }), 'REFUSED');
+    assert.equal(target(anyone, { route: 'notes.list' }), 'OPENABLE');
+
+    for (const user of [anyone, clerk, nobody]) {
+        assert.equal(target(user, {}), 'MISSING');
+        for (const name of ['removed', '', 'constructor', '__proto__', 'toString']) {
+            assert.equal(target(user, { command: name }), 'MISSING', `command ${name}`);
+            assert.equal(target(user, { route: name }), 'MISSING', `route ${name}`);
+        }
+    }
+});
+
+test('a saved icon with a command and a route follows the command', () => {
+    const both = (command: string, route: string): string =>
+        shortcutTarget(clerk, { command, route }, routes, commands);
+
+    assert.equal(both('removed', 'stays.list'), 'MISSING');
+    assert.equal(both('stays.list', 'removed'), 'OPENABLE');
 });
 
 test('a refused key is not there, and the shell’s own use of it does not take over', () => {

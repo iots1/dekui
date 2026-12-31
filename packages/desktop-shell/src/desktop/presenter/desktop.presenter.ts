@@ -56,7 +56,7 @@ import type { IDesktop } from './interfaces/desktop.interface.ts';
 export function createDesktop(
     app: IApp,
     workspace: IWindowManager,
-    runCommand: (id: string, title: string) => void,
+    open: (shortcut: IDesktopShortcut) => void,
 ): IDesktop {
     const store = createDesktopStore(window.localStorage, `${app.id}.desktop.${app.user.id}`);
     const entries = app.launcher;
@@ -87,7 +87,7 @@ export function createDesktop(
         placePanel: (id, point) => setSpots(placePanel(spots, id, point)),
         returnPanel: (id) => setSpots(dockPanel(spots, id)),
         panelMenu: (id, at) => panelMenu(id, at),
-        open: (shortcut) => open(shortcut),
+        open,
         nudge: (key, direction) => {
             change(nudgeItem(placed(), key, direction, view.gridSize()));
             view.focusIcon(key);
@@ -311,11 +311,6 @@ export function createDesktop(
                     : []),
             ],
         });
-    }
-
-    function open({ command, route, params, title }: IDesktopShortcut): void {
-        if (command !== undefined) runCommand(command, title);
-        else if (route !== undefined) workspace.open(route, params);
     }
 
     function iconMenu(item: DesktopItem, at: IPoint): void {
