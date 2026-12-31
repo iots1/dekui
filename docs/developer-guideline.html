@@ -171,7 +171,7 @@ footer a { margin-left: auto; }
 <tr><td><span lang="th">กติกาไม่รู้จักหน้าจอ</span><span lang="en">Rules know nothing of the screen</span></td><td><span lang="th"><span class="layer domain">domain/</span> ไม่มี DOM และไม่มี storage จึง test ได้ตรงๆ</span><span lang="en"><span class="layer domain">domain/</span> has no DOM and no storage, so it is tested directly</span></td><td><span lang="th"><code>tests/architecture.test.ts</code> ตรวจจาก import</span><span lang="en"><code>tests/architecture.test.ts</code>, by the imports</span></td></tr>
 <tr><td><span lang="th">เริ่มจาก generator</span><span lang="en">Start from the generator</span></td><td><span lang="th">ทุกหน้ามีโครงเดียวกันตั้งแต่บรรทัดแรก</span><span lang="en">Every page has the same shape from its first line</span></td><td><code>scaffold-guard</code></td></tr>
 <tr><td><span lang="th">type บอกความจริง</span><span lang="en">Types tell the truth</span></td><td><span lang="th">ไม่มี <code>any</code> ไม่มี <code>x!</code> และทุกฟังก์ชันที่มีชื่อเขียน return type</span><span lang="en">No <code>any</code>, no <code>x!</code>, and every named function states its return type</span></td><td><span lang="th">TypeScript, ESLint และ <code>type-guard</code></span><span lang="en">TypeScript, ESLint and <code>type-guard</code></span></td></tr>
-<tr><td><span lang="th">ใช้ของที่เบราว์เซอร์มี</span><span lang="en">The browser is the framework</span></td><td><span lang="th">ไม่มี library ตอนใช้งานจริง และไม่มี bundler ในแอป</span><span lang="en">No library at run time, and no bundler in an application</span></td><td><span lang="th"><code>package.json</code> ของแอปไม่มี dependency ภายนอก</span><span lang="en">An application’s <code>package.json</code> has no outside dependency</span></td></tr>
+<tr><td><span lang="th">ใช้ของที่เบราว์เซอร์มี</span><span lang="en">The browser is the framework</span></td><td><span lang="th">ไม่มี run-time dependency ภายนอก และไม่มี bundler ในแอป</span><span lang="en">No outside run-time dependency, and no bundler in an application</span></td><td><span lang="th"><code>dependencies</code> ใน <code>package.json</code> ของแอปมีแต่ package ใน repo นี้</span><span lang="en"><code>dependencies</code> in an application’s <code>package.json</code> names only packages of this repository</span></td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="system">
@@ -235,8 +235,8 @@ footer a { margin-left: auto; }
 <li><code class="presenter" style="--d:3">presenter/</code><span class="note"><span lang="th">หนึ่งหน้า: ถาม แล้วส่งผลให้ view</span><span lang="en">the page: asks, then hands results to a view</span></span></li>
 <li><code class="" style="--d:3">reservations.module.ts</code><span class="note"><span lang="th">แนะนำตัวกับ shell: service, route, คำสั่ง</span><span lang="en">introduces itself to the shell: services, routes, commands</span></span></li>
 <li><code class="" style="--d:3">reservations.text.ts</code><span class="note"><span lang="th">ทุกคำบนจอ พร้อมคำแปลไทย</span><span lang="en">every word on screen, with its Thai</span></span></li>
-<li><code class="" style="--d:1">src/operations/</code><span class="note"><span lang="th">facade ของงานที่ต้องใช้สอง context</span><span lang="en">facades: work that needs two contexts</span></span></li>
-<li><code class="" style="--d:1">src/shared/</code><span class="note"><span lang="th">ของที่ใช้เกิน 2 ที่ แบ่ง layer เหมือน module และไม่รู้จัก module ไหน</span><span lang="en">what more than two places use, in the same layers; it knows no module</span></span></li>
+<li><code class="" style="--d:1">src/operations/</code><span class="note"><span lang="th">facade ของงานที่ต้องใช้สอง context เป็น workspace ด้วย</span><span lang="en">facades: work that needs two contexts; a workspace too</span></span></li>
+<li><code class="" style="--d:1">src/shared/</code><span class="note"><span lang="th">ของที่ใช้เกิน 2 ที่ เป็น workspace ด้วย แบ่ง layer เหมือน module แต่ไม่มี <code>api/</code> ไม่รู้จัก module ไหน และไม่มี record, สถานะที่เก็บ หรือโค้ดที่ตั้งชื่อตาม module</span><span lang="en">what more than two places use; a workspace too, in the layers of a module but <code>api/</code>. It knows no module: no record, no stored status, nothing named for one</span></span></li>
 <li><code class="" style="--d:1">mock/ &nbsp;data/</code><span class="note"><span lang="th">รวมตารางจำลองของทุก context และข้อมูลตัวอย่าง</span><span lang="en">the pretend tables of every context together, and their rows</span></span></li>
 <li><code class="" style="--d:1">tests/</code><span class="note"><span lang="th">test สถาปัตยกรรม และสิ่งที่ต้องใช้ทั้งแอป</span><span lang="en">tests of the architecture, and of what needs the whole application</span></span></li>
 <li><code class="" style="--d:0">apps/storybook/</code><span class="note"><span lang="th">ตัวอย่าง widget ของ kit</span><span lang="en">the kit’s widgets, one story each</span></span></li>
@@ -293,7 +293,8 @@ footer a { margin-left: auto; }
 <tbody>
 <tr><td><span lang="th">กติกาหรือ type ของอีก context</span><span lang="en">Another context’s rule or type</span></td><td><span lang="th">import จาก <code>domain/</code> ของเขา</span><span lang="en">Import from its <code>domain/</code></span></td><td><span lang="th">import จาก <code>api/</code> หรือ <code>view/</code> ของเขา</span><span lang="en">Import from its <code>api/</code> or <code>view/</code></span></td></tr>
 <tr><td><span lang="th">ข้อมูลของอีก context</span><span lang="en">Another context’s data</span></td><td><span lang="th">เรียกผ่าน <code>ctx.services</code> ใน presenter</span><span lang="en">Ask <code>ctx.services</code> in a presenter</span></td><td><span lang="th">เรียก URL ของเขาจาก service ของเรา</span><span lang="en">Call its URL from your own service</span></td></tr>
-<tr><td><span lang="th">เปิดหน้าของอีก context</span><span lang="en">To open its page</span></td><td><code>ctx.workspace.open(RESERVATIONS_ROUTES.room, { room: id })</code></td><td><span lang="th">import presenter ของเขา</span><span lang="en">Import its presenter</span></td></tr>
+<tr><td><span lang="th">เปิดหน้าของ context ที่เราพึ่งอยู่แล้ว</span><span lang="en">To open a page along the arrow</span></td><td><code>ctx.workspace.open(RESERVATIONS_ROUTES.guest, { guest: stay.guest_id })</code></td><td><span lang="th">import presenter ของเขา</span><span lang="en">Import its presenter</span></td></tr>
+<tr><td><span lang="th">เปิดหน้ากลับทิศลูกศร</span><span lang="en">To open a page against the arrow</span></td><td><span lang="th">ขอ <code>IPageLink</code> จาก facade: <code>roomDesk.linkToStays(id)</code> แล้ว <code>ctx.workspace.open(route, params)</code></span><span lang="en">Take an <code>IPageLink</code> from the facade: <code>roomDesk.linkToStays(id)</code>, then <code>ctx.workspace.open(route, params)</code></span></td><td><span lang="th">import route ของเขา</span><span lang="en">Import its route</span></td></tr>
 <tr><td><span lang="th">ของจาก context ที่พึ่งเราอยู่แล้ว</span><span lang="en">Something of a context that already depends on yours</span></td><td><span lang="th">บอกสิ่งที่ต้องการเป็น interface ใน <code>interfaces/</code> ของเรา แล้วให้ facade ใน <code>src/operations/</code> ทำให้</span><span lang="en">Say what you need as an interface in your <code>interfaces/</code>, and let a facade in <code>src/operations/</code> do it</span></td><td><span lang="th">import กลับทาง แม้แค่ type</span><span lang="en">Import it back, even a type</span></td></tr>
 <tr><td><span lang="th">เก็บความสัมพันธ์</span><span lang="en">To store a relation</span></td><td><span lang="th">เก็บแค่ id เช่น <code>room_id</code></span><span lang="en">Keep only the id, such as <code>room_id</code></span></td><td><span lang="th">ฝัง object ของเขาไว้ในของเรา</span><span lang="en">Embed its object in yours</span></td></tr>
 </tbody></table></div>
@@ -328,29 +329,46 @@ footer a { margin-left: auto; }
 <h3><span lang="th">กดปุ่มเดียว ผ่านอะไรบ้าง</span><span lang="en">What one key press goes through</span></h3>
 <p lang="th">พนักงานเลือกห้องในผังแล้วกด <kbd>Alt+I</kbd> เพื่อเช็กอิน โค้ดด้านล่างตัดมาจาก <code>demo-hotel</code></p>
 <p lang="en">A clerk picks a room on the plan and presses <kbd>Alt+I</kbd> to check in. The code below is cut from <code>demo-hotel</code>.</p>
-<figure class="code presenter"><figcaption><span lang="th">1. presenter ผูกปุ่ม แถบล่างกับหน้าช่วยเหลือ F1 สร้างจากรายการนี้</span><span lang="en">1. The presenter binds the key. The status bar and F1 help are made from this list.</span></figcaption><pre tabindex="0"><code>keymap: [
-    { keys: ['Alt+I'], label: t('Check in'), run: () =&gt; doCheckIn(view.current) },
+<figure class="code presenter"><figcaption><span lang="th">1. presenter ผูกปุ่ม แถบล่างกับหน้าช่วยเหลือ F1 สร้างจากรายการนี้ เรื่องการเข้าพัก presenter รู้จักแค่ <code>IRoomDesk</code></span><span lang="en">1. The presenter binds the key. The status bar and F1 help are made from this list. For the stays, all it knows is an <code>IRoomDesk</code>.</span></figcaption><pre tabindex="0"><code>const doCheckIn = (id: string | null): Promise&lt;void&gt; =&gt;
+    atDesk(id, (roomId) =&gt; roomDesk.checkIn(roomId, todayIso()), {
+        done: () =&gt; t('Checked in'),
+        nobody: t('Nobody is due in this room'),
+    });
+
+keymap: [
+    { keys: [KEYS.checkIn], label: t('Check in'), run: () =&gt; doCheckIn(view.current) },
 ],</code></pre></figure>
-<figure class="code domain"><figcaption><span lang="th">2. domain ตัดสินว่าทำได้ไหม วันนี้คือค่าที่ส่งเข้ามา จึง test ได้ทุกวัน (ตัดเงื่อนไขวันที่ออก)</span><span lang="en">2. The domain decides. Today is passed in, so it can be tested for any day. (Date checks left out here.)</span></figcaption><pre tabindex="0"><code>export function checkIn(stay: Reservation, room: Room, today: string): Outcome&lt;Reservation&gt; {
+<figure class="code "><figcaption><span lang="th">2. facade ใน <code>operations/room-desk</code> อ่านทั้งสองฝั่ง ถามกติกา แล้วบันทึก ผังห้องต้องมี facade เพราะ <code>rooms</code> ไม่รู้จัก <code>reservations</code>: ลูกศรชี้จาก <code>appointment-bc</code> ไป <code>property-bc</code></span><span lang="en">2. The facade in <code>operations/room-desk</code> reads both sides, asks the rule and saves. The room plan needs one because <code>rooms</code> does not know <code>reservations</code>: the arrow goes from <code>appointment-bc</code> to <code>property-bc</code>.</span></figcaption><pre tabindex="0"><code>async checkIn(roomId: string, today: string): Promise&lt;Outcome&lt;IRoom&gt; | null&gt; {
+    const found = await this.#find(roomId, today);
+    if (found === null) return null;
+    const { room, stay } = found;
+    const outcome = checkIn(stay, room, today);
+    if (outcome.error !== undefined) return outcome;
+    await this.#reservations.setStatus(stay.id, outcome.result.status);
+    return { result: room };
+}</code></pre></figure>
+<figure class="code domain"><figcaption><span lang="th">3. domain ตัดสินว่าทำได้ไหม วันนี้คือค่าที่ส่งเข้ามา จึง test ได้ทุกวัน (ตัดเงื่อนไขวันที่ออก)</span><span lang="en">3. The domain decides. Today is passed in, so it can be tested for any day. (Date checks left out here.)</span></figcaption><pre tabindex="0"><code>export function checkIn(stay: IReservation, room: IRoom, today: string): Outcome&lt;IReservation&gt; {
     if (stay.status !== 'BOOKED') return { error: t('Only a booked stay can be checked in') };
     if (room.status !== 'READY')
         return { error: t('Room {room} is not ready', { room: room.number }) };
     return { result: { ...stay, status: 'CHECKED_IN' } };
 }</code></pre></figure>
-<figure class="code presenter"><figcaption><span lang="th">3. presenter แจ้งเหตุผลถ้าไม่ได้ หรือสั่งบันทึกแล้วอ่านผังใหม่</span><span lang="en">3. The presenter gives the reason if refused; otherwise it saves and reads the plan again.</span></figcaption><pre tabindex="0"><code>const outcome = checkIn(found.stay, found.room, todayIso());
-if (outcome.error !== undefined) {
-    ctx.toast(outcome.error, 'error');
-    return;
-}
-await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('Checked in'));</code></pre></figure>
-<figure class="code api"><figcaption><span lang="th">4. api รู้จัก URL อยู่ที่เดียว นี่คือตัวอย่างจาก RoomService</span><span lang="en">4. Only api knows the URL. This one is from RoomService.</span></figcaption><pre tabindex="0"><code>setStatus(id: string, status: RoomStatus): Promise&lt;Room&gt; {
-    return this.#api.update&lt;Room&gt;(`/rooms/${encodeURIComponent(id)}`, { status });
+<figure class="code api"><figcaption><span lang="th">4. api รู้จัก URL อยู่ที่เดียว นี่คือ <code>ReservationService</code> ที่ facade เรียกตอนบันทึก</span><span lang="en">4. Only api knows the URL. This is <code>ReservationService</code>, which the facade saves with.</span></figcaption><pre tabindex="0"><code>setStatus(id: string, status: ReservationStatus): Promise&lt;IReservation&gt; {
+    const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
+    return this.#api.update&lt;IReservation&gt;(path, { status });
 }</code></pre></figure>
-<figure class="code view"><figcaption><span lang="th">5. view ได้ข้อมูลพร้อมวาดผ่าน show() โดยไม่รู้ว่าเกิดอะไรขึ้น</span><span lang="en">5. The view gets data ready to draw through show(), and does not know what happened.</span></figcaption><pre tabindex="0"><code>export interface RoomsView {
+<figure class="code presenter"><figcaption><span lang="th">5. presenter แจ้งเหตุผลถ้าไม่ได้ ถ้าได้ก็แจ้งว่าสำเร็จแล้วอ่านผังใหม่</span><span lang="en">5. The presenter gives the reason if refused; otherwise it says so and reads the plan again.</span></figcaption><pre tabindex="0"><code>const outcome = id === null ? null : await ask(id);
+if (outcome === null) ctx.toast(nobody);
+else if (outcome.error !== undefined) ctx.toast(outcome.error, 'error');
+else {
+    ctx.toast(done(outcome.result), 'success');
+    await load();
+}</code></pre></figure>
+<figure class="code view"><figcaption><span lang="th">6. view ได้ข้อมูลพร้อมวาดผ่าน show() โดยไม่รู้ว่าเกิดอะไรขึ้น</span><span lang="en">6. The view gets data ready to draw through show(), and does not know what happened.</span></figcaption><pre tabindex="0"><code>export interface IRoomsView {
     el: HTMLElement;
     readonly current: string | null;
     focus: () =&gt; void;
-    show: (floors: FloorRow[]) =&gt; void;
+    show: (floors: IFloorRow[]) =&gt; void;
 }</code></pre></figure>
 <h3><span lang="th">ใครใช้อะไรได้</span><span lang="en">Who may use what</span></h3>
 <div class="scroll" tabindex="0"><table>
@@ -369,7 +387,7 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">อาการ</span><span lang="en">Symptom</span></th><th scope="col"><span lang="th">ขยับแบบนี้</span><span lang="en">The step</span></th><th scope="col"><span lang="th">คำสั่งหรือที่อยู่</span><span lang="en">Command or place</span></th></tr></thead>
 <tbody>
-<tr><td><span lang="th">context เดิมต้องมีหน้าเพิ่ม</span><span lang="en">A context needs another page</span></td><td><span lang="th">เพิ่มหน้าใน module เดิม</span><span lang="en">Add the page to the same module</span></td><td><code>pnpm gen page reservations/calendar --blank</code></td></tr>
+<tr><td><span lang="th">context เดิมต้องมีหน้าเพิ่ม</span><span lang="en">A context needs another page</span></td><td><span lang="th">เพิ่มหน้าใน module เดิม</span><span lang="en">Add the page to the same module</span></td><td><code>pnpm gen page reservations/occupancy --blank</code></td></tr>
 <tr><td><span lang="th">สองหน้าทำงานเดียวกัน</span><span lang="en">Two pages do the same thing</span></td><td><span lang="th">ย้ายกติกาไป <span class="layer domain">domain/</span> และย้ายลำดับงานไป presenter ที่ใช้ร่วมกัน</span><span lang="en">Move the rule to <span class="layer domain">domain/</span> and the flow to a shared presenter</span></td><td><code>presenter/stay-actions.presenter.ts</code></td></tr>
 <tr><td><span lang="th">หน้าจอหนึ่งยาวเกินอ่าน</span><span lang="en">One screen is too long to read</span></td><td><span lang="th">แยกส่วนของจอเป็น component</span><span lang="en">Take parts of it out as components</span></td><td><code>pnpm gen component rooms/room-card</code></td></tr>
 <tr><td><span lang="th">layer หนึ่งมีไฟล์เยอะจนหาไม่เจอ</span><span lang="en">A layer has too many files to scan</span></td><td><span lang="th">ทำโฟลเดอร์ย่อย<em>ข้างใน</em> layer ตามงาน</span><span lang="en">Make subfolders <em>inside</em> the layer, by task</span></td><td><code>view/components/calendar/</code></td></tr>
@@ -388,6 +406,44 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <h3><span lang="th">กันไม่ให้พันกัน</span><span lang="en">Keeping it untangled</span></h3>
 <p lang="th">ยิ่ง context เยอะ ทิศของลูกศรยิ่งสำคัญ สอง context ที่พึ่งกันทั้งไปและกลับแยกออกจากกันไม่ได้ และ test แยกกันไม่ได้ <strong>ลูกศรระหว่าง context จึงมีทางเดียวเสมอ</strong> ถ้าต้องใช้กลับทาง ให้ย้ายโค้ดไปฝั่งที่เป็นเจ้าของก่อน ถ้าย้ายไม่ได้ให้วาง facade ครอบทั้งสองฝั่ง เช่น หน้าผังห้องต้องเช็กอินแขก แต่ <code>rooms</code> ไม่รู้จัก <code>reservations</code> มันบอกแค่ว่าต้องการ <code>IRoomDesk</code> และ <code>operations/room-desk</code> เป็นคนทำให้</p>
 <p lang="en">The more contexts there are, the more the direction of the arrows matters. Two that need each other cannot be taken apart, nor tested apart. <strong>So arrows between contexts always go one way.</strong> When you need the way back, first move the code to the side that owns it. When that does not fit, put a facade over both. The room plan checks guests in, yet <code>rooms</code> does not know <code>reservations</code>: it only says that it needs an <code>IRoomDesk</code>, and <code>operations/room-desk</code> is one.</p>
+<p lang="th">เมื่อ context หนึ่งเริ่มใช้อีก context ตามทิศลูกศร ให้บอก Turborepo และ TypeScript ด้วย:</p>
+<p lang="en">When one context starts to use another, along the arrow, tell Turborepo and TypeScript:</p>
+<ol>
+<li><span lang="th">import ด้วย path แบบ relative</span><span lang="en">Import it by a relative path.</span></li>
+<li><span lang="th">ใส่ชื่อ workspace ของเขา เช่น <code>@demo-hotel/guest-bc</code> ใน <code>dependencies</code> (ถ้าใช้แค่ใน test ใส่ใน <code>devDependencies</code>)</span><span lang="en">Name its workspace, such as <code>@demo-hotel/guest-bc</code>, in <code>dependencies</code> (<code>devDependencies</code> when only the tests need it).</span></li>
+<li><span lang="th">เพิ่ม <code>../&lt;context&gt;-bc/*/*.module.ts</code> ใน <code>include</code> ของ <code>tsconfig.json</code> เพื่อให้เห็น service ของเขา</span><span lang="en">Add <code>../&lt;context&gt;-bc/*/*.module.ts</code> to <code>include</code> in <code>tsconfig.json</code>, so its services are seen.</span></li>
+<li><span lang="th">รัน <code>pnpm install</code></span><span lang="en">Run <code>pnpm install</code>.</span></li>
+</ol>
+<h3><span lang="th">เขียน facade</span><span lang="en">Writing a facade</span></h3>
+<p lang="th">generator ไม่สร้าง facade ให้ จึงเขียนเอง ตัวอย่างคือ <code>room-desk</code></p>
+<p lang="en">The generator makes no facade, so write it by hand. <code>room-desk</code> is the example.</p>
+<ol>
+<li><span lang="th">ใน context ที่ต้องการ เขียน interface <code>IRoomDesk</code> และ <code>IRoomsNeeds</code> ใน <code>interfaces/</code> ของ module แล้วเพิ่ม <code>IRoomsNeeds</code> เข้า <code>Services</code> ใน manifest</span><span lang="en">In the context that needs it, write <code>IRoomDesk</code> and <code>IRoomsNeeds</code> in the module’s <code>interfaces/</code>, and add <code>IRoomsNeeds</code> to <code>Services</code> in its manifest.</span></li>
+<li><span lang="th">สร้าง <code>src/operations/&lt;name&gt;/api/&lt;name&gt;-operations.service.ts</code> ที่ implements interface นั้น โดยรับ service ของทั้งสองฝั่ง</span><span lang="en">Implement the interface in <code>src/operations/&lt;name&gt;/api/&lt;name&gt;-operations.service.ts</code>, which is given the services of both sides.</span></li>
+<li><span lang="th">ให้ <code>&lt;name&gt;.module.ts</code> ของ facade สร้าง service นี้ แล้วใส่ module ใน <code>src/registry.config.ts</code></span><span lang="en">Let the facade’s <code>&lt;name&gt;.module.ts</code> build it, and list that module in <code>src/registry.config.ts</code>.</span></li>
+<li><span lang="th">เพิ่มชื่อ service เช่น <code>roomDesk</code> ใน <code>tests/registry.test.ts</code></span><span lang="en">Add the name of the service, such as <code>roomDesk</code>, to <code>tests/registry.test.ts</code>.</span></li>
+</ol>
+<p lang="th">ถ้า facade เริ่มใช้ context ที่ <code>operations/</code> ยังไม่เคยใช้ ให้ใส่ชื่อใน <code>package.json</code> และ <code>include</code> ของ <code>operations/</code> ตามขั้นข้างบน</p>
+<p lang="en">When a facade uses a context that <code>operations/</code> did not use before, name it in the <code>package.json</code> and the <code>include</code> of <code>operations/</code>, as above.</p>
+<h3><span lang="th">ให้การแก้ไปถึงน้อยที่สุด</span><span lang="en">Keep what a change reaches small</span></h3>
+<p lang="th">context หนึ่งถูก check และ test ใหม่เมื่อตัวมันเอง หรือ workspace ที่มันใช้เปลี่ยน ไฟล์ที่ทุก context ใช้จึงทำให้การแก้ทุกครั้งต้องรันทั้งหมด</p>
+<p lang="en">A context is checked and tested again when it, or a workspace it uses, has changed. So a file that every context uses makes every change a full run.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ที่อยู่</span><span lang="en">Place</span></th><th scope="col"><span lang="th">แก้แล้วรันอะไรใหม่</span><span lang="en">Runs again after a change</span></th><th scope="col"><span lang="th">ใส่อะไร</span><span lang="en">Put here</span></th></tr></thead>
+<tbody>
+<tr><td><code>src/modules/&lt;context&gt;-bc/</code></td><td><span lang="th">context นั้นและที่ใช้มัน</span><span lang="en">the context and those that use it</span></td><td><span lang="th">ทุกอย่างของ context เดียว: เริ่มที่นี่</span><span lang="en">everything of one context: the default</span></td></tr>
+<tr><td><code>src/operations/</code></td><td><span lang="th">facade และแอป</span><span lang="en">the facades and the application</span></td><td><span lang="th">งานที่ต้องใช้สอง context</span><span lang="en">work that needs two contexts</span></td></tr>
+<tr><td><code>src/shared/</code></td><td><span lang="th">ทุก context</span><span lang="en">every context</span></td><td><span lang="th">ของที่เกินสอง context ใช้เหมือนกัน และไม่เอ่ยถึงตัวไหน</span><span lang="en">what more than two contexts show or do alike, naming none of them</span></td></tr>
+<tr><td><code>packages/</code></td><td><span lang="th">ทุกอย่าง</span><span lang="en">everything</span></td><td><span lang="th">ของที่ทุกแอปต้องใช้ บอกก่อนแก้</span><span lang="en">what every application needs; say so first</span></td></tr>
+</tbody></table></div>
+<ul>
+<li><span lang="th">ไม่ใส่โค้ด API, record, สถานะ หรือกติกาของ context ใดใน <code>shared/</code> ถึงจะมีสอง context อยากใช้ ให้อยู่กับเจ้าของ แล้วอีกฝั่งใช้ผ่าน <code>domain/</code> หรือ facade</span><span lang="en">No API code, record, status or rule of a context goes in <code>shared/</code>, even when two contexts want it. It stays with its owner; the other takes it from its <code>domain/</code>, or through a facade.</span></li>
+<li><span lang="th">test และตาราง mock อยู่กับ context ของมัน ใน <code>tests/</code> และ <code>mock/</code> ส่วน <code>tests/</code> ของแอปเก็บเฉพาะสิ่งที่ต้องใช้ทุก context</span><span lang="en">Tests and mock tables stand with their context, in its <code>tests/</code> and <code>mock/</code>. The application’s <code>tests/</code> holds only what needs all of them.</span></li>
+<li><span lang="th">ไม่มีอะไรนอก workspace อ่าน <code>tests/</code> ของมัน การแก้ test จึงไม่ทำให้ workspace อื่นรันใหม่</span><span lang="en">Nothing outside a workspace reads its <code>tests/</code>, so a change there runs no other workspace again.</span></li>
+<li><span lang="th">อย่าสร้างไฟล์ใหม่ที่ทุกหน้าต้องมาเพิ่มหนึ่งบรรทัด นอกจาก registry และ <code>mock/index.ts</code> ของแอป</span><span lang="en">Make no new file that every page has to add a line to, besides the registry and the application’s <code>mock/index.ts</code>.</span></li>
+</ul>
+<p lang="th">ดูว่าการแก้ไปถึงไหนด้วย <code>pnpm exec turbo run check test --dry</code> งานที่ขึ้น <code>Cached (Local) = false</code> จะรันใหม่ กฎฉบับเต็มอยู่ใน <a href="https://github.com/iots1/dekui/blob/main/.claude/rules/keep-changes-small.md">keep-changes-small.md</a></p>
+<p lang="en">To see what a change reaches, run <code>pnpm exec turbo run check test --dry</code>: what says <code>Cached (Local) = false</code> runs again. The full rule is <a href="https://github.com/iots1/dekui/blob/main/.claude/rules/keep-changes-small.md">keep-changes-small.md</a>.</p>
 <h3><span lang="th">อะไรช่วยคุมตอนโต</span><span lang="en">What holds as it grows</span></h3>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">เสี่ยงเรื่อง</span><span lang="en">Risk</span></th><th scope="col"><span lang="th">ใครจับ</span><span lang="en">What catches it</span></th><th scope="col"><span lang="th">เมื่อไร</span><span lang="en">When</span></th></tr></thead>
@@ -398,10 +454,11 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <tr><td><span lang="th">ใช้ context อื่นโดยไม่ประกาศใน <code>package.json</code></span><span lang="en">Using another context without naming it in <code>package.json</code></span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">โค้ดของ context เดียวไปอยู่ใน <code>shared/</code></span><span lang="en">Code of one context in <code>shared/</code></span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">kit ไปรู้จักแอป</span><span lang="en">The kit learns of an application</span></td><td><code>packages/tooling/tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
-<tr><td><span lang="th">ชื่อ service หรือ route ชนกัน</span><span lang="en">Two services or routes with one name</span></td><td><span lang="th">generator ไม่ยอมสร้าง</span><span lang="en">The generator refuses</span></td><td><code>pnpm gen</code></td></tr>
-<tr><td><span lang="th">ใช้ service ที่ไม่มีใครให้</span><span lang="en">Using a service nobody provides</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>
+<tr><td><span lang="th">ชื่อ service หรือ route ชนกัน</span><span lang="en">Two services or routes with one name</span></td><td><span lang="th">generator ไม่ยอมสร้างให้ module ที่เหลือ <code>tests/registry.test.ts</code> จับ</span><span lang="en">The generator refuses for modules; <code>tests/registry.test.ts</code> catches the rest</span></td><td><code>pnpm gen</code> · <code>pnpm test</code></td></tr>
+<tr><td><span lang="th">module ไม่ได้สร้าง service ของตัวเองที่ประกาศไว้</span><span lang="en">A module does not provide a service of its own</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>
+<tr><td><span lang="th">ไม่มี facade ให้สิ่งที่ context บอกว่าต้องการ</span><span lang="en">No facade provides what a context says it needs</span></td><td><code>tests/registry.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">คำที่ลืมแปลไทย</span><span lang="en">A word without its Thai</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>
-<tr><td><span lang="th">check และ test ช้าลงเมื่อ context เยอะขึ้น</span><span lang="en">Checks and tests slow down as contexts are added</span></td><td><span lang="th">Turborepo รันเฉพาะ context ที่เปลี่ยนและที่ใช้มัน</span><span lang="en">Turborepo runs only the contexts that changed and those that use them</span></td><td><span lang="th">ทุกคำสั่ง</span><span lang="en">every command</span></td></tr>
+<tr><td><span lang="th">check และ test ช้าลงเมื่อ context เยอะขึ้น</span><span lang="en">Checks and tests slow down as contexts are added</span></td><td><span lang="th">Turborepo ข้าม workspace ที่การแก้ไปไม่ถึง ส่วน <code>lint</code> และ <code>format</code> รันทุกครั้ง</span><span lang="en">Turborepo skips the workspaces a change does not reach; <code>lint</code> and <code>format</code> always run</span></td><td><code>check</code> · <code>test</code> · <code>typecheck</code> · <code>build</code></td></tr>
 </tbody></table></div>
 <h3><span lang="th">เพดานที่ควรรู้ตั้งแต่วันนี้</span><span lang="en">Ceilings to know about today</span></h3>
 <p lang="th">เรื่องเหล่านี้ไม่เป็นปัญหากับแอปขนาด demo แต่จะเจอเมื่อโต และควรแก้ที่ kit หรือที่การแบ่งแอป ไม่ใช่หลบใน module</p>
@@ -413,6 +470,7 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <tr><td><span lang="th">ทุก module โหลดตอนเปิดแอป</span><span lang="en">Every module loads at start-up</span></td><td><span lang="th">module เยอะจนเปิดแอปช้า</span><span lang="en">There are enough modules to slow the start</span></td><td><span lang="th">แยกแอปตามกลุ่มผู้ใช้ หรือให้ route โหลดหน้าเมื่อเปิด</span><span lang="en">Split applications by user group, or let a route load its page when opened</span></td></tr>
 <tr><td><span lang="th">ช่องค้นหาถามทุก module ที่มี <code>search</code></span><span lang="en">The search box asks every module that has <code>search</code></span></td><td><span lang="th">ผลมาช้าตาม module ที่ช้าที่สุด</span><span lang="en">Results wait for the slowest module</span></td><td><span lang="th">ให้ server ค้น และเปิด <code>search</code> เฉพาะข้อมูลที่คนค้นจริง</span><span lang="en">Search on the server, and offer <code>search</code> only for what people look up</span></td></tr>
 <tr><td><span lang="th">CI เผยแพร่แอปเดียว ตามค่า <code>APP</code></span><span lang="en">CI publishes one application, named by <code>APP</code></span></td><td><span lang="th">มีแอปที่สองต้อง deploy</span><span lang="en">A second application has to go live</span></td><td><span lang="th">แก้ <code>.github/workflows/ci.yml</code> ให้วนทุกแอป</span><span lang="en">Make <code>.github/workflows/ci.yml</code> go through them all</span></td></tr>
+<tr><td><span lang="th"><code>check</code> lint และ format ทีละ workspace โดยข้าม workspace ที่อยู่ข้างใน</span><span lang="en"><code>check</code> lints and formats one workspace at a time, leaving out those inside it</span></td><td><span lang="th">มี script, hook หรือ test ที่ lint หรือ parse ทุก context ใน process เดียว: บนสำเนาที่ขยายเป็น 44 context ESLint หมด memory หลัง 25 วินาที</span><span lang="en">A script, hook or test lints or parses every context in one process: on a copy grown to 44 contexts, ESLint ran out of memory after 25 s</span></td><td><span lang="th">อย่าเพิ่มของแบบนั้น ให้ Turborepo รันในแต่ละ workspace</span><span lang="en">Add no such thing; let Turborepo run it in each workspace</span></td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="feature">
@@ -425,15 +483,15 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <li><h3><span lang="th">ดูแผน แล้วสร้าง</span><span lang="en">Look at the plan, then generate</span></h3>
 <figure class="code "><figcaption><span lang="th">ได้หน้ารายการที่ใช้งานได้ทันที: ค้น เรียง เพิ่ม แก้ ลบ สองภาษา พร้อม test</span><span lang="en">A list page that works at once: search, sort, add, edit and delete, in both languages, with a test</span></figcaption><pre tabindex="0"><code>pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" --dry-run
 pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" </code></pre></figure></li>
-<li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ</p>
-<p lang="en">Change the fields in <span class="layer domain">domain/</span>, add the rules with their tests, and run just that test while you work.</p>
+<li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ context ใหม่คือ workspace ใหม่ จึงต้อง <code>pnpm install</code> หลังรัน generator</p>
+<p lang="en">Change the fields in <span class="layer domain">domain/</span>, add the rules with their tests, and run just that test while you work. A new context is a new workspace, so run <code>pnpm install</code> after the generator.</p>
 <figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>pnpm install
 cd apps/demo-hotel/src/modules/finance-bc
 node --test tests/invoices.test.ts</code></pre></figure></li>
 <li><h3><span lang="th">ต่อ api, view และ presenter</span><span lang="en">Then api, view and presenter</span></h3><p lang="th">แก้ตารางใน <code>mock/index.ts</code> ของ context ให้ตรงกับ field ใหม่ ปรับคอลัมน์กับฟอร์ม และเติมคำไทยใน <code>finance.text.ts</code></p>
 <p lang="en">Match the table in <code>mock/index.ts</code> of the context to the new fields, adjust the columns and the form, and add the Thai words to <code>finance.text.ts</code>.</p></li>
 <li><h3><span lang="th">ตรวจ แล้วลองด้วยคีย์บอร์ด</span><span lang="en">Verify, then try it from the keyboard</span></h3>
-<figure class="code "><figcaption><span lang="th">แล้วทำงานนั้นให้จบโดยไม่จับเมาส์ ทั้งสองภาษา</span><span lang="en">then finish the task without the mouse, in both languages</span></figcaption><pre tabindex="0"><code>pnpm check &amp;&amp; pnpm test
+<figure class="code "><figcaption><span lang="th">กลับมารันที่ root ของ repo แล้วทำงานนั้นให้จบโดยไม่จับเมาส์ ทั้งสองภาษา</span><span lang="en">back at the root of the repository; then finish the task without the mouse, in both languages</span></figcaption><pre tabindex="0"><code>pnpm check &amp;&amp; pnpm test
 pnpm dev</code></pre></figure></li>
 </ol>
 <h3><span lang="th">เลือกคำสั่งไหน</span><span lang="en">Which command?</span></h3>
@@ -485,6 +543,10 @@ pnpm dev</code></pre></figure></li>
 </tbody></table></div>
 <p lang="th">ถ้าไม่ได้ใช้ Claude Code ยังมี pre-commit และ CI ที่รัน <code>pnpm analyze:circular</code>, <code>pnpm check</code> กับ <code>pnpm test</code> ชุดเดียวกัน ส่วนที่ขาดไปคือการเตือนระหว่างเขียน และการห้าม <code>as</code></p>
 <p lang="en">Without Claude Code, the pre-commit hook and CI still run the same <code>pnpm analyze:circular</code>, <code>pnpm check</code> and <code>pnpm test</code>. What you lose is the feedback while writing, and the ban on <code>as</code>.</p>
+<p lang="th">CI ใน <code>.github/workflows/ci.yml</code> มีสาม job: <code>circular-dependencies</code> รัน <code>pnpm analyze:circular</code>, <code>check</code> รัน <code>pnpm check</code> <code>pnpm test</code> และ <code>pnpm build</code>, ส่วน <code>deploy</code> ทำเมื่อ push เข้า <code>main</code> และสอง job แรกผ่าน</p>
+<p lang="en">CI, in <code>.github/workflows/ci.yml</code>, has three jobs: <code>circular-dependencies</code> runs <code>pnpm analyze:circular</code>; <code>check</code> runs <code>pnpm check</code>, <code>pnpm test</code> and <code>pnpm build</code>; <code>deploy</code> follows a push to <code>main</code> once both pass.</p>
+<p lang="th">job <code>check</code> เก็บ cache ของ Turborepo ไว้ข้ามรอบ และไม่ใช้ <code>--affected</code> หรือ <code>--filter</code> เพราะ cache ข้ามงานที่ผ่านแล้วให้อยู่แล้ว ส่วน context ที่ fail ใน push ก่อนไม่อยู่ใน cache จึงถูกรันใหม่ ขณะที่ <code>--affected</code> จะข้ามมันไป</p>
+<p lang="en">The <code>check</code> job keeps Turborepo’s cache from run to run, and uses neither <code>--affected</code> nor <code>--filter</code>. The cache already skips what passed, and a context that failed in the last push is not in it, so it runs again; <code>--affected</code> would pass over it.</p>
 </section>
 <section aria-labelledby="conventions">
 <h2 id="conventions"><span lang="th">Convention</span><span lang="en">Conventions</span></h2>
@@ -492,7 +554,7 @@ pnpm dev</code></pre></figure></li>
 <p lang="th">ข้อมูลที่มาจากนอกโค้ดเป็น <code>unknown</code> จนกว่าจะตรวจ การเขียน <code>as</code> ไม่ได้ตรวจอะไร แค่สั่งให้ compiler เชื่อ</p>
 <p lang="en">Data from outside is <code>unknown</code> until it is checked. Writing <code>as</code> checks nothing; it only tells the compiler to believe you.</p>
 <div class="pair">
-<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code>const saved = JSON.parse(raw) as Spot;
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code>const saved = JSON.parse(raw) as ISpot;
 
 function firstAmount(rows) {
     return rows[0]!.amount;
@@ -500,7 +562,7 @@ function firstAmount(rows) {
 <div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code>const saved: unknown = JSON.parse(raw);
 if (!isSpot(saved)) return null;
 
-function firstAmount(rows: Invoice[]): number {
+function firstAmount(rows: IInvoice[]): number {
     return rows[0]?.amount ?? 0;
 }</code></pre></div>
 </div>
@@ -526,9 +588,9 @@ function firstAmount(rows: Invoice[]): number {
 <thead><tr><th scope="col"><span lang="th">คำสั่ง</span><span lang="en">Command</span></th><th scope="col"><span lang="th">ทำอะไร</span><span lang="en">Does</span></th></tr></thead>
 <tbody>
 <tr><td><code>pnpm install</code></td><td><span lang="th">ติดตั้ง และเปิด pre-commit hook</span><span lang="en">installs, and turns on the pre-commit hook</span></td></tr>
-<tr><td><code>pnpm dev</code></td><td><span lang="th">แอปที่ localhost:5180 และ Storybook ที่ localhost:6006</span><span lang="en">the application on localhost:5180 and Storybook on localhost:6006</span></td></tr>
+<tr><td><code>pnpm dev</code></td><td><span lang="th">แอปที่ localhost:5180 และ Storybook ที่ localhost:6006 เมื่อ save จะตรวจเฉพาะ workspace นั้น พร้อม type ของทั้งแอป ที่เหลือใช้ <code>pnpm check</code></span><span lang="en">the application on localhost:5180 and Storybook on localhost:6006. A save checks only its workspace, with the application’s types; <code>pnpm check</code> is for the rest</span></td></tr>
 <tr><td><code>pnpm gen --help</code></td><td><span lang="th">ทุกอย่างที่ generator ทำได้</span><span lang="en">everything the generator can do</span></td></tr>
-<tr><td><code>pnpm check</code></td><td><span lang="th">type, lint, ลำดับใน style, format, ชื่อไฟล์ และค่า style ที่ซ้ำ โดยไม่แก้ไฟล์</span><span lang="en">types, lint, style order, format, file names and repeated style values; changes nothing</span></td></tr>
+<tr><td><code>pnpm check</code></td><td><span lang="th">type, lint, ลำดับใน style, format, ชื่อไฟล์, ที่อยู่ของ interface, type และค่าคงที่ และค่า style ที่ซ้ำ โดยไม่แก้ไฟล์</span><span lang="en">types, lint, style order, format, file names, where interfaces, types and constants stand, and repeated style values; changes nothing</span></td></tr>
 <tr><td><code>pnpm test</code></td><td><span lang="th">unit test และ test สถาปัตยกรรม</span><span lang="en">unit tests and the architecture tests</span></td></tr>
 <tr><td><code>pnpm lint</code> · <code>pnpm format</code></td><td><span lang="th">แก้ไฟล์ให้ตามกฎ</span><span lang="en">rewrite files to follow the rules</span></td></tr>
 <tr><td><code>pnpm build</code></td><td><span lang="th">ตรวจ แล้วสร้างไฟล์ที่เผยแพร่ได้</span><span lang="en">checks, then builds what is published</span></td></tr>
