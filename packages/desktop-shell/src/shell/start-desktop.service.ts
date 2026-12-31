@@ -19,6 +19,7 @@ import { SPACE_COUNT } from '../windows/domain/constants/spaces.constants.ts';
 import type { IWindowManager } from '../windows/presenter/interfaces/window-manager.interface.ts';
 import { createWindowManager } from '../windows/presenter/window-manager.presenter.ts';
 import { openWindowMenu } from '../windows/presenter/window-menu.presenter.ts';
+import { answersOf } from './answers.util.ts';
 import { openHelp } from './help.component.ts';
 import type { IDesktopOptions } from './interfaces/desktop-options.interface.ts';
 import { buildServices } from './services.util.ts';
@@ -47,16 +48,19 @@ export async function startDesktop({
         },
     );
 
-    function reportError(error: unknown): [] {
+    function reportError(error: unknown): void {
         toast(messageOf(error), 'error');
-        return [];
     }
 
     const app: IApp = {
         id,
         services,
         launcher: modules.flatMap((m) => m.launcher ?? []),
-        dashboards: () => Promise.all(modules.flatMap((m) => m.dashboard?.(app) ?? [])),
+        dashboards: () =>
+            answersOf(
+                modules.flatMap((m) => m.dashboard?.(app) ?? []),
+                reportError,
+            ),
         user,
         toast,
         dialog: openDialog,
@@ -70,8 +74,9 @@ export async function startDesktop({
         /** Records found across modules, for the desktop's search box and the command palette. */
         search: async (query) =>
             (
-                await Promise.all(
-                    modules.flatMap((m) => m.search?.(query, app).catch(reportError) ?? []),
+                await answersOf(
+                    modules.flatMap((m) => m.search?.(query, app) ?? []),
+                    reportError,
                 )
             ).flat(),
         commands: () => [

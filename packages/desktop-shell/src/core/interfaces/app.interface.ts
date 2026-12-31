@@ -23,6 +23,6 @@ export interface IApp {
     /** Searches the records of every app. */
     search: (keyword: string) => Promise<ISearchResult[]>;
     commands: () => ICommand[];
-    /** Today's numbers and lists, one for each module that has any. */
+    /** Today's numbers and lists, one for each module that has any and could give them. */
     dashboards: () => Promise<IDashboard[]>;
 }

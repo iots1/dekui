@@ -37,7 +37,8 @@ The application does not start when a module asks for a service that is not buil
 modules give a service the same name.
 
 `search` adds to the desktop search and the palette, `dashboard` adds numbers and lists to the
-desktop, `userMenu` and `init` are the rest. `IAppModule` in
+desktop, `userMenu` and `init` are the rest; a search or dashboard that fails is reported and leaves
+the others in place. `IAppModule` in
 `packages/desktop-shell/src/core/interfaces/app-module.interface.ts` describes each.
 
 ## A page
