@@ -8,7 +8,7 @@ export async function readBookingChoices(
 ): Promise<IBookingChoices> {
     const [holdingStays, [guest]] = await Promise.all([
         reservations.findHolding(),
-        guests.findByIds(guestId === undefined ? [] : [guestId]),
+        guests.findNamesByIds(guestId === undefined ? [] : [guestId]),
     ]);
     return { holdingStays, guest };
 }

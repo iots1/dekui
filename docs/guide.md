@@ -97,6 +97,10 @@ switches between them and reloads.
 | `MANAGER` | what the front desk has, without conditions, deleting a guest, and writing, signing and ending contracts |
 | `ADMIN` | every permission the application declares |
 
+A guest's phone, e-mail and address are given only with `page:view_guests`
+([what the mock leaves out](#what-the-mock-leaves-out)): the housekeeper, whose pages only show who is
+staying, reads names.
+
 ## Data
 
 A module asks the server through `ApiClient`: `findAll`, `findPage`, `findOne`, `create`, `update`,

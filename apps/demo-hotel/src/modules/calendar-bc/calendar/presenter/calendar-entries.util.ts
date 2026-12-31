@@ -13,7 +13,7 @@ import {
 
 import { STATUS_LABELS } from '../../../appointment-bc/reservations/domain/constants/status.constants.ts';
 import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IGuestName } from '../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { t } from '../calendar.text.ts';
 import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
@@ -27,7 +27,7 @@ import type { ICalendarEntries } from './interfaces/calendar-entries.interface.t
 import type { ICalendarPageData } from './interfaces/calendar-page-data.interface.ts';
 import type { ISearchPick } from './interfaces/search-pick.interface.ts';
 
-export const guestNameOf = (guests: IGuest[], guestId: string): string =>
+export const guestNameOf = (guests: IGuestName[], guestId: string): string =>
     localized(guests.find(({ id }) => id === guestId)?.name);
 
 const roomNumberOf = (rooms: IRoom[], roomId: string): string =>

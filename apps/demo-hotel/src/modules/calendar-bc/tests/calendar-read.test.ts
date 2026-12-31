@@ -102,7 +102,7 @@ test('the calendar reads the stays of its days, and only the guests those name',
             },
         },
         guests: {
-            findByIds: (ids) => {
+            findNamesByIds: (ids) => {
                 asked.push(['guests', ids]);
                 return Promise.resolve([]);
             },

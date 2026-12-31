@@ -12,6 +12,6 @@ export async function readStayWindow(
         reservations.findOverlapping(from, to),
         rooms.findAll(),
     ]);
-    const shownGuests = await guests.findByIds(stays.map(({ guest_id }) => guest_id));
+    const shownGuests = await guests.findNamesByIds(stays.map(({ guest_id }) => guest_id));
     return { stays, guests: byId(shownGuests), rooms: byId(allRooms) };
 }

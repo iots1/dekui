@@ -13,6 +13,6 @@ export async function readCalendarData(
         reservations.findOverlapping(from, to),
         rooms.findAll(),
     ]);
-    const shownGuests = await guests.findByIds(stays.map(({ guest_id }) => guest_id));
+    const shownGuests = await guests.findNamesByIds(stays.map(({ guest_id }) => guest_id));
     return { calendars, events, stays, guests: shownGuests, rooms: allRooms };
 }

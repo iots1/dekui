@@ -2,6 +2,7 @@ import { guardOf, isLocalizedText, isText, nullOr, type Guard } from '@dekui/des
 
 import { PHONE_KEYWORD_PATTERN } from './constants/phone-search.constants.ts';
 import type { IGuestDraft } from './interfaces/guest-draft.interface.ts';
+import type { IGuestName } from './interfaces/guest-name.interface.ts';
 import type { IGuest } from './interfaces/guest.interface.ts';
 
 const orNull = (text: string | null | undefined): string | null => {
@@ -27,6 +28,11 @@ export const toGuestForm = ({ name, phone, email, address }: IGuest): IGuestDraf
 });
 
 export const isPhoneKeyword = (keyword: string): boolean => PHONE_KEYWORD_PATTERN.test(keyword);
+
+export const isGuestName: Guard<IGuestName> = guardOf<IGuestName>({
+    id: isText,
+    name: isLocalizedText,
+});
 
 export const isGuest: Guard<IGuest> = guardOf<IGuest>({
     id: isText,

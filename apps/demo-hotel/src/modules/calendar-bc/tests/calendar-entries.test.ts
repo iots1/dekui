@@ -54,15 +54,7 @@ const page = (more: Partial<ICalendarPageData> = {}): ICalendarPageData => ({
     calendars: [calendar('work'), calendar('stays', { color: 'green' })],
     events: [],
     stays: [],
-    guests: [
-        {
-            id: 'guest-1',
-            name: { th: 'สมชาย', en: 'Somchai' },
-            phone: '0810000000',
-            email: null,
-            address: null,
-        },
-    ],
+    guests: [{ id: 'guest-1', name: { th: 'สมชาย', en: 'Somchai' } }],
     rooms: [
         {
             id: 'room-1',

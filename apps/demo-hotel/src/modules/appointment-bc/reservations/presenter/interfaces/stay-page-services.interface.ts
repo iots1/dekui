@@ -1,6 +1,6 @@
 import type { IPagedRows } from '@dekui/desktop-shell';
 
-import type { IGuest } from '../../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IGuestName } from '../../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
 import type { IRoom } from '../../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { ReservationService } from '../../api/reservation.service.ts';
 
@@ -11,8 +11,8 @@ export interface IStayPageServices {
         'findListPage' | 'findListPageOfGuest' | 'findListPageOfRoom'
     >;
     guests: {
-        findByName: (keyword: string) => Promise<IPagedRows<IGuest>>;
-        findByIds: (ids: string[]) => Promise<IGuest[]>;
+        findByName: (keyword: string) => Promise<IPagedRows<IGuestName>>;
+        findNamesByIds: (ids: string[]) => Promise<IGuestName[]>;
     };
     rooms: { findAll: () => Promise<IRoom[]> };
 }

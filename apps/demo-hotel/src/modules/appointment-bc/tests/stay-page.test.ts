@@ -65,7 +65,7 @@ function services(named: IGuest[], total = named.length): IStayPageServices {
         reservations: new ReservationService({ api: new ApiClient({ baseUrl: '/api', fetch }) }),
         guests: {
             findByName: () => Promise.resolve({ rows: named, pagination }),
-            findByIds: (ids) => Promise.resolve(GUESTS.filter(({ id }) => ids.includes(id))),
+            findNamesByIds: (ids) => Promise.resolve(GUESTS.filter(({ id }) => ids.includes(id))),
         },
         rooms: { findAll: () => Promise.resolve(ROOMS) },
     };

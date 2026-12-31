@@ -11,7 +11,8 @@ export const OTHER_CONTEXT_READERS: ReadonlyMap<string, readonly string[]> = new
     [
         'guests',
         [
-            // The room plan and the calendar show who is staying by name, and get the whole row.
+            // These show who is staying by name. The table withholds the rest from who may not open
+            // the page of the guests.
             ROOMS_PERMISSIONS.plan,
             CALENDAR_PERMISSIONS.main,
             RESERVATIONS_PERMISSIONS.calendar,

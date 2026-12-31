@@ -20,10 +20,12 @@ import { hotelTables } from '../mock/index.ts';
 import { CONTRACTS_PERMISSIONS as CONTRACTS } from '../src/modules/appointment-bc/contracts/domain/constants/permissions.constants.ts';
 import { ReservationService } from '../src/modules/appointment-bc/reservations/api/reservation.service.ts';
 import { RESERVATIONS_PERMISSIONS as STAYS } from '../src/modules/appointment-bc/reservations/domain/constants/permissions.constants.ts';
+import { readStayWindow } from '../src/modules/appointment-bc/reservations/presenter/stay-window.util.ts';
 import { SessionService } from '../src/modules/auth-bc/session/api/session.service.ts';
 import { EventService } from '../src/modules/calendar-bc/calendar/api/event.service.ts';
 import { CALENDAR_PERMISSIONS as CALENDAR } from '../src/modules/calendar-bc/calendar/domain/constants/permissions.constants.ts';
 import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
+import { readCalendarData } from '../src/modules/calendar-bc/calendar/presenter/calendar-read.util.ts';
 import { GuestService } from '../src/modules/guest-bc/guests/api/guest.service.ts';
 import { GUESTS_PERMISSIONS as GUESTS } from '../src/modules/guest-bc/guests/domain/constants/permissions.constants.ts';
 import { RoomService } from '../src/modules/property-bc/rooms/api/room.service.ts';
@@ -85,7 +87,16 @@ const event = (id: string, extra: object = {}): object => ({
 });
 
 const ROWS: Record<string, object[]> = {
-    guests: [{ id: 'g1', name_th: 'ฮานะ', name_en: 'Hana', phone: '1' }],
+    guests: [
+        {
+            id: 'g1',
+            name_th: 'ฮานะ',
+            name_en: 'Hana',
+            phone: '1',
+            email: 'hana@example.com',
+            address: '12 Example Road',
+        },
+    ],
     rooms: [
         { id: 'r1', number: '101', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'READY' },
         { id: 'r2', number: '102', floor: 1, type_code: 'SINGLE', rate: 1200, status: 'CLEANING' },
@@ -567,4 +578,128 @@ test('the sessions come from the data file every time, not from what was stored'
     const sessions = new SessionService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
     assert.equal((await sessions.findAll()).length, ROLES.length);
     assert.equal(stored.get('demo-hotel.mock.sessions'), '[]');
+});
+
+const CONTACT = ['address', 'email', 'phone'];
+
+const isAttributes = (value: unknown): value is Readonly<Record<string, unknown>> =>
+    typeof value === 'object' && value !== null;
+
+const isAnswered = guardOf<{ attributes: Readonly<Record<string, unknown>> }>({
+    attributes: isAttributes,
+});
+
+/** The contact columns that each answer to a path holds, one list for each guest in it. */
+async function contactIn({ fetch }: Server, path: string): Promise<string[][]> {
+    const response = await fetch(`/api${path}`, {});
+    assert.equal(response.status, 200, path);
+    const rows = [dataOf(await response.json())].flat();
+    return rows.map((row) => {
+        assert.ok(isAnswered(row), path);
+        assert.deepEqual(row.attributes['name'], { th: 'ฮานะ', en: 'Hana' }, path);
+        return CONTACT.filter((column) => column in row.attributes);
+    });
+}
+
+const GUEST_READS = [
+    '/guests',
+    '/guests?ignore_limit=true',
+    '/guests/g1',
+    '/guests?filter=id||$in||g1',
+];
+
+test('a guest is whole to who may open the Guests page, and a name to who only reads names', async () => {
+    const whole: string[] = [];
+    for (const role of ROLES) {
+        const session = sessionOf(role);
+        const isWhole = session.permissions.includes(GUESTS.list);
+        if (isWhole) whole.push(role);
+        const hotel = await server(session);
+        for (const path of GUEST_READS) {
+            const held = await contactIn(hotel, path);
+            assert.deepEqual(held, [isWhole ? CONTACT : []], `${role}: ${path}`);
+        }
+        const guests = new GuestService({ api: hotel.api });
+        assert.deepEqual(await guests.findNamesByIds(['g1']), [
+            { id: 'g1', name: { th: 'ฮานะ', en: 'Hana' } },
+        ]);
+        const byId = guests.findByIds(['g1']);
+        if (isWhole) assert.equal((await byId)[0]?.phone, '1', role);
+        else await assert.rejects(byId, { name: 'ApiError' }, role);
+    }
+    assert.deepEqual(whole, ['FRONT_DESK', 'MANAGER', 'ADMIN']);
+});
+
+test('a housekeeper learns nothing of a phone, an e-mail or an address by asking about it', async () => {
+    const hotel = await server(sessionOf('HOUSEKEEPER'));
+    const answers = async (query: string): Promise<[number, unknown]> => {
+        const response = await hotel.fetch(`/api/guests?${query}`, {});
+        const body: unknown = await response.json();
+        assert.ok(typeof body === 'object' && body !== null && 'errors' in body, query);
+        return [response.status, body.errors];
+    };
+    const probes = [
+        (value: string): string => `filter=phone||$digits||${value}`,
+        (value: string): string => `or=name_th||$cont||x&or=email||$cont||${value}`,
+        (value: string): string => `s={"address":{"$starts":"${value}"}}`,
+    ];
+    for (const probe of probes) {
+        const right = await answers(probe('1'));
+        assert.equal(right[0], 400, probe('1'));
+        assert.deepEqual(await answers(probe('zzz')), right, probe('zzz'));
+    }
+    for (const column of CONTACT) assert.equal((await answers(`sort=${column}`))[0], 400, column);
+});
+
+test('the room plan and the calendar of a housekeeper name who is staying', async () => {
+    const { api } = await server(sessionOf('HOUSEKEEPER'));
+    const rooms = new RoomService({ api });
+    const reservations = new ReservationService({ api });
+    const guests = new GuestService({ api });
+    const desk = new RoomDeskOperationsService(rooms, reservations, guests);
+    const plan = await desk.findPlan(TODAY);
+    assert.deepEqual(plan.find(({ room }) => room.id === 'r1')?.guest, { th: 'ฮานะ', en: 'Hana' });
+    const data = await readCalendarData(
+        { from: TODAY, to: LATER },
+        {
+            // The test's calendars are no more than the writes need.
+            calendarLists: { findAll: () => Promise.resolve([]) },
+            calendar: new EventService({ api }),
+            reservations,
+            guests,
+            rooms,
+        },
+    );
+    assert.deepEqual(
+        data.guests.map(({ id }) => id),
+        ['g1'],
+    );
+});
+
+test('every other page that names a guest reads it with no more than its own permission', async () => {
+    for (const page of [STAYS.list, STAYS.calendar, CONTRACTS.list, CONTRACTS.document]) {
+        const { api } = await server({ permissions: [page] });
+        const guests = new GuestService({ api });
+        assert.equal((await guests.findNamesByIds(['g1'])).length, 1, page);
+        assert.equal((await guests.findByName('hana')).rows.length, 1, page);
+    }
+    const { api } = await server({ permissions: [STAYS.calendar] });
+    const reservations = new ReservationService({ api });
+    const data = await readStayWindow(TODAY, LATER, {
+        reservations: { findOverlapping: () => reservations.findHolding() },
+        guests: new GuestService({ api }),
+        rooms: { findAll: () => Promise.resolve([]) },
+    });
+    assert.equal(data.guests.get('g1')?.name.en, 'Hana');
+});
+
+test('who may open the paper of a contract, or pick a guest for one, is given the whole guest', () => {
+    // The paper prints the address and the phone, and a form finds a guest by phone or e-mail.
+    const needs = [CONTRACTS.document, CONTRACTS.create, CONTRACTS.update, STAYS.create];
+    for (const role of ROLES) {
+        const { permissions } = sessionOf(role);
+        if (needs.some((need) => permissions.includes(need))) {
+            assert.ok(permissions.includes(GUESTS.list), role);
+        }
+    }
 });

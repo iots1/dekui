@@ -28,7 +28,7 @@ declare module '@dekui/desktop-shell' {
 }
 
 async function results(stays: IReservation[], rooms: IRoom[], app: IApp): Promise<ISearchResult[]> {
-    const guests = await app.services.guests.findByIds(stays.map(({ guest_id }) => guest_id));
+    const guests = await app.services.guests.findNamesByIds(stays.map(({ guest_id }) => guest_id));
     return stays.map((stay) => {
         const guest = localized(guests.find(({ id }) => id === stay.guest_id)?.name);
         const room = rooms.find(({ id }) => id === stay.room_id)?.number ?? '?';

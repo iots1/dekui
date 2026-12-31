@@ -26,7 +26,7 @@ export async function readContractPage(
                       .filter(({ number }) => number.toLowerCase().includes(needle))
                       .map(({ id }) => id),
     });
-    const tenants = await guests.findByIds(found.rows.map(({ guest_id }) => guest_id));
+    const tenants = await guests.findNamesByIds(found.rows.map(({ guest_id }) => guest_id));
     return {
         rows: found.rows.map((contract) => ({
             id: contract.id,

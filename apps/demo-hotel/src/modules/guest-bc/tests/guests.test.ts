@@ -87,6 +87,19 @@ const PEOPLE = [
     ...Array.from({ length: 12 }, (_, i) => row(`x${i}`, 'ซ้ำ', 'Same Name', `09${i}`)),
 ];
 
+test('a read of names asks for no more, and finds the same guests', async () => {
+    const guests = service(
+        Array.from({ length: 101 }, (_, i) => row(`g${i}`, 'ซ้ำ', 'Same', `${i}`)),
+    );
+    const ids = [...(await guests.findAll()).map(({ id }) => id), 'gone'];
+    const named = await guests.findNamesByIds(ids);
+    assert.equal(named.length, 101);
+    for (const found of [named[0], (await guests.findByName('same')).rows[0]]) {
+        assert.deepEqual(Object.keys(found ?? {}).sort(), ['id', 'name']);
+    }
+    assert.deepEqual(await guests.findNamesByIds([]), []);
+});
+
 test('a guest is found by name in either language, e-mail or the digits of a phone number', async () => {
     const guests = service(PEOPLE);
     const all = (await guests.findAll()).map(({ id }) => id);

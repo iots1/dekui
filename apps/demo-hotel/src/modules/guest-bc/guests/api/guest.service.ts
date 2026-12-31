@@ -1,12 +1,14 @@
 /** /guests */
-import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, Guard, IPagedRows, IServiceDeps, Query } from '@dekui/desktop-shell';
 
 import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
-import { isGuest, isPhoneKeyword } from '../domain/guest.model.ts';
+import { isGuest, isGuestName, isPhoneKeyword } from '../domain/guest.model.ts';
 import type { IGuestDraft } from '../domain/interfaces/guest-draft.interface.ts';
+import type { IGuestName } from '../domain/interfaces/guest-name.interface.ts';
 import type { IGuest } from '../domain/interfaces/guest.interface.ts';
 import { GUESTS_PATH } from './constants/guests-path.constants.ts';
 import { IDS_PER_REQUEST } from './constants/ids-per-request.constants.ts';
+import { NAME_FIELDS } from './constants/name-fields.constants.ts';
 import { NAME_COLUMNS, SEARCHED_COLUMNS } from './constants/searched-columns.constants.ts';
 
 /** `||` separates the parts of a filter, so a run of bars that was typed counts as one. */
@@ -27,15 +29,29 @@ export class GuestService {
         return this.#api.findAll(GUESTS_PATH, isGuest);
     }
 
-    /** The guests of these ids; one that is gone is left out. */
-    async findByIds(ids: string[]): Promise<IGuest[]> {
+    /** The guests of these ids; one that is gone is left out. For who may open the Guests page. */
+    findByIds(ids: string[]): Promise<IGuest[]> {
+        return this.#findInBatches(ids, isGuest);
+    }
+
+    /** The names of the guests of these ids, for a page that shows no more of them. */
+    findNamesByIds(ids: string[]): Promise<IGuestName[]> {
+        return this.#findInBatches(ids, isGuestName, { fields: NAME_FIELDS });
+    }
+
+    async #findInBatches<Item>(
+        ids: string[],
+        isItem: Guard<Item>,
+        query: Query = {},
+    ): Promise<Item[]> {
         const wanted = [...new Set(ids)].map((id) => encodeURIComponent(id));
         const batches = Array.from({ length: Math.ceil(wanted.length / IDS_PER_REQUEST) }, (_, i) =>
             wanted.slice(i * IDS_PER_REQUEST, (i + 1) * IDS_PER_REQUEST),
         );
         const found = await Promise.all(
             batches.map((batch) =>
-                this.#api.findAll(GUESTS_PATH, isGuest, {
+                this.#api.findAll(GUESTS_PATH, isItem, {
+                    ...query,
                     filter: [`id||$in||${batch.join(',')}`],
                 }),
             ),
@@ -55,9 +71,10 @@ export class GuestService {
      * The first guests named so in either language, with how many there are: a list of another
      * table is searched by their ids, and no more of them go in one request.
      */
-    findByName(keyword: string): Promise<IPagedRows<IGuest>> {
+    findByName(keyword: string): Promise<IPagedRows<IGuestName>> {
         const or = containing(NAME_COLUMNS, asValue(keyword));
-        return this.#api.findPage(GUESTS_PATH, isGuest, { or, limit: IDS_PER_REQUEST });
+        const query = { or, limit: IDS_PER_REQUEST, fields: NAME_FIELDS };
+        return this.#api.findPage(GUESTS_PATH, isGuestName, query);
     }
 
     /** The first guests that the list page would find for the keyword. */

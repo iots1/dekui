@@ -2,21 +2,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IGuestName } from '../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
 import { readTermsChoices } from '../contracts/presenter/terms-choices.util.ts';
 import { readBookingChoices } from '../reservations/presenter/booking-choices.util.ts';
 
-const hana: IGuest = {
-    id: 'g1',
-    name: { th: 'ฮานะ', en: 'Hana' },
-    phone: '1',
-    email: null,
-    address: null,
-};
+const hana: IGuestName = { id: 'g1', name: { th: 'ฮานะ', en: 'Hana' } };
 
-function guests(asked: string[][]): { findByIds: (ids: string[]) => Promise<IGuest[]> } {
+function guests(asked: string[][]): { findNamesByIds: (ids: string[]) => Promise<IGuestName[]> } {
     return {
-        findByIds: (ids): Promise<IGuest[]> => {
+        findNamesByIds: (ids): Promise<IGuestName[]> => {
             asked.push(ids);
             return Promise.resolve([hana].filter(({ id }) => ids.includes(id)));
         },

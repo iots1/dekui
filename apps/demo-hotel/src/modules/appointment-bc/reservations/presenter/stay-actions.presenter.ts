@@ -12,7 +12,7 @@ import {
 import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
-import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IGuestName } from '../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { writeCheckOut } from '../domain/check-out.usecase.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
@@ -28,7 +28,7 @@ import type { IStayActions } from './interfaces/stay-actions.interface.ts';
 import { checkMove } from './stay-move.util.ts';
 import { stayRefusalTextOf } from './stay-refusal.util.ts';
 
-const guestItemOf = ({ id, name }: IGuest): ILookupItem => ({ id, label: localized(name) });
+const guestItemOf = ({ id, name }: IGuestName): ILookupItem => ({ id, label: localized(name) });
 
 export function createStayActions(
     ctx: IPageContext,

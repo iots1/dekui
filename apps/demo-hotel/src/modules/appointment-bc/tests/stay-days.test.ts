@@ -68,7 +68,7 @@ test('the room calendar reads the guests of the stays it shows, and every room',
     const data = await readStayWindow(TODAY, addDays(TODAY, 7), {
         reservations: service(),
         guests: {
-            findByIds: (wanted): Promise<[]> => {
+            findNamesByIds: (wanted): Promise<[]> => {
                 asked.push([...wanted].sort());
                 return Promise.resolve([]);
             },

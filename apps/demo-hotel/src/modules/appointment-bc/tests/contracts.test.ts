@@ -279,7 +279,7 @@ function listServices(): IContractPageServices {
                     pagination: { ...pagination, total_pages: 1 },
                 });
             },
-            findByIds: (ids) => Promise.resolve(guests.filter(({ id }) => ids.includes(id))),
+            findNamesByIds: (ids) => Promise.resolve(guests.filter(({ id }) => ids.includes(id))),
         },
         rooms: {
             findAll: (): Promise<IRoom[]> =>

@@ -43,7 +43,7 @@ export class RoomDeskOperationsService implements IRoomDesk {
         ]);
         const stays = [...inHouse, ...due];
         const states = rooms.map((room) => ({ room, ...roomState(room, stays, today) }));
-        const guests = await this.#guests.findByIds(
+        const guests = await this.#guests.findNamesByIds(
             states.flatMap(({ stay }) => (stay === undefined ? [] : [stay.guest_id])),
         );
         return states.map(({ room, state, stay }) => {

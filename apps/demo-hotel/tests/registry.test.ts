@@ -30,7 +30,7 @@ test('a facade works with the services the application holds, not with copies', 
         t.mock.method(services.reservations, 'findInHouse', nothing),
         t.mock.method(services.reservations, 'findDue', nothing),
         t.mock.method(services.reservations, 'findOfGuest', nothing),
-        t.mock.method(services.guests, 'findByIds', nothing),
+        t.mock.method(services.guests, 'findNamesByIds', nothing),
     ];
 
     await services.roomDesk.findPlan('2027-03-10');

@@ -10,7 +10,7 @@ import {
 
 import type { HeldRead } from '../../../../shared/presenter/types/held-read.type.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
-import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IGuestName } from '../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
 import { t } from '../contracts.text.ts';
 import { checkTerms, isContractTerms, nextNumber, termsOf } from '../domain/contract.model.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
@@ -19,7 +19,7 @@ import { askTerms } from '../view/components/contract-dialog.component.ts';
 import { TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
 import { readTermsChoices } from './terms-choices.util.ts';
 
-const tenantItemOf = ({ id, name }: IGuest): ILookupItem => ({ id, label: localized(name) });
+const tenantItemOf = ({ id, name }: IGuestName): ILookupItem => ({ id, label: localized(name) });
 
 /** -> the saved contract, or null when cancelled, given up or already being opened. */
 export async function editTerms(

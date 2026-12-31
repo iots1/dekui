@@ -56,7 +56,7 @@ export async function readStayPage(
     const { rows: stays, pagination } = await readStays();
     const guestIds = stays.map(({ guest_id }) => guest_id);
     // The guest the page is for is named in its title, with or without a stay.
-    const shownGuests = await guests.findByIds(
+    const shownGuests = await guests.findNamesByIds(
         guest === undefined ? guestIds : [guest, ...guestIds],
     );
     const data = { stays, guests: byId(shownGuests), rooms: byId(allRooms) };

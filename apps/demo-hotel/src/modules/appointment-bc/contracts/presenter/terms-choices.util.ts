@@ -7,7 +7,7 @@ export async function readTermsChoices(
     { guests, rooms }: ITermsServices,
 ): Promise<ITermsChoices> {
     const [[tenant], allRooms] = await Promise.all([
-        guests.findByIds(tenantId === undefined ? [] : [tenantId]),
+        guests.findNamesByIds(tenantId === undefined ? [] : [tenantId]),
         rooms.findAll(),
     ]);
     return { tenant, rooms: allRooms };
