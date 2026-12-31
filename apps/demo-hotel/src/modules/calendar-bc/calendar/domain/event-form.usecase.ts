@@ -74,6 +74,15 @@ function ruleOf(form: Partial<IEventForm>): string | null {
     });
 }
 
+/**
+ * The rule to write after the form. While the repeat fields say what they were shown with, the text
+ * stays: it may hold more than the form can show, or be one that cannot be read here.
+ */
+export function ruleAfterEdit(before: IEventDraft, form: Partial<IEventForm>): string | null {
+    const typed = ruleOf(form);
+    return typed === ruleOf(formOf(before)) ? before.recurrence_rule : typed;
+}
+
 const orNull = (text: string | null | undefined): string | null => {
     const trimmed = (text ?? '').trim();
     return trimmed === '' ? null : trimmed;

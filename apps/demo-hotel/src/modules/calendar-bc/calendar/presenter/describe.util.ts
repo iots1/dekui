@@ -2,7 +2,7 @@
 import { formatDateLong } from '@dekui/desktop-shell';
 
 import { t, weekdayName } from '../calendar.text.ts';
-import { reminderLeadOf, rulePartsOf } from '../domain/describe.usecase.ts';
+import { isUnreadRule, reminderLeadOf, rulePartsOf } from '../domain/describe.usecase.ts';
 import type { Frequency } from '../domain/types/frequency.type.ts';
 
 function everyOf(freq: Frequency, count: number): string {
@@ -20,6 +20,7 @@ function everyOf(freq: Frequency, count: number): string {
 
 /** Empty for an event that happens once. */
 export function describeRule(text: string | null): string {
+    if (isUnreadRule(text)) return t('Rule not understood: shown once');
     const rule = rulePartsOf(text);
     if (rule === null) return '';
     const parts = [everyOf(rule.freq, rule.interval)];

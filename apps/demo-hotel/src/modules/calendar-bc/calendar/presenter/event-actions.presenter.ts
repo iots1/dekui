@@ -16,7 +16,7 @@ import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
 import { t } from '../calendar.text.ts';
 import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import { checkForm, draftFromForm, formOf } from '../domain/event-form.usecase.ts';
+import { checkForm, draftFromForm, formOf, ruleAfterEdit } from '../domain/event-form.usecase.ts';
 import { draftOf } from '../domain/event.model.ts';
 import type { IChanges } from '../domain/interfaces/changes.interface.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
@@ -146,7 +146,10 @@ export function createEventActions(
         const values = await fill(t('Edit event'), before);
         const eventData = data();
         if (values === null || eventData === null) return;
-        const draft = draftFromForm(values, before.attendees);
+        const draft = {
+            ...draftFromForm(values, before.attendees),
+            recurrence_rule: ruleAfterEdit(before, values),
+        };
         // A new rule is of the series, not of one day of it.
         const scope = await askScope(occurrence, t('Change which events?'), {
             canBeAlone: draft.recurrence_rule === before.recurrence_rule,

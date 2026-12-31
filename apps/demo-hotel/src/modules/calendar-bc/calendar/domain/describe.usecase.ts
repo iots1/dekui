@@ -5,12 +5,18 @@ import type { IRule } from './interfaces/rule.interface.ts';
 import { parseRule } from './recurrence.usecase.ts';
 import type { ReminderLead } from './types/reminder-lead.type.ts';
 
-/** Null for an event that happens once. Only a weekly rule is told with its weekdays. */
+/**
+ * Null for an event that happens once, and for a rule that cannot be read. Only a weekly rule is
+ * told with its weekdays.
+ */
 export function rulePartsOf(text: string | null): IRule | null {
     const rule = parseRule(text);
     if (rule === null) return null;
     return { ...rule, byDay: rule.freq === 'WEEKLY' ? rule.byDay : [] };
 }
+
+export const isUnreadRule = (text: string | null): boolean =>
+    text !== null && parseRule(text) === null;
 
 export function reminderLeadOf(minutes: number): ReminderLead {
     if (minutes === 0) return { code: 'AT_START' };

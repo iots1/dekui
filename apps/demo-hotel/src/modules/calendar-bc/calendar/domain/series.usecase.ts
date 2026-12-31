@@ -25,11 +25,10 @@ const exceptionsOf = (
 /** The series as it was, ending the day before `start`. */
 function endedBefore(series: ICalendarEvent, start: string): IEventDraft {
     const rule = parseRule(series.recurrence_rule);
-    const recurrence_rule =
-        rule === null
-            ? null
-            : formatRule({ ...rule, count: null, until: addDays(dayOf(start), -1) });
-    return { ...draftOf(series), recurrence_rule };
+    // A rule that cannot be read cannot be ended, and without one the earlier changes are lost.
+    if (rule === null) return draftOf(series);
+    const ended = { ...rule, count: null, until: addDays(dayOf(start), -1) };
+    return { ...draftOf(series), recurrence_rule: formatRule(ended) };
 }
 
 /** An occurrence changed on its own: a row that names its series and the start it replaces. */

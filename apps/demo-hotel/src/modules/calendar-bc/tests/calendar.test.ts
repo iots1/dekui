@@ -4,10 +4,17 @@ import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/d
 
 import { EventService } from '../calendar/api/event.service.ts';
 import { MAX_RULE_INTERVAL } from '../calendar/domain/constants/recurrence.constants.ts';
-import { reminderLeadOf, rulePartsOf } from '../calendar/domain/describe.usecase.ts';
-import { checkForm, draftFromForm, formOf } from '../calendar/domain/event-form.usecase.ts';
+import { isUnreadRule, reminderLeadOf, rulePartsOf } from '../calendar/domain/describe.usecase.ts';
+import {
+    checkForm,
+    draftFromForm,
+    formOf,
+    ruleAfterEdit,
+} from '../calendar/domain/event-form.usecase.ts';
 import { draftOf } from '../calendar/domain/event.model.ts';
 import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
+import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';
+import type { IEventForm } from '../calendar/domain/interfaces/event-form.interface.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { IRule } from '../calendar/domain/interfaces/rule.interface.ts';
 import {
@@ -19,6 +26,7 @@ import {
 import { dueReminders } from '../calendar/domain/reminder.usecase.ts';
 import { findEvents } from '../calendar/domain/search.usecase.ts';
 import { changeOccurrence, removeOccurrence } from '../calendar/domain/series.usecase.ts';
+import { describeRule } from '../calendar/presenter/describe.util.ts';
 import { mockResources } from '../mock/index.ts';
 
 const rule = (text: string): IRule => {
@@ -109,10 +117,152 @@ test('calendar: a broken rule shows its event once, and leaves the others on the
         const broken = event('broken', { recurrence_rule });
         assert.deepEqual(
             occurrencesOf([broken, good], '2027-01-04', '2027-01-08').map(({ key }) => key),
-            ['broken', 'good@2027-01-04T09:00', 'good@2027-01-05T09:00'],
+            ['broken@2027-01-04T09:00', 'good@2027-01-04T09:00', 'good@2027-01-05T09:00'],
             recurrence_rule,
         );
     }
+});
+
+const unreadRule = 'FREQ=HOURLY;COUNT=3';
+const unread = event('u', { recurrence_rule: unreadRule });
+
+const standIn = (
+    id: string,
+    original: string,
+    more: Partial<ICalendarEvent> = {},
+): ICalendarEvent =>
+    event(id, {
+        recurring_event_id: 'u',
+        original_starts_at: original,
+        starts_at: original,
+        ends_at: `${original.slice(0, 10)}T10:00`,
+        ...more,
+    });
+
+const shown = (events: ICalendarEvent[]): [string, string][] =>
+    occurrencesOf(events, '2027-01-04', '2027-01-08').map(({ key, event: row }) => [key, row.id]);
+
+test('calendar: a series whose rule cannot be read happens once, at its own start', () => {
+    const [found, ...others] = occurrencesOf([unread], '2027-01-04', '2027-01-11');
+    assert.deepEqual(others, []);
+    assert.equal(found?.series, unread);
+    assert.equal(found.originalStart, '2027-01-04T09:00');
+    assert.equal(found.key, 'u@2027-01-04T09:00');
+    assert.deepEqual(occurrencesOf([unread], '2027-01-05', '2027-01-11'), []);
+    assert.deepEqual(occurrencesOf([unread], '2026-12-28', '2027-01-04'), []);
+    assert.deepEqual(shown([{ ...unread, status: 'CANCELLED' }]), []);
+});
+
+test('calendar: a change to a series whose rule cannot be read stands in for it', () => {
+    const changed = standIn('x', '2027-01-04T09:00', { starts_at: '2027-01-04T09:30' });
+    assert.deepEqual(shown([unread, changed]), [['u@2027-01-04T09:00', 'x']]);
+    const gone = standIn('g', '2027-01-04T09:00', { status: 'CANCELLED' });
+    assert.deepEqual(shown([unread, gone]), []);
+    assert.deepEqual(shown([unread, standIn('y', '2027-01-05T09:00')]), [
+        ['u@2027-01-04T09:00', 'u'],
+        ['u@2027-01-05T09:00', 'y'],
+    ]);
+});
+
+test('calendar: deleting all of a series whose rule cannot be read takes its changes too', () => {
+    const events = [unread, standIn('x', '2027-01-05T09:00')];
+    const target = occurrence(events, '2027-01-04');
+    assert.deepEqual(removeOccurrence(events, target, 'all').remove, ['x', 'u']);
+});
+
+test('calendar: a rule that cannot be read is kept by the series it cannot end', () => {
+    const events = [unread, standIn('x', '2027-01-05T09:00'), standIn('y', '2027-01-06T09:00')];
+    const target = occurrence(events, '2027-01-06');
+    const removed = removeOccurrence(events, target, 'following');
+    assert.equal(removed.update[0]?.draft.recurrence_rule, unreadRule);
+    assert.deepEqual(removed.remove, ['y']);
+    const changed = changeOccurrence(events, target, draftOf(target.event), 'following');
+    assert.equal(changed.update[0]?.draft.recurrence_rule, unreadRule);
+});
+
+test('calendar: moving or answering keeps a rule that cannot be read', () => {
+    const target = occurrence([unread], '2027-01-04');
+    // What the page writes for an occurrence carries the rule of its series.
+    const draft = {
+        ...draftOf(target.event),
+        recurrence_rule: target.series?.recurrence_rule ?? null,
+        starts_at: '2027-01-05T09:00',
+        ends_at: '2027-01-05T10:00',
+    };
+    assert.equal(draft.recurrence_rule, unreadRule);
+    const all = changeOccurrence([unread], target, draft, 'all');
+    assert.equal(all.update[0]?.draft.recurrence_rule, unreadRule);
+    const one = changeOccurrence([unread], target, draft, 'this');
+    assert.deepEqual([one.update, one.remove], [[], []]);
+    assert.equal(one.create[0]?.original_starts_at, '2027-01-04T09:00');
+});
+
+/** The dialog gives back what it was shown, but for what was typed. */
+const typed = (before: IEventDraft, more: Partial<IEventForm>): string | null =>
+    ruleAfterEdit(before, { ...formOf(before), ...more });
+
+test('calendar: a rule stays as written while the repeat fields are left alone', () => {
+    for (const recurrence_rule of [
+        unreadRule,
+        'FREQ=WEEKLY',
+        'FREQ=DAILY;INTERVAL=1',
+        'FREQ=MONTHLY;BYDAY=MO;COUNT=3',
+    ]) {
+        const before = draftOf(event('e', { recurrence_rule }));
+        assert.equal(typed(before, { title_th: 'ใหม่' }), recurrence_rule);
+        // Fields the rule is not made of, or that are not on screen.
+        assert.equal(typed(before, { start_time: '11:00', location: 'Pool' }), recurrence_rule);
+        if (formOf(before).ends === 'NEVER') {
+            assert.equal(typed(before, { until: '2027-12-31', count: 2 }), recurrence_rule);
+        }
+    }
+    assert.equal(typed(draftOf(event('e')), { title_th: 'ใหม่' }), null);
+});
+
+test('calendar: a new repeat replaces the rule', () => {
+    assert.equal(typed(draftOf(unread), { repeat: 'DAILY' }), 'FREQ=DAILY');
+    const weekly = draftOf(event('w', { recurrence_rule: 'FREQ=WEEKLY' }));
+    assert.equal(typed(weekly, { interval: 2 }), 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO');
+    assert.equal(typed(weekly, { is_on_2: true }), 'FREQ=WEEKLY;BYDAY=MO,TU');
+    assert.equal(typed(weekly, { repeat: 'NONE' }), null);
+});
+
+test('calendar: a weekly series moved to another weekday in the form falls on that day', () => {
+    for (const [written, expected] of [
+        ['FREQ=WEEKLY', 'FREQ=WEEKLY'],
+        ['FREQ=WEEKLY;BYDAY=MO', 'FREQ=WEEKLY;BYDAY=TU'],
+    ]) {
+        const weekly = event('w', { recurrence_rule: written ?? null });
+        const target = occurrence([weekly], '2027-01-11');
+        const before = {
+            ...draftOf(weekly),
+            starts_at: target.starts_at,
+            ends_at: target.ends_at,
+        };
+        const values = { ...formOf(before), start_date: '2027-01-12', end_date: '2027-01-12' };
+        const draft = { ...draftFromForm(values), recurrence_rule: ruleAfterEdit(before, values) };
+        const next = changeOccurrence([weekly], target, draft, 'all').update[0]?.draft;
+        assert.ok(next !== undefined);
+        assert.equal(next.recurrence_rule, expected);
+        const moved = { ...weekly, starts_at: next.starts_at, ends_at: next.ends_at };
+        assert.deepEqual(
+            occurrencesOf(
+                [{ ...moved, recurrence_rule: next.recurrence_rule }],
+                '2027-01-04',
+                '2027-01-20',
+            ).map((found) => found.starts_at),
+            ['2027-01-05T09:00', '2027-01-12T09:00', '2027-01-19T09:00'],
+            written,
+        );
+    }
+});
+
+test('calendar: a rule that cannot be read is said, and no rule is not', () => {
+    assert.equal(isUnreadRule(null), false);
+    assert.equal(isUnreadRule('FREQ=DAILY'), false);
+    for (const text of brokenRules) assert.equal(isUnreadRule(text), true, text);
+    assert.equal(describeRule(null), '');
+    assert.notEqual(describeRule(unreadRule), '');
 });
 
 test('calendar: an end day is a real date, and may carry a time', () => {

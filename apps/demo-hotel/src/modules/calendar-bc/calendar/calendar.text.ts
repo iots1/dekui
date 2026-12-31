@@ -85,6 +85,7 @@ const THAI = {
     'Every {count} weeks': 'ทุก {count} สัปดาห์',
     'Every {count} months': 'ทุก {count} เดือน',
     'Every {count} years': 'ทุก {count} ปี',
+    'Rule not understood: shown once': 'อ่านกติกาการทำซ้ำไม่ได้ จึงแสดงครั้งเดียว',
     'on {days}': 'ใน{days}',
     'until {day}': 'ถึง {day}',
     '{count} times': 'รวม {count} ครั้ง',

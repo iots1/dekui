@@ -137,13 +137,20 @@ export function occurrencesOf(events: ICalendarEvent[], from: string, to: string
     return events.flatMap((event): IOccurrence[] => {
         const rule = parseRule(event.recurrence_rule);
         if (rule === null) {
-            const master = series.get(event.recurring_event_id ?? '') ?? null;
+            // Another program may read the rule, but here only its own start is known.
+            const isUnreadSeries =
+                event.recurrence_rule !== null && event.recurring_event_id === null;
+            const master = isUnreadSeries
+                ? event
+                : (series.get(event.recurring_event_id ?? '') ?? null);
+            const originalStart = isUnreadSeries ? event.starts_at : event.original_starts_at;
+            const key = keyOf(master?.id ?? event.id, originalStart);
             // One that stands in for an occurrence of a series that is gone is gone with it.
             const isOrphan = event.recurring_event_id !== null && master === null;
             const isOutside = event.ends_at <= begin || event.starts_at >= end;
-            if (isOrphan || isOutside || event.status === 'CANCELLED') return [];
-            const { starts_at, ends_at, original_starts_at: originalStart } = event;
-            const key = keyOf(master?.id ?? event.id, originalStart);
+            const isReplaced = isUnreadSeries && replaced.has(key);
+            if (isOrphan || isOutside || isReplaced || event.status === 'CANCELLED') return [];
+            const { starts_at, ends_at } = event;
             return [{ event, key, series: master, originalStart, starts_at, ends_at }];
         }
         const length = minutesBetween(event.starts_at, event.ends_at);
