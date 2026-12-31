@@ -4,6 +4,69 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// What parses text as markup: a property or a method of an element, of a range or of `Document`.
+const MARKUP_NAMES = [
+    'innerHTML',
+    'outerHTML',
+    'insertAdjacentHTML',
+    'createContextualFragment',
+    'setHTMLUnsafe',
+    'parseHTMLUnsafe',
+];
+const SINK = `/^(${MARKUP_NAMES.join('|')})$/`;
+const MARKUP_MESSAGE = 'Markup is never parsed from text: build elements with h().';
+
+const anyOf = (...selectors) => `:matches(${selectors.join(', ')})`;
+const CAST = anyOf('TSAsExpression', 'TSTypeAssertion');
+const CALL_OF_JSON = "CallExpression.expression[callee.property.name='json']";
+const AWAIT_OF_JSON = "AwaitExpression.expression[argument.callee.property.name='json']";
+
+// What `no-restricted-syntax` refuses everywhere. A block that sets the rule again replaces the
+// whole list for its files, so it spreads this one in.
+const RESTRICTED_SYNTAX = [
+    {
+        // By its name, or by the same name as text: el['innerHTML'].
+        selector: anyOf(
+            `MemberExpression[property.name=${SINK}]`,
+            `MemberExpression[computed=true][property.value=${SINK}]`,
+        ),
+        message: MARKUP_MESSAGE,
+    },
+    {
+        // srcdoc is a whole page: assigned, set as an attribute, or handed to h().
+        selector: anyOf(
+            "AssignmentExpression > MemberExpression.left[property.name='srcdoc']",
+            "AssignmentExpression > MemberExpression.left[property.value='srcdoc']",
+            "Property[key.name='srcdoc']",
+            "Property[key.value='srcdoc']",
+            "CallExpression[callee.property.name='setAttribute'][arguments.0.value='srcdoc']",
+        ),
+        message: MARKUP_MESSAGE,
+    },
+    {
+        selector: `${CAST} > CallExpression.expression[callee.object.name='JSON'][callee.property.name='parse']`,
+        message:
+            '`as` checks nothing, and the text may hold anything: take it as `unknown`, then a guard (guardOf).',
+    },
+    {
+        selector: "CallExpression[callee.name='Boolean']",
+        message:
+            "Boolean(x) is true for the string 'false'. Compare explicitly (!== undefined, === true, !== '').",
+    },
+    {
+        selector: "UnaryExpression[operator='!'] > UnaryExpression[operator='!']",
+        message:
+            "!!x is true for the string 'false'. Compare explicitly (!== undefined, === true, !== '').",
+    },
+];
+
+// A test may cast the answer of its own mock; what ships may not.
+const ANSWER_CAST = {
+    selector: `${CAST} > ${anyOf(CALL_OF_JSON, AWAIT_OF_JSON)}`,
+    message:
+        '`as` checks nothing, and an answer may hold anything: read it through ApiClient, or take it as `unknown`, then a guard.',
+};
+
 // The `strict` type-checked set of typescript-eslint, no warnings (only errors), and the same rules
 // for tests.
 export default tseslint.config(
@@ -66,23 +129,8 @@ export default tseslint.config(
 
             eqeqeq: ['error', 'always'],
             '@typescript-eslint/no-non-null-assertion': 'error',
-            'no-restricted-syntax': [
-                'error',
-                {
-                    selector: "MemberExpression[property.name=/^(inner|outer)HTML$|^insertAdjacentHTML$/]",
-                    message: 'Markup is never parsed from text: build elements with h().',
-                },
-                {
-                    selector: "CallExpression[callee.name='Boolean']",
-                    message:
-                        "Boolean(x) is true for the string 'false'. Compare explicitly (!== undefined, === true, !== '').",
-                },
-                {
-                    selector: "UnaryExpression[operator='!'] > UnaryExpression[operator='!']",
-                    message:
-                        "!!x is true for the string 'false'. Compare explicitly (!== undefined, === true, !== '').",
-                },
-            ],
+            'no-eval': 'error',
+            'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],
 
             '@typescript-eslint/naming-convention': [
                 'error',
@@ -138,6 +186,11 @@ export default tseslint.config(
     {
         files: ['**/{scripts,tests}/**/*.ts', 'packages/tooling/**/*.ts'],
         languageOptions: { globals: globals.node },
+    },
+    {
+        files: ['apps/*/src/**/*.ts', 'packages/*/src/**/*.ts'],
+        ignores: ['**/tests/**'],
+        rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ANSWER_CAST] },
     },
     {
         files: ['**/tests/**/*.test.ts'],

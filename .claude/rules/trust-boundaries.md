@@ -8,9 +8,9 @@ anybody with the address of the API, does not run our code. So ask these before 
 | It comes from | It is | So |
 |---|---|---|
 | the server | JSON of any shape | give `ApiClient` the guard of the record; never name the type alone |
-| `localStorage`, `JSON.parse`, `response.json()` | text of an older version, or edited by hand | `unknown`, then a guard; what fails gives the default |
+| `localStorage`, `JSON.parse`, `response.json()` | text of an older version, or edited by hand | `unknown`, then a guard; what fails gives the default, and is replaced where it is stored, or every load fails on it |
 | the URL: hash, query, route parameter | typed by anybody | compare with what is known; an id that is not found is said on the page |
-| drag and drop, the clipboard | from any other page | as storage; what fails is ignored |
+| drag and drop, the clipboard | from any other page, which can set any drag type | a guard, also when "only our code writes this"; what fails is ignored |
 | a file that was picked | any size and type | check both before the upload; the server checks again |
 
 - The guard of a record stands in its module's `domain/`, and **checks every field the type promises**: a union against
@@ -26,6 +26,18 @@ anybody with the address of the API, does not run our code. So ask these before 
 
 A URL from data can be `javascript:`. Check its scheme against the few that are meant before it reaches `window.open`,
 `href` or `src`. Look in the kit's `index.ts` for that check before writing one. A new tab gets no `opener`.
+
+## Code that serves a file
+
+Decode the path of a URL first, then resolve it, then compare it with the narrowest folder that may be served, ending in
+a separator: `%2f` brings `..` in after the URL was parsed. A server for developers binds to 127.0.0.1 and checks
+`Host`, or a web page that points its own domain at this computer reads the files.
+
+## A protection that did not apply fails loudly
+
+`replace()` that finds no match answers the text as it was. Code that adds a protection to a page or a file throws
+when it has nowhere to put it, and its test reads the real thing, such as the page of the demo, not a sample written
+for the test.
 
 ## A rule that protects data is the server's
 
@@ -73,7 +85,12 @@ An action is pinned to a full commit hash, its version in a comment behind it: a
 | Mistake | Reported by |
 |---|---|
 | a new unsafe `as` in a file written with Write or Edit | the `type-guard` hook |
-| markup from text | lint |
+| markup from text, `eval` | lint |
+| `as` directly on `JSON.parse(…)`, or on `.json()` outside tests | lint |
+| a runtime dependency of `desktop-shell` or `ui-framework` | `packages/tooling/tests/dependencies.test.ts` |
+| the policy missing from the demo's page or a generated one | `packages/tooling/tests/security.test.ts` |
+| the dev server answering another `Host`, or a file outside its folder | `packages/tooling/tests/serve-scope.test.ts` |
 
-Nothing notices a guard that skips a field, an unchecked URL, a second write, a hidden button or an unpinned action. The
-`self-review` skill has a search for each: these are yours to see.
+Nothing notices a guard that skips a field, a cast a step after the parse, an unchecked URL or path, a protection that
+did not apply, a second write, a hidden button or an unpinned action. The `self-review` skill has searches for these:
+they are yours to see.

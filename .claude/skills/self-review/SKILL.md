@@ -43,6 +43,8 @@ added '1a cast' '[\w)\]}] as ([A-Z({]|(unknown|string|number|boolean|object|neve
 added '1b read from outside' 'JSON\.parse|\.json\(\)|getItem\(|getData\(|location\.(hash|search)|ctx\.params' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1e number from text' '\b(Number|parseFloat|parseInt)\(' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1c key written by name' '\w\[\w+\]\s*(\?\?)?=(?!=)' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
+added '1f URL decoded' 'decodeURI(Component)?\(' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
+added '1g tag of a page' '[\x27"`]</?(meta|head|body|html|script|link)\b' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1d link' 'window\.open\(|location\.(href|assign|replace)|\b(href|src)\b\s*[:=](?!=)' 'apps/*/src/*.ts' 'packages/desktop-shell/src/*.ts'
 added '2 words in the domain' '\bt\(' 'apps/*/domain/*.ts' ':!*/domain/constants/*'
 added '3 writes' '\b(?!ctx\b)\w+\.(create|update|remove|upload|reschedule|save\w*|set[A-Z]\w*)\(' 'apps/*/presenter/*.ts' 'apps/*/api/*.ts' 'apps/*.module.ts'
@@ -77,6 +79,8 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 | 1e number from text | what happens with text that is no number? | it was checked, or a pattern already allowed digits only |
 | 1c key written by name | can data choose the key? `__proto__` | the key is one of our own names, or an index |
 | 1d link | can data choose the URL? `javascript:` | the URL is ours, or its scheme was checked |
+| 1f URL decoded | `%2f` is now `/`: can the text reach a file or a path? | it is compared with known values; or resolved, then held to its folder |
+| 1g tag of a page | what if the page spells the tag another way? `replace` says nothing | a miss shows at once, or throws; a protection has a test on the real page |
 | 2 words in the domain, 2b | which code is it, and who picks the words? | never for what a use case returns; the architecture test reports an import of a `*.text.ts` too, not a literal |
 | 3 writes | is there a second write in the same action, or a loop of them? | it is one; or it stands once, with its comment, and is in your report |
 | 4 whole tables | does the table grow with time? | the house bounds it |

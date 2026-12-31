@@ -1,13 +1,15 @@
 import { assetUrl } from '@dekui/ui-framework/theme';
 
+import type { IWallpaperPreset } from '../domain/interfaces/wallpaper-preset.interface.ts';
+import { isWallpaperPresets } from '../domain/wallpaper-presets.model.ts';
 import { WALLPAPER_MAX_PX } from './constants/wallpaper.constants.ts';
-import type { IWallpaperPreset } from './interfaces/wallpaper-preset.interface.ts';
 
 export async function loadWallpapers(): Promise<IWallpaperPreset[]> {
     const response = await fetch(assetUrl('wallpapers.json'));
     if (!response.ok) throw new Error('wallpapers.json not found');
-    // A file of this project, not something a user can change.
-    return (await response.json()) as IWallpaperPreset[];
+    const list: unknown = await response.json();
+    if (!isWallpaperPresets(list)) throw new Error('wallpapers.json is not a list of wallpapers');
+    return list;
 }
 
 /** An image file -> a resized JPEG data URL. */

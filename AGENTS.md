@@ -214,6 +214,9 @@ Every word on screen is in Thai and English.
 - Letters and digits are matched by `event.code`, so any keyboard language works. Use
   `comboFromEvent`, never compare `event.key` for a letter.
 - A widget that consumes a key calls `preventDefault()`; the global keys then skip it.
+- Keys of a word an input method is composing reach no widget: `initComposingGuard` stops them, so a
+  widget does not ask. Code that listens in the capture phase, or runs without `startDesktop`, checks
+  `event.isComposing` itself.
 - Give every page a `focusDefault`, and keep focus visible.
 - Whatever the mouse can do, the keyboard must be able to do.
 - `Ctrl+N`, `Ctrl+T` and `Ctrl+W` belong to the browser. See [docs/keyboard.md](docs/keyboard.md).

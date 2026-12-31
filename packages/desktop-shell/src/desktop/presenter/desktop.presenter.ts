@@ -9,7 +9,6 @@ import type { IPoint } from '../../widgets/interfaces/point.interface.ts';
 import { openMenu } from '../../widgets/menu.component.ts';
 import type { IWindowManager } from '../../windows/presenter/interfaces/window-manager.interface.ts';
 import { createDesktopStore } from '../api/desktop.store.ts';
-import type { IWallpaperPreset } from '../api/interfaces/wallpaper-preset.interface.ts';
 import { loadWallpapers, readImage } from '../api/wallpaper.service.ts';
 import {
     defaultDock,
@@ -23,6 +22,7 @@ import type { ICell } from '../domain/interfaces/cell.interface.ts';
 import type { IDesktopShortcut } from '../domain/interfaces/desktop-shortcut.interface.ts';
 import type { IDockSettings } from '../domain/interfaces/dock-settings.interface.ts';
 import type { IProgramTile } from '../domain/interfaces/program-tile.interface.ts';
+import type { IWallpaperPreset } from '../domain/interfaces/wallpaper-preset.interface.ts';
 import type { IWallpaper } from '../domain/interfaces/wallpaper.interface.ts';
 import {
     addItem,

@@ -14,6 +14,9 @@ What the hooks cannot see is yours to do:
 
 - **A missing test.** New or changed logic in `domain/` comes with a unit test in the same change. A bug
   fix starts with a test that fails without the fix.
+- **A reported vulnerability** is a claim, from a scanner, a person or an AI. Reproduce it on the present code before
+  changing anything, run the same attack after the fix, and put both results in the report. What cannot be reproduced
+  is not fixed as a vulnerability, and the report says so.
 - **A presenter that decides something.** Tests run in Node, without a DOM, so `create<Page>Presenter`, which builds
   its view, is not tested. What it decides is: the rows it makes, the words for a code, which writes happen and what
   follows a refusal. Put that in a function of its own, as `createStayActions` stands beside its pages. It builds no view,
