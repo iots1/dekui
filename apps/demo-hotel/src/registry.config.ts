@@ -1,4 +1,7 @@
-/** The modules of this application. `pnpm gen page` adds to the list. */
+/**
+ * The modules of this application. `pnpm gen page` adds to the list.
+ * A facade stands after the modules whose services it takes: they are built in this order.
+ */
 import type { IAppModule } from '@dekui/desktop-shell';
 
 import contracts from './modules/appointment-bc/contracts/contracts.module.ts';

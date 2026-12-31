@@ -26,6 +26,7 @@ export type * from './core/interfaces/dashboard.interface.ts';
 export type * from './core/interfaces/route.interface.ts';
 export type * from './core/interfaces/app.interface.ts';
 export type * from './core/interfaces/service-deps.interface.ts';
+export type * from './core/interfaces/module-deps.interface.ts';
 export type * from './core/interfaces/app-module.interface.ts';
 export { h, uid } from './core/dom.util.ts';
 export type { Child } from './core/types/child.type.ts';
@@ -49,6 +50,7 @@ export type { IMockResource } from './mock/interfaces/mock-resource.interface.ts
 export type { IMockRow } from './mock/interfaces/mock-row.interface.ts';
 export { uuidv7 } from './mock/uuid.util.ts';
 export { startDesktop } from './shell/start-desktop.service.ts';
+export { buildServices } from './shell/services.util.ts';
 export type { IDesktopOptions } from './shell/interfaces/desktop-options.interface.ts';
 export {
     addDays,

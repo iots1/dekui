@@ -4,7 +4,6 @@ import { createThemeManager } from '@dekui/ui-framework/theme';
 import type { IApp } from '../core/interfaces/app.interface.ts';
 import type { IBinding } from '../core/interfaces/binding.interface.ts';
 import type { ICommand } from '../core/interfaces/command.interface.ts';
-import type { Services } from '../core/interfaces/services.interface.ts';
 import type { IUserMenuItem } from '../core/interfaces/user-menu-item.interface.ts';
 import { createDesktop } from '../desktop/presenter/desktop.presenter.ts';
 import type { IDesktop } from '../desktop/presenter/interfaces/desktop.interface.ts';
@@ -22,6 +21,7 @@ import { createWindowManager } from '../windows/presenter/window-manager.present
 import { openWindowMenu } from '../windows/presenter/window-menu.presenter.ts';
 import { openHelp } from './help.component.ts';
 import type { IDesktopOptions } from './interfaces/desktop-options.interface.ts';
+import { buildServices } from './services.util.ts';
 import { createShell } from './shell.view.ts';
 
 export async function startDesktop({
@@ -36,14 +36,7 @@ export async function startDesktop({
     document.documentElement.lang = locale;
     document.title = name;
     const storageKey = (key: string): string => `${id}.${key}`;
-    // A module adds to `Services` just what its services() makes, so together they are all there.
-    const services = modules.reduce<object>(
-        (all, m) => ({
-            ...all,
-            ...m.services?.({ api }),
-        }),
-        {},
-    ) as Services;
+    const services = buildServices(modules, { api });
     const routes = new Map(modules.flatMap((m) => m.routes ?? []).map((r) => [r.name, r]));
 
     // Before anything is drawn. Without it the app still works on the CSS fallbacks.

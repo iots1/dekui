@@ -85,7 +85,9 @@ context needs something of one that already depends on it, in this order:
 2. **Put a facade over both**, in `src/operations/<name>/`. The context says what it needs as an
    interface in its own `<module>/interfaces/` (`IRoomDesk`), and adds it to `Services` in its
    manifest. The facade, `api/<name>-operations.service.ts`, is given the services of both sides and
-   does the work; its manifest `<name>.module.ts` builds it and stands in `registry.config.ts`.
+   does the work; its manifest `<name>.module.ts` builds it from `deps.services`, never with a
+   `new` of another module's service, and stands in `registry.config.ts` after the modules it takes
+   from. The shell refuses to start on a service that is not there yet, or a name given twice.
 
 A facade uses the contexts; no context, and not `shared/`, imports from `operations/`. A page of another
 context is opened by an `IPageLink` that the facade gives.

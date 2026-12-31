@@ -24,6 +24,18 @@ const housekeepers: IAppModule = {
 };
 ```
 
+`services` is given `api`, and in `services` what the modules before it in the registry have built:
+the same objects that `ctx.services` holds. A facade takes its services from there:
+
+```ts
+services: ({ services }): IGuestsNeeds => ({
+    guestStays: new GuestStaysOperationsService(services.reservations),
+}),
+```
+
+The application does not start when a module asks for a service that is not built yet, or when two
+modules give a service the same name.
+
 `search` adds to the desktop search and the palette, `dashboard` adds numbers and lists to the
 desktop, `userMenu` and `init` are the rest. `IAppModule` in
 `packages/desktop-shell/src/core/interfaces/app-module.interface.ts` describes each.

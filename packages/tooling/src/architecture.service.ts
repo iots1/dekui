@@ -84,7 +84,7 @@ function facadeProblem(target: string | undefined, layer: Layer, values: string[
         return 'another module is used through its domain/ only';
     }
     return values.length > 0
-        ? 'a facade takes only types from api/ and interfaces/: its manifest builds the services'
+        ? 'a facade takes only types from api/ and interfaces/: its manifest is given the services'
         : null;
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiClient } from '@dekui/desktop-shell';
+import { ApiClient, buildServices } from '@dekui/desktop-shell';
 
 import { CalendarViewsOperationsService } from '../src/operations/calendar-views/api/calendar-views-operations.service.ts';
 import { modules } from '../src/registry.config.ts';
@@ -9,17 +9,34 @@ const api = new ApiClient({
     baseUrl: '/api',
     fetch: (): Promise<never> => Promise.reject(new Error()),
 });
-const provided = modules.flatMap((m) => Object.keys(m.services?.({ api }) ?? {}));
 const routes = modules.flatMap((m) => m.routes ?? []).map(({ name }) => name);
 
+test('every facade stands after what it takes, and no two modules name a service alike', () => {
+    assert.doesNotThrow(() => buildServices(modules, { api }));
+});
+
 test('the application provides what its contexts say they need', () => {
+    const provided = Object.keys(buildServices(modules, { api }));
     for (const name of ['roomDesk', 'guestStays', 'calendarViews']) {
         assert.ok(provided.includes(name), name);
     }
 });
 
-test('no two modules give a service or a route the same name', () => {
-    assert.equal(new Set(provided).size, provided.length, provided.join(', '));
+test('a facade works with the services the application holds, not with copies', async (t) => {
+    const services = buildServices(modules, { api });
+    const rooms = t.mock.method(services.rooms, 'findAll', () => Promise.resolve([]));
+    const stays = t.mock.method(services.reservations, 'findAll', () => Promise.resolve([]));
+    const guests = t.mock.method(services.guests, 'findAll', () => Promise.resolve([]));
+
+    await services.roomDesk.findPlan('2027-03-10');
+    await services.guestStays.hasAny('g1');
+
+    assert.equal(rooms.mock.callCount(), 1);
+    assert.equal(stays.mock.callCount(), 2);
+    assert.equal(guests.mock.callCount(), 1);
+});
+
+test('no two modules give a route the same name', () => {
     assert.equal(new Set(routes).size, routes.length, routes.join(', '));
 });
 
