@@ -41,6 +41,7 @@ git ls-files --others --exclude-standard
 
 added '1a cast' '[\w)\]}] as ([A-Z({]|(unknown|string|number|boolean|object|never|readonly|typeof|keyof)\b)' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1b read from outside' 'JSON\.parse|\.json\(\)|getItem\(|getData\(|location\.(hash|search)|ctx\.params' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
+added '1e number from text' '\b(Number|parseFloat|parseInt)\(' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1c key written by name' '\w\[\w+\]\s*(\?\?)?=(?!=)' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1d link' 'window\.open\(|location\.(href|assign|replace)|\b(href|src)\b\s*[:=](?!=)' 'apps/*/src/*.ts' 'packages/desktop-shell/src/*.ts'
 added '2 words in the domain' '\bt\(' 'apps/*/domain/*.ts' ':!*/domain/constants/*'
@@ -73,6 +74,7 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 |---|---|---|
 | 1a cast | does the value come from outside? Then it needs a guard | the DOM or the compiler forces it, and nothing outside chose the value |
 | 1b read from outside | what happens with text that is broken, or of last year? | a guard or a comparison with known values follows |
+| 1e number from text | what happens with text that is no number? | it was checked, or a pattern already allowed digits only |
 | 1c key written by name | can data choose the key? `__proto__` | the key is one of our own names, or an index |
 | 1d link | can data choose the URL? `javascript:` | the URL is ours, or its scheme was checked |
 | 2 words in the domain, 2b | which code is it, and who picks the words? | never for what a use case returns; the architecture test reports an import of a `*.text.ts` too, not a literal |
