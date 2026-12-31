@@ -85,6 +85,30 @@ function whole(
     };
 }
 
+/**
+ * The rule of the new series that starts at `draft`. While the user left it alone it follows the
+ * occurrence to its new day, or the series would not fall on the day it starts.
+ */
+function followingRule(
+    series: ICalendarEvent,
+    originalStart: string,
+    draft: IEventDraft,
+): string | null {
+    const { recurrence_rule } = draft;
+    const rule = parseRule(recurrence_rule);
+    if (rule === null || recurrence_rule !== series.recurrence_rule) return recurrence_rule;
+    const start = dayOf(draft.starts_at);
+    const done = countBefore(rule, series.starts_at, dayOf(originalStart));
+    const next = formatRule({
+        ...rule,
+        byDay: turnedDays(rule.byDay, dayShift(originalStart, draft.starts_at)),
+        count: rule.count === null ? null : Math.max(1, rule.count - done),
+        until: rule.until !== null && rule.until < start ? start : rule.until,
+    });
+    // The text as it was written may hold more than is read here.
+    return next === formatRule(rule) ? recurrence_rule : next;
+}
+
 /** `draft` is the occurrence as it should be, its own start and end included. */
 export function changeOccurrence(
     events: ICalendarEvent[],
@@ -101,12 +125,7 @@ export function changeOccurrence(
     if (scope === 'all' || originalStart === series.starts_at) {
         return whole(events, occurrence, series, draft);
     }
-    let { recurrence_rule } = draft;
-    const rule = parseRule(recurrence_rule);
-    if (rule !== null && rule.count !== null && recurrence_rule === series.recurrence_rule) {
-        const done = countBefore(rule, series.starts_at, dayOf(originalStart));
-        recurrence_rule = formatRule({ ...rule, count: Math.max(1, rule.count - done) });
-    }
+    const recurrence_rule = followingRule(series, originalStart, draft);
     return {
         create: [{ ...draft, recurrence_rule, recurring_event_id: null, original_starts_at: null }],
         update: [{ id: series.id, draft: endedBefore(series, originalStart) }],

@@ -382,6 +382,83 @@ test('calendar: this and following ends the old series and starts a new one', ()
     assert.equal(changes.create[0].starts_at, '2027-01-06T11:00');
 });
 
+/** The starts that January shows once the occurrence of `day` is moved to `to`, with those after. */
+function startsAfterMove(events: ICalendarEvent[], day: string, to: string): string[] {
+    const target = occurrence(events, day);
+    const draft = {
+        ...draftOf(target.event),
+        recurrence_rule: target.series?.recurrence_rule ?? null,
+        starts_at: `${to}T09:00`,
+        ends_at: `${to}T10:00`,
+    };
+    const { create, update, remove } = changeOccurrence(events, target, draft, 'following');
+    const kept = events
+        .filter(({ id }) => !remove.includes(id))
+        .map((row) => ({
+            ...row,
+            ...update.find(({ id }) => id === row.id)?.draft,
+            title: row.title,
+        }));
+    const added = create.map((row, index) => event(`new${index}`, row));
+    return occurrencesOf([...kept, ...added], '2027-01-01', '2027-02-01')
+        .map(({ starts_at }) => starts_at.slice(0, 10))
+        .sort();
+}
+
+test('calendar: this and following moved to another weekday fall on that day', () => {
+    const weekly = (recurrence_rule: string): ICalendarEvent => event('w', { recurrence_rule });
+    for (const [rule_text, day, to, expected] of [
+        ['FREQ=WEEKLY;BYDAY=MO', '11', '12', ['04', '12', '19', '26']],
+        ['FREQ=WEEKLY', '11', '12', ['04', '12', '19', '26']],
+        // Back over the start of the week.
+        ['FREQ=WEEKLY;BYDAY=MO', '11', '10', ['04', '10', '17', '24', '31']],
+        ['FREQ=WEEKLY;BYDAY=MO,WE', '13', '14', ['04', '06', '11', '14', '19', '21', '26', '28']],
+        ['FREQ=WEEKLY;BYDAY=MO;COUNT=3', '11', '12', ['04', '12', '19']],
+        // The last one, moved past the end of its series.
+        ['FREQ=WEEKLY;BYDAY=MO;UNTIL=20270118', '18', '19', ['04', '11', '19']],
+        ['FREQ=DAILY;UNTIL=20270105', '05', '07', ['04', '07']],
+    ] as const) {
+        assert.deepEqual(
+            startsAfterMove([weekly(rule_text)], `2027-01-${day}`, `2027-01-${to}`),
+            expected.map((found) => `2027-01-${found}`),
+            `${rule_text} from ${day} to ${to}`,
+        );
+    }
+});
+
+test('calendar: an occurrence that had moved already takes the following ones to its new day', () => {
+    const weekly = event('w', { recurrence_rule: 'FREQ=WEEKLY;BYDAY=MO' });
+    const moved = event('x', {
+        recurring_event_id: 'w',
+        original_starts_at: '2027-01-11T09:00',
+        starts_at: '2027-01-12T09:00',
+        ends_at: '2027-01-12T10:00',
+    });
+    const events = [weekly, moved];
+    const expected = (days: string[]): string[] => days.map((day) => `2027-01-${day}`);
+    assert.deepEqual(
+        startsAfterMove(events, '2027-01-12', '2027-01-13'),
+        expected(['04', '13', '20', '27']),
+    );
+    // Only its words changed: the day it stands on is the day of those after it.
+    assert.deepEqual(
+        startsAfterMove(events, '2027-01-12', '2027-01-12'),
+        expected(['04', '12', '19', '26']),
+    );
+});
+
+test('calendar: this and following keep the rule as written while nothing in it moves', () => {
+    const weekly = event('w', { recurrence_rule: 'FREQ=WEEKLY;INTERVAL=1;BYDAY=MO' });
+    const target = occurrence([weekly], '2027-01-11');
+    const draft = {
+        ...draftOf(weekly),
+        starts_at: '2027-01-11T11:00',
+        ends_at: '2027-01-11T12:00',
+    };
+    const { create } = changeOccurrence([weekly], target, draft, 'following');
+    assert.equal(create[0]?.recurrence_rule, weekly.recurrence_rule);
+});
+
 test('calendar: the whole series moves as far as the occurrence did, its weekdays too', () => {
     const weekly = event('w', { recurrence_rule: 'FREQ=WEEKLY;BYDAY=MO' });
     const single = event('x', {
