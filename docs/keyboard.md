@@ -26,6 +26,7 @@ The cursor is a day in the month, and half an hour of a day in the week and day 
 | arrows | move the cursor; `↑` above midnight reaches the whole-day row |
 | `Shift+arrows` | select more days or more time; `Esc` lets them go |
 | `Tab` / `Shift+Tab` | go through the entries of the day, then leave the calendar |
+| `Space` | list all the entries of the day, those behind "+n more" too |
 | `Enter` | on an entry: its details; on free time: a new event |
 | `C` or `Alt+A` | new event, filled in with what is selected |
 | `D` `W` `M` `A` `R` | day, week, month, schedule, rooms |

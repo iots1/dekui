@@ -78,8 +78,8 @@ function lanesElement(state: IDrawState, week: string[]): HTMLElement {
                 onmousedown: (event) => {
                     event.preventDefault();
                     event.stopPropagation();
-                    state.onDayView(day);
                 },
+                onclick: (event) => state.onDayList(day, { x: event.clientX, y: event.clientY }),
             },
             t('+{count} more', { count }),
         );

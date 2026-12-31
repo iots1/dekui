@@ -19,6 +19,8 @@ const THAI = {
     '1 event': '1 รายการ',
     '{count} events': '{count} รายการ',
     'Tab for the next event': 'กด Tab เพื่อไปรายการถัดไป',
+    'Space for all of them': 'กด Space เพื่อดูทั้งหมด',
+    'Open the day view': 'เปิดมุมมองวัน',
     '+{count} more': 'อีก {count}',
     'Arrows move · Enter keeps · Esc cancels': 'ลูกศรปรับ · Enter ตกลง · Esc ยกเลิก',
     'Previous month': 'เดือนก่อน',

@@ -15,6 +15,9 @@ export async function openMenu({ title, items, at }: IMenuOptions): Promise<void
             'button',
             { type: 'button', role: 'menuitem', class: 'menu__item', onclick: () => choose(item) },
             h('kbd', {}, i + 1),
+            item.color === undefined
+                ? null
+                : h('span', { class: `calendar__dot calendar__entry--${item.color}` }),
             h('span', {}, item.title),
         ),
     );

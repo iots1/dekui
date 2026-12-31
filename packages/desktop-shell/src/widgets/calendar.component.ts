@@ -55,8 +55,10 @@ import type { ICalendarOptions } from './interfaces/calendar-options.interface.t
 import type { ICalendarRange } from './interfaces/calendar-range.interface.ts';
 import type { ICalendar } from './interfaces/calendar.interface.ts';
 import type { IDrawState } from './interfaces/draw-state.interface.ts';
+import type { IPoint } from './interfaces/point.interface.ts';
 import type { IPress } from './interfaces/press.interface.ts';
 import type { ISpot } from './interfaces/spot.interface.ts';
+import { openMenu } from './menu.component.ts';
 import type { CalendarSource } from './types/calendar-source.type.ts';
 import type { CalendarViewName } from './types/calendar-view-name.type.ts';
 import type { Direction } from './types/direction.type.ts';
@@ -199,7 +201,13 @@ export function createCalendar({
         const count = own.length === 1 ? t('1 event') : t('{count} events', { count: own.length });
         const names = own.slice(0, NAMED_ENTRIES).map(wordsOf).join(', ');
         const rest = own.length > NAMED_ENTRIES ? ', …' : '';
-        return joinFacts([when, `${count}: ${names}${rest}`, t('Tab for the next event')]);
+        const hints = own.length > 1 ? [t('Space for all of them')] : [];
+        return joinFacts([
+            when,
+            `${count}: ${names}${rest}`,
+            t('Tab for the next event'),
+            ...hints,
+        ]);
     }
 
     function drawState(): IDrawState {
@@ -222,6 +230,7 @@ export function createCalendar({
                 setView('day');
                 grid.focus();
             },
+            onDayList: listDay,
         };
     }
 
@@ -383,6 +392,46 @@ export function createCalendar({
         const next = own[at < 0 && step < 0 ? own.length - 1 : at + step];
         pickEntry(next);
         return next !== undefined;
+    }
+
+    /** All the entries of a day as a menu, and the day itself: what a cell has no room for. */
+    function listDay(on: string, at: IPoint): void {
+        const own = onDayOf(on);
+        if (own.length === 0) return;
+        setDay(on);
+        anchor = null;
+        pickedId = null;
+        render();
+        grid.focus();
+        void openMenu({
+            title: `${formatWeekday(on, 'long')} ${formatDateLong(on)}`,
+            at,
+            items: [
+                ...own.map((entry) => ({
+                    title: isBanner(entry)
+                        ? wordsOf(entry)
+                        : joinFacts([hoursOf(entry), wordsOf(entry)]),
+                    color: entry.color,
+                    run: (): void => {
+                        pickEntry(entry);
+                        onOpen(entry);
+                    },
+                })),
+                {
+                    title: t('Open the day view'),
+                    run: (): void => {
+                        setView('day');
+                    },
+                },
+            ],
+        });
+    }
+
+    /** The same, under the cursor. */
+    function listCursorDay(): void {
+        const cell = grid.querySelector(`#${grid.getAttribute('aria-activedescendant') ?? id}`);
+        const { left, top } = (cell ?? grid).getBoundingClientRect();
+        listDay(day, { x: left, y: top });
     }
 
     function enter(): void {
@@ -578,6 +627,7 @@ export function createCalendar({
         const direction = ARROW_DIRECTIONS[event.key];
         if (direction !== undefined) move(direction, event.shiftKey);
         else if (event.key === 'Enter') enter();
+        else if (event.key === ' ') listCursorDay();
         else if (event.key === 'Tab') return cycle(event.shiftKey ? -1 : 1);
         // Only a selection is undone here; otherwise the key is the page's.
         else if (event.key === 'Escape' && (anchor !== null || pickedId !== null)) {

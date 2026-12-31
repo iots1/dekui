@@ -144,7 +144,7 @@ function render({ view }: ICalendarArgs): HTMLElement {
                 'p',
                 {},
                 t(
-                    'Arrows move · Shift selects · Tab: entries · Enter opens or creates · D W M A: views · Alt+M moves · Alt+E changes the end · PgUp/PgDn · T: today',
+                    'Arrows move · Shift selects · Tab: entries · Space: all of a day · Enter opens or creates · D W M A: views · Alt+M moves · Alt+E changes the end · PgUp/PgDn · T: today',
                 ),
             ),
         ),

@@ -1,6 +1,7 @@
 import type { PressKind } from '../types/press-kind.type.ts';
 import type { ICalendarEntry } from './calendar-entry.interface.ts';
 import type { ICalendarRange } from './calendar-range.interface.ts';
+import type { IPoint } from './point.interface.ts';
 
 export interface IDrawState {
     /** For element ids: a page may be open in several windows. */
@@ -22,4 +23,6 @@ export interface IDrawState {
     preview: ICalendarEntry | null;
     onPress: (event: MouseEvent, entry: ICalendarEntry, kind: PressKind) => void;
     onDayView: (day: string) => void;
+    /** All the entries of a day are asked for, at that point of the screen. */
+    onDayList: (day: string, at: IPoint) => void;
 }
