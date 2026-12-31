@@ -54,7 +54,7 @@ added '1f URL decoded' 'decodeURI(Component)?\(' 'apps/*/src/*.ts' 'packages/*/s
 added '1g tag of a page' '[\x27"`]</?(meta|head|body|html|script|link)\b' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1d link' 'window\.open\(|location\.(href|assign|replace)|\b(href|src)\b\s*[:=](?!=)' 'apps/*/src/*.ts' 'packages/desktop-shell/src/*.ts'
 added '2 words in the domain' '\bt\(' 'apps/*/domain/*.ts' ':!*/domain/constants/*'
-added '3 writes' '\b(?!ctx\b)\w+\.(create|update|remove|upload|reschedule|save\w*|set[A-Z]\w*)\(' 'apps/*/presenter/*.ts' 'apps/*/api/*.ts' 'apps/*.module.ts'
+added '3 writes' '\b(?!ctx\b)\w+\.(create|update|remove|upload|reschedule|act|sign|end|checkOut|(change|remove)Occurrence|save\w*|set[A-Z]\w*)\(' 'apps/*/presenter/*.ts' 'apps/*/api/*.ts' 'apps/*.module.ts'
 added '4 whole tables' '\.findAll\(' 'apps/*/presenter/*.ts' 'apps/*.module.ts' 'apps/*/src/operations/*.ts'
 added '5 second instance' 'new \w+Service\(' 'apps/*.module.ts'
 added '6 what a user may do' '^\s*(routes|commands|userMenu|keymap)\b.*[\[(]|\b(role|permissions?|is_?admin)\b' 'apps/*/src/*.module.ts' 'apps/*/presenter/*.ts'
@@ -89,7 +89,7 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 | 1f URL decoded | `%2f` is now `/`: can the text reach a file or a path? | it is compared with known values; or resolved, then held to its folder |
 | 1g tag of a page | what if the page spells the tag another way? `replace` says nothing | a miss shows at once, or throws; a protection has a test on the real page |
 | 2 words in the domain, 2b | which code is it, and who picks the words? | never for what a use case returns |
-| 3 writes | is there a second write in the same action, or a loop of them? | it is one; or it stands once, with its comment, and is in your report |
+| 3 writes | is there a second write in the same action, or a loop of them? | it is one. Two are one action of the mock (`.claude/rules/trust-boundaries.md`) |
 | 4 whole tables | does the table grow with time? | the house bounds it |
 | 5 second instance | is it in `services`, and the only `new` of its class there? | yes; elsewhere in the manifest, such as a dashboard or a search, it is a second one |
 | 6 what a user may do | may every user do this? If not, is its `permission` named wherever it is offered: route, command, key, button? | every user may; or the request or the server gave the permission; else ask first |
@@ -112,6 +112,6 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 
 ## 4. Report
 
-Say what stays and why, in a line each: several writes that wait for an endpoint, a whole table still read, a right that
+Say what stays and why, in a line each: a user's action that still sends several writes, a whole table still read, a right that
 nobody checks, a view tried only by hand. A thing left open and named is fine; one found later is not. Old hits in files
 you did not change are a task of their own.

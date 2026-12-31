@@ -187,9 +187,12 @@ that only look alike today stay apart.
   has its own type and guard of what is always there. What a page of another context does with a table is added in the application's
   `mock/`, here `other-contexts.util.ts`. A table that nobody edits, such as the sessions, is `isReadOnly`:
   read from its seed every time.
-- Nothing the server answers is typed until it is checked: `findAll`, `findPage`, `findOne`, `create`, `update` and
-  `upload` take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does not compile
-  while a field of the interface has no check. An answer of another shape is an `ApiError`.
+- A use case that writes more than once is one request: a table of the mock declares it in `actions`, what it
+  writes is stored as one or not at all, and a service asks for it with `ApiClient.act`
+  ([docs/recipes/add-a-use-case.md](docs/recipes/add-a-use-case.md)).
+- Nothing the server answers is typed until it is checked: `findAll`, `findPage`, `findOne`, `create`, `update`,
+  `act` and `upload` take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does
+  not compile while a field of the interface has no check. An answer of another shape is an `ApiError`.
 - A table that grows with time is not read whole: the service has a method named for the question, which sends the
   `filter`, and `findPage` answers one page with its total.
   [.claude/rules/domain-and-data.md](.claude/rules/domain-and-data.md).
@@ -200,7 +203,7 @@ that only look alike today stay apart.
   `or`, `s`. Keep the mock and a real server alike.
 - Booleans start with `is_`, `has_`, `can_` or `should_`. Status values are `UPPER_SNAKE_CASE`.
 - The designed database of the hotel is in [docs/design/hotel-schema.md](docs/design/hotel-schema.md).
-  Do not build an API from it until asked.
+  Do not build a real server or its API from it until asked: only the mock has the requests of the use cases.
 
 ## Two languages
 

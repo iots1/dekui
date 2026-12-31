@@ -137,8 +137,9 @@ staying, reads names.
 ## Data
 
 A module asks the server through `ApiClient`: `findAll`, `findPage`, `findOne`, `create`, `update`,
-`remove`. It unwraps the envelope and throws `ApiError`, whose `field` names the input a refusal points
-at. `remove` also takes a success with no body, such as `204 No Content`, as done.
+`remove`, and `act` for [an action](#actions-writes-that-belong-together). It unwraps the envelope and throws
+`ApiError`, whose `field` names the input a refusal points at. `remove` also takes a success with no body, such
+as `204 No Content`, as done.
 
 `findAll` reads every row that matches, which suits a table the business bounds, such as rooms. For one
 that grows with time, a service has a method named for the question and sends a `filter`, such as
@@ -233,8 +234,35 @@ guard refuses a row that lacks a column. Name both sides of a two-language colum
 or for a user without a `permissions` list, nothing is left out. A `unique` column is still compared
 with every row on a write, so it tells a writer that a value is taken.
 
+### Actions: writes that belong together
+
+A use case that writes more than once is one request, so that a failure leaves nothing half done and the rule is
+asked of the rows as they are now. A table declares it in `actions`, by name, and the mock takes it as
+`POST /<type>/:id/<name>`:
+
+```ts
+actions: {
+    'check-out': { permission: RESERVATIONS_PERMISSIONS.checkOut, run: checkOutStay },
+},
+```
+
+| What `run` is given | Holds |
+|---|---|
+| `request` | `id` of the row, `bodyAs(isBody)`, which refuses a body of another shape, and the `session` |
+| `tables` | `findAll`, `findOne`, `create`, `update`, `remove`: nothing is stored until `run` is done |
+
+- `run` answers `null` when it is done. A refusal, such as `{ code: 'ROOM_TAKEN', room: '101' }`, is answered as
+  `409` with that `code`, the rest beside it in `meta`; `refusalIn(error, isRefusal)` reads it back, checked.
+- A refusal or a throw stores nothing. Otherwise every table written is stored, or none is.
+- A write of the mock waits for the one before it, within one tab of the browser.
+- The answer is the row of the path as it is after, without what is [withheld](#what-the-mock-leaves-out).
+- `permission` is a rule, as in `permissions`; an action that names none is closed. The writes of `run` are not
+  asked about one by one, unless the action says `shouldPermitEachWrite`.
+
+See [add a use case that writes more than once](recipes/add-a-use-case.md).
+
 For a real server, give `ApiClient` its `baseUrl`, the browser's `fetch` and a `headers` function,
-and delete each `mock/`.
+and delete each `mock/`. The server then has a route for each action.
 
 ## Two languages
 
@@ -263,6 +291,7 @@ The pages carry a Content-Security-Policy. A web server of your own should also 
 
 - [Add a page](recipes/add-a-page.md)
 - [Add a field](recipes/add-a-field.md)
+- [Add a use case that writes more than once](recipes/add-a-use-case.md)
 - [Add a shortcut](recipes/add-a-shortcut.md)
 - [Add a theme](recipes/add-a-theme.md)
 

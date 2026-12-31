@@ -16,7 +16,8 @@ workspaces there are. How the workspaces are set up is in AGENTS.md, "Each conte
 - **No API code, record, status or rule of a context in `shared/`**, even when two contexts want it. It stays with
   its owner, and the other takes it from the owner's `domain/`, or through a facade.
 - **A table of the mock stands in `<context>-bc/mock/`**, not in the application's `mock/index.ts`, which only
-  lists the contexts. A test takes the tables of its own context; only a facade's test takes those of several.
+  lists the contexts. A test takes the tables of its own context; a facade's test, and the test of an action that
+  reads another context's tables, take those of several.
   What a page of another context may do with a table is added beside that list, as a context cannot name it.
 - **No new file that every page has to add a line to**, besides the registry and that list. Let each context
   hold its part, and let the application put the parts together.

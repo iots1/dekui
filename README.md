@@ -159,6 +159,7 @@ Applications use the packages; a package never imports from an application.
 - [Developer guide](docs/guide.md): how the parts fit, data, themes and publishing
 - [Keyboard](docs/keyboard.md)
 - Recipes: [add a page](docs/recipes/add-a-page.md), [a field](docs/recipes/add-a-field.md),
+  [a use case that writes more than once](docs/recipes/add-a-use-case.md),
   [a shortcut](docs/recipes/add-a-shortcut.md), [a theme](docs/recipes/add-a-theme.md)
 - [Hotel schema](docs/design/hotel-schema.md): the designed database, not built yet
 

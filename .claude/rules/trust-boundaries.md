@@ -47,12 +47,16 @@ for the test.
 
 - Write the rule in `domain/` all the same: it answers fast. Its comment and your report do not call it a guarantee.
 - The server may still refuse. Show its answer, and read the page again.
-- **A use case that writes more than once is one endpoint of the server.** Do not build that until asked (AGENTS.md,
-  "Data"). Until then:
-  1. All its writes stand in one function, once: in a facade when they reach two contexts. A page that needs it calls it.
-  2. The write that is easiest to put right goes last, and a failure between them is told to the user as what it is.
-  3. Above them stands `// A server does both in one transaction.` A search for it is the list of endpoints to ask for.
-  4. Your report names it.
+- **A use case that writes more than once is one request**: an action of a table of the mock
+  (`docs/recipes/add-a-use-case.md`). No real server is built until asked (AGENTS.md, "Data").
+  1. The page asks the use case in `domain/` for its fast answer, and the handler in the context's `mock/` asks the
+     same one of the rows as they are stored. A refusal is its code, which the page puts into words.
+  2. The context that owns the use case owns the action. The handler writes another context's table through the
+     tables it is given.
+  3. The action names its permission, and no plain `PUT` writes what only the action may write.
+  4. Test it: it succeeds once, is refused when the stored rows have changed, is refused without the permission,
+     and writes nothing when it stops after its first write.
+- The mock decides an action. A single write, such as a booking, it takes as sent: that rule is still the page's.
 
 ## Something only some users may do
 
