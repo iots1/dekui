@@ -25,4 +25,5 @@ A field in two languages is two columns, `title_th` and `title_en`, that arrive 
 A misspelt field name in the form does not compile.
 
 Field types: `text` (default), `textarea`, `digits`, `number`, `date`, `time`, `checkbox`,
-`select` (short fixed list), `combobox` (long or dependent list) and `lookup` (asks as you type).
+`select` (short fixed list), `combobox` (long or dependent list) and `lookup` (asks as you type; with
+`isPickOnly` it holds the `id` of the row picked, and `picked` is the row a saved value stands for).
