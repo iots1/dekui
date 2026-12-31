@@ -6,7 +6,12 @@
  */
 import { h, uid } from '../core/dom.util.ts';
 import { t } from '../i18n/shell.text.ts';
-import { DAY_MINUTES, SLOT_MINUTES, WEEK_DAYS } from '../utils/constants/time.constants.ts';
+import {
+    DAY_MINUTES,
+    MINUTE_MS,
+    SLOT_MINUTES,
+    WEEK_DAYS,
+} from '../utils/constants/time.constants.ts';
 import {
     addDays,
     dayOf,
@@ -20,7 +25,7 @@ import { openAdjustBar } from '../windows/view/adjust-bar.view.ts';
 import { agendaRows, drawAgenda } from './calendar-agenda.component.ts';
 import { hoursOf, wordsOf } from './calendar-entry.component.ts';
 import { drawMonth } from './calendar-month.component.ts';
-import { drawTime } from './calendar-time.component.ts';
+import { drawTime, placeNow } from './calendar-time.component.ts';
 import {
     addMinutes,
     addMonths,
@@ -99,6 +104,7 @@ export function createCalendar({
     let moving: { entry: ICalendarEntry; to: ICalendarRange } | null = null;
     let press: IPress | null = null;
     let reported = '';
+    let clock = 0;
 
     const isTimed = (): boolean => view === 'week' || view === 'day';
 
@@ -246,6 +252,7 @@ export function createCalendar({
             if (isFollowing) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
         status.textContent = describe();
+        keepTime();
 
         const now = `${view} ${day} ${title()}`;
         if (now !== reported) {
@@ -254,6 +261,26 @@ export function createCalendar({
             reported = now;
             if (!isFirst) onDay?.();
         }
+    }
+
+    /** Moves the line of the present each minute, for as long as it is on a page. */
+    function keepTime(): void {
+        window.clearTimeout(clock);
+        const line = grid.querySelector<HTMLElement>('.calendar__now');
+        if (line === null) return;
+        const drawnOn = todayIso();
+        clock = window.setTimeout(
+            () => {
+                if (!grid.isConnected) return;
+                // Not under a drag, which would lose what it holds.
+                if (todayIso() !== drawnOn && press === null) render(false);
+                else {
+                    placeNow(line);
+                    keepTime();
+                }
+            },
+            MINUTE_MS - (Date.now() % MINUTE_MS),
+        );
     }
 
     /** The month on screen follows the cursor only when it leaves the weeks shown. */

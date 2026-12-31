@@ -10,6 +10,7 @@ import {
     columnsOf,
     isBanner,
     lanesOf,
+    minutesNow,
     timeOf,
     touches,
 } from './calendar.util.ts';
@@ -123,13 +124,8 @@ function blockOf(
     place: IColumnPlace<ICalendarEntry>,
     isPreview: boolean,
 ): HTMLElement {
-    const el = entryElement(
-        place.item,
-        state,
-        { shape: 'block', isPreview },
-        // One slot has room for one line.
-        place.bottom - place.top <= SLOT_MINUTES ? 'calendar__entry--short' : '',
-    );
+    const isShort = place.bottom - place.top <= SLOT_MINUTES;
+    const el = entryElement(place.item, state, { shape: 'block', isShort, isPreview });
     el.style.top = percent(place.top);
     el.style.height = percent(place.bottom - place.top);
     el.style.left = percent((place.column / place.columns) * DAY_MINUTES);
@@ -155,6 +151,17 @@ function slotOf(state: IDrawState, slot: number): HTMLElement {
     );
 }
 
+/** Puts the line of the present where the clock is. */
+export function placeNow(line: HTMLElement): void {
+    line.style.top = percent(minutesNow());
+}
+
+function nowLine(): HTMLElement {
+    const line = h('div', { class: 'calendar__now' });
+    placeNow(line);
+    return line;
+}
+
 /** The entries of a day, drawn over its cells. */
 function columnOf(state: IDrawState, day: string, column: number): HTMLElement {
     const preview = state.preview === null ? [] : columnsOf([state.preview], day);
@@ -163,6 +170,7 @@ function columnOf(state: IDrawState, day: string, column: number): HTMLElement {
         { class: 'calendar__column', 'aria-hidden': 'true' },
         columnsOf(state.entries, day).map((place) => blockOf(state, place, false)),
         preview.map((place) => blockOf(state, place, true)),
+        day === todayIso() ? nowLine() : null,
     );
     el.style.gridColumn = String(column + 2);
     return el;

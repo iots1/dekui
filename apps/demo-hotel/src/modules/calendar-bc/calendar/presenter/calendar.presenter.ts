@@ -83,11 +83,15 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
             if (info === undefined) return [];
             events.set(key, occurrence);
             const attendees = event.attendees ?? [];
+            const where = [
+                event.location ?? '',
+                event.room_id === null ? '' : t('Room {room}', { room: roomNumber(event.room_id) }),
+            ].filter((place) => place !== '');
             return [
                 {
                     id: key,
                     title: localized(event.title),
-                    ...(event.location === null ? {} : { detail: event.location }),
+                    ...(where.length === 0 ? {} : { detail: joinFacts(where) }),
                     color: info.color,
                     start: starts_at,
                     end: ends_at,

@@ -31,6 +31,10 @@ export function atOf(day: string, minutes: number = 0): string {
     return `${addDays(day, days)}T${pad(Math.floor(rest / HOUR_MINUTES))}:${pad(rest % HOUR_MINUTES)}`;
 }
 
+/** Minutes after midnight on the clock of the user. */
+export const minutesNow = (now: Date = new Date()): number =>
+    now.getHours() * HOUR_MINUTES + now.getMinutes();
+
 export const addMinutes = (at: string, minutes: number): string =>
     atOf(dayOf(at), minutesOf(at) + minutes);
 

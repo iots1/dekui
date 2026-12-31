@@ -21,7 +21,7 @@ export const wordsOf = (entry: ICalendarEntry): string =>
 export function entryElement(
     entry: ICalendarEntry,
     state: IDrawState,
-    { shape, isPreview = false }: IEntryLook,
+    { shape, isShort = false, isPreview = false }: IEntryLook,
     extra: string = '',
 ): HTMLElement {
     const classes = [
@@ -32,8 +32,20 @@ export function entryElement(
         !isPreview && state.pickedId === entry.id ? 'calendar__entry--picked' : '',
         !isPreview && state.preview?.id === entry.id ? 'calendar__entry--leaving' : '',
         isPreview ? 'calendar__entry--moving' : '',
+        isShort ? 'calendar__entry--short' : '',
         extra,
     ];
+    const name = h('span', { class: 'calendar__name' }, entry.title);
+    // On the hours the place says when it starts, so what it is comes first, then until when.
+    const parts = {
+        bar: [name],
+        dot: [h('span', { class: 'calendar__time' }, timeOf(entry.start)), name],
+        block: [
+            name,
+            h('span', { class: 'calendar__time' }, isShort ? timeOf(entry.start) : hoursOf(entry)),
+            entry.detail === undefined ? null : h('small', {}, entry.detail),
+        ],
+    }[shape];
     const el = h(
         'div',
         {
@@ -42,9 +54,7 @@ export function entryElement(
             title: joinFacts([hoursOf(entry), wordsOf(entry)]),
             onmousedown: (event) => state.onPress(event, entry, 'move'),
         },
-        shape === 'bar' ? null : h('span', { class: 'calendar__time' }, timeOf(entry.start)),
-        h('span', { class: 'calendar__name' }, entry.title),
-        shape === 'block' && entry.detail !== undefined ? h('small', {}, entry.detail) : null,
+        parts,
         shape === 'block' && entry.canResize === true
             ? h('span', {
                   class: 'calendar__handle',

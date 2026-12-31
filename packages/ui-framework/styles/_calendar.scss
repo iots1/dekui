@@ -3,6 +3,16 @@
 
 $week-columns: repeat(7, minmax(0, 1fr));
 
+// One line, cut at its end but not above or below, where Thai puts its tone marks and vowels.
+@mixin cut-line {
+    overflow: hidden;
+
+    margin-block: -0.25em;
+    padding-block: 0.25em;
+
+    text-overflow: ellipsis;
+}
+
 // Months as weeks, days on their hours, or a list. Entries lie over the cells and take the
 // pointer; the cells beneath carry what is said aloud.
 .calendar {
@@ -193,9 +203,7 @@ $week-columns: repeat(7, minmax(0, 1fr));
     }
 
     &__name {
-        overflow: hidden;
-
-        text-overflow: ellipsis;
+        @include cut-line;
     }
 
     // A line of text with a mark of its colour before it.
@@ -377,19 +385,27 @@ $week-columns: repeat(7, minmax(0, 1fr));
         border-right: 0;
     }
 
+    // What it is, from when to when, and where: as many of the lines as its hours have room for.
     &__entry--block {
         flex-direction: column;
         gap: 0;
+        container: entry / size;
 
         padding: 0 var(--space-xs);
         border: $hairline solid var(--glass-solid);
 
         line-height: 1.25;
 
+        > * {
+            flex: none;
+        }
+        .calendar__name {
+            font-weight: var(--font-weight-strong);
+        }
+        .calendar__time,
         small {
-            overflow: hidden;
-
-            text-overflow: ellipsis;
+            @include cut-line;
+            font-size: 1em;
         }
     }
 
@@ -399,10 +415,35 @@ $week-columns: repeat(7, minmax(0, 1fr));
 
     &__entry--block.calendar__entry--short {
         flex-direction: row;
-        gap: var(--space-xxs);
+        gap: var(--space-xs);
 
+        .calendar__name {
+            flex: 0 1 auto;
+        }
         small {
             display: none;
+        }
+    }
+
+    // Where the clock is, on the day it is.
+    &__now {
+        position: absolute;
+        inset-inline: 0;
+        z-index: 1;
+
+        border-top: $stroke solid var(--color-danger);
+
+        &::before {
+            position: absolute;
+            top: calc(-0.35rem - $hairline);
+            left: -0.35rem;
+
+            width: 0.7rem;
+            height: 0.7rem;
+            border-radius: var(--radius-pill);
+
+            background: var(--color-danger);
+            content: '';
         }
     }
 
@@ -468,6 +509,40 @@ $week-columns: repeat(7, minmax(0, 1fr));
         width: 0.8em;
         height: 0.8em;
         border-radius: var(--radius-pill);
+    }
+}
+
+// Three lines fit an hour. A longer block lets its title run on, once the rest has its line.
+@container entry (max-height: 2.75rem) {
+    small {
+        display: none;
+    }
+}
+@container entry (min-height: 3.75rem) {
+    .calendar__name {
+        display: -webkit-box;
+
+        // Less than for one line: the line after the last would show in more.
+        margin-bottom: -0.12em;
+        padding-bottom: 0.12em;
+
+        white-space: normal;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+@container entry (min-height: 5.5rem) {
+    .calendar__name {
+        -webkit-line-clamp: 3;
+    }
+    .calendar__time {
+        white-space: normal;
+    }
+}
+// Too narrow for both on one line: the hour can be read from where the block stands.
+@container entry (max-width: 6.5rem) {
+    .calendar__entry--short .calendar__time {
+        display: none;
     }
 }
 

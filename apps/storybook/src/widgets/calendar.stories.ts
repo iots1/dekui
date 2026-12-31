@@ -20,13 +20,14 @@ import type { ISample } from './interfaces/sample.interface.ts';
 function sampleEntries(): ICalendarEntry[] {
     const first = weekStart(todayIso());
     const samples: ISample[] = [
-        { title: t('Meeting'), color: 'blue', day: 1, from: 540, to: 630 },
+        { title: t('Meeting'), color: 'blue', day: 1, from: 540, to: 630, detail: t('Lobby') },
         { title: t('Interview'), color: 'purple', day: 1, from: 600, to: 660 },
         { title: t('Lunch'), color: 'green', day: 1, from: 720, to: 780 },
         { title: t('Meeting'), color: 'blue', day: 1, from: 780, to: 840 },
-        { title: t('Lunch'), color: 'green', day: 2, from: 720, to: 780 },
+        { title: t('Lunch'), color: 'green', day: 2, from: 720, to: 765, detail: t('Lobby') },
+        { title: t('Interview'), color: 'purple', day: 2, from: 840, to: 870, detail: t('Lobby') },
         { title: t('Fire drill'), color: 'red', day: 3, from: 840, to: 900, detail: t('Lobby') },
-        { title: t('Pool cleaning'), color: 'yellow', day: 4, from: 480, to: 540 },
+        { title: t('Pool cleaning'), color: 'yellow', day: 4, from: 480, to: 600 },
         { title: t('Trade fair'), color: 'grey', day: 2, from: 0, to: 3 * 1440 },
     ];
     return samples.map(({ day, from, to, ...sample }, index) => ({

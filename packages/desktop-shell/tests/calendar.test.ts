@@ -11,6 +11,7 @@ import {
     lanesOf,
     lengthened,
     minutesBetween,
+    minutesNow,
     monthWeeks,
     rangeOf,
     weekStart,
@@ -125,4 +126,9 @@ test('shortening stops at one slot, or one day', () => {
         '2027-01-04T09:30',
     );
     assert.equal(lengthened(whole('2027-01-04', '2027-01-06'), -5 * 1440).end, '2027-01-05T00:00');
+});
+
+test('the line of the present stands on the clock of the user', () => {
+    assert.equal(minutesNow(new Date(2027, 0, 1, 0, 0)), 0);
+    assert.equal(minutesNow(new Date(2027, 0, 1, 14, 35)), 14 * 60 + 35);
 });
