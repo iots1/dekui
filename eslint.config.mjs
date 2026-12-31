@@ -44,6 +44,7 @@ export default tseslint.config(
                 { allowString: false, allowNumber: false, allowNullableObject: false },
             ],
             '@typescript-eslint/switch-exhaustiveness-check': 'error',
+            '@typescript-eslint/prefer-readonly': 'error',
             '@typescript-eslint/consistent-type-imports': [
                 'error',
                 { fixStyle: 'inline-type-imports' },

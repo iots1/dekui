@@ -70,3 +70,65 @@ test('a constant stands in constants/, which holds nothing else', async () => {
     assert.match(problems, /stray\.constants\.ts belongs in constants\//);
     assert.equal(problems.split('\n').length, before.length + 5, problems);
 });
+
+test('a constant that is an object, an array, a Map or a Set is readonly in its type', async () => {
+    const before = found();
+    await write(
+        'src/constants/frozen.constants.ts',
+        [
+            "export const BY_CONST = { day: 'Day' } as const;",
+            "export const ARRAY_BY_CONST = ['a'] as const;",
+            "export const BEFORE_SATISFIES = ['a'] as const satisfies readonly string[];",
+            "export const IN_PARENTHESES = ({ day: 'Day' } as const);",
+            "export const ARRAY_TYPE: readonly string[] = ['a'];",
+            "export const TUPLE_TYPE: readonly [string, number] = ['a', 1];",
+            "export const WRAPPED: Readonly<Record<string, string>> = { day: 'Day' };",
+            "export const GENERIC: ReadonlyArray<string> = ['a'];",
+            "export const LOOKUP: ReadonlyMap<string, number> = new Map([['a', 1]]);",
+            "export const MEMBERS: ReadonlySet<string> = new Set(['a']);",
+            'export const PATTERN = /a/;',
+            'export const LIMIT = -1;',
+            'export const TYPED_PATTERN: RegExp = /a/;',
+            'export const TYPED_LIMIT: number = 1;',
+            "export const TYPED_PARTS: string[] = 'a'.split('');",
+            "export const LABEL = 'a';",
+            'export const JOINED = `${LABEL}b`;',
+            "export const PARTS = LABEL.split('');",
+            "export const WHEN = new Date('2027-01-01');",
+            '',
+        ].join('\n'),
+    );
+    assert.deepEqual(found(), before);
+
+    await write(
+        'src/constants/loose.constants.ts',
+        [
+            "export const BARE_OBJECT = { day: 'Day' };",
+            "export const BARE_ARRAY = ['a'];",
+            "export const PLAIN_RECORD: Record<string, string> = { day: 'Day' };",
+            "export const PLAIN_ARRAY: string[] = ['a'];",
+            "export const GENERIC_ARRAY: Array<string> = ['a'];",
+            "export const ONLY_SATISFIES = { day: 'Day' } satisfies Readonly<Record<string, string>>;",
+            "export const BARE_MAP = new Map([['a', 1]]);",
+            "export const PLAIN_SET: Set<string> = new Set(['a']);",
+            "export const OTHER_AS = (['a'] as string[]) satisfies string[];",
+            "export const WIDENED: Record<string, string> = { day: 'Day' } as const;",
+            '',
+        ].join('\n'),
+    );
+    const problems = found().filter((line) => line.includes('loose.constants.ts'));
+    const all = problems.join('\n');
+    assert.match(all, /BARE_OBJECT can be changed: write `as const`, or type it `Readonly<…>`/);
+    assert.match(all, /BARE_ARRAY can be changed: write `as const`, or type it `readonly T\[\]`/);
+    assert.match(all, /PLAIN_RECORD can be changed/);
+    assert.match(all, /PLAIN_ARRAY can be changed/);
+    assert.match(all, /GENERIC_ARRAY can be changed/);
+    assert.match(all, /ONLY_SATISFIES can be changed/);
+    assert.match(all, /BARE_MAP can be changed: type it `ReadonlyMap<K, V>`/);
+    assert.match(all, /PLAIN_SET can be changed: type it `ReadonlySet<T>`/);
+    assert.match(all, /OTHER_AS can be changed/);
+    // `as const` is there already: the annotation is what has to change.
+    assert.match(all, /WIDENED can be changed: type it `Readonly<…>`/);
+    assert.match(all, /PLAIN_ARRAY can be changed: type it `readonly T\[\]`/);
+    assert.equal(problems.length, 10, all);
+});

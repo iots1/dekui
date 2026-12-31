@@ -1,7 +1,7 @@
 import { t } from '../../calendar.text.ts';
 import type { Answer } from '../../domain/types/answer.type.ts';
 
-export const ANSWERS: Record<Answer, string> = {
+export const ANSWERS: Readonly<Record<Answer, string>> = {
     ACCEPTED: t('Accepted'),
     TENTATIVE: t('Maybe'),
     DECLINED: t('Declined'),

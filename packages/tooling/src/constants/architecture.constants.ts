@@ -47,4 +47,4 @@ export const WIRING_SHELL_NAMES: readonly string[] = [
     'startDesktop',
 ];
 
-export const CONTEXT_TYPES: string[] = ['IApp', 'IPageContext', 'Services'];
+export const CONTEXT_TYPES: readonly string[] = ['IApp', 'IPageContext', 'Services'];

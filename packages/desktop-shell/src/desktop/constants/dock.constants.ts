@@ -8,7 +8,7 @@ export const DOCK_DEFAULTS: Readonly<IDockSettings> = {
     dock_size: 8,
 };
 
-export const DOCK_SIZES: Record<DockSize, { min: number; max: number; step: number }> = {
+export const DOCK_SIZES: Readonly<Record<DockSize, { min: number; max: number; step: number }>> = {
     icon_size: { min: 32, max: 72, step: 4 },
     dock_size: { min: 2, max: 20, step: 2 },
 };

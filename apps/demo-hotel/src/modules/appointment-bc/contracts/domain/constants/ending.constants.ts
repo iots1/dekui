@@ -1,7 +1,7 @@
 import { t } from '../../contracts.text.ts';
 import type { EndedBy } from '../types/ended-by.type.ts';
 
-export const ENDED_BY_LABELS: Record<EndedBy, string> = {
+export const ENDED_BY_LABELS: Readonly<Record<EndedBy, string>> = {
     TENANT: t('The tenant leaves'),
     LESSOR: t('The lessor ends it'),
     TERM: t('The term is over'),

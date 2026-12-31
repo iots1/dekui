@@ -1,6 +1,6 @@
 import type { Locale } from '../../i18n/types/locale.type.ts';
 
-export const MONTH_NAMES: Record<Locale, readonly string[]> = {
+export const MONTH_NAMES: Readonly<Record<Locale, readonly string[]>> = {
     en: [
         'January',
         'February',

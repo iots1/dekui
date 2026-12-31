@@ -1,5 +1,5 @@
 /** The words every generated list page shows, with their Thai. */
-export const PAGE_WORDS: Record<string, string> = {
+export const PAGE_WORDS: Readonly<Record<string, string>> = {
     Code: 'รหัส',
     Name: 'ชื่อ',
     'Name (Thai)': 'ชื่อ (ไทย)',

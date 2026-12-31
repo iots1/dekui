@@ -7,6 +7,8 @@ import {
     CONSTANT_NAME,
     CONSTANTS_FILE,
     INTERFACES_EXTENDED_BY_APPS,
+    READONLY_FORMS,
+    READONLY_TYPES,
     SHAPE_FILE,
 } from './constants/declarations.constants.ts';
 import { TEXT_FILE } from './constants/placement.constants.ts';
@@ -21,7 +23,54 @@ const namesOf = (node: ts.VariableStatement): string[] =>
         ts.isIdentifier(name) ? [name.text] : [],
     );
 
-/** A constant outside constants/, or something else inside it. */
+const isReadonlyType = (type: ts.TypeNode): boolean =>
+    (ts.isTypeOperatorNode(type) && type.operator === ts.SyntaxKind.ReadonlyKeyword) ||
+    (ts.isTypeReferenceNode(type) &&
+        ts.isIdentifier(type.typeName) &&
+        READONLY_TYPES.includes(type.typeName.text));
+
+/**
+ * How to make this constant readonly, or nothing when it is, or holds no object or collection. An
+ * annotation is the type of the constant, so `as const` under a mutable one counts for nothing.
+ */
+function readonlyForm({ type, initializer }: ts.VariableDeclaration): string | undefined {
+    if (initializer === undefined || (type !== undefined && isReadonlyType(type))) return undefined;
+    let value = initializer;
+    while (
+        ts.isAsExpression(value) ||
+        ts.isSatisfiesExpression(value) ||
+        ts.isParenthesizedExpression(value)
+    ) {
+        const isAsConst = ts.isAsExpression(value) && ts.isConstTypeReference(value.type);
+        if (isAsConst && type === undefined) return undefined;
+        value = value.expression;
+    }
+    const literal = ts.isObjectLiteralExpression(value)
+        ? READONLY_FORMS.object
+        : ts.isArrayLiteralExpression(value)
+          ? READONLY_FORMS.array
+          : undefined;
+    if (literal !== undefined) {
+        return type === undefined
+            ? `write \`as const\`, or type it ${literal}`
+            : `type it ${literal}`;
+    }
+    if (!ts.isNewExpression(value) || !ts.isIdentifier(value.expression)) return undefined;
+    const made = value.expression.text;
+    return made === 'Map' || made === 'Set' ? `type it ${READONLY_FORMS[made]}` : undefined;
+}
+
+const changeableConstants = (source: ts.SourceFile): string[] =>
+    source.statements
+        .filter(isConst)
+        .flatMap((node) => [...node.declarationList.declarations])
+        .flatMap((declaration) => {
+            const form = readonlyForm(declaration);
+            const name = declaration.name.getText(source);
+            return form === undefined ? [] : [`${name} can be changed: ${form}`];
+        });
+
+/** A constant outside constants/, or something else or something changeable inside it. */
 function constantProblems(file: string, source: ts.SourceFile): string[] {
     const name = basename(file);
     if (CONSTANTS_FILE.test(name)) {
@@ -30,7 +79,10 @@ function constantProblems(file: string, source: ts.SourceFile): string[] {
                 ts.isImportDeclaration(node) ||
                 (isConst(node) && namesOf(node).every((word) => CONSTANT_NAME.test(word))),
         );
-        return isOnlyConstants ? [] : ['holds constants in UPPER_SNAKE_CASE, and nothing else'];
+        const others = isOnlyConstants
+            ? []
+            : ['holds constants in UPPER_SNAKE_CASE, and nothing else'];
+        return [...others, ...changeableConstants(source)];
     }
     // The words of a module, THAI, have a file of their own already.
     if (TEXT_FILE.test(name)) return [];

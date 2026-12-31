@@ -204,7 +204,10 @@ test('each constant the generator writes stands in constants/', async () => {
         join(module, 'view/constants/housekeeper-form.constants.ts'),
         'utf8',
     );
-    assert.match(form, /export const HOUSEKEEPER_FORM: IFormSection<IHousekeeperDraft>\[\]/);
+    assert.match(
+        form,
+        /export const HOUSEKEEPER_FORM: readonly IFormSection<IHousekeeperDraft>\[\]/,
+    );
     assert.ok(existsSync(join(app, 'src/shared/view/constants/keys.constants.ts')));
 });
 

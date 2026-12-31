@@ -22,7 +22,7 @@ import type { FieldValue } from './types/field-value.type.ts';
  * line), like any web form.
  */
 export function createForm<Values extends object>(
-    schema: IFormSection<Values>[],
+    schema: readonly IFormSection<Values>[],
     { onChange, onSection, submitButton }: IFormOptions = {},
 ): IForm<Values> {
     const fields = new Map<string, IField<Values>>();

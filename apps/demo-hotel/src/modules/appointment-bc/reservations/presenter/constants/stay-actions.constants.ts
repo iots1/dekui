@@ -3,14 +3,14 @@ import type { ReservationStatus } from '../../domain/types/reservation-status.ty
 import type { StayAction } from '../types/stay-action.type.ts';
 
 /** What a stay of each status can still go through, in the order a menu lists it. */
-export const STATUS_ACTIONS: Record<ReservationStatus, readonly StayAction[]> = {
+export const STATUS_ACTIONS: Readonly<Record<ReservationStatus, readonly StayAction[]>> = {
     BOOKED: ['check-in', 'move', 'change-departure', 'cancel'],
     CHECKED_IN: ['check-out', 'change-departure'],
     CHECKED_OUT: [],
     CANCELLED: [],
 };
 
-export const STAY_ACTION_PERMISSIONS: Record<StayAction, string> = {
+export const STAY_ACTION_PERMISSIONS: Readonly<Record<StayAction, string>> = {
     'check-in': RESERVATIONS_PERMISSIONS.checkIn,
     'check-out': RESERVATIONS_PERMISSIONS.checkOut,
     cancel: RESERVATIONS_PERMISSIONS.cancel,

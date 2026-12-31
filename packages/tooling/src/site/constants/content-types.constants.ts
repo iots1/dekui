@@ -1,6 +1,6 @@
 export const SCRIPT_CONTENT_TYPE = 'text/javascript; charset=utf-8';
 
-export const CONTENT_TYPES: Record<string, string> = {
+export const CONTENT_TYPES: Readonly<Record<string, string>> = {
     '.html': 'text/html; charset=utf-8',
     '.js': SCRIPT_CONTENT_TYPE,
     '.ts': SCRIPT_CONTENT_TYPE,

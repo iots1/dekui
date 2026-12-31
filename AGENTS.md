@@ -141,6 +141,9 @@ The folder stands beside the files that use it: in a module, inside the layer; f
 level up. `Services` keeps its name, because applications extend it with `declare module`, and that
 block stays where it is. `pnpm check` reports what breaks this.
 
+A constant that is an object, an array, a `Map` or a `Set` is readonly in its type: `as const`,
+`readonly T[]`, `Readonly<…>`, `ReadonlyMap<…>` or `ReadonlySet<…>`. `pnpm check` reports one that is not.
+
 ## Shared values
 
 **What is written in more than two places is written once, and used from there.** One or two copies

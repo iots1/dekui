@@ -47,7 +47,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | What | Form | Example | Checked by |
 |---|---|---|---|
 | Class | PascalCase. In an app only a service is one: `<Record>Service`, in the singular | `ReservationService` | case: `lint` |
-| Private member | `#name`, not the `private` keyword | `#api` | `you` |
+| Private member | `#name`, not the `private` keyword; `readonly #name` when it is never set again | `readonly #api` | `#`: `you`; `readonly`: `lint` |
 | Page factory | `create<Page>Presenter`, `create<Page>View` | `createRoomsPresenter` | `you` |
 | Part with an `el` | `create<Name>` | `createTimeline` | `you` |
 | Dialog that resolves to an answer | a verb: `ask…`, `edit…`; in the kit `open…` | `askBooking`, `editGuest` | `you` |
@@ -227,6 +227,15 @@ const root = join(process.cwd(), 'src');       // ✓ not a constant: it depends
 ```
 
 The name has to hold outside its file: `GUESTS_PATH`, not `PATH`; `REMINDER_CHECK_MS`, not `EVERY_MS`.
+
+A constant that is an object, an array, a `Map` or a `Set` is readonly in its type, so no user of it can
+change it for the others (`check`): `as const`, `readonly T[]`, `Readonly<…>`, `ReadonlyMap<…>` or
+`ReadonlySet<…>`. It is shallow: what stands inside is not looked at.
+
+```ts
+export const PAGE_SIZES: number[] = [10, 20];              // ✗ anybody can push to it
+export const PAGE_SIZES: readonly number[] = [10, 20];     // ✓
+```
 
 ## 6. Where shared code goes
 

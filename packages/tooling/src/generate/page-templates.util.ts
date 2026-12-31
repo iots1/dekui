@@ -244,7 +244,7 @@ export const form = ({ module, page, record, Record, title }: IPageNames): strin
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
 import { t } from '../../${module}.text.ts';
 
-export const ${screaming(record)}_FORM: IFormSection<I${Record}Draft>[] = [
+export const ${screaming(record)}_FORM: readonly IFormSection<I${Record}Draft>[] = [
     {
         id: '${page}',
         title: t(${title}),

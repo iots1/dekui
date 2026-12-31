@@ -8,5 +8,5 @@ export interface IRule {
     /** May this name be taken from the desktop as a value? */
     isAllowed: (name: string) => boolean;
     /** Names that may not be imported, even as types. */
-    hidden: string[];
+    hidden: readonly string[];
 }

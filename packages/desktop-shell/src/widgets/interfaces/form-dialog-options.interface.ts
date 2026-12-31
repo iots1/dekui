@@ -3,7 +3,7 @@ import type { IFormSection } from './form-section.interface.ts';
 
 export interface IFormDialogOptions<Values> {
     title: string;
-    schema: IFormSection<Values>[];
+    schema: readonly IFormSection<Values>[];
     values?: Partial<Values> | undefined;
     check?: FormCheck<Values>;
     submitLabel?: string;

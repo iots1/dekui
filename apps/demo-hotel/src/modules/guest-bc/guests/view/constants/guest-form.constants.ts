@@ -3,7 +3,7 @@ import type { IFormSection } from '@dekui/desktop-shell';
 import type { IGuestDraft } from '../../domain/interfaces/guest-draft.interface.ts';
 import { t } from '../../guests.text.ts';
 
-export const GUEST_FORM: IFormSection<IGuestDraft>[] = [
+export const GUEST_FORM: readonly IFormSection<IGuestDraft>[] = [
     {
         id: 'guest',
         title: t('Guest'),

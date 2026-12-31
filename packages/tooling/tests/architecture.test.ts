@@ -119,7 +119,10 @@ test('constants/ stands in a layer, or beside the layers for all of them', async
         `${module}/domain/constants/notice.constants.ts`,
         'export const NOTICE_DAYS = 30;\n',
     );
-    await write(`${module}/constants/weekdays.constants.ts`, 'export const WEEKDAYS = [0, 1];\n');
+    await write(
+        `${module}/constants/weekdays.constants.ts`,
+        'export const WEEKDAYS = [0, 1] as const;\n',
+    );
     await write(
         `${module}/view/days.view.ts`,
         "import { WEEKDAYS } from '../constants/weekdays.constants.ts';\n",

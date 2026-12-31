@@ -8,13 +8,13 @@ export const OPERATIONS_FOLDER = 'operations';
 export const ANY_LAYER_TYPES: readonly string[] = ['util'];
 
 /** Folders that hold only declarations, with the file type of each. */
-export const DECLARATION_FOLDERS: Record<string, string> = {
+export const DECLARATION_FOLDERS: Readonly<Record<string, string>> = {
     constants: 'constants',
     interfaces: 'interface',
     types: 'type',
 };
 
-export const LAYER_TYPES: Record<Layer, readonly string[]> = {
+export const LAYER_TYPES: Readonly<Record<Layer, readonly string[]>> = {
     domain: ['model', 'usecase'],
     api: ['service', 'mapper', 'store'],
     view: ['view', 'component'],
