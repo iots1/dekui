@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { GEN_HELP } from './constants/generate-help.constants.ts';
+import { differingNote } from './generate/differing-shared.util.ts';
 import { planApp, planComponent, planPage, type Plan } from './generate/generate.service.ts';
 import { CliError } from './generate/names.util.ts';
 import type { IPlanOptions } from './interfaces/plan-options.interface.ts';
@@ -59,6 +60,8 @@ async function main(): Promise<void> {
     const result = await plan(what, name, { ...options, isBlank });
     if (values['dry-run'] !== true) await result.write();
     for (const [path, { action }] of result.files) console.log(`${action.padEnd(6)}  ${path}`);
+    const note = differingNote(result.differing);
+    if (note !== '') console.log(`\n${note}`);
     if (values['dry-run'] === true) console.log('\nDry run: nothing was written.');
     else if ([...result.files.keys()].some((path) => path.endsWith('/package.json')))
         console.log('\nNext: pnpm install');

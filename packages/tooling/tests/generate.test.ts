@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ import { promisify } from 'node:util';
 
 import { layerViolations } from '../src/architecture.service.ts';
 import { badFileNames } from '../src/file-names.util.ts';
+import { differingNote } from '../src/generate/differing-shared.util.ts';
 import { planApp, planComponent, planPage } from '../src/generate/generate.service.ts';
 import { singular } from '../src/generate/names.util.ts';
 
@@ -291,6 +293,63 @@ test('a folder of apps/ without a registry is not an application', async () => {
     await planPage(workspace, 'staff', 'staff', { context: 'housekeeping-bc' });
     await assert.rejects(planPage(workspace, 'staff', 'staff', { app: 'storybook' }), /no app/);
     await assert.rejects(planApp(workspace, 'storybook'), /already exists/);
+});
+
+test('a shared file that differs is left as it is, and named with what is needed of it', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'dekui-older-'));
+    after(async () => {
+        await rm(root, { recursive: true, force: true });
+    });
+    await (await planApp(root, 'sample')).write();
+    const first = await planPage(root, 'staff', 'staff', { context: 'housekeeping-bc' });
+    await first.write();
+    assert.deepEqual(first.differing, []);
+    // As the generator wrote them, they are as it would write them now.
+    const unedited = await planPage(root, 'staff', 'rounds');
+    assert.deepEqual(unedited.differing, []);
+    assert.equal(differingNote(unedited.differing), '');
+
+    // As an application generated earlier has it: no paged list, a search box without its last
+    // argument, fewer keys, and words of its own.
+    const shared = 'apps/sample/src/shared';
+    const pagedList = `${shared}/presenter/paged-list.util.ts`;
+    const searchBox = `${shared}/view/search-box.util.ts`;
+    const keys = `${shared}/view/constants/keys.constants.ts`;
+    const words = `${shared}/shared.text.ts`;
+    await rm(join(root, pagedList));
+    const older = 'export function connectSearch(): void {}\n';
+    await writeFile(join(root, searchBox), older);
+    await writeFile(join(root, keys), "export const KEYS = { add: 'Alt+N' } as const;\n");
+    const own = await readFile(join(root, words), 'utf8');
+    await writeFile(join(root, words), `${own}// Ours.\n`);
+
+    const plan = await planPage(root, 'staff', 'rounds');
+    const needs = new Map(plan.differing.map((file) => [file.path, file.needs]));
+    assert.deepEqual([...needs.keys()].sort(), [keys, searchBox]);
+    assert.deepEqual(needs.get(searchBox), [
+        'function connectSearch<Row>(input: HTMLInputElement, grid: IDataGrid<Row>, ' +
+            'onFilter: () => void, hold?: (event: KeyboardEvent) => boolean): void',
+    ]);
+    assert.deepEqual(needs.get(keys), ['KEYS with add, remove, yes, back']);
+    const note = differingNote(plan.differing);
+    for (const part of [searchBox, 'needed: function connectSearch<Row>(', 'KEYS with add']) {
+        assert.ok(note.includes(part), note);
+    }
+    // Only what was missing is written.
+    assert.equal(plan.files.get(pagedList)?.action, 'create');
+    assert.ok(!plan.files.has(searchBox) && !plan.files.has(keys));
+    await plan.write();
+    assert.equal(await readFile(join(root, searchBox), 'utf8'), older);
+
+    // A new module takes the shared words; a page without a table takes no key and no search box.
+    const blank = await planPage(root, 'linen', 'linen', {
+        context: 'housekeeping-bc',
+        isBlank: true,
+    });
+    assert.deepEqual(
+        blank.differing.map(({ path, needs }) => [path, needs]),
+        [[words, ["COMMON_THAI with Cancel, Close, Delete, 'Next page', 'Previous page', Sort"]]],
+    );
 });
 
 test('one record is named for one of a page', () => {

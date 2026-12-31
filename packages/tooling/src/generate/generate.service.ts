@@ -2,14 +2,15 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { format, resolveConfig } from 'prettier';
 
 import { MODULES_FOLDER } from '../constants/placement.constants.ts';
 import { isContext } from '../placement.util.ts';
 import * as appTemplates from './app-templates.util.ts';
 import { APPS_FOLDER, KEEP_FILE, REGISTRY_PATH } from './constants/app-layout.constants.ts';
 import { COMMON_WORDS, PAGE_WORDS } from './constants/words.constants.ts';
+import { differingShared } from './differing-shared.util.ts';
+import { formatAs } from './format.util.ts';
+import type { IDifferingFile } from './interfaces/differing-file.interface.ts';
 import type { IModuleAt } from './interfaces/module-at.interface.ts';
 import type { IPageNames } from './interfaces/page-names.interface.ts';
 import type { IPageOptions } from './interfaces/page-options.interface.ts';
@@ -44,9 +45,6 @@ import {
     workspaceName,
 } from './workspace-templates.util.ts';
 
-/** The workspace these templates belong to; its Prettier settings format what is generated. */
-const prettierConfig = fileURLToPath(new URL('../../../../.prettierrc.cjs', import.meta.url));
-
 /** A single-quoted JS string, so a title may hold a quote. */
 const quote = (text: string): string => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
 
@@ -54,6 +52,8 @@ export class Plan {
     readonly #root: string;
     /** By path, from the root of the workspace. */
     readonly files: Map<string, PlannedFile> = new Map<string, PlannedFile>();
+    /** Files of shared/ that are not written again, though the new page was made for newer ones. */
+    readonly differing: IDifferingFile[] = [];
 
     constructor(root: string) {
         this.#root = root;
@@ -84,12 +84,10 @@ export class Plan {
         if (this.exists(path)) this.files.set(path, { action: 'delete' });
     }
 
-    /** Formatted like the rest of the project, so generated code passes the check as it is. */
     async formatted(): Promise<this> {
-        const options = await resolveConfig(prettierConfig, { config: prettierConfig });
         for (const [path, file] of this.files) {
             if (file.action === 'delete' || !/\.(ts|json|html|scss)$/.test(path)) continue;
-            file.content = await format(file.content, { ...options, filepath: path });
+            file.content = await formatAs(path, file.content);
         }
         return this;
     }
@@ -318,7 +316,12 @@ export async function planPage(
             [title]: options.titleTh ?? title,
         }),
     );
-    return plan.formatted();
+    await plan.formatted();
+    const written = [...plan.files].flatMap(([path, file]) =>
+        file.action === 'create' ? [{ path, content: file.content }] : [],
+    );
+    plan.differing.push(...(await differingShared(plan, `${folder}/src/shared`, written)));
+    return plan;
 }
 
 /** Adds the page to the module's routes: the one place its name is written. */

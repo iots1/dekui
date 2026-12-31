@@ -35,13 +35,11 @@ function takesAll(node: ts.ImportDeclaration | ts.ExportDeclaration): boolean {
 }
 
 /** `import`, `export … from` and `import()` of one file. */
-export function importsOf(file: string): IImported[] {
-    const source = ts.createSourceFile(
-        file,
-        readFileSync(file, 'utf8'),
-        ts.ScriptTarget.ESNext,
-        true,
-    );
+export const importsOf = (file: string): IImported[] => importsIn(file, readFileSync(file, 'utf8'));
+
+/** The same of code that is not written yet; `file` is its name. */
+export function importsIn(file: string, code: string): IImported[] {
+    const source = ts.createSourceFile(file, code, ts.ScriptTarget.ESNext, true);
     const found: IImported[] = [];
     const visit = (node: ts.Node): void => {
         const isDeclaration = ts.isImportDeclaration(node) || ts.isExportDeclaration(node);
