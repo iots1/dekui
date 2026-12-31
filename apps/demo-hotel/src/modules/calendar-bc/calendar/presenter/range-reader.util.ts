@@ -4,12 +4,12 @@ import type { IDays } from './interfaces/days.interface.ts';
 import type { IRangeReaderOptions } from './interfaces/range-reader-options.interface.ts';
 import type { IRangeReader } from './interfaces/range-reader.interface.ts';
 
-/** The days that both have, or null. What was read for one is complete for these of the other. */
-export function commonDays(some: IDays, others: IDays): IDays | null {
-    const from = some.from > others.from ? some.from : others.from;
-    const to = some.to < others.to ? some.to : others.to;
-    return from < to ? { from, to } : null;
-}
+/**
+ * Whether what was read for `read` is all there is on `days`. A part of it is not shown: the
+ * list view puts its cursor on the first row it is given, which must be the first there is.
+ */
+export const covers = (read: IDays, days: IDays): boolean =>
+    read.from <= days.from && days.to <= read.to;
 
 export function createRangeReader<Answer>({
     read,

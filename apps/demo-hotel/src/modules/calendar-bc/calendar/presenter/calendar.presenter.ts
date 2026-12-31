@@ -33,7 +33,7 @@ import { readCalendarData } from './calendar-read.util.ts';
 import { createEventActions } from './event-actions.presenter.ts';
 import type { ICalendarPageData } from './interfaces/calendar-page-data.interface.ts';
 import type { IDays } from './interfaces/days.interface.ts';
-import { commonDays, createRangeReader } from './range-reader.util.ts';
+import { covers, createRangeReader } from './range-reader.util.ts';
 import { askStayPage } from './stay-detail.presenter.ts';
 
 /** Plain letters are keys of this page, but not while they are being typed somewhere. */
@@ -99,9 +99,8 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
     /** The calendar asks this for the days on screen, each time it draws: new days are read. */
     function entriesOf(from: string, to: string): ICalendarEntry[] {
         reader.ask({ from, to });
-        const known = loaded === null ? null : commonDays(loaded, { from, to });
-        if (data === null || known === null) return [];
-        const calendarEntries = calendarEntriesOf(data, known.from, known.to);
+        if (data === null || loaded === null || !covers(loaded, { from, to })) return [];
+        const calendarEntries = calendarEntriesOf(data, from, to);
         for (const [entryId, occurrence] of calendarEntries.occurrencesByEntryId) {
             occurrencesByEntryId.set(entryId, occurrence);
         }

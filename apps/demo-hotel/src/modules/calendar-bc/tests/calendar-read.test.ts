@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { IReservation } from '../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
 import { readCalendarData } from '../calendar/presenter/calendar-read.util.ts';
 import type { IDays } from '../calendar/presenter/interfaces/days.interface.ts';
-import { commonDays, createRangeReader } from '../calendar/presenter/range-reader.util.ts';
+import { covers, createRangeReader } from '../calendar/presenter/range-reader.util.ts';
 
 const march: IDays = { from: '2027-03-01', to: '2027-04-01' };
 const april: IDays = { from: '2027-04-01', to: '2027-05-01' };
@@ -69,12 +69,12 @@ test('days that could not be read are asked for again', async () => {
     assert.deepEqual(log, ['failed']);
 });
 
-test('what was read for some days is complete for those it shares with others', () => {
-    assert.deepEqual(commonDays(march, { from: '2027-03-29', to: '2027-04-05' }), {
-        from: '2027-03-29',
-        to: '2027-04-01',
-    });
-    assert.equal(commonDays(march, april), null);
+test('only days that were read in full are drawn from what was read', () => {
+    assert.equal(covers(march, march), true);
+    assert.equal(covers(march, { from: '2027-03-07', to: '2027-03-14' }), true);
+    assert.equal(covers(march, { from: '2027-03-29', to: '2027-04-05' }), false);
+    assert.equal(covers(march, { from: '2027-02-28', to: '2027-03-07' }), false);
+    assert.equal(covers(march, april), false);
 });
 
 test('the calendar reads the stays of its days, and only the guests those name', async () => {
