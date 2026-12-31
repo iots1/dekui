@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, join, relative, sep } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { promisify, stripVTControlCharacters } from 'node:util';
 
 import { layerViolations } from '../src/architecture.service.ts';
 import { LINTED_FOLDERS } from '../src/constants/source-folders.constants.ts';
@@ -98,8 +98,9 @@ test('its format and lint scripts take in the files that check does', async () =
     assert.ok('lint' in scripts && typeof scripts.lint === 'string');
     // As a package manager runs a script: in a shell, with the tools of the repository.
     const env = { ...process.env, PATH: `${bin}${delimiter}${process.env['PATH'] ?? ''}` };
+    // CI has them print in colour.
     const printedBy = async (script: string): Promise<string> =>
-        (await exec(script, { cwd: app, env, shell: true })).stdout;
+        stripVTControlCharacters((await exec(script, { cwd: app, env, shell: true })).stdout);
     const slashed = (path: string): string => path.split(sep).join('/');
     // What check.command.ts lints and formats: its folders, without the workspaces inside.
     const checked = ownFiles(app, LINTED_FOLDERS)
