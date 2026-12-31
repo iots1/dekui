@@ -318,3 +318,82 @@ test('a facade builds no second service through a namespace either', async () =>
     assert.match(problems, /e-with-f\.module\.ts imports .*f\.service\.ts.*deps\.services/);
     assert.equal(layerViolations(app).length, before + 1, problems);
 });
+
+test('a manifest builds its own services, and is given those of another module', async () => {
+    const before = layerViolations(app).length;
+    await write(
+        'src/modules/p-bc/g/g.module.ts',
+        [
+            "import { GService } from './api/g.service.ts';",
+            "import type { HService } from '../../q-bc/h/api/h.service.ts';",
+            "import { rule } from '../../q-bc/h/domain/h.model.ts';",
+            'const services = (deps: unknown) => ({ g: new GService(deps) });',
+        ].join('\n'),
+    );
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        'src/modules/p-bc/g/g.module.ts',
+        [
+            "import { HService } from '../../q-bc/h/api/h.service.ts';",
+            'const services = (deps: unknown) => ({ h: new HService(deps) });',
+        ].join('\n'),
+    );
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /g\.module\.ts imports .*h\.service\.ts.*deps\.services/);
+    assert.equal(layerViolations(app).length, before + 1, problems);
+});
+
+test('what is no manifest builds no service, under any name', async () => {
+    const before = layerViolations(app).length;
+    const module = 'src/modules/x-bc/builds';
+    await write(`${module}/presenter/fine.presenter.ts`, 'const seen = new Set<string>();\n');
+    await write('src/modules/x-bc/tests/desk.util.ts', 'const made = new BService();\n');
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    const own = "from '../api/b.service.ts';";
+    const files = {
+        [`${module}/presenter/b.presenter.ts`]: `import { BService } ${own}\nnew BService();`,
+        [`${module}/presenter/other-name.presenter.ts`]: `import { BService as B } ${own}\nnew B();`,
+        [`${module}/presenter/all.presenter.ts`]: `import * as api ${own}\nnew api.BService();`,
+        [`${module}/view/b.view.ts`]: 'const make = () => new BService();',
+        [`${module}/domain/b.usecase.ts`]: 'const make = () => new BService();',
+        [`${module}/api/c.service.ts`]:
+            "import { BService } from './b.service.ts';\nnew BService();",
+        'src/shared/presenter/builds.util.ts': 'const make = () => new BService();',
+        'src/registry.config.ts': 'const made = new BService();',
+    };
+    for (const [path, code] of Object.entries(files)) await write(path, code);
+    const problems = layerViolations(app);
+    for (const path of Object.keys(files)) {
+        assert.ok(
+            problems.some((line) => line.startsWith(`${path} builds BService: `)),
+            `${path}\n${problems.join('\n')}`,
+        );
+    }
+    assert.equal(problems.length, before + Object.keys(files).length, problems.join('\n'));
+});
+
+test('the entry point builds the service of the session, and no other', async () => {
+    const before = layerViolations(app).length;
+    const session =
+        "import { SessionService } from './modules/auth-bc/session/api/session.service.ts';\n" +
+        'await new SessionService({}).findAll();\n';
+    await write('src/main.entry.ts', session);
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        'src/main.entry.ts',
+        session +
+            "import { GService } from './modules/p-bc/g/api/g.service.ts';\nnew GService();\n",
+    );
+    await write(
+        'src/other.entry.ts',
+        "import { SessionService } from './modules/auth-bc/session/api/session.service.ts';\n" +
+            'new SessionService({});\n',
+    );
+    const problems = layerViolations(app).join('\n');
+    assert.match(problems, /src\/main\.entry\.ts builds GService/);
+    assert.match(problems, /src\/other\.entry\.ts builds SessionService/);
+    assert.equal(layerViolations(app).length, before + 2, problems);
+});

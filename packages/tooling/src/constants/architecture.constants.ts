@@ -48,3 +48,13 @@ export const WIRING_SHELL_NAMES: readonly string[] = [
 ];
 
 export const CONTEXT_TYPES: readonly string[] = ['IApp', 'IPageContext', 'Services'];
+
+/** Only a service is a class in an application, and it is named for one: `<Record>Service`. */
+export const SERVICE_CLASS: RegExp = /Service$/;
+
+/**
+ * The desktop builds the services, and needs to know who is signed in before it starts. So the entry
+ * point builds the service of the session's module for that one question, and no other.
+ */
+export const ENTRY_FILE = 'main.entry.ts';
+export const SESSION_UNIT = 'auth-bc/session';

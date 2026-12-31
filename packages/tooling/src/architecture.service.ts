@@ -8,7 +8,9 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 import {
     CONTEXT_TYPES,
+    ENTRY_FILE,
     PURE_SHELL_NAMES,
+    SESSION_UNIT,
     SHELL_PACKAGE,
     WIRING_SHELL_NAMES,
 } from './constants/architecture.constants.ts';
@@ -17,6 +19,7 @@ import {
     OPERATIONS_FOLDER,
     SHARED_FOLDER,
     TEST_FILE,
+    TESTS_FOLDER,
     TEXT_FILE,
 } from './constants/placement.constants.ts';
 import { contextCycles } from './context-cycles.util.ts';
@@ -31,6 +34,7 @@ import {
     placementProblem,
     sharedPlacementProblem,
 } from './placement.util.ts';
+import { servicesBuiltIn } from './service-builds.util.ts';
 import { sharedContentProblems } from './shared-content.util.ts';
 import type { Layer } from './types/layer.type.ts';
 import { unnamedLinks } from './workspace-links.util.ts';
@@ -132,8 +136,11 @@ function wordsProblem(file: string, layer: Layer, { folder }: IPlace): string | 
               'with t(). Only a label table in domain/constants/ reads them';
 }
 
-/** A facade's manifest is not a layer. It may build its own service, and is given every other. */
-function facadeManifestProblems(source: string, file: string, own: IPlace): string[] {
+const isManifest = ({ unit, folder }: IPlace): boolean =>
+    unit !== '' && unit !== SHARED_FOLDER && folder?.endsWith('.module.ts') === true;
+
+/** A manifest is not a layer. It builds the services of its own module, and is given every other. */
+function manifestProblems(source: string, file: string, own: IPlace): string[] {
     return importsOf(file)
         .filter(({ from, values }) => {
             if (!from.startsWith('.') || values.length === 0) return false;
@@ -142,10 +149,42 @@ function facadeManifestProblems(source: string, file: string, own: IPlace): stri
         })
         .map(
             ({ from }) =>
-                `imports '${from}': a facade does not build the service of another module, ` +
+                `imports '${from}': a manifest does not build the service of another module, ` +
                 'which would be a second one. Take the built one from deps.services, and ' +
                 'import its type only (import type)',
         );
+}
+
+/** A service built by what is no manifest, the session's in the entry point aside. */
+function buildProblems(source: string, file: string): string[] {
+    const isEntry = file === join(source, ENTRY_FILE);
+    return servicesBuiltIn(file)
+        .filter(({ from }) => {
+            if (!isEntry || from === null) return true;
+            const { unit, folder } = placeOf(source, resolve(dirname(file), from));
+            return unit !== SESSION_UNIT || folder !== 'api';
+        })
+        .map(
+            ({ name }) =>
+                `builds ${name}: a service is built once, in the manifest of its module. ` +
+                'Take the built one from ctx.services, or be given it',
+        );
+}
+
+/** A test, and what helps it, builds what it needs. */
+const isAmongTests = (path: string): boolean => path.split(sep).includes(TESTS_FOLDER);
+
+/** A second instance of a service, anywhere in the sources of an application but its tests. */
+function instanceProblems(appRoot: string, source: string): string[] {
+    return (existsSync(source) ? filesIn(source) : [])
+        .filter((file) => !TEST_FILE.test(file) && !isAmongTests(relative(source, file)))
+        .flatMap((file) => {
+            const own = placeOf(source, file);
+            const found = isManifest(own)
+                ? manifestProblems(source, file, own)
+                : buildProblems(source, file);
+            return found.map((why) => `${relative(appRoot, file)} ${why}`);
+        });
 }
 
 /** The modules of an application, by the manifest in each. */
@@ -181,6 +220,7 @@ export function layerViolations(appRoot: string): string[] {
         ...contextCycles(appRoot),
         ...unnamedLinks(appRoot),
         ...sharedProblems(source),
+        ...instanceProblems(appRoot, source),
     ];
     for (const { root, problemWith } of roots) {
         for (const file of existsSync(root) ? filesIn(root) : []) {
@@ -192,11 +232,6 @@ export function layerViolations(appRoot: string): string[] {
             }
             const own = placeOf(source, file);
             const layer = own.folder;
-            if (isFacade(own) && layer?.endsWith('.module.ts') === true) {
-                for (const why of facadeManifestProblems(source, file, own)) {
-                    problems.push(`${relative(appRoot, file)} ${why}`);
-                }
-            }
             if (!isLayer(layer)) continue;
             const rule = rules[layer];
             for (const { from, values, names } of importsOf(file)) {
