@@ -7,6 +7,7 @@ export interface IBooking {
     nights: number;
     card_number: string;
     company: string;
+    guest_id: string;
     has_breakfast: boolean;
     note: string;
 }

@@ -46,6 +46,7 @@ export function createTimeline({
     lengthOf = countOf,
     onOpen,
     onChange,
+    onRange,
 }: ITimelineOptions): ITimeline {
     const id = uid('timeline');
     const grid = h('div', {
@@ -61,6 +62,8 @@ export function createTimeline({
     let bars: ITimelineBar[] = [];
     // A day before today stays in sight: that is who is leaving.
     let start = addDays(todayIso(), -1);
+    /** The first day the page was last told of. */
+    let reported = start;
     let rowId = '';
     let day = todayIso();
     let anchor: string | null = null;
@@ -240,6 +243,10 @@ export function createTimeline({
             active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
         status.textContent = describe();
+        if (start !== reported) {
+            reported = start;
+            onRange?.();
+        }
     }
 
     function open(): void {
@@ -362,6 +369,12 @@ export function createTimeline({
             render();
         },
         focus: () => grid.focus(),
+        get from(): string {
+            return start;
+        },
+        get to(): string {
+            return addDays(start, days);
+        },
         get selection(): ITimelineSpan | null {
             return selection();
         },

@@ -6,6 +6,7 @@ import { t } from '../storybook.text.ts';
 import type { IBooking } from './interfaces/booking.interface.ts';
 
 const companies = sampleGuests(5).map((g) => ({ label: g.name.en ?? '' }));
+const guests = sampleGuests(5).map((g) => ({ id: g.id, label: g.name.en ?? '' }));
 
 const schema = (): IFormSection<IBooking>[] => [
     {
@@ -41,6 +42,20 @@ const schema = (): IFormSection<IBooking>[] => [
                             Promise.resolve(
                                 companies.filter((c) =>
                                     c.label.toLowerCase().includes(keyword.toLowerCase()),
+                                ),
+                            ),
+                        span: 6,
+                    },
+                    {
+                        name: 'guest_id',
+                        label: t('Guest'),
+                        type: 'lookup',
+                        // Only a row picked counts: the field then holds its id.
+                        isPickOnly: true,
+                        search: (keyword) =>
+                            Promise.resolve(
+                                guests.filter((guest) =>
+                                    guest.label.toLowerCase().includes(keyword.toLowerCase()),
                                 ),
                             ),
                         span: 6,

@@ -28,5 +28,9 @@ export interface IFieldTypes<Values> {
         type: 'lookup';
         search: (keyword: string) => Promise<ILookupItem[]>;
         onPick?(option: ILookupItem, form: IFormApi<Values>): void;
+        /** The value is the `id` of the row picked, not the words; other words are refused. */
+        isPickOnly?: boolean;
+        /** The row that the value loaded into a pick-only field stands for. */
+        picked?: ILookupItem | undefined;
     };
 }

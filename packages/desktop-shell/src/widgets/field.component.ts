@@ -10,6 +10,7 @@ import type { IFieldTypes } from './interfaces/field-types.interface.ts';
 import type { IField } from './interfaces/field.interface.ts';
 import type { IFormApi } from './interfaces/form-api.interface.ts';
 import type { IOption } from './interfaces/option.interface.ts';
+import { createLookupValue } from './lookup-value.util.ts';
 import { createLookup } from './lookup.component.ts';
 import { numberOf } from './number-text.util.ts';
 import type { FieldDef } from './types/field-def.type.ts';
@@ -95,10 +96,12 @@ const fieldTypes: {
         };
     },
     lookup(id, def, form) {
+        const held = createLookupValue(def.isPickOnly === true, def.picked);
         const lookup = createLookup({
             id,
             search: def.search,
             onPick: (option) => {
+                held.pick(option);
                 def.onPick?.(option, form);
                 form.changed(def.name, option);
             },
@@ -106,10 +109,11 @@ const fieldTypes: {
         return {
             el: lookup.el,
             input: lookup.input,
-            get: () => orNull(lookup.input.value.trim()),
+            get: () => held.valueOf(lookup.input.value),
             set: (v): void => {
-                lookup.input.value = toText(v);
+                lookup.input.value = held.load(toText(v));
             },
+            error: () => (held.isUnmatched(lookup.input.value) ? t('No such option') : null),
         };
     },
     date(id) {

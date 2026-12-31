@@ -11,4 +11,6 @@ export interface ITimelineOptions {
     onOpen: (span: ITimelineSpan, bar: ITimelineBar | null) => void;
     /** A bar was moved or lengthened. Refuse by showing the old rows again. */
     onChange?: (bar: ITimelineBar, next: ITimelineSpan) => void;
+    /** Other days are on screen: by a key, a drag or a call. Not said of the first drawing. */
+    onRange?: () => void;
 }

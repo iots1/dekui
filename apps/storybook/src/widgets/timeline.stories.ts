@@ -51,9 +51,16 @@ function sampleBars(): ITimelineBar[] {
 function render({ rooms, days }: ITimelineArgs): HTMLElement {
     let bars = sampleBars();
     const rows = roomsOf(rooms);
+    const shownDays = h('p', { 'aria-live': 'polite' });
+    // An application asks its server for these days here.
+    const showDays = (): void => {
+        const range = { from: formatDate(timeline.from), to: formatDate(timeline.to) };
+        shownDays.textContent = t('Days on screen: {from} to {to}', range);
+    };
     const timeline = createTimeline({
         label: t('Bookings of rooms'),
         days,
+        onRange: () => showDays(),
         onOpen: (span, bar) => {
             const what = bar?.label ?? t('free nights');
             toast(t('Opened {what}', { what: `${what} · ${formatDate(span.from)}` }));
@@ -65,6 +72,7 @@ function render({ rooms, days }: ITimelineArgs): HTMLElement {
         },
     });
     timeline.show(rows, bars);
+    showDays();
 
     // In an application these are the page's keymap.
     const keys: Record<string, () => void> = {
@@ -91,6 +99,7 @@ function render({ rooms, days }: ITimelineArgs): HTMLElement {
                 'Arrows move · Shift+←→ selects · Enter opens · M moves · E changes the end · PgUp/PgDn · Home',
             ),
         ),
+        shownDays,
         timeline.el,
     );
 }
