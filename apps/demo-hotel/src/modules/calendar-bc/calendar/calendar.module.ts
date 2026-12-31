@@ -64,7 +64,7 @@ const calendar: IAppModule = {
         },
     ],
     search: async (keyword, app) => {
-        const events = await app.services.calendar.findAll();
+        const events = await app.services.calendar.findMatching(keyword);
         return findEvents(events, keyword, todayIso())
             .slice(0, MAX_SEARCH_RESULTS)
             .map(({ event, starts_at }) => ({

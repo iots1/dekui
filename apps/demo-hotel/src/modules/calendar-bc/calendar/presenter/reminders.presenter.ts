@@ -1,5 +1,5 @@
 /** Says so when an event with a reminder is coming, whichever page is open. */
-import { localized, messageOf, timeOf, todayIso, type IApp } from '@dekui/desktop-shell';
+import { dayOf, localized, messageOf, timeOf, todayIso, type IApp } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
 import { dueReminders } from '../domain/reminder.usecase.ts';
@@ -16,8 +16,9 @@ export function watchReminders(app: IApp): void {
 
     async function check(): Promise<void> {
         try {
-            const events = await app.services.calendar.findAll();
-            for (const { key, title, starts_at } of dueReminders(events, nowAt())) {
+            const now = nowAt();
+            const events = await app.services.calendar.findUpcoming(dayOf(now));
+            for (const { key, title, starts_at } of dueReminders(events, now)) {
                 if (sent.has(key)) continue;
                 sent.add(key);
                 const words = { title: localized(title), time: timeOf(starts_at) };

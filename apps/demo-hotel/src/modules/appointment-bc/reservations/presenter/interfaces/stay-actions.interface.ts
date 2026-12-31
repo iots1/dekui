@@ -7,5 +7,6 @@ export interface IStayActions {
     cancel: (id: string | undefined) => Promise<void>;
     /** Opens the booking form, filled in with what is already known. */
     book: (request: Partial<IBookingRequest>) => Promise<void>;
+    /** For the room calendar: checked against the stays the page has read, so those are all. */
     reschedule: (id: string, place: StayPlace) => Promise<void>;
 }

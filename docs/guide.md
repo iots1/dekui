@@ -49,8 +49,13 @@ Each page opens in its own window; do not rely on global ids.
 
 ## Data
 
-A module asks the server through `ApiClient`: `findAll`, `findOne`, `create`, `update`, `remove`.
-It unwraps the envelope and throws `ApiError`, whose `field` names the input a refusal points at.
+A module asks the server through `ApiClient`: `findAll`, `findPage`, `findOne`, `create`, `update`,
+`remove`. It unwraps the envelope and throws `ApiError`, whose `field` names the input a refusal points
+at.
+
+`findAll` reads every row that matches, which suits a table the business bounds, such as rooms. For one
+that grows with time, a service has a method named for the question and sends a `filter`, such as
+`reservations.findInHouse()`. `findPage` answers one page of the matches with the total of all of them.
 
 Every call that returns a record takes its guard, `findOne(path, isRoom)`, built with `guardOf` in the module's
 `domain/`. An envelope or a record of another shape is an `ApiError` too, so a type is never taken on trust.

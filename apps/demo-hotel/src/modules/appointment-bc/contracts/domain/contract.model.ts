@@ -87,9 +87,12 @@ export function checkTerms(terms: Partial<IContractTerms>): IContractProblem[] {
     return problems;
 }
 
+/** What every contract number of a year starts with. */
+export const numberPrefixOf = (year: string): string => `L-${year}-`;
+
 /** L-2027-0001, counting on from the highest of that year. */
 export function nextNumber(contracts: Pick<Contract, 'contract_number'>[], year: string): string {
-    const prefix = `L-${year}-`;
+    const prefix = numberPrefixOf(year);
     const highest = contracts
         .filter((c) => c.contract_number.startsWith(prefix))
         .reduce((max, c) => Math.max(max, Number(c.contract_number.slice(prefix.length))), 0);

@@ -32,11 +32,11 @@ A sentence in `domain/` ties a rule to a language, and its test to a wording.
 - The service has a method named for the question, such as `findArrivals(day)`. A presenter builds no `filter`.
 - A filter is `field||$operator||value`: ``filter: [`id||$in||${ids.join(',')}`]``. The mock knows `$eq`, `$gte`, `$lt`, `$in`
   and more: `packages/desktop-shell/src/mock/query.util.ts`.
-- `ApiClient` gives lists whole: it has no call for one page with its total. A grid over a table that grows needs that in
-  the kit: say so first.
+- `findPage` of `ApiClient` answers one page with its total; the data grid takes it as `meta`, with `onPage` and
+  `onSort`.
 - Dashboards and searches in a `*.module.ts` run for every user at every start or keystroke. They count most.
-- Much of the code here, and the page that `pnpm gen` writes, still calls `findAll()` and filters in memory. That is not a
-  pattern to copy. Changing an old call is a task of its own: name it in your report.
+- The list and calendar pages, and the page that `pnpm gen` writes, still call `findAll()` and filter in memory. That is
+  not a pattern to copy for a table that grows. Changing an old call is a task of its own: name it in your report.
 
 ## One service, one instance
 

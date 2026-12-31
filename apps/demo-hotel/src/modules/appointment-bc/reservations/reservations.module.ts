@@ -10,7 +10,9 @@ import {
     type ISearchResult,
 } from '@dekui/desktop-shell';
 
+import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import { ReservationService } from './api/reservation.service.ts';
+import { DASHBOARD_ARRIVALS } from './constants/dashboard.constants.ts';
 import { RESERVATIONS_ROUTES } from './domain/constants/routes.constants.ts';
 import { STATUS_LABELS } from './domain/constants/status.constants.ts';
 import type { IReservation } from './domain/interfaces/reservation.interface.ts';
@@ -23,14 +25,11 @@ declare module '@dekui/desktop-shell' {
     interface Services extends IReservationsServices, IReservationsNeeds {}
 }
 
-async function results(stays: IReservation[], app: IApp): Promise<ISearchResult[]> {
-    const [guests, rooms] = await Promise.all([
-        app.services.guests.findAll(),
-        app.services.rooms.findAll(),
-    ]);
+async function results(stays: IReservation[], rooms: IRoom[], app: IApp): Promise<ISearchResult[]> {
+    const guests = await app.services.guests.findByIds(stays.map(({ guest_id }) => guest_id));
     return stays.map((stay) => {
-        const guest = localized(guests.find((g) => g.id === stay.guest_id)?.name);
-        const room = rooms.find((r) => r.id === stay.room_id)?.number ?? '?';
+        const guest = localized(guests.find(({ id }) => id === stay.guest_id)?.name);
+        const room = rooms.find(({ id }) => id === stay.room_id)?.number ?? '?';
         return {
             title: t('{guest} · room {room}', { guest, room }),
             detail: joinFacts([formatDate(stay.arrival_date), STATUS_LABELS[stay.status]]),
@@ -40,18 +39,18 @@ async function results(stays: IReservation[], app: IApp): Promise<ISearchResult[
 }
 
 async function dashboard(app: IApp): Promise<IDashboard> {
-    const [stays, rooms] = await Promise.all([
-        app.services.reservations.findAll(),
+    const today = todayIso();
+    const [arrivals, inHouse, rooms] = await Promise.all([
+        app.services.reservations.findArrivals(today, DASHBOARD_ARRIVALS),
+        app.services.reservations.findInHouse(),
         app.services.rooms.findAll(),
     ]);
-    const today = todayIso();
-    const arrivals = staysOf(stays, 'arrivals', today);
-    const taken = new Set(staysOf(stays, 'in-house', today).map((s) => s.room_id));
+    const taken = new Set(inHouse.map(({ room_id }) => room_id));
     return {
         stats: [
-            { label: t('Arrivals'), value: arrivals.length },
+            { label: t('Arrivals'), value: arrivals.pagination.total },
             { label: t('In house'), value: taken.size },
-            { label: t('Departures'), value: staysOf(stays, 'departures', today).length },
+            { label: t('Departures'), value: staysOf(inHouse, 'departures', today).length },
             {
                 label: t('Ready rooms'),
                 value: rooms.filter((r) => r.status === 'READY' && !taken.has(r.id)).length,
@@ -62,7 +61,7 @@ async function dashboard(app: IApp): Promise<IDashboard> {
                 id: 'arrivals',
                 title: t('Arriving today'),
                 empty: t('Nobody else is due'),
-                items: await results(arrivals.slice(0, 8), app),
+                items: await results(arrivals.rows, rooms, app),
             },
         ],
     };

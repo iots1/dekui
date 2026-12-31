@@ -17,11 +17,11 @@ const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     };
 };
 
-/** The service on the application's own tables, started empty. */
-function service(): GuestService {
+/** The service on the application's own tables, started with these rows. */
+function service(rows: object[] = []): GuestService {
     const resources = mockResources.map((resource) => ({
         ...resource,
-        seed: (): Promise<unknown> => Promise.resolve([]),
+        seed: (): Promise<unknown> => Promise.resolve(rows),
     }));
     const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
     return new GuestService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
@@ -74,4 +74,60 @@ test('a guest without a phone number is refused', async () => {
         service().save(toGuestDraft({ name_th: 'ก' })),
         (error) => error instanceof ApiError && error.field === 'phone' && error.code === 400001,
     );
+});
+
+const row = (id: string, name_th: string, name_en: string | null, phone: string): object => ({
+    id,
+    name_th,
+    name_en,
+    phone,
+    email: name_en === null ? null : `${id}@example.com`,
+    address: null,
+});
+
+test('the guests of some ids are those, however many are asked for', async () => {
+    const guests = service(
+        Array.from({ length: 250 }, (_, i) => row(`g${i}`, `แขก ${i}`, `Guest ${i}`, `${i}`)),
+    );
+    const all = await guests.findAll();
+    const wanted = new Set(all.filter((_, i) => i % 2 === 0).map(({ id }) => id));
+    const found = await guests.findByIds([...wanted, ...wanted, 'gone']);
+    assert.deepEqual(
+        found,
+        all.filter(({ id }) => wanted.has(id)),
+    );
+    assert.deepEqual(await guests.findByIds([]), []);
+    assert.deepEqual(await guests.findByIds(['g1,g2']), []);
+});
+
+test('a search by the server finds what searching every guest found', async () => {
+    const guests = service([
+        row('hana', 'ฮานะ ซาโตะ', 'Hana Sato', '088-901-2308'),
+        row('wei', 'เฉิน เหว่ย', 'Chen Wei', '083 456 7803'),
+        row('mai', 'ใหม่', null, '083-000-1111'),
+        ...Array.from({ length: 12 }, (_, i) => row(`x${i}`, 'ซ้ำ', 'Same Name', `09${i}`)),
+    ]);
+    const all = await guests.findAll();
+    const keywords = [
+        '',
+        ' hana ',
+        'SATO',
+        'เหว่ย',
+        'wei@',
+        '0834567',
+        '083',
+        '+66 (0)',
+        'same name',
+        'ใหม่',
+        'null',
+        'nobody',
+        'hana||x',
+    ];
+    for (const keyword of keywords) {
+        assert.deepEqual(
+            await guests.search(keyword, 8),
+            searchGuests(all, keyword).slice(0, 8),
+            keyword,
+        );
+    }
 });

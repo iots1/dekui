@@ -9,6 +9,7 @@ import {
 } from '@dekui/desktop-shell';
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
@@ -19,25 +20,42 @@ import { askBooking } from '../view/components/reservation-dialog.component.ts';
 import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
 import type { IStayActions } from './interfaces/stay-actions.interface.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
+import type { IStayScope } from './interfaces/stay-scope.interface.ts';
 import { stayRefusalTextOf } from './stay-refusal.util.ts';
 
 const byId = <Item extends { id: string }>(items: Item[]): Map<string, Item> =>
     new Map(items.map((item) => [item.id, item]));
 
-export async function readStayData(ctx: IPageContext): Promise<IStayData> {
-    const [stays, guests, rooms] = await Promise.all([
-        ctx.services.reservations.findAll(),
-        ctx.services.guests.findAll(),
-        ctx.services.rooms.findAll(),
+export async function readStayData(
+    ctx: IPageContext,
+    { guest, room }: IStayScope = {},
+): Promise<IStayData> {
+    const { reservations, guests, rooms } = ctx.services;
+    const isWhole = guest === undefined && room === undefined;
+    const readStays = (): Promise<IReservation[]> => {
+        if (guest !== undefined) return reservations.findOfGuest(guest);
+        if (room !== undefined) return reservations.findOfRoom(room);
+        return reservations.findAll();
+    };
+    const staysRead = readStays();
+    // The guest the page is for is named in its title, with or without a stay.
+    const readGuests = async (): Promise<IGuest[]> => {
+        const ids = (await staysRead).map(({ guest_id }) => guest_id);
+        return guests.findByIds(guest === undefined ? ids : [guest, ...ids]);
+    };
+    const [stays, shownGuests, allRooms] = await Promise.all([
+        staysRead,
+        isWhole ? guests.findAll() : readGuests(),
+        rooms.findAll(),
     ]);
-    return { stays, guests: byId(guests), rooms: byId(rooms) };
+    return { stays, guests: byId(shownGuests), rooms: byId(allRooms) };
 }
 
 export function createStayActions(
     ctx: IPageContext,
     { data, reload }: IStayActionsDeps,
 ): IStayActions {
-    const { reservations, rooms } = ctx.services;
+    const { reservations, rooms, guests } = ctx.services;
 
     /** Writes, then reads again. */
     async function change(write: () => Promise<unknown>, done: string): Promise<void> {
@@ -121,6 +139,18 @@ export function createStayActions(
         async book(request): Promise<void> {
             const known = data();
             if (known === null) return;
+            // The form offers every guest and any night: more than a page may have read.
+            let holdingStays: IReservation[];
+            let allGuests: IGuest[];
+            try {
+                [holdingStays, allGuests] = await Promise.all([
+                    reservations.findHolding(),
+                    guests.findAll(),
+                ]);
+            } catch (error) {
+                ctx.toast(messageOf(error), 'error');
+                return;
+            }
             const today = todayIso();
             const freeRooms = ({ arrival_date, nights }: Partial<IBookingRequest>): IRoom[] => {
                 const all = [...known.rooms.values()].filter((r) => r.status !== 'MAINTENANCE');
@@ -128,13 +158,15 @@ export function createStayActions(
                     return all;
                 }
                 const departure = addDays(arrival_date, Math.floor(nights));
-                return all.filter((r) => isRoomFree(known.stays, r.id, arrival_date, departure));
+                return all.filter(({ id }) =>
+                    isRoomFree(holdingStays, id, arrival_date, departure),
+                );
             };
             const values = await askBooking({
                 values: { arrival_date: today, nights: 1, ...request },
-                guests: [...known.guests.values()].map((g) => ({
-                    value: g.id,
-                    label: localized(g.name),
+                guests: allGuests.map((guest) => ({
+                    value: guest.id,
+                    label: localized(guest.name),
                 })),
                 rooms: (typed) =>
                     freeRooms(typed).map((room) => ({
@@ -144,14 +176,14 @@ export function createStayActions(
                     })),
                 check: (typed) => {
                     if (!isBookingRequest(typed)) return [];
-                    const { error } = book(typed, known.stays, today);
+                    const { error } = book(typed, holdingStays, today);
                     return error === undefined
                         ? []
                         : [{ field: 'room_id', message: stayRefusalTextOf(error) }];
                 },
             });
             if (values === null || !isBookingRequest(values)) return;
-            const outcome = book(values, known.stays, today);
+            const outcome = book(values, holdingStays, today);
             if (outcome.error !== undefined) return;
             await change(() => reservations.create(outcome.result), t('Reservation made'));
         },

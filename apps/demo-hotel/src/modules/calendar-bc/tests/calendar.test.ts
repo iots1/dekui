@@ -280,3 +280,97 @@ test('calendar: a series and its changes are written and read back', async () =>
         ['04', '06', '07', '08'],
     );
 });
+
+/** The events of this test, in the columns of the table. */
+function seeded(events: ICalendarEvent[]): EventService {
+    const rows = events.map(({ title, ...rest }) => ({
+        ...rest,
+        title_th: title.th,
+        title_en: title.en,
+    }));
+    const resources = mockResources.map((resource) => ({
+        ...resource,
+        seed: (): Promise<unknown> => Promise.resolve(resource.type === 'events' ? rows : []),
+    }));
+    const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
+    return new EventService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+}
+
+const at = (id: string, starts_at: string, more: Partial<ICalendarEvent> = {}): ICalendarEvent =>
+    event(id, {
+        starts_at,
+        ends_at: `${starts_at.slice(0, 10)}T23:59`,
+        reminder_minutes: [15],
+        ...more,
+    });
+
+const change = (id: string, original: string, starts_at: string): ICalendarEvent =>
+    at(id, starts_at, { recurring_event_id: 'series', original_starts_at: original });
+
+test('calendar: what is still to start gives every reminder that all events give', async () => {
+    const service = seeded([
+        at('series', '2027-01-04T09:00', { recurrence_rule: 'FREQ=DAILY' }),
+        at('yesterday', '2027-03-09T23:59'),
+        at('midnight', '2027-03-10T00:00'),
+        at('later', '2027-03-11T08:00'),
+        { ...change('cancelled', '2027-03-10T09:00', '2027-03-10T09:00'), status: 'CANCELLED' },
+        change('moved-on', '2027-03-09T09:00', '2027-03-11T10:00'),
+        change('moved-back', '2027-03-12T09:00', '2027-03-01T09:00'),
+        change('old', '2027-02-01T09:00', '2027-02-01T11:00'),
+    ]);
+    const all = await service.findAll();
+    const upcoming = await service.findUpcoming('2027-03-10');
+    assert.deepEqual(
+        upcoming.map(({ id }) => id),
+        ['series', 'midnight', 'later', 'cancelled', 'moved-on', 'moved-back'],
+    );
+    for (const now of [
+        '2027-03-10T00:00',
+        '2027-03-10T08:50',
+        '2027-03-10T09:00',
+        '2027-03-10T23:50',
+    ]) {
+        assert.deepEqual(dueReminders(upcoming, now), dueReminders(all, now), now);
+    }
+});
+
+test('calendar: a search by the server finds what searching every event found', async () => {
+    const service = seeded([
+        event('title', { title: { th: 'ประชุมเช้า', en: 'Front desk briefing' } }),
+        event('place', { location: 'Lobby', title: { th: 'ซ่อม', en: null } }),
+        event('note', { description: 'Bring the keys' }),
+        event('person', { attendees: [{ name: 'Hana Sato', response: 'ACCEPTED' }] }),
+        { ...daily, title: { th: 'รายวัน', en: 'Daily briefing' } },
+        event('single-change', {
+            title: { th: 'ย้าย', en: 'Briefing moved' },
+            recurring_event_id: 's',
+            original_starts_at: '2027-01-05T09:00',
+        }),
+    ]);
+    const all = await service.findAll();
+    const keywords = [
+        '',
+        'briefing',
+        ' BRIEFING ',
+        'ประชุม',
+        'lobby',
+        'keys',
+        'hana sato',
+        // Matches across two fields, which the server is not asked for.
+        'briefing lobby',
+        'ซ่อม  lobby',
+        'nothing',
+    ];
+    for (const keyword of keywords) {
+        const matching = await service.findMatching(keyword);
+        assert.deepEqual(
+            findEvents(matching, keyword, '2027-01-04'),
+            findEvents(all, keyword, '2027-01-04'),
+            keyword,
+        );
+    }
+    assert.deepEqual(
+        (await service.findMatching('lobby')).map(({ id }) => id),
+        ['place'],
+    );
+});

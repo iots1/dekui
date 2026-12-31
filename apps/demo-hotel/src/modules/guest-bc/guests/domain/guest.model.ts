@@ -28,11 +28,13 @@ export const toGuestForm = ({ name, phone, email, address }: IGuest): IGuestDraf
 
 const digits = (text: string): string => text.replace(/\D/g, '');
 
+export const isPhoneKeyword = (keyword: string): boolean => PHONE_KEYWORD_PATTERN.test(keyword);
+
 /** By name in either language, by e-mail, or by the digits of a phone number. */
 export function searchGuests(rows: IGuest[], keyword = ''): IGuest[] {
     const needle = keyword.trim().toLowerCase();
     if (needle === '') return rows;
-    const number = PHONE_KEYWORD_PATTERN.test(needle) ? digits(needle) : '';
+    const number = isPhoneKeyword(needle) ? digits(needle) : '';
     return rows.filter(
         ({ name, email, phone }) =>
             [name.th, name.en, email].some(

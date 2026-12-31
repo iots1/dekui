@@ -63,7 +63,7 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     async function load(): Promise<void> {
         view.grid.showLoading();
         try {
-            data = await readStayData(ctx);
+            data = await readStayData(ctx, { guest: ofGuest, room: ofRoom });
             const who = ofGuest === undefined ? undefined : data.guests.get(ofGuest);
             const number = ofRoom === undefined ? undefined : data.rooms.get(ofRoom)?.number;
             if (who !== undefined) {

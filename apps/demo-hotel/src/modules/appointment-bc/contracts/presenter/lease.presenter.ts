@@ -107,9 +107,11 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
     async function load(): Promise<void> {
         try {
             const contract = await contracts.findOne(id);
-            const [people, places] = await Promise.all([guests.findAll(), rooms.findAll()]);
-            const guest = people.find((g) => g.id === contract.guest_id);
-            const room = places.find((r) => r.id === contract.room_id);
+            const [[guest], allRooms] = await Promise.all([
+                guests.findByIds([contract.guest_id]),
+                rooms.findAll(),
+            ]);
+            const room = allRooms.find(({ id }) => id === contract.room_id);
             if (guest === undefined || room === undefined) {
                 ctx.toast(t('The tenant or the room of this contract is gone'), 'error');
                 return;
@@ -129,7 +131,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         if (shown === null) return;
         const { contract, guest, room } = shown;
         try {
-            const stays = await reservations.findAll();
+            const stays = await reservations.findHoldingRoom(room.id);
             const outcome = sign(contract, { guest, room, stays, today: todayIso() });
             if (outcome.error !== undefined) {
                 ctx.toast(signingTextOf(outcome.error), 'error');

@@ -24,16 +24,22 @@ test('the application provides what its contexts say they need', () => {
 
 test('a facade works with the services the application holds, not with copies', async (t) => {
     const services = buildServices(modules, { api });
-    const rooms = t.mock.method(services.rooms, 'findAll', () => Promise.resolve([]));
-    const stays = t.mock.method(services.reservations, 'findAll', () => Promise.resolve([]));
-    const guests = t.mock.method(services.guests, 'findAll', () => Promise.resolve([]));
+    const nothing = (): Promise<never[]> => Promise.resolve([]);
+    const asked = [
+        t.mock.method(services.rooms, 'findAll', nothing),
+        t.mock.method(services.reservations, 'findInHouse', nothing),
+        t.mock.method(services.reservations, 'findDue', nothing),
+        t.mock.method(services.reservations, 'findOfGuest', nothing),
+        t.mock.method(services.guests, 'findByIds', nothing),
+    ];
 
     await services.roomDesk.findPlan('2027-03-10');
     await services.guestStays.hasAny('g1');
 
-    assert.equal(rooms.mock.callCount(), 1);
-    assert.equal(stays.mock.callCount(), 2);
-    assert.equal(guests.mock.callCount(), 1);
+    assert.deepEqual(
+        asked.map((method) => method.mock.callCount()),
+        [1, 1, 1, 1, 1],
+    );
 });
 
 test('no two modules give a route the same name', () => {

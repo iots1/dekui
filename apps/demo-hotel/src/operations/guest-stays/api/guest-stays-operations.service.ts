@@ -12,8 +12,8 @@ export class GuestStaysOperationsService implements IGuestStays {
     }
 
     async hasAny(guestId: string): Promise<boolean> {
-        const stays = await this.#reservations.findAll();
-        return stays.some((stay) => stay.guest_id === guestId);
+        const stays = await this.#reservations.findOfGuest(guestId);
+        return stays.length > 0;
     }
 
     linkTo(guestId: string): IPageLink {

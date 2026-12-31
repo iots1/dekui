@@ -1,6 +1,6 @@
 import { daysBetween, guardOf, isText, keyOf, type Guard } from '@dekui/desktop-shell';
 
-import { STATUS_LABELS } from './constants/status.constants.ts';
+import { HOLDING_STATUSES, STATUS_LABELS } from './constants/status.constants.ts';
 import type { IBookingRequest } from './interfaces/booking-request.interface.ts';
 import type { IReservation } from './interfaces/reservation.interface.ts';
 import type { StayView } from './types/stay-view.type.ts';
@@ -8,9 +8,7 @@ import type { StayView } from './types/stay-view.type.ts';
 export const nightsOf = (stay: Pick<IReservation, 'arrival_date' | 'departure_date'>): number =>
     daysBetween(stay.arrival_date, stay.departure_date);
 
-/** Does it still keep its room? A cancelled or finished stay does not. */
-export const holdsRoom = (stay: IReservation): boolean =>
-    stay.status === 'BOOKED' || stay.status === 'CHECKED_IN';
+export const holdsRoom = (stay: IReservation): boolean => HOLDING_STATUSES.includes(stay.status);
 
 /** Is all of it asked for? A field of the form that is empty is null. */
 export const isBookingRequest = (request: Partial<IBookingRequest>): request is IBookingRequest =>

@@ -28,13 +28,17 @@ export class RoomDeskOperationsService implements IRoomDesk {
     }
 
     async findPlan(today: string): Promise<IRoomToday[]> {
-        const [rooms, stays, guests] = await Promise.all([
+        const [rooms, inHouse, due] = await Promise.all([
             this.#rooms.findAll(),
-            this.#reservations.findAll(),
-            this.#guests.findAll(),
+            this.#reservations.findInHouse(),
+            this.#reservations.findDue(today),
         ]);
-        return rooms.map((room) => {
-            const { state, stay } = roomState(room, stays, today);
+        const stays = [...inHouse, ...due];
+        const states = rooms.map((room) => ({ room, ...roomState(room, stays, today) }));
+        const guests = await this.#guests.findByIds(
+            states.flatMap(({ stay }) => (stay === undefined ? [] : [stay.guest_id])),
+        );
+        return states.map(({ room, state, stay }) => {
             if (stay === undefined) return { room, state, stay: null, guest: undefined };
             return {
                 room,
@@ -75,7 +79,7 @@ export class RoomDeskOperationsService implements IRoomDesk {
     ): Promise<{ room: IRoom; stay: IReservation } | null> {
         const [rooms, stays] = await Promise.all([
             this.#rooms.findAll(),
-            this.#reservations.findAll(),
+            this.#reservations.findHoldingRoom(roomId),
         ]);
         const room = rooms.find(({ id }) => id === roomId);
         if (room === undefined) return null;

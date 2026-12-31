@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
+import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
 import { t } from '../contracts.text.ts';
 import { CONTRACTS_ROUTES } from '../domain/constants/routes.constants.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
@@ -37,17 +38,20 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
     async function load(): Promise<void> {
         view.grid.showLoading();
         try {
-            const [list, people, places] = await Promise.all([
-                contracts.findAll(),
-                guests.findAll(),
+            const listRead = contracts.findAll();
+            const readTenants = async (): Promise<IGuest[]> =>
+                guests.findByIds((await listRead).map(({ guest_id }) => guest_id));
+            const [list, tenants, allRooms] = await Promise.all([
+                listRead,
+                readTenants(),
                 rooms.findAll(),
             ]);
             all = list;
             rows = list.map((contract) => ({
                 id: contract.id,
                 contract_number: contract.contract_number,
-                who: localized(people.find((g) => g.id === contract.guest_id)?.name),
-                room: places.find((r) => r.id === contract.room_id)?.number ?? '?',
+                who: localized(tenants.find(({ id }) => id === contract.guest_id)?.name),
+                room: allRooms.find(({ id }) => id === contract.room_id)?.number ?? '?',
                 start_date: contract.start_date,
                 months: contract.months,
                 monthly_rent: contract.monthly_rent,

@@ -3,6 +3,7 @@ import { formatDate, joinFacts, todayIso, type IPageContext } from '@dekui/deskt
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import { holdsRoom } from '../../reservations/domain/reservation.model.ts';
 import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
 import { t } from '../contracts.text.ts';
 import { formatAmount } from '../domain/baht.util.ts';
@@ -51,12 +52,10 @@ async function freeRoom(
     moveOut: string,
 ): Promise<string | null> {
     const { reservations } = ctx.services;
-    const stays = await reservations.findAll();
-    const stay = stays.find((s) => s.id === reservation_id);
+    if (reservation_id === null) return null;
+    const stay = await reservations.findById(reservation_id);
     // Checked out or cancelled already: the room is free.
-    if (stay === undefined || (stay.status !== 'BOOKED' && stay.status !== 'CHECKED_IN')) {
-        return null;
-    }
+    if (stay === undefined || !holdsRoom(stay)) return null;
     if (moveOut <= stay.arrival_date) {
         const outcome = cancel(stay);
         if (outcome.error !== undefined) return stayChangeTextOf(outcome.error);
@@ -69,6 +68,7 @@ async function freeRoom(
         arrival_date: stay.arrival_date,
         departure_date: moveOut,
     };
+    const stays = await reservations.findHoldingRoom(stay.room_id);
     const outcome = reschedule(stay, place, { stays, room, today: todayIso() });
     if (outcome.error !== undefined) return stayChangeTextOf(outcome.error);
     await reservations.reschedule(stay.id, outcome.result);

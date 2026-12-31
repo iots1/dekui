@@ -165,9 +165,12 @@ that only look alike today stay apart.
   a mock, which behaves like the real server: register a table in `mock/index.ts` of its context with its
   `columns`, `required` and `unique`, and put its rows in the application's `data/`. The application's own
   `mock/index.ts` only lists the contexts.
-- Nothing the server answers is typed until it is checked: `findAll`, `findOne`, `create`, `update` and `upload`
-  take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does not compile while a
-  field of the interface has no check. An answer of another shape is an `ApiError`.
+- Nothing the server answers is typed until it is checked: `findAll`, `findPage`, `findOne`, `create`, `update` and
+  `upload` take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does not compile
+  while a field of the interface has no check. An answer of another shape is an `ApiError`.
+- A table that grows with time is not read whole: the service has a method named for the question, which sends the
+  `filter`, and `findPage` answers one page with its total.
+  [.claude/rules/domain-and-data.md](.claude/rules/domain-and-data.md).
 - What comes from outside is checked by a guard, and a rule that protects data is the server's:
   [.claude/rules/trust-boundaries.md](.claude/rules/trust-boundaries.md).
 - The wire format is JSON:API: `{ status: { code, message }, data | errors, meta, links }`, with a

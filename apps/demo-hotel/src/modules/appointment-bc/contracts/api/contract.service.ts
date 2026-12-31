@@ -1,7 +1,7 @@
 /** /contracts */
 import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
-import { isContract } from '../domain/contract.model.ts';
+import { isContract, numberPrefixOf } from '../domain/contract.model.ts';
 import type { IEnding } from '../domain/interfaces/ending.interface.ts';
 import type { ContractDraft } from '../domain/types/contract-draft.type.ts';
 import type { Contract } from '../domain/types/contract.type.ts';
@@ -17,6 +17,14 @@ export class ContractService {
 
     findAll(): Promise<Contract[]> {
         return this.#api.findAll(CONTRACTS_PATH, isContract, { sort: 'contract_number:desc' });
+    }
+
+    /** Those numbered in a year, which the next number is counted on from. */
+    findNumberedIn(year: string): Promise<Contract[]> {
+        const prefix = encodeURIComponent(numberPrefixOf(year));
+        return this.#api.findAll(CONTRACTS_PATH, isContract, {
+            filter: [`contract_number||$starts||${prefix}`],
+        });
     }
 
     findOne(id: string): Promise<Contract> {

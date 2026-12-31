@@ -218,3 +218,35 @@ test('an amount is written with its thousands apart', () => {
     assert.equal(formatAmount(12000), '12,000');
     assert.equal(formatAmount(0), '0');
 });
+
+test('the contracts of a year are those the next number is counted on from', async () => {
+    const numbers = ['L-2026-0007', 'L-2027-0002', 'L-2027-0010', 'XL-2027-0099'];
+    const resources = mockResources.map((resource) => ({
+        ...resource,
+        seed: (): Promise<unknown> =>
+            Promise.resolve(
+                resource.type === 'contracts'
+                    ? numbers.map((contract_number, i) => ({
+                          ...contract,
+                          id: `n${i}`,
+                          contract_number,
+                      }))
+                    : [],
+            ),
+    }));
+    const saved = new Map<string, string>();
+    const storage = {
+        getItem: (key: string): string | null => saved.get(key) ?? null,
+        setItem: (key: string, value: string): void => {
+            saved.set(key, value);
+        },
+    };
+    const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
+    const contracts = new ContractService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const all = await contracts.findAll();
+    for (const year of ['2026', '2027', '2028']) {
+        const narrowed = await contracts.findNumberedIn(year);
+        assert.ok(narrowed.every((one) => one.contract_number.startsWith(`L-${year}-`)));
+        assert.equal(nextNumber(narrowed, year), nextNumber(all, year));
+    }
+});

@@ -46,8 +46,17 @@ const ROWS: Record<string, unknown[]> = {
     ],
 };
 
+const stayOf = (id: string, guest_id: string, room_id: string): Record<string, string> => ({
+    id,
+    guest_id,
+    room_id,
+    arrival_date: TODAY,
+    departure_date: TOMORROW,
+    status: 'BOOKED',
+});
+
 /** The facades on the application's own tables, with a few rows of ours in them. */
-function hotel(): {
+function hotel(reservationRows?: unknown[]): {
     desk: RoomDeskOperationsService;
     guestStays: GuestStaysOperationsService;
     reservations: ReservationService;
@@ -61,7 +70,12 @@ function hotel(): {
     };
     const resources = [...guestBc, ...propertyBc, ...appointmentBc].map((resource) => ({
         ...resource,
-        seed: (): Promise<unknown> => Promise.resolve(ROWS[resource.type] ?? []),
+        seed: (): Promise<unknown> =>
+            Promise.resolve(
+                resource.type === 'reservations' && reservationRows !== undefined
+                    ? reservationRows
+                    : (ROWS[resource.type] ?? []),
+            ),
     }));
     const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
     const deps = { api: new ApiClient({ baseUrl: '/api', fetch }) };
@@ -125,4 +139,26 @@ test('the links lead to the stays of that room and of that guest', () => {
     const guest = { route: RESERVATIONS_ROUTES.guest, params: { guest: 'g1' } };
     assert.deepEqual(desk.linkToStays('r1'), room);
     assert.deepEqual(guestStays.linkTo('g1'), guest);
+});
+
+test('the plan keeps a guest past the departure day in the room, and no ended booking', async () => {
+    const rows = [
+        {
+            ...stayOf('late', 'g1', 'r1'),
+            arrival_date: '2027-03-01',
+            departure_date: '2027-03-09',
+            status: 'CHECKED_IN',
+        },
+        { ...stayOf('ended', 'g2', 'r2'), arrival_date: '2027-03-01', departure_date: TODAY },
+        { ...stayOf('gone', 'g3', 'r3'), status: 'CANCELLED' },
+    ];
+    const plan = await hotel(rows).desk.findPlan(TODAY);
+    assert.deepEqual(
+        plan.map(({ state, stay, guest }) => [state, stay, guest?.en ?? null]),
+        [
+            ['occupied', 'IN_HOUSE', 'Hana'],
+            ['ready', null, null],
+            ['cleaning', null, null],
+        ],
+    );
 });
