@@ -75,7 +75,7 @@ several cases, so choosing the right one is yours.
 | Token | `group.name` in the theme, `--group-name` in styles | `color.accent`, `--color-accent` | `you` |
 
 The case of a key tells the reader where it comes from. A presenter that turns a row into something
-for the screen changes it there: `isVisible: c.is_visible`.
+for the screen changes it there: `isVisible: calendar.is_visible`.
 
 There is no `enum`: it is syntax that cannot be erased, and `check` refuses it. A closed set is a union:
 
@@ -86,6 +86,29 @@ export type RoomStatus = 'READY' | 'CLEANING' | 'MAINTENANCE';
 
 Its words on screen are a `Record<RoomStatus, string>`, and a `switch` over it handles every member: a
 new member is then an error in each place that forgot it (`check` for the record, `lint` for the switch).
+
+### One thing keeps one name — `you`
+
+A name is wrong when the reader has to go back to see what it was.
+
+```ts
+const [people, places] = await Promise.all([guests.…, rooms.…]);      // ✗ guests and rooms, under other names
+function toRow(stay: IReservation, { guests: who, rooms: where }: IStayData)  // ✗ the same, on the way in
+rooms.find((r) => r.id === stay.room_id);                             // ✗ which r?
+
+rooms.find((room) => room.id === stay.room_id);                       // ✓
+rooms.find(({ id }) => id === stay.room_id);                          // ✓ when one field is all it takes
+```
+
+- A parameter of a callback is the record in the singular. One letter is for `(a, b)` in a comparison and `i` for an index.
+- A guest is `guest` in the service, the presenter and the view. Two of a kind differ by what sets them apart, `stay` and
+  `otherStay`, not by a synonym. A new name in a destructuring is for a clash, or for the case of a key (above).
+- When a service and its rows want the same name, the rows say more: `const allRooms = await rooms.…`.
+- A file name means one thing in the application. Before making a presenter, a view or a use case, look for its name:
+  `git ls-files 'apps/*/<name>.*.ts'`. A calendar of rooms is `room-calendar.presenter.ts`, not a second
+  `calendar.presenter.ts`. `index.view.ts` and `routes.constants.ts` are the same thing in each module, and stay.
+- A presenter of more than about 300 lines does two jobs. What is done to a record moves to `<record>-actions.presenter.ts`,
+  as `stay-actions.presenter.ts`; what makes rows for the view becomes a function that a test can call.
 
 ## 2. Booleans say what is true — `you`
 
@@ -252,6 +275,7 @@ code commented out; section banners and emoji in TypeScript.
 ## 8. Checklist
 
 - [ ] Every new name follows a row of §1, and no name needs a comment to explain it.
+- [ ] No callback parameter is one letter, no value changed its name on the way, and no file name is taken.
 - [ ] Each boolean has a prefix or is a verb; data keys are `snake_case`.
 - [ ] No condition leans on truthiness; text such as `'true'` became a boolean where it came in.
 - [ ] No rule was silenced, and no new `as` stands where a type guard belongs.

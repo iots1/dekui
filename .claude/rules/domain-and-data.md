@@ -1,0 +1,49 @@
+# The domain answers in codes, and a page asks for what it shows
+
+## A use case returns no words
+
+A sentence in `domain/` ties a rule to a language, and its test to a wording.
+
+- A refusal is an `UPPER_SNAKE_CASE` code, with the data its sentence needs: `ROOM_NOT_READY` and the number of the
+  room. The codes of a use case are a union in `domain/types/`.
+- The presenter turns the code into words with `t()`, by a `switch` or a `Record` over the whole union: a new code
+  without words then fails `pnpm check`. No `default` that hides it.
+- A test asserts the code. `/taken/` passes for any sentence with that word in it, and breaks when the text is improved.
+- The labels of a closed set, a `Record<RoomStatus, string>`, are a table for the screen and not an answer: they are not
+  meant here.
+
+## Ask for what the page shows
+
+`findAll()` fetches every row, in as many requests as that takes. Ask first whether the table grows with time.
+
+| The table | Such as | Read it |
+|---|---|---|
+| is bounded by the house | rooms, room types, calendars | `findAll()` is fine |
+| grows with time | reservations, guests, contracts, events | never whole: see below |
+
+| The page needs | The service asks for |
+|---|---|
+| a calendar, a board, today's numbers | a `filter` on dates or status |
+| the guest of each row shown | those ids in one request; not all guests, and not one request a row |
+| whether a room is free | the stays of that room |
+| a person to pick in a form | a `lookup` field, which asks as you type |
+| a grid to turn the pages of | `page`, `limit`, `sort`, and the search done by the server |
+
+- The service has a method named for the question, such as `findArrivals(day)`. A presenter builds no `filter`.
+- A filter is `field||$operator||value`: ``filter: [`id||$in||${ids.join(',')}`]``. The mock knows `$eq`, `$gte`, `$lt`, `$in`
+  and more: `packages/desktop-shell/src/mock/query.util.ts`.
+- `ApiClient` gives lists whole: it has no call for one page with its total. A grid over a table that grows needs that in
+  the kit: say so first.
+- Dashboards and searches in a `*.module.ts` run for every user at every start or keystroke. They count most.
+- Much of the code here, and the page that `pnpm gen` writes, still calls `findAll()` and filters in memory. That is not a
+  pattern to copy. Changing an old call is a task of its own: name it in your report.
+
+## One service, one instance
+
+A service is built once, in the manifest of its module. A facade in `src/operations/` is given the ones that are built; a
+`new RoomService(…)` there makes a second one, and the two disagree as soon as a service keeps anything.
+
+## What enforces this
+
+`switch` and `Record` over a union are checked by lint and types. That a refusal is a code, that a list is bounded and
+that a service is built once: nothing checks these, they are yours to see. The `self-review` skill has a search for each.

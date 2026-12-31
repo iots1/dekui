@@ -57,7 +57,9 @@ writes it, so the page is fetched when it is first opened: a manifest imports no
 | `view/` | builds DOM from what it is given, reports by callback | `view`, types from `domain` |
 | `presenter/` | the page: asks `api` and `domain`, hands results to a view | all of the above |
 
-Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it.
+Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it. A use case returns a code
+all the same, and the presenter finds the words: [.claude/rules/domain-and-data.md](.claude/rules/domain-and-data.md),
+which also says when a list may be read whole.
 
 Those that the files beside the layers use, such as a module's services, stand in
 `<module>/interfaces/` and `<module>/types/`. A layer takes only types from there. A constant that both
@@ -166,6 +168,8 @@ that only look alike today stay apart.
 - Nothing the server answers is typed until it is checked: `findAll`, `findOne`, `create`, `update` and `upload`
   take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does not compile while a
   field of the interface has no check. An answer of another shape is an `ApiError`.
+- What comes from outside is checked by a guard, and a rule that protects data is the server's:
+  [.claude/rules/trust-boundaries.md](.claude/rules/trust-boundaries.md).
 - The wire format is JSON:API: `{ status: { code, message }, data | errors, meta, links }`, with a
   six-digit `status.code` (HTTP × 1000 + serial). Lists take `page`, `limit`, `sort`, `filter`,
   `or`, `s`. Keep the mock and a real server alike.
@@ -197,5 +201,6 @@ Every word on screen is in Thai and English.
 
 ## Before calling a change done
 
-`pnpm check`, `pnpm test`, then the flow in a browser with the keyboard only, in both languages. Never edit an
-assertion just to make a test pass. Do not commit with `--no-verify`.
+`pnpm check`, `pnpm test`, the searches of [the self-review](.claude/skills/self-review/SKILL.md) over your diff, then the
+flow in a browser with the keyboard only, in both languages. Never edit an assertion just to make a test pass.
+Do not commit with `--no-verify`.

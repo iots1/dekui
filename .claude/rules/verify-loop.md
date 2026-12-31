@@ -14,6 +14,13 @@ What the hooks cannot see is yours to do:
 
 - **A missing test.** New or changed logic in `domain/` comes with a unit test in the same change. A bug
   fix starts with a test that fails without the fix.
+- **A presenter that decides something.** Tests run in Node, without a DOM, so `create<Page>Presenter`, which builds
+  its view, is not tested. What it decides is: the rows it makes, the words for a code, which writes happen and what
+  follows a refusal. Put that in a function of its own, as `createStayActions` stands beside its pages. It builds no view,
+  and takes the services and callbacks it uses, not the whole `ctx`: a test can then make them without `as`. The test
+  stands in the `tests/` of the context.
+- **A view.** Nothing here tests one but the browser. Do not add a DOM library for it without asking; say what you tried.
+- **Your own diff.** Before calling a change of `.ts` or of a workflow done, use the `self-review` skill.
 - **The narrow run.** While working, run only the test that covers the change, from its package:
   `node --test tests/<name>.test.ts`. A context is a package too: its tests are in
   `src/modules/<context>-bc/tests/`. Leave the full run to `verify`.

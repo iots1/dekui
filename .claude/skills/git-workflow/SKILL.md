@@ -186,6 +186,7 @@ CI does not publish a red `main`, so the site stays on the last good version. Do
 - [ ] The branch holds one task, and was cut from `origin/main`.
 - [ ] The session is in the task's worktree, not in the main checkout.
 - [ ] `check`, `test` and `build` are green **after** the last rebase.
+- [ ] The `self-review` skill was run over the diff, and what stays is in the report.
 - [ ] A visible change was tried by keyboard, in Thai and in English, with a clean console.
 - [ ] `git log origin/main..HEAD` and the diff show this task only: no private file, no generated
       `dist/`, no leftover debug code.
