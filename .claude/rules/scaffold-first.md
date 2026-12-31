@@ -16,7 +16,8 @@ The generator makes the four MVP layers and wires them in. The order is:
 | a part of a screen, a dialog included | `pnpm gen component <module>/<name>` |
 | an application | `pnpm gen app <name>` |
 
-The first page of an application also gets `src/shared/`: the code that pages share.
+The first page of an application also gets `src/shared/`: the code that pages share. The first page of a context
+makes the context a workspace: run `pnpm install` after it.
 A new interface, type alias or constant is a file in `interfaces/`, `types/` or `constants/` (AGENTS.md,
 "Interfaces, types and constants").
 

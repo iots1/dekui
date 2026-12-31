@@ -12,7 +12,12 @@ import {
     SHELL_PACKAGE,
     WIRING_SHELL_NAMES,
 } from './constants/architecture.constants.ts';
-import { OPERATIONS_FOLDER, SHARED_FOLDER, TEXT_FILE } from './constants/placement.constants.ts';
+import {
+    OPERATIONS_FOLDER,
+    SHARED_FOLDER,
+    TEST_FILE,
+    TEXT_FILE,
+} from './constants/placement.constants.ts';
 import { contextCycles } from './context-cycles.util.ts';
 import { declarationProblems } from './declarations.util.ts';
 import { filesIn, importsOf } from './imports.util.ts';
@@ -26,6 +31,7 @@ import {
     sharedPlacementProblem,
 } from './placement.util.ts';
 import type { Layer } from './types/layer.type.ts';
+import { unnamedLinks } from './workspace-links.util.ts';
 
 const rules: Record<Layer, IRule> = {
     api: {
@@ -123,11 +129,12 @@ export function layerViolations(appRoot: string): string[] {
         { root: join(source, SHARED_FOLDER), problemWith: sharedPlacementProblem },
         { root: join(source, OPERATIONS_FOLDER), problemWith: operationsPlacementProblem },
     ];
-    const problems: string[] = contextCycles(appRoot);
+    const problems: string[] = [...contextCycles(appRoot), ...unnamedLinks(appRoot)];
     for (const { root, problemWith } of roots) {
         for (const file of existsSync(root) ? filesIn(root) : []) {
             const misplaced = problemWith(relative(root, file).split(sep).join('/'));
             if (misplaced !== null) problems.push(`${relative(appRoot, file)}: ${misplaced}`);
+            if (TEST_FILE.test(file)) continue;
             for (const why of declarationProblems(file)) {
                 problems.push(`${relative(appRoot, file)} ${why}`);
             }

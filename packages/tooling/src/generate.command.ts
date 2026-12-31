@@ -60,7 +60,8 @@ async function main(): Promise<void> {
     if (values['dry-run'] !== true) await result.write();
     for (const [path, { action }] of result.files) console.log(`${action.padEnd(6)}  ${path}`);
     if (values['dry-run'] === true) console.log('\nDry run: nothing was written.');
-    else if (what === 'app') console.log('\nNext: pnpm install');
+    else if ([...result.files.keys()].some((path) => path.endsWith('/package.json')))
+        console.log('\nNext: pnpm install');
 }
 
 /** Something the user typed, so the message is enough: no stack trace. */

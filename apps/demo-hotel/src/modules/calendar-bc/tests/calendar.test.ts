@@ -2,29 +2,22 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../mock/index.ts';
-import { EventService } from '../src/modules/calendar-bc/calendar/api/event.service.ts';
-import {
-    checkForm,
-    draftFromForm,
-    formOf,
-} from '../src/modules/calendar-bc/calendar/domain/event-form.usecase.ts';
-import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
-import type { ICalendarEvent } from '../src/modules/calendar-bc/calendar/domain/interfaces/calendar-event.interface.ts';
-import type { IOccurrence } from '../src/modules/calendar-bc/calendar/domain/interfaces/occurrence.interface.ts';
-import type { IRule } from '../src/modules/calendar-bc/calendar/domain/interfaces/rule.interface.ts';
+import { mockResources } from '../../../../mock/index.ts';
+import { EventService } from '../calendar/api/event.service.ts';
+import { checkForm, draftFromForm, formOf } from '../calendar/domain/event-form.usecase.ts';
+import { draftOf } from '../calendar/domain/event.model.ts';
+import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
+import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
+import type { IRule } from '../calendar/domain/interfaces/rule.interface.ts';
 import {
     formatRule,
     occurrencesOf,
     parseRule,
     startsOf,
-} from '../src/modules/calendar-bc/calendar/domain/recurrence.usecase.ts';
-import { dueReminders } from '../src/modules/calendar-bc/calendar/domain/reminder.usecase.ts';
-import { findEvents } from '../src/modules/calendar-bc/calendar/domain/search.usecase.ts';
-import {
-    changeOccurrence,
-    removeOccurrence,
-} from '../src/modules/calendar-bc/calendar/domain/series.usecase.ts';
+} from '../calendar/domain/recurrence.usecase.ts';
+import { dueReminders } from '../calendar/domain/reminder.usecase.ts';
+import { findEvents } from '../calendar/domain/search.usecase.ts';
+import { changeOccurrence, removeOccurrence } from '../calendar/domain/series.usecase.ts';
 
 const rule = (text: string): IRule => {
     const parsed = parseRule(text);

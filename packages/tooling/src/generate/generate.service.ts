@@ -13,6 +13,7 @@ import { COMMON_WORDS, PAGE_WORDS } from './constants/words.constants.ts';
 import type { IModuleAt } from './interfaces/module-at.interface.ts';
 import type { IPageNames } from './interfaces/page-names.interface.ts';
 import type { IPageOptions } from './interfaces/page-options.interface.ts';
+import type { IWorkspaceOptions } from './interfaces/workspace-options.interface.ts';
 import {
     addImport,
     addMember,
@@ -34,6 +35,13 @@ import {
 import * as templates from './page-templates.util.ts';
 import { sharedFiles } from './shared-templates.util.ts';
 import type { PlannedFile } from './types/planned-file.type.ts';
+import {
+    testsConfig,
+    withDependency,
+    withTests,
+    workspaceFiles,
+    workspaceName,
+} from './workspace-templates.util.ts';
 
 /** The workspace these templates belong to; its Prettier settings format what is generated. */
 const prettierConfig = fileURLToPath(new URL('../../../../.prettierrc.cjs', import.meta.url));
@@ -123,6 +131,22 @@ async function appFolder(root: string, app: string | undefined): Promise<string>
     );
 }
 
+/** Makes a part of the application a workspace, unless it is one, and has the application name it. */
+async function planWorkspace(
+    plan: Plan,
+    folder: string,
+    part: Omit<IWorkspaceOptions, 'app'>,
+): Promise<void> {
+    const app = folder.slice(APPS_FOLDER.length + 1);
+    const at = `${folder}/${part.folder}`;
+    if (plan.exists(`${at}/package.json`)) return;
+    for (const [path, content] of Object.entries(workspaceFiles({ app, ...part })))
+        plan.create(`${at}/${path}`, content);
+    await plan.update(`${folder}/package.json`, (code) =>
+        withDependency(code, workspaceName(app, part.name)),
+    );
+}
+
 export async function planApp(root: string, app: string, title?: string): Promise<Plan> {
     assertKebab(app, 'The app name');
     if (existsSync(join(root, APPS_FOLDER, app)))
@@ -132,6 +156,12 @@ export async function planApp(root: string, app: string, title?: string): Promis
     for (const [path, content] of Object.entries(files)) {
         plan.create(`${APPS_FOLDER}/${app}/${path}`, content);
     }
+    await planWorkspace(plan, `${APPS_FOLDER}/${app}`, {
+        name: 'mock',
+        folder: 'mock',
+        uses: [],
+        testUses: [],
+    });
     return plan.formatted();
 }
 
@@ -144,7 +174,12 @@ async function modulesIn(root: string, folder: string): Promise<IModuleAt[]> {
     const modules = join(root, folder, MODULES_FOLDER);
     const found = await Promise.all(
         (await foldersIn(modules)).map(async (context) =>
-            (await foldersIn(join(modules, context))).map((module) => ({ context, module })),
+            (await foldersIn(join(modules, context)))
+                // Beside its modules a context has tests/ and node_modules/.
+                .filter((module) =>
+                    existsSync(join(modules, context, module, `${module}.module.ts`)),
+                )
+                .map((module) => ({ context, module })),
         ),
     );
     return found.flat();
@@ -228,6 +263,19 @@ export async function planPage(
     });
 
     const base = baseOf(folder, at);
+    await planWorkspace(plan, folder, {
+        name: 'shared',
+        folder: 'src/shared',
+        uses: [],
+        testUses: [],
+    });
+    await planWorkspace(plan, folder, {
+        name: at.context,
+        folder: `${MODULES_FOLDER}/${at.context}`,
+        uses: ['shared'],
+        // An application on a real backend has no mock/ for its tests to ask.
+        testUses: plan.exists(`${folder}/mock/package.json`) ? ['mock'] : [],
+    });
     if (isBlank) {
         plan.create(`${base}/view/${names.viewName}.view.ts`, templates.blankView(names));
         plan.create(
@@ -312,7 +360,12 @@ async function planTable(plan: Plan, folder: string, names: IPageNames): Promise
         plan.create(`${folder}/data/${page}.json`, templates.seed());
         await plan.update(mock, (code) => addResource(code, names));
     }
-    plan.create(`${folder}/tests/${page}.test.ts`, templates.test(names, { hasMock }));
+    const context = `${folder}/${MODULES_FOLDER}/${names.context}`;
+    if (!plan.exists(`${context}/tests/tsconfig.json`)) {
+        plan.create(`${context}/tests/tsconfig.json`, testsConfig);
+        await plan.update(`${context}/package.json`, withTests);
+    }
+    plan.create(`${context}/tests/${page}.test.ts`, templates.test(names, { hasMock }));
 }
 
 /** The services of a module, as `ctx.services` knows them. */

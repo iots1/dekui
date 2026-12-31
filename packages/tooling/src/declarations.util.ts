@@ -1,7 +1,6 @@
 /** An interface, a type alias or a constant stands in a file of its own, in a folder for its kind. */
-import { readFileSync } from 'node:fs';
-import { readdir } from 'node:fs/promises';
-import { basename, dirname, join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import ts from 'typescript';
 
 import {
@@ -12,6 +11,7 @@ import {
 } from './constants/declarations.constants.ts';
 import { TEXT_FILE } from './constants/placement.constants.ts';
 import { pascal } from './generate/names.util.ts';
+import { ownFiles } from './own-files.util.ts';
 
 const isConst = (node: ts.Statement): node is ts.VariableStatement =>
     ts.isVariableStatement(node) && (node.declarationList.flags & ts.NodeFlags.Const) !== 0;
@@ -68,23 +68,23 @@ export function declarationProblems(file: string): string[] {
     return isExpected ? [] : [`holds one ${kind}, named ${expected}`];
 }
 
-/** The files under src/ of the package at `root` that break the rule. */
-export async function misplacedDeclarations(root: string): Promise<string[]> {
-    const entries = await readdir(join(root, 'src'), {
-        recursive: true,
-        withFileTypes: true,
-    }).catch(() => []);
-    return entries
-        .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
-        .flatMap((entry) => {
-            const file = join(entry.parentPath, entry.name);
-            const kind = SHAPE_FILE.exec(entry.name)?.[2];
+/**
+ * The files of the workspace at `root` that break the rule: those under src/, or all of a context but
+ * its tests, which may declare the shapes they need.
+ */
+export function misplacedDeclarations(root: string, nested?: string[]): string[] {
+    const folder = existsSync(join(root, 'src')) ? 'src' : '.';
+    return ownFiles(root, [folder], nested)
+        .filter((file) => !relative(root, file).split(sep).includes('tests'))
+        .flatMap((file) => {
+            const name = basename(file);
+            const kind = SHAPE_FILE.exec(name)?.[2];
             const shapes = kind === undefined ? undefined : `${kind}s`;
-            const folder = CONSTANTS_FILE.test(entry.name) ? 'constants' : shapes;
-            const isAstray = folder !== undefined && basename(dirname(file)) !== folder;
+            const home = CONSTANTS_FILE.test(name) ? 'constants' : shapes;
+            const isAstray = home !== undefined && basename(dirname(file)) !== home;
             const problems = [
                 ...declarationProblems(file),
-                ...(isAstray ? [`belongs in ${folder}/`] : []),
+                ...(isAstray ? [`belongs in ${home}/`] : []),
             ];
             return problems.map((why) => `${file} ${why}`);
         });

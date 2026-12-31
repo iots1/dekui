@@ -57,11 +57,14 @@ it, builds the packages a workspace depends on first, and caches what has not ch
 ### One workspace
 
 The names are `demo-hotel`, `@dekui/storybook`, `@dekui/desktop-shell`, `@dekui/ui-framework` and
-`@dekui/tooling`. The `...` after a name takes the packages it depends on along.
+`@dekui/tooling`. Each bounded context of the application is one too, such as `@demo-hotel/guest-bc`, so a change is
+checked and tested only where it reaches. The `...` after a name takes the packages it depends on along; before
+a name, those that depend on it.
 
 ```sh
 pnpm turbo run dev --filter=demo-hotel...           # the demo without Storybook
 pnpm turbo run test --filter=@dekui/desktop-shell   # one package's tests
+pnpm turbo run test --filter=...@demo-hotel/guest-bc  # a context, and all that use it
 pnpm turbo run build --force                        # ignore the cache
 PORT=5181 pnpm dev                                  # another port for the application
 ```
@@ -112,13 +115,13 @@ dekui/
 │   │   ├── src/
 │   │   │   ├── main.entry.ts       starts the desktop
 │   │   │   ├── registry.config.ts  the list of modules
-│   │   │   ├── modules/            a folder for each bounded context, its modules inside
+│   │   │   ├── modules/            a workspace for each bounded context: its modules and tests
 │   │   │   ├── operations/         facades: work that needs two contexts
 │   │   │   └── shared/             what more than two places use
 │   │   ├── mock/               the pretend backend
 │   │   ├── data/               its sample rows
 │   │   ├── styles/             styles only this application needs
-│   │   └── tests/
+│   │   └── tests/              what needs the whole application: its architecture and registry
 │   └── storybook/              the widgets one by one, in every theme and both languages
 │       ├── .storybook/             configuration
 │       └── src/                    the stories: framework/ and widgets/

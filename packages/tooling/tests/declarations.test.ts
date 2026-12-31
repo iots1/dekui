@@ -14,8 +14,8 @@ async function write(path: string, code: string): Promise<void> {
     await writeFile(join(root, path), code);
 }
 
-const found = async (): Promise<string[]> =>
-    (await misplacedDeclarations(root)).map((line) => line.replace(root, relative(root, root)));
+const found = (): string[] =>
+    misplacedDeclarations(root).map((line) => line.replace(root, relative(root, root)));
 
 test('each declaration in a file of its own passes, and so does what apps extend', async () => {
     await write('src/interfaces/room-tile.interface.ts', 'export interface IRoomTile {}\n');
@@ -23,14 +23,14 @@ test('each declaration in a file of its own passes, and so does what apps extend
     await write('src/types/tone.type.ts', "export type Tone = 'calm';\n");
     await write('src/a.util.ts', "declare module 'x' {\n    interface Y {}\n}\n");
     await write('tests/a.test.ts', 'interface Row {}\n');
-    assert.deepEqual(await found(), []);
+    assert.deepEqual(found(), []);
 });
 
 test('a declaration elsewhere, a wrong name and a wrong folder are reported', async () => {
     await write('src/b.util.ts', 'interface Loose {}\nexport type Lost = string;\n');
     await write('src/interfaces/bare.interface.ts', 'export interface Bare {}\n');
     await write('src/pair.interface.ts', 'export interface IPair {}\n');
-    const problems = (await found()).join('\n');
+    const problems = found().join('\n');
     assert.match(problems, /b\.util\.ts declares Loose: .*in interfaces\//);
     assert.match(problems, /b\.util\.ts declares Lost: .*in types\//);
     assert.match(problems, /bare\.interface\.ts holds one interface, named IBare/);
@@ -39,7 +39,7 @@ test('a declaration elsewhere, a wrong name and a wrong folder are reported', as
 });
 
 test('a constant stands in constants/, which holds nothing else', async () => {
-    const before = await found();
+    const before = found();
     await write(
         'src/constants/lease.constants.ts',
         "import { t } from '../x.text.ts';\n\nexport const MAX_MONTHS = 36;\nexport const NOTICE_DAYS = 30;\n",
@@ -49,7 +49,7 @@ test('a constant stands in constants/, which holds nothing else', async () => {
         'src/c.util.ts',
         'const root = process.cwd();\nlet ROUNDS = 0;\nexport const rootOf = (): string => {\n    const LOCAL = root;\n    return LOCAL + String(ROUNDS++);\n};\n',
     );
-    assert.deepEqual(await found(), before);
+    assert.deepEqual(found(), before);
 
     await write(
         'src/d.util.ts',
@@ -60,7 +60,7 @@ test('a constant stands in constants/, which holds nothing else', async () => {
         'export const LIMIT = 1;\nexport const twice = (n: number): number => n * 2;\n',
     );
     await write('src/stray.constants.ts', 'export const STRAY = 1;\n');
-    const problems = (await found()).join('\n');
+    const problems = found().join('\n');
     assert.match(problems, /d\.util\.ts declares NOTICE_DAYS: .*in constants\//);
     assert.match(problems, /d\.util\.ts declares MIN_MONTHS/);
     assert.match(

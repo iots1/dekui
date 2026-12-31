@@ -36,6 +36,13 @@ jobs:
                   node-version: 22
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
+            # What passed in an earlier run and is reached by no change since is taken from here: each
+            # context is checked and tested again only when it, or what it uses, has changed.
+            - uses: actions/cache@v6
+              with:
+                  path: .turbo/cache
+                  key: turbo-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+                  restore-keys: turbo-${{ runner.os }}-
             - run: pnpm check
             - run: pnpm test
             - run: pnpm build

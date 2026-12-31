@@ -5,10 +5,20 @@ import ts from 'typescript';
 
 import type { IImported } from './interfaces/imported.interface.ts';
 
+/** Folders that hold no source of the workspace they stand in. */
+export const isPassedOver = (name: string): boolean =>
+    name === 'node_modules' || name === 'dist' || name.startsWith('.');
+
+/**
+ * The .ts files below `folder`. Never into node_modules/: there the workspaces of an application link
+ * to each other, and a walk that follows the links does not end.
+ */
 export function filesIn(folder: string): string[] {
-    return readdirSync(folder, { recursive: true, withFileTypes: true })
-        .filter((e) => e.isFile() && e.name.endsWith('.ts'))
-        .map((e) => join(e.parentPath, e.name));
+    return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+        const path = join(folder, entry.name);
+        if (entry.isDirectory()) return isPassedOver(entry.name) ? [] : filesIn(path);
+        return entry.isFile() && entry.name.endsWith('.ts') ? [path] : [];
+    });
 }
 
 /** `import`, `export … from` and `import()` of one file. */

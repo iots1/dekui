@@ -153,7 +153,7 @@ test('a file is named for what is in it', async () => {
         assert.ok(!isFileName(name), name);
     }
     await write('src/loose.ts', '');
-    assert.equal((await badFileNames(app, ['src', 'missing'])).length, 1);
+    assert.equal(badFileNames(app, ['src', 'missing']).length, 1);
 });
 
 test('operations/ may use both sides, and no context knows it', async () => {

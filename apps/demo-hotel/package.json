@@ -10,12 +10,19 @@
         "test": "node --test \"tests/**/*.test.ts\"",
         "check": "node ../../packages/tooling/src/check.command.ts",
         "typecheck": "tsc && tsc -p tests",
-        "lint": "eslint \"{src,mock,tests}/**/*.ts\" --fix --max-warnings 0",
-        "format": "prettier --write \"{src,mock,tests}/**/*.ts\" \"styles/**/*.scss\" && stylelint --fix \"styles/**/*.scss\""
+        "lint": "eslint \"{src/*,tests/**/*}.ts\" --fix --max-warnings 0",
+        "format": "prettier --write \"{src/*,tests/**/*}.ts\" \"styles/**/*.scss\" && stylelint --fix \"styles/**/*.scss\""
     },
     "dependencies": {
         "@dekui/desktop-shell": "workspace:*",
-        "@dekui/ui-framework": "workspace:*"
+        "@dekui/ui-framework": "workspace:*",
+        "@demo-hotel/appointment-bc": "workspace:*",
+        "@demo-hotel/calendar-bc": "workspace:*",
+        "@demo-hotel/guest-bc": "workspace:*",
+        "@demo-hotel/mock": "workspace:*",
+        "@demo-hotel/operations": "workspace:*",
+        "@demo-hotel/property-bc": "workspace:*",
+        "@demo-hotel/shared": "workspace:*"
     },
     "devDependencies": {
         "@dekui/tooling": "workspace:*",

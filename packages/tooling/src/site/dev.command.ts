@@ -29,7 +29,7 @@ function checkSoon(): void {
         // Saved again: what the last run says is out of date.
         running.abort();
         running = new AbortController();
-        void check(running.signal);
+        void check({ signal: running.signal, isWhole: true });
     }, CHECK_SETTLE_MS);
 }
 

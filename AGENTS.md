@@ -89,6 +89,18 @@ context needs something of one that already depends on it, in this order:
 A facade uses the contexts; no context, and not `shared/`, imports from `operations/`. A page of another
 context is opened by an `IPageLink` that the facade gives.
 
+### Each context is a workspace
+
+A context, `src/shared/`, `src/operations/` and `mock/` each have a `package.json`, named `@<app>/<name>`,
+and a context has its own `tests/`. Turborepo checks and tests again only those that a change reaches, here
+and in CI. It knows that from `package.json` alone, so:
+
+- An import of another workspace is relative, and its name stands in `dependencies` (`devDependencies` when only
+  the tests need it). `tests/architecture.test.ts` reports one that is missing. Then run `pnpm install`.
+- When a context starts to use another, add `../<context>-bc/*/*.module.ts` to `include` in its
+  `tsconfig.json`, so that it sees the services of that context.
+- A test stands with the context it tests. The application's `tests/` holds only what needs all of them.
+
 ## Code rules
 
 - No `innerHTML`: build DOM with `h()`, so data stays text.

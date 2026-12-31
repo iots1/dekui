@@ -61,8 +61,8 @@ const packageJson = (app: string): string =>
             test: 'node --test "tests/**/*.test.ts"',
             check: 'node ../../packages/tooling/src/check.command.ts',
             typecheck: 'tsc && tsc -p tests',
-            lint: 'eslint "{src,mock,tests}/**/*.ts" --fix --max-warnings 0',
-            format: 'prettier --write "{src,mock,tests}/**/*.ts" "styles/**/*.scss" && stylelint --fix "styles/**/*.scss"',
+            lint: 'eslint "{src/*,tests/**/*}.ts" --fix --max-warnings 0',
+            format: 'prettier --write "{src/*,tests/**/*}.ts" "styles/**/*.scss" && stylelint --fix "styles/**/*.scss"',
         },
         dependencies: {
             '@dekui/desktop-shell': 'workspace:*',
@@ -88,7 +88,7 @@ const root = document.getElementById('app');
 if (root === null) throw new Error('index.html has no #app');
 
 // For a real backend, give its address as \`baseUrl\` and
-// \`fetch: (url, init) => window.fetch(url, init)\`, then delete mock/.
+// \`fetch: (url, init) => window.fetch(url, init)\`, then delete mock/, and its line in each package.json.
 const api = new ApiClient({
     baseUrl: '/api',
     fetch: createMockFetch({
@@ -143,7 +143,11 @@ export const appFiles = ({
     'manifest.webmanifest': manifest(app, title),
     'assets/icon.svg': icon,
     'styles/index.scss': '// Styles only this application needs, on top of the framework.\n',
-    'tsconfig.json': json({ extends: '../../tsconfig.base.json', include: ['src', 'mock'] }),
+    'tsconfig.json': json({
+        extends: '../../tsconfig.base.json',
+        include: ['src', 'mock'],
+        exclude: ['mock/tests', 'src/**/tests'],
+    }),
     'tsconfig.build.json': json({
         extends: './tsconfig.json',
         compilerOptions: {

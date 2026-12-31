@@ -412,7 +412,7 @@ export const resource = ({ page }: IPageNames): string =>
 }`;
 
 export const test = (
-    { context, module, page, record, Page, Record }: IPageNames,
+    { module, page, record, Page, Record }: IPageNames,
     { hasMock }: { hasMock: boolean },
 ): string => {
     const imports = `import assert from 'node:assert/strict';
@@ -421,7 +421,7 @@ import { test } from 'node:test';
     const rules = `import {
     search${Page},
     to${Record}Draft,
-} from '../src/modules/${context}/${module}/domain/${record}.model.ts';
+} from '../${module}/domain/${record}.model.ts';
 
 test('${page}: a search matches the code or the name in either language', () => {
     const rows = [
@@ -445,8 +445,8 @@ test('${page}: typed text is trimmed, and an empty optional field is null', () =
     if (!hasMock) return `${imports}\n${rules}`;
     return `${imports}import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../mock/index.ts';
-import { ${Record}Service } from '../src/modules/${context}/${module}/api/${record}.service.ts';
+import { mockResources } from '../../../../mock/index.ts';
+import { ${Record}Service } from '../${module}/api/${record}.service.ts';
 ${rules}
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     const map = new Map<string, string>();

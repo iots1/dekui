@@ -19,6 +19,7 @@ import { singular } from '../src/generate/names.util.ts';
 const exec = promisify(execFile);
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const bin = join(repository, 'node_modules/.bin');
+const CONTEXT = 'src/modules/housekeeping-bc';
 let workspace = '';
 let app = '';
 
@@ -62,6 +63,8 @@ after(async () => {
 test('a generated application compiles, its tests included', async () => {
     await run(join(bin, 'tsc'), ['-p', app]);
     await run(join(bin, 'tsc'), ['-p', join(app, 'tests')]);
+    for (const part of ['mock', 'src/shared', CONTEXT, `${CONTEXT}/tests`])
+        await run(join(bin, 'tsc'), ['-p', join(app, part)]);
 });
 
 test('it passes lint, format, the file names and the layer rules', async () => {
@@ -70,12 +73,25 @@ test('it passes lint, format, the file names and the layer rules', async () => {
     await run(join(bin, 'eslint'), ['--max-warnings', '0', files]);
     await run(join(bin, 'prettier'), ['--config', '.prettierrc.cjs', '--check', files, styles]);
     await run(join(bin, 'stylelint'), [styles]);
-    assert.deepEqual(await badFileNames(app, ['src', 'mock', 'tests']), []);
+    assert.deepEqual(badFileNames(app, ['src', 'mock', 'tests']), []);
     assert.deepEqual(layerViolations(app), []);
 });
 
 test('its tests pass as written', async () => {
     await run(process.execPath, ['--test', 'tests/**/*.test.ts'], app);
+    await run(process.execPath, ['--test', 'tests/**/*.test.ts'], join(app, CONTEXT));
+});
+
+test('a context is a workspace that names what it uses, and the application names it', async () => {
+    const context = await readFile(join(app, CONTEXT, 'package.json'), 'utf8');
+    for (const part of ['"@sample/housekeeping-bc"', '"@sample/shared"', '"@sample/mock"'])
+        assert.ok(context.includes(part), part);
+    assert.match(context, /"typecheck": "tsc && tsc -p tests"/);
+    const own = await readFile(join(app, 'package.json'), 'utf8');
+    for (const name of ['housekeeping-bc', 'mock', 'shared'])
+        assert.ok(own.includes(`"@sample/${name}": "workspace:*"`), name);
+    // A second page of the context changes neither.
+    assert.equal(own.match(/housekeeping-bc/g)?.length, 1);
 });
 
 test('the pages are wired into the module and the registry', async () => {

@@ -15,7 +15,8 @@ What the hooks cannot see is yours to do:
 - **A missing test.** New or changed logic in `domain/` comes with a unit test in the same change. A bug
   fix starts with a test that fails without the fix.
 - **The narrow run.** While working, run only the test that covers the change, from its package:
-  `node --test tests/<name>.test.ts`. Leave the full run to `verify`.
+  `node --test tests/<name>.test.ts`. A context is a package too: its tests are in
+  `src/modules/<context>-bc/tests/`. Leave the full run to `verify`.
 - **Files written through Bash**, by `sed` or a generator: `type-guard` does not see them. Read them for
   an unsafe `as` yourself.
 - **The browser.** Green tests do not replace the keyboard-only flow that AGENTS.md asks for.

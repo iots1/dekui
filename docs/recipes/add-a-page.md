@@ -27,8 +27,12 @@ You get, in `src/modules/housekeeping-bc/housekeepers/`:
 | `housekeepers.module.ts` | the wiring |
 | `housekeepers.text.ts` | the words, with their Thai |
 
+The first page of a context also makes the context a workspace, with a `package.json` and `tests/` of its own. Run
+`pnpm install` after it.
+
 The first page of an application also writes `src/shared/`: the keys, the delete question, the load
 error and the search box that list pages share.
 
-You also get its table in `mock/index.ts`, `data/housekeepers.json` and `tests/housekeepers.test.ts`. The page already works: `Alt+A`
+You also get its table in `mock/index.ts`, `data/housekeepers.json` and
+`src/modules/housekeeping-bc/tests/housekeepers.test.ts`. The page already works: `Alt+A`
 adds, `Enter` edits the highlighted row, `Alt+D` deletes, `Alt+R` sorts.

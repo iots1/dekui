@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../mock/index.ts';
-import { ContractFileService } from '../src/modules/appointment-bc/contracts/api/contract-file.service.ts';
-import { canHoldScan } from '../src/modules/appointment-bc/contracts/domain/contract-file.model.ts';
+import { mockResources } from '../../../../mock/index.ts';
+import { ContractFileService } from '../contracts/api/contract-file.service.ts';
+import { canHoldScan } from '../contracts/domain/contract-file.model.ts';
 
 function service(): ContractFileService {
     const map = new Map<string, string>();

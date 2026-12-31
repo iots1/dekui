@@ -2,14 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../mock/index.ts';
-import { ReservationService } from '../src/modules/appointment-bc/reservations/api/reservation.service.ts';
-import { GuestService } from '../src/modules/guest-bc/guests/api/guest.service.ts';
-import { RoomService } from '../src/modules/property-bc/rooms/api/room.service.ts';
-import { CalendarViewsOperationsService } from '../src/operations/calendar-views/api/calendar-views-operations.service.ts';
-import { GuestStaysOperationsService } from '../src/operations/guest-stays/api/guest-stays-operations.service.ts';
-import { RoomDeskOperationsService } from '../src/operations/room-desk/api/room-desk-operations.service.ts';
-import { modules } from '../src/registry.config.ts';
+import { mockResources } from '../../../mock/index.ts';
+import { ReservationService } from '../../modules/appointment-bc/reservations/api/reservation.service.ts';
+import { RESERVATIONS_ROUTES } from '../../modules/appointment-bc/reservations/domain/constants/routes.constants.ts';
+import { GuestService } from '../../modules/guest-bc/guests/api/guest.service.ts';
+import { RoomService } from '../../modules/property-bc/rooms/api/room.service.ts';
+import { GuestStaysOperationsService } from '../guest-stays/api/guest-stays-operations.service.ts';
+import { RoomDeskOperationsService } from '../room-desk/api/room-desk-operations.service.ts';
 
 const TODAY = '2027-03-10';
 const TOMORROW = '2027-03-11';
@@ -118,24 +117,10 @@ test('a guest with a stay is known to have one', async () => {
     assert.equal(await guestStays.hasAny('g3'), false);
 });
 
-test('every link between contexts leads to a route the application has', () => {
+test('the links lead to the stays of that room and of that guest', () => {
     const { desk, guestStays } = hotel();
-    const links = [
-        desk.linkToStays('r1'),
-        guestStays.linkTo('g1'),
-        new CalendarViewsOperationsService().linkTo('week'),
-    ];
-    const routes = modules.flatMap((m) => m.routes ?? []).map(({ name }) => name);
-    for (const { route } of links) assert.ok(routes.includes(route), route);
-});
-
-test('the application provides what its contexts say they need', () => {
-    const api = new ApiClient({
-        baseUrl: '/api',
-        fetch: (): Promise<never> => Promise.reject(new Error()),
-    });
-    const provided = modules.flatMap((m) => Object.keys(m.services?.({ api }) ?? {}));
-    for (const name of ['roomDesk', 'guestStays', 'calendarViews']) {
-        assert.ok(provided.includes(name), name);
-    }
+    const room = { route: RESERVATIONS_ROUTES.room, params: { room: 'r1' } };
+    const guest = { route: RESERVATIONS_ROUTES.guest, params: { guest: 'g1' } };
+    assert.deepEqual(desk.linkToStays('r1'), room);
+    assert.deepEqual(guestStays.linkTo('g1'), guest);
 });

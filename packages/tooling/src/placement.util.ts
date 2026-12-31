@@ -8,6 +8,7 @@ import {
     DECLARATION_FOLDERS,
     LAYER_TYPES,
     MODULE_HOME,
+    TESTS_FOLDER,
     TEXT_FILE,
 } from './constants/placement.constants.ts';
 import type { Layer } from './types/layer.type.ts';
@@ -68,6 +69,7 @@ export function placementProblem(path: string): string | null {
     const [context = '', module, folder, ...rest] = path.split('/');
     if (module === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
     if (!isContext(context)) return `${context}/ is not a bounded context: use ${MODULE_HOME}`;
+    if (module === TESTS_FOLDER) return null;
     if (folder === undefined) return `a file belongs to a module: ${MODULE_HOME}<layer>/`;
     return moduleFileProblem(module, folder, rest);
 }
@@ -75,6 +77,7 @@ export function placementProblem(path: string): string | null {
 /** `path` starts at `src/operations/`: a facade has the layers and the manifest of a module. */
 export function operationsPlacementProblem(path: string): string | null {
     const [name = '', folder, ...rest] = path.split('/');
+    if (name === TESTS_FOLDER) return null;
     return folder === undefined
         ? 'a file belongs to a facade: operations/<name>/<layer>/'
         : moduleFileProblem(name, folder, rest);

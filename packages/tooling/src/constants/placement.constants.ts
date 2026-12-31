@@ -21,10 +21,15 @@ export const LAYER_TYPES: Record<Layer, readonly string[]> = {
     presenter: ['presenter'],
 };
 
+export const TEST_FILE: RegExp = /\.test\.ts$/;
+
 /** The words of a module, beside its layers: any layer may read them. */
 export const TEXT_FILE: RegExp = /^[a-z0-9-]+\.text\.ts$/;
 
 /** Where the modules of an application stand, from its folder. */
 export const MODULES_FOLDER = 'src/modules';
+
+/** The tests of a workspace, beside its modules. */
+export const TESTS_FOLDER = 'tests';
 
 export const MODULE_HOME = 'modules/<context>-bc/<module>/';

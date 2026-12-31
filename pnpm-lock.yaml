@@ -251,6 +251,27 @@ importers:
       '@dekui/ui-framework':
         specifier: workspace:*
         version: link:../../packages/ui-framework
+      '@demo-hotel/appointment-bc':
+        specifier: workspace:*
+        version: link:src/modules/appointment-bc
+      '@demo-hotel/calendar-bc':
+        specifier: workspace:*
+        version: link:src/modules/calendar-bc
+      '@demo-hotel/guest-bc':
+        specifier: workspace:*
+        version: link:src/modules/guest-bc
+      '@demo-hotel/mock':
+        specifier: workspace:*
+        version: link:mock
+      '@demo-hotel/operations':
+        specifier: workspace:*
+        version: link:src/operations
+      '@demo-hotel/property-bc':
+        specifier: workspace:*
+        version: link:src/modules/property-bc
+      '@demo-hotel/shared':
+        specifier: workspace:*
+        version: link:src/shared
     devDependencies:
       '@dekui/tooling':
         specifier: workspace:*
@@ -261,6 +282,175 @@ importers:
       sass:
         specifier: 'catalog:'
         version: 2.3.0
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/mock:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../packages/desktop-shell
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../packages/tooling
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/src/modules/appointment-bc:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../../../packages/desktop-shell
+      '@demo-hotel/guest-bc':
+        specifier: workspace:*
+        version: link:../guest-bc
+      '@demo-hotel/property-bc':
+        specifier: workspace:*
+        version: link:../property-bc
+      '@demo-hotel/shared':
+        specifier: workspace:*
+        version: link:../../shared
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../../../packages/tooling
+      '@demo-hotel/mock':
+        specifier: workspace:*
+        version: link:../../../mock
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/src/modules/calendar-bc:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../../../packages/desktop-shell
+      '@demo-hotel/appointment-bc':
+        specifier: workspace:*
+        version: link:../appointment-bc
+      '@demo-hotel/guest-bc':
+        specifier: workspace:*
+        version: link:../guest-bc
+      '@demo-hotel/property-bc':
+        specifier: workspace:*
+        version: link:../property-bc
+      '@demo-hotel/shared':
+        specifier: workspace:*
+        version: link:../../shared
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../../../packages/tooling
+      '@demo-hotel/mock':
+        specifier: workspace:*
+        version: link:../../../mock
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/src/modules/guest-bc:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../../../packages/desktop-shell
+      '@demo-hotel/shared':
+        specifier: workspace:*
+        version: link:../../shared
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../../../packages/tooling
+      '@demo-hotel/mock':
+        specifier: workspace:*
+        version: link:../../../mock
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/src/modules/property-bc:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../../../packages/desktop-shell
+      '@demo-hotel/shared':
+        specifier: workspace:*
+        version: link:../../shared
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../../../packages/tooling
+      '@demo-hotel/mock':
+        specifier: workspace:*
+        version: link:../../../mock
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/src/operations:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../../packages/desktop-shell
+      '@demo-hotel/appointment-bc':
+        specifier: workspace:*
+        version: link:../modules/appointment-bc
+      '@demo-hotel/calendar-bc':
+        specifier: workspace:*
+        version: link:../modules/calendar-bc
+      '@demo-hotel/guest-bc':
+        specifier: workspace:*
+        version: link:../modules/guest-bc
+      '@demo-hotel/property-bc':
+        specifier: workspace:*
+        version: link:../modules/property-bc
+      '@demo-hotel/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../../packages/tooling
+      '@demo-hotel/mock':
+        specifier: workspace:*
+        version: link:../../mock
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/demo-hotel/src/shared:
+    dependencies:
+      '@dekui/desktop-shell':
+        specifier: workspace:*
+        version: link:../../../../packages/desktop-shell
+    devDependencies:
+      '@dekui/tooling':
+        specifier: workspace:*
+        version: link:../../../../packages/tooling
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

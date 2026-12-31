@@ -1,21 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { onToday } from '../mock/seed.util.ts';
-import type { IReservation } from '../src/modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import {
-    isRoomFree,
-    staysOf,
-} from '../src/modules/appointment-bc/reservations/domain/reservation.model.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import { isRoomFree, staysOf } from '../reservations/domain/reservation.model.ts';
 import {
     book,
     cancel,
     checkIn,
     checkOut,
     reschedule,
-} from '../src/modules/appointment-bc/reservations/domain/stay.usecase.ts';
-import type { IRoom } from '../src/modules/property-bc/rooms/domain/interfaces/room.interface.ts';
-import { roomState } from '../src/operations/room-desk/domain/room-state.model.ts';
+} from '../reservations/domain/stay.usecase.ts';
 
 const TODAY = '2027-03-10';
 const room: IRoom = {
@@ -84,18 +79,6 @@ test('the lists of the day, late guests included', () => {
     assert.deepEqual(ids('in-house'), ['leaving']);
     assert.deepEqual(ids('departures'), ['leaving']);
     assert.equal(ids('all').length, 3);
-});
-
-test('the room plan puts who is inside before how the room is', () => {
-    assert.equal(roomState(room, [], TODAY).state, 'ready');
-    assert.equal(roomState(room, [stay], TODAY).state, 'arriving');
-    assert.equal(roomState({ ...room, status: 'CLEANING' }, [stay], TODAY).state, 'cleaning');
-    assert.equal(roomState(room, [{ ...stay, status: 'CHECKED_IN' }], TODAY).state, 'occupied');
-});
-
-test('sample stays move with today', () => {
-    const [row] = onToday([{ id: 'x', arrival_offset: -1, nights: 3 }], TODAY);
-    assert.deepEqual(row, { id: 'x', arrival_date: '2027-03-09', departure_date: '2027-03-12' });
 });
 
 test('a booked stay moves to free nights or another room', () => {

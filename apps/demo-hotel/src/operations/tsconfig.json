@@ -1,0 +1,13 @@
+{
+    "extends": "../../../../tsconfig.base.json",
+    "include": [
+        ".",
+        "../modules/appointment-bc/*/*.module.ts",
+        "../modules/calendar-bc/*/*.module.ts",
+        "../modules/guest-bc/*/*.module.ts",
+        "../modules/property-bc/*/*.module.ts"
+    ],
+    "exclude": [
+        "tests"
+    ]
+}

@@ -226,7 +226,7 @@ footer a { margin-left: auto; }
 <li><code class="" style="--d:0">apps/demo-hotel/</code><span class="note"><span lang="th">แอปหนึ่งตัว</span><span lang="en">one application</span></span></li>
 <li><code class="" style="--d:1">src/main.entry.ts</code><span class="note"><span lang="th">จุดเริ่ม เลือก mock หรือ server</span><span lang="en">the start: mock or server</span></span></li>
 <li><code class="" style="--d:1">src/registry.config.ts</code><span class="note"><span lang="th">รายชื่อ module, generator เติมให้</span><span lang="en">the list of modules; the generator adds to it</span></span></li>
-<li><code class="" style="--d:1">src/modules/appointment-bc/</code><span class="note"><span lang="th">โฟลเดอร์ละ 1 bounded context</span><span lang="en">a folder for each bounded context</span></span></li>
+<li><code class="" style="--d:1">src/modules/appointment-bc/</code><span class="note"><span lang="th">workspace ละ 1 bounded context มี <code>package.json</code> และ <code>tests/</code> ของตัวเอง</span><span lang="en">a workspace for each bounded context, with its own <code>package.json</code> and <code>tests/</code></span></span></li>
 <li><code class="" style="--d:2">reservations/</code><span class="note"><span lang="th">module หนึ่งใน context นั้น</span><span lang="en">one module of that context</span></span></li>
 <li><code class="domain" style="--d:3">domain/</code><span class="note"><span lang="th">กติกาและ use case</span><span lang="en">rules and use cases</span></span></li>
 <li><code class="api" style="--d:3">api/</code><span class="note"><span lang="th">ที่เดียวที่คุยกับ server</span><span lang="en">the only code that asks the server</span></span></li>
@@ -238,7 +238,7 @@ footer a { margin-left: auto; }
 <li><code class="" style="--d:1">src/operations/</code><span class="note"><span lang="th">facade ของงานที่ต้องใช้สอง context</span><span lang="en">facades: work that needs two contexts</span></span></li>
 <li><code class="" style="--d:1">src/shared/</code><span class="note"><span lang="th">ของที่ใช้เกิน 2 ที่ แบ่ง layer เหมือน module และไม่รู้จัก module ไหน</span><span lang="en">what more than two places use, in the same layers; it knows no module</span></span></li>
 <li><code class="" style="--d:1">mock/ &nbsp;data/</code><span class="note"><span lang="th">server จำลองกับข้อมูลตัวอย่าง</span><span lang="en">the pretend server and its rows</span></span></li>
-<li><code class="" style="--d:1">tests/</code><span class="note"><span lang="th">test กติกา และ test สถาปัตยกรรม</span><span lang="en">tests of the rules and of the architecture</span></span></li>
+<li><code class="" style="--d:1">tests/</code><span class="note"><span lang="th">test สถาปัตยกรรม และสิ่งที่ต้องใช้ทั้งแอป</span><span lang="en">tests of the architecture, and of what needs the whole application</span></span></li>
 <li><code class="" style="--d:0">apps/storybook/</code><span class="note"><span lang="th">ตัวอย่าง widget ของ kit</span><span lang="en">the kit’s widgets, one story each</span></span></li>
 <li><code class="" style="--d:0">packages/</code><span class="note"><span lang="th">kit ที่ทุกแอปใช้</span><span lang="en">the kit every application uses</span></span></li>
 <li><code class="" style="--d:0">.claude/</code><span class="note"><span lang="th">hook และ rule ของ Claude Code</span><span lang="en">hooks and rules for Claude Code</span></span></li>
@@ -395,11 +395,12 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 <tr><td><span lang="th">ไฟล์อยู่ผิด layer หรือ import ข้าม layer</span><span lang="en">A file in the wrong layer, or an import across layers</span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">ใช้ของข้างใน context อื่น</span><span lang="en">Reaching inside another context</span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">context หรือไฟล์พึ่งกันเป็นวง</span><span lang="en">Contexts or files that depend on each other in a circle</span></td><td><code>circular-dependencies</code></td><td><code>pnpm analyze:circular</code></td></tr>
+<tr><td><span lang="th">ใช้ context อื่นโดยไม่ประกาศใน <code>package.json</code></span><span lang="en">Using another context without naming it in <code>package.json</code></span></td><td><code>tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">kit ไปรู้จักแอป</span><span lang="en">The kit learns of an application</span></td><td><code>packages/tooling/tests/architecture.test.ts</code></td><td><code>pnpm test</code></td></tr>
 <tr><td><span lang="th">ชื่อ service หรือ route ชนกัน</span><span lang="en">Two services or routes with one name</span></td><td><span lang="th">generator ไม่ยอมสร้าง</span><span lang="en">The generator refuses</span></td><td><code>pnpm gen</code></td></tr>
 <tr><td><span lang="th">ใช้ service ที่ไม่มีใครให้</span><span lang="en">Using a service nobody provides</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>
 <tr><td><span lang="th">คำที่ลืมแปลไทย</span><span lang="en">A word without its Thai</span></td><td>TypeScript</td><td><code>pnpm check</code></td></tr>
-<tr><td><span lang="th">check ช้าลงตามจำนวน package</span><span lang="en">Checks slow down as packages are added</span></td><td><span lang="th">Turborepo ข้าม package ที่ไม่เปลี่ยน</span><span lang="en">Turborepo skips packages that did not change</span></td><td><span lang="th">ทุกคำสั่ง</span><span lang="en">every command</span></td></tr>
+<tr><td><span lang="th">check และ test ช้าลงเมื่อ context เยอะขึ้น</span><span lang="en">Checks and tests slow down as contexts are added</span></td><td><span lang="th">Turborepo รันเฉพาะ context ที่เปลี่ยนและที่ใช้มัน</span><span lang="en">Turborepo runs only the contexts that changed and those that use them</span></td><td><span lang="th">ทุกคำสั่ง</span><span lang="en">every command</span></td></tr>
 </tbody></table></div>
 <h3><span lang="th">เพดานที่ควรรู้ตั้งแต่วันนี้</span><span lang="en">Ceilings to know about today</span></h3>
 <p lang="th">เรื่องเหล่านี้ไม่เป็นปัญหากับแอปขนาด demo แต่จะเจอเมื่อโต และควรแก้ที่ kit หรือที่การแบ่งแอป ไม่ใช่หลบใน module</p>
@@ -425,7 +426,8 @@ await change(() =&gt; reservations.setStatus(stayId, outcome.result.status), t('
 pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" </code></pre></figure></li>
 <li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ</p>
 <p lang="en">Change the fields in <span class="layer domain">domain/</span>, add the rules with their tests, and run just that test while you work.</p>
-<figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>cd apps/demo-hotel
+<figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>pnpm install
+cd apps/demo-hotel/src/modules/finance-bc
 node --test tests/invoices.test.ts</code></pre></figure></li>
 <li><h3><span lang="th">ต่อ api, view และ presenter</span><span lang="en">Then api, view and presenter</span></h3><p lang="th">แก้ตารางใน <code>mock/index.ts</code> ให้ตรงกับ field ใหม่ ปรับคอลัมน์กับฟอร์ม และเติมคำไทยใน <code>finance.text.ts</code></p>
 <p lang="en">Match the table in <code>mock/index.ts</code> to the new fields, adjust the columns and the form, and add the Thai words to <code>finance.text.ts</code>.</p></li>
@@ -480,8 +482,8 @@ pnpm dev</code></pre></figure></li>
 <tr><td><code>type-guard</code></td><td><span lang="th">ESLint ของไฟล์นั้น และ <code>as</code> ใหม่ที่ไม่ปลอดภัย</span><span lang="en">ESLint on that file, and new unsafe uses of <code>as</code></span></td><td><span lang="th">ไฟล์ที่เขียนผ่าน shell</span><span lang="en">files written through a shell</span></td></tr>
 <tr><td><code>verify</code></td><td><span lang="th"><code>check</code> และ <code>test</code> ของทุก package</span><span lang="en"><code>check</code> and <code>test</code> of every package</span></td><td><span lang="th">test ที่ยังไม่มีใครเขียน</span><span lang="en">a test nobody has written</span></td></tr>
 </tbody></table></div>
-<p lang="th">ถ้าไม่ได้ใช้ Claude Code ยังมี pre-commit และ CI ที่รัน <code>pnpm check</code> กับ <code>pnpm test</code> ชุดเดียวกัน ส่วนที่ขาดไปคือการเตือนระหว่างเขียน และการห้าม <code>as</code></p>
-<p lang="en">Without Claude Code, the pre-commit hook and CI still run the same <code>pnpm check</code> and <code>pnpm test</code>. What you lose is the feedback while writing, and the ban on <code>as</code>.</p>
+<p lang="th">ถ้าไม่ได้ใช้ Claude Code ยังมี pre-commit และ CI ที่รัน <code>pnpm analyze:circular</code>, <code>pnpm check</code> กับ <code>pnpm test</code> ชุดเดียวกัน ส่วนที่ขาดไปคือการเตือนระหว่างเขียน และการห้าม <code>as</code></p>
+<p lang="en">Without Claude Code, the pre-commit hook and CI still run the same <code>pnpm analyze:circular</code>, <code>pnpm check</code> and <code>pnpm test</code>. What you lose is the feedback while writing, and the ban on <code>as</code>.</p>
 </section>
 <section aria-labelledby="conventions">
 <h2 id="conventions"><span lang="th">Convention</span><span lang="en">Conventions</span></h2>
@@ -529,7 +531,8 @@ function firstAmount(rows: Invoice[]): number {
 <tr><td><code>pnpm test</code></td><td><span lang="th">unit test และ test สถาปัตยกรรม</span><span lang="en">unit tests and the architecture tests</span></td></tr>
 <tr><td><code>pnpm lint</code> · <code>pnpm format</code></td><td><span lang="th">แก้ไฟล์ให้ตามกฎ</span><span lang="en">rewrite files to follow the rules</span></td></tr>
 <tr><td><code>pnpm build</code></td><td><span lang="th">ตรวจ แล้วสร้างไฟล์ที่เผยแพร่ได้</span><span lang="en">checks, then builds what is published</span></td></tr>
-<tr><td><code>pnpm turbo run test --filter=demo-hotel</code></td><td><span lang="th">เฉพาะ package เดียว</span><span lang="en">one package only</span></td></tr>
+<tr><td><code>pnpm turbo run test --filter=@demo-hotel/guest-bc</code></td><td><span lang="th">เฉพาะ context เดียว ใส่ <code>...</code> นำหน้าชื่อเพื่อรวมทุกที่ที่ใช้มัน</span><span lang="en">one context only; <code>...</code> before the name adds all that use it</span></td></tr>
+<tr><td><code>pnpm analyze:circular</code></td><td><span lang="th">ไฟล์หรือ context ที่พึ่งกันเป็นวง</span><span lang="en">files or contexts that need each other in a circle</span></td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="done">

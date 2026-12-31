@@ -2,25 +2,22 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addMonths, ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import { mockResources } from '../mock/index.ts';
-import { ContractService } from '../src/modules/appointment-bc/contracts/api/contract.service.ts';
-import {
-    bahtText,
-    formatAmount,
-} from '../src/modules/appointment-bc/contracts/domain/baht.util.ts';
+import { mockResources } from '../../../../mock/index.ts';
+import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import { ContractService } from '../contracts/api/contract.service.ts';
+import { bahtText, formatAmount } from '../contracts/domain/baht.util.ts';
 import {
     checkTerms,
     endDateOf,
     nextNumber,
     searchContracts,
     termsOf,
-} from '../src/modules/appointment-bc/contracts/domain/contract.model.ts';
-import { partiesOf, sign } from '../src/modules/appointment-bc/contracts/domain/signing.usecase.ts';
-import type { Contract } from '../src/modules/appointment-bc/contracts/domain/types/contract.type.ts';
-import { buildLease } from '../src/modules/appointment-bc/contracts/lease.text.ts';
-import type { IReservation } from '../src/modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import type { IGuest } from '../src/modules/guest-bc/guests/domain/interfaces/guest.interface.ts';
-import type { IRoom } from '../src/modules/property-bc/rooms/domain/interfaces/room.interface.ts';
+} from '../contracts/domain/contract.model.ts';
+import { partiesOf, sign } from '../contracts/domain/signing.usecase.ts';
+import type { Contract } from '../contracts/domain/types/contract.type.ts';
+import { buildLease } from '../contracts/lease.text.ts';
+import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
 
 const TODAY = '2027-03-10';
 

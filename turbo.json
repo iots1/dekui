@@ -9,6 +9,8 @@
         ".prettierrc.cjs"
     ],
     "globalPassThroughEnv": ["PORT"],
+    // CI keeps the cache from run to run, so what nobody used for a while goes.
+    "cacheMaxAge": "14d",
     "tasks": {
         // `^build`: the packages this one uses are built first. Their hash is part of this one's, so
         // a change in one of them runs the tasks of what uses it again.
