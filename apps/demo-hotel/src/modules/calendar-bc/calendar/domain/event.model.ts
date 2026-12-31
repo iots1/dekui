@@ -1,5 +1,6 @@
 /** Calendars and what stands on them. */
 import {
+    dayOf,
     daysBetween,
     guardOf,
     isFlag,
@@ -50,8 +51,7 @@ export function attendeesOf(text: string, before: IAttendee[] | null = null): IA
 }
 
 /** How many days from one moment's day to another's. */
-export const dayShift = (from: string, to: string): number =>
-    daysBetween(from.slice(0, 10), to.slice(0, 10));
+export const dayShift = (from: string, to: string): number => daysBetween(dayOf(from), dayOf(to));
 
 const isAttendee: Guard<IAttendee> = guardOf<IAttendee>({
     name: isText,

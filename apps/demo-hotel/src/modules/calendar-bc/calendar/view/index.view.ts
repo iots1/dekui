@@ -76,7 +76,7 @@ export function createCalendarView(options: ICalendarViewOptions): ICalendarView
     return {
         el: h(
             'div',
-            { class: 'calendar-page', 'data-page': 'calendar' },
+            { class: 'calendar-page' },
             h('h1', { class: 'sr-only' }, t('Calendar')),
             h(
                 'div',

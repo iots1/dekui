@@ -49,7 +49,7 @@ export function createRoomCalendarView({
     return {
         el: h(
             'div',
-            { class: 'list-page', 'data-page': 'calendar' },
+            { class: 'list-page' },
             h('h1', { class: 'sr-only' }, t('Room calendar')),
             h(
                 'div',

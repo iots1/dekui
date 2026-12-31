@@ -100,6 +100,7 @@ export class EventService {
      * event twice rather than not at all.
      */
     async apply({ create, update, remove }: IChanges): Promise<void> {
+        // A server does both in one transaction.
         for (const draft of create) await this.create(draft);
         for (const { id, draft } of update)
             await this.#api.update(pathOf(id), isCalendarEvent, draft);

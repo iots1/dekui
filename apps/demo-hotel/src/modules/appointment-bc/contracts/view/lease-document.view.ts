@@ -1,4 +1,4 @@
-import { createAttachmentList, h, isOpenableUrl } from '@dekui/desktop-shell';
+import { createAttachmentList, formatCombo, h, isOpenableUrl } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
 import type { IContractFile } from '../domain/interfaces/contract-file.interface.ts';
@@ -97,13 +97,13 @@ export function createLeaseDocumentView({
     const state = h('p', { class: 'lease-page__state', role: 'status' });
     const signButton = h(
         'button',
-        { type: 'button', class: 'btn btn--primary', onclick: onSign },
+        { type: 'button', class: 'btn btn--primary', hidden: true, onclick: onSign },
         t('Mark as signed'),
         h('kbd', {}, 'Alt+S'),
     );
     const endButton = h(
         'button',
-        { type: 'button', class: 'btn', onclick: onEnd },
+        { type: 'button', class: 'btn', hidden: true, onclick: onEnd },
         t('End the contract'),
         h('kbd', {}, 'Alt+X'),
     );
@@ -116,13 +116,16 @@ export function createLeaseDocumentView({
         onRemove: onRemoveFile,
     });
     files.el.classList.add('lease-page__files');
+    // Who may do what is known with the contract: nothing is offered before `show`.
+    files.el.hidden = true;
     // The kit's list always draws the button that asks for a file, so it is hidden from here.
     const attachButton = files.el.querySelector<HTMLButtonElement>(':scope > button');
+    if (attachButton !== null) attachButton.hidden = true;
 
     return {
         el: h(
             'div',
-            { class: 'list-page lease-page', 'data-page': 'contract' },
+            { class: 'list-page lease-page' },
             h('h1', { class: 'sr-only' }, t('Rental contract')),
             h(
                 'div',
@@ -132,7 +135,7 @@ export function createLeaseDocumentView({
                     'button',
                     { type: 'button', class: 'btn', onclick: onPrint },
                     t('Print'),
-                    h('kbd', {}, 'Ctrl/⌘+P'),
+                    h('kbd', {}, formatCombo('Mod+P')),
                 ),
                 signButton,
                 endButton,

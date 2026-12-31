@@ -1,4 +1,4 @@
-import { createDataGrid, formatDate, h } from '@dekui/desktop-shell';
+import { createDataGrid, formatDate, h, locale, LOCALE_TAGS } from '@dekui/desktop-shell';
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
@@ -51,7 +51,7 @@ export function createContractsView({
             },
             {
                 title: t('Rent'),
-                render: (row): string => row.monthly_rent.toLocaleString('en-US'),
+                render: (row): string => row.monthly_rent.toLocaleString(LOCALE_TAGS[locale]),
                 sort: { value: (row): number => row.monthly_rent, fields: ['monthly_rent'] },
             },
             {
@@ -66,7 +66,7 @@ export function createContractsView({
     return {
         el: h(
             'div',
-            { class: 'list-page', 'data-page': 'contracts' },
+            { class: 'list-page' },
             h('h1', { class: 'sr-only' }, t('Rental contracts')),
             h(
                 'div',

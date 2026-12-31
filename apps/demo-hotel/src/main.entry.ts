@@ -68,7 +68,7 @@ signedIn.user = user;
 await startDesktop({
     root,
     id: APP_ID,
-    name: locale === 'th' ? 'ระบบโรงแรม' : 'Hotel Desk',
+    name: t('Hotel Desk'),
     user,
     modules,
     api,
