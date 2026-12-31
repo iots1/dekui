@@ -13,6 +13,9 @@ export function createReservationsView({
     canAdd,
     filter,
     onFilter,
+    onPage,
+    onSort,
+    onSearchKey,
     onOpen,
     onAdd,
 }: IReservationsViewOptions): IReservationsView {
@@ -37,30 +40,25 @@ export function createReservationsView({
     ): IColumn<IReservationRow> => ({
         title,
         render: (row: IReservationRow): string => formatDate(row[field]),
-        sort: { value: (row: IReservationRow): string => row[field] },
+        sort: { value: (row: IReservationRow): string => row[field], fields: [field] },
     });
     const grid = createDataGrid<IReservationRow>({
         emptyText: t('No reservation in this view'),
         onOpen,
+        onPage,
+        onSort,
         onDone: () => input.focus(),
         columns: [
-            {
-                title: t('Guest'),
-                render: (row): string => row.guest,
-                sort: { value: (row): string => row.guest },
-            },
-            {
-                title: t('Room'),
-                render: (row): string => row.room,
-                sort: { value: (row): string => row.room },
-            },
+            // The server cannot order stays by the name of a guest or the number of a room.
+            { title: t('Guest'), render: (row): string => row.guest },
+            { title: t('Room'), render: (row): string => row.room },
             date(t('Arrival'), 'arrival_date'),
             date(t('Departure'), 'departure_date'),
             { title: t('Nights'), className: 'num', render: (row): number => row.nights },
             { title: t('Status'), render: (row): string => row.status },
         ],
     });
-    connectSearch(input, grid, onFilter);
+    connectSearch(input, grid, onFilter, onSearchKey);
 
     return {
         el: h(
@@ -92,6 +90,6 @@ export function createReservationsView({
         },
         focus: () => input.focus(),
         focusFilter: () => select.el.focus(),
-        show: (rows, options) => grid.setRows(rows, options),
+        show: (rows, shown) => grid.setRows(rows, shown),
     };
 }

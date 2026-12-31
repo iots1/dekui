@@ -4,9 +4,29 @@ import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 import { HOLDING_STATUSES } from '../domain/constants/status.constants.ts';
 import type { IReservationDraft } from '../domain/interfaces/reservation-draft.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
+import type { IStayListQuery } from '../domain/interfaces/stay-list-query.interface.ts';
 import { isReservation } from '../domain/reservation.model.ts';
 import type { ReservationStatus } from '../domain/types/reservation-status.type.ts';
+import type { StayView } from '../domain/types/stay-view.type.ts';
+import { NO_ROW } from './constants/no-row.constants.ts';
 import { RESERVATIONS_PATH } from './constants/reservations-path.constants.ts';
+
+/** What the server is asked for a view: the same stays that `staysOf` keeps of those read. */
+function viewFilters(view: StayView, today: string): string[] {
+    const filters: Record<StayView, string[]> = {
+        arrivals: ['status||$eq||BOOKED', `arrival_date||$lte||${today}`],
+        'in-house': ['status||$eq||CHECKED_IN'],
+        departures: ['status||$eq||CHECKED_IN', `departure_date||$lte||${today}`],
+        all: [],
+    };
+    return filters[view];
+}
+
+/** A filter that holds for one of these ids, or none at all for no id. */
+const oneOf = (column: string, ids: string[]): string[] =>
+    ids.length === 0
+        ? []
+        : [`${column}||$in||${ids.map((id) => encodeURIComponent(id)).join(',')}`];
 
 export class ReservationService {
     readonly #api: ApiClient;
@@ -23,6 +43,40 @@ export class ReservationService {
         return this.#api.findAll(RESERVATIONS_PATH, isReservation);
     }
 
+    #findPage(
+        { page, limit, sort, view, today, match }: IStayListQuery,
+        ...narrowed: string[]
+    ): Promise<IPagedRows<IReservation>> {
+        const filter = [...viewFilters(view, today), ...narrowed];
+        const or =
+            match === null
+                ? []
+                : [...oneOf('guest_id', match.guestIds), ...oneOf('room_id', match.roomIds)];
+        // Nothing is named so: with no filter for it, the server would answer every stay.
+        if (match !== null && or.length === 0) filter.push(NO_ROW);
+        return this.#api.findPage(RESERVATIONS_PATH, isReservation, {
+            page,
+            limit,
+            filter,
+            or,
+            // Stays that are alike in the order asked for stay in the order of arrival.
+            sort: sort === undefined ? 'arrival_date:asc' : `${sort},arrival_date:asc`,
+        });
+    }
+
+    /** One page of the list, by arrival unless another order is asked for. */
+    findListPage(query: IStayListQuery): Promise<IPagedRows<IReservation>> {
+        return this.#findPage(query);
+    }
+
+    findListPageOfGuest(guestId: string, query: IStayListQuery): Promise<IPagedRows<IReservation>> {
+        return this.#findPage(query, `guest_id||$eq||${encodeURIComponent(guestId)}`);
+    }
+
+    findListPageOfRoom(roomId: string, query: IStayListQuery): Promise<IPagedRows<IReservation>> {
+        return this.#findPage(query, `room_id||$eq||${encodeURIComponent(roomId)}`);
+    }
+
     /** The stay, or undefined when there is none any more. */
     async findById(id: string): Promise<IReservation | undefined> {
         const [stay] = await this.#findWhere(`id||$eq||${encodeURIComponent(id)}`);
@@ -31,10 +85,6 @@ export class ReservationService {
 
     findOfGuest(guestId: string): Promise<IReservation[]> {
         return this.#findWhere(`guest_id||$eq||${encodeURIComponent(guestId)}`);
-    }
-
-    findOfRoom(roomId: string): Promise<IReservation[]> {
-        return this.#findWhere(`room_id||$eq||${encodeURIComponent(roomId)}`);
     }
 
     /** The stays that still keep a room, on whichever nights. */
@@ -66,7 +116,7 @@ export class ReservationService {
     /** Booked and not in yet, late ones included: the first of them, and how many there are. */
     findArrivals(today: string, limit: number): Promise<IPagedRows<IReservation>> {
         return this.#api.findPage(RESERVATIONS_PATH, isReservation, {
-            filter: ['status||$eq||BOOKED', `arrival_date||$lte||${today}`],
+            filter: viewFilters('arrivals', today),
             limit,
         });
     }

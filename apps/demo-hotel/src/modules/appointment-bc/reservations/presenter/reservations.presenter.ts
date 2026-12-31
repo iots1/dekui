@@ -9,19 +9,19 @@ import {
 
 import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
+import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
-import { nightsOf, staysOf } from '../domain/reservation.model.ts';
 import type { StayView } from '../domain/types/stay-view.type.ts';
 import { t } from '../reservations.text.ts';
 import { createReservationsView } from '../view/index.view.ts';
 import type { IReservationRow } from '../view/interfaces/reservation-row.interface.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
 import { offeredStayActions } from './offered-stay-actions.util.ts';
-import { createStayActions, readStayData } from './stay-actions.presenter.ts';
+import { createStayActions } from './stay-actions.presenter.ts';
+import { readStayPage } from './stay-page.util.ts';
 import type { StayAction } from './types/stay-action.type.ts';
 
 export function createReservationsPresenter(ctx: IPageContext): IPage {
@@ -31,58 +31,49 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     const start: StayView = isNarrowed ? 'all' : 'arrivals';
     let data: IStayData | null = null;
 
+    const canAdd = ctx.isAllowed(RESERVATIONS_PERMISSIONS.create);
     const view = createReservationsView({
-        canAdd: ctx.isAllowed(RESERVATIONS_PERMISSIONS.create),
+        canAdd,
         filter: start,
-        onFilter: () => render({ shouldReset: true }),
+        onFilter: () => list.search(),
+        onPage: (page) => list.turn(page),
+        onSort: () => list.resort(),
+        onSearchKey: (event) => list.hold(event),
         onOpen: (row) => openActions(row),
         onAdd: () => void add(),
     });
 
-    function toRow(stay: IReservation, { guests, rooms }: IStayData): IReservationRow {
-        return {
-            id: stay.id,
-            guest: localized(guests.get(stay.guest_id)?.name),
-            room: rooms.get(stay.room_id)?.number ?? '?',
-            arrival_date: stay.arrival_date,
-            departure_date: stay.departure_date,
-            nights: nightsOf(stay),
-            status: STATUS_LABELS[stay.status],
-        };
-    }
-
-    function render(options?: { shouldReset?: boolean }): void {
-        const stayData = data;
-        if (stayData === null) return;
-        const needle = view.keyword.trim().toLowerCase();
-        const rows = staysOf(stayData.stays, view.filter, todayIso())
-            .filter((stay) => guestId === undefined || stay.guest_id === guestId)
-            .filter((stay) => roomId === undefined || stay.room_id === roomId)
-            .sort((a, b) => a.arrival_date.localeCompare(b.arrival_date))
-            .map((stay) => toRow(stay, stayData))
-            .filter((row) => `${row.guest}\n${row.room}`.toLowerCase().includes(needle));
-        view.show(rows, options);
-    }
-
-    async function load(): Promise<void> {
-        view.grid.showLoading();
-        try {
-            data = await readStayData(ctx, { guest: guestId, room: roomId });
-            const guest = guestId === undefined ? undefined : data.guests.get(guestId);
-            const room = roomId === undefined ? undefined : data.rooms.get(roomId);
-            if (guest !== undefined) {
-                ctx.setTitle(t('Reservations of {name}', { name: localized(guest.name) }));
-            }
-            if (room !== undefined) {
-                ctx.setTitle(t('Reservations of room {room}', { room: room.number }));
-            }
-            render();
-        } catch (error) {
-            showLoadError(ctx, view.grid, error, load);
+    function nameTheNarrowing({ guests, rooms }: IStayData): void {
+        const guest = guestId === undefined ? undefined : guests.get(guestId);
+        const room = roomId === undefined ? undefined : rooms.get(roomId);
+        if (guest !== undefined) {
+            ctx.setTitle(t('Reservations of {name}', { name: localized(guest.name) }));
+        }
+        if (room !== undefined) {
+            ctx.setTitle(t('Reservations of room {room}', { room: room.number }));
         }
     }
 
-    const actions = createStayActions(ctx, { data: () => data, reload: load });
+    const list = createPagedList({
+        grid: view.grid,
+        keyword: () => view.keyword,
+        read: (query) => {
+            const scope = { view: view.filter, today: todayIso(), guest: guestId, room: roomId };
+            return readStayPage(query, scope, ctx.services);
+        },
+        show: ({ rows, pagination, data: shownData, isCut }, shouldReset) => {
+            data = shownData;
+            nameTheNarrowing(shownData);
+            view.show(rows, { meta: pagination, shouldReset });
+            if (isCut && shouldReset) ctx.toast(t('Too many guests match: type more of the name'));
+        },
+        onError: (error) => showLoadError(ctx, view.grid, error, list.reload),
+        onNothing: () => {
+            if (canAdd) void add();
+        },
+    });
+
+    const actions = createStayActions(ctx, { data: () => data, reload: list.reload });
     const stayOf = (row: IReservationRow | null): IReservation | undefined =>
         data?.stays.find((stay) => stay.id === row?.id);
 
@@ -126,25 +117,31 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
                 keys: [KEYS.checkIn],
                 label: t('Check in'),
                 permission: RESERVATIONS_PERMISSIONS.checkIn,
-                run: () => actions.checkIn(current()?.id),
+                run: (): void => {
+                    list.whenShown(() => void actions.checkIn(current()?.id));
+                },
             },
             {
                 keys: [KEYS.checkOut],
                 label: t('Check out'),
                 permission: RESERVATIONS_PERMISSIONS.checkOut,
-                run: () => actions.checkOut(current()?.id),
+                run: (): void => {
+                    list.whenShown(() => void actions.checkOut(current()?.id));
+                },
             },
             {
                 keys: ['Alt+X'],
                 label: t('Cancel stay'),
                 permission: RESERVATIONS_PERMISSIONS.cancel,
-                run: () => actions.cancel(current()?.id),
+                run: (): void => {
+                    list.whenShown(() => void actions.cancel(current()?.id));
+                },
             },
             { keys: ['Alt+V'], label: t('Change view'), run: view.focusFilter },
             ...gridKeys(view.grid),
             closeKey(ctx),
         ],
         focusDefault: view.focus,
-        onActivate: load,
+        onActivate: list.reload,
     };
 }

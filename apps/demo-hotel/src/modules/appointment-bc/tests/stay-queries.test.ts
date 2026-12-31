@@ -6,6 +6,7 @@ import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
 import { mockResources } from '../mock/index.ts';
 import { ReservationService } from '../reservations/api/reservation.service.ts';
 import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import type { IStayListQuery } from '../reservations/domain/interfaces/stay-list-query.interface.ts';
 import { holdsRoom, isRoomFree, staysOf } from '../reservations/domain/reservation.model.ts';
 
 const TODAY = '2027-03-10';
@@ -58,6 +59,20 @@ function service(): ReservationService {
 
 const ids = (stays: IReservation[]): string[] => stays.map(({ id }) => id);
 
+/** The list page as it is first asked: every stay, nothing typed. */
+const WHOLE_LIST: IStayListQuery = {
+    page: 1,
+    limit: 100,
+    sort: undefined,
+    view: 'all',
+    today: TODAY,
+    match: null,
+};
+
+/** By arrival, ties left as the server holds them. */
+const byArrival = (stays: IReservation[]): IReservation[] =>
+    [...stays].sort((a, b) => a.arrival_date.localeCompare(b.arrival_date));
+
 test('the stays of one guest or one room are all of them, whatever their status', async () => {
     const reservations = service();
     const all = await reservations.findAll();
@@ -68,17 +83,16 @@ test('the stays of one guest or one room are all of them, whatever their status'
         );
     }
     for (const room of [...ROOMS, 'none']) {
-        assert.deepEqual(
-            await reservations.findOfRoom(room),
-            all.filter(({ room_id }) => room_id === room),
-        );
+        const { rows } = await reservations.findListPageOfRoom(room, WHOLE_LIST);
+        assert.deepEqual(rows, byArrival(all.filter(({ room_id }) => room_id === room)));
     }
 });
 
 test('an id that was typed into the address cannot widen the question', async () => {
     const reservations = service();
     assert.deepEqual(await reservations.findOfGuest('g1,g2'), []);
-    assert.deepEqual(await reservations.findOfRoom('r1||$ne||r9'), []);
+    assert.deepEqual((await reservations.findListPageOfRoom('r1||$ne||r9', WHOLE_LIST)).rows, []);
+    assert.deepEqual((await reservations.findListPageOfGuest('g1,g2', WHOLE_LIST)).rows, []);
     assert.equal(await reservations.findById('arriving,tomorrow'), undefined);
 });
 
@@ -142,4 +156,41 @@ test('the arrivals are the first of them, with how many there are in all', async
     assert.deepEqual(rows, expected.slice(0, 2));
     assert.equal(pagination.total, expected.length);
     assert.deepEqual((await reservations.findArrivals(TODAY, 8)).rows, expected);
+});
+
+test('each view of the list is what `staysOf` keeps of every stay, by arrival', async () => {
+    const reservations = service();
+    const all = await reservations.findAll();
+    for (const view of ['arrivals', 'in-house', 'departures', 'all'] as const) {
+        const { rows, pagination } = await reservations.findListPage({ ...WHOLE_LIST, view });
+        assert.deepEqual(rows, byArrival(staysOf(all, view, TODAY)), view);
+        assert.equal(pagination.total, rows.length, view);
+    }
+});
+
+test('a page of the list is cut by the server, after it has ordered the stays', async () => {
+    const reservations = service();
+    const all = await reservations.findAll();
+    const { rows, pagination } = await reservations.findListPage({
+        ...WHOLE_LIST,
+        page: 2,
+        limit: 3,
+        sort: 'departure_date:desc',
+    });
+    const ordered = byArrival(all).sort((a, b) => b.departure_date.localeCompare(a.departure_date));
+    assert.deepEqual(rows, ordered.slice(3, 6));
+    assert.equal(pagination.total, all.length);
+});
+
+test('a typed word finds the stays of the guests or the rooms it named, within the view', async () => {
+    const reservations = service();
+    const found = async (query: Partial<IStayListQuery>): Promise<string[]> =>
+        ids((await reservations.findListPage({ ...WHOLE_LIST, ...query })).rows);
+    const match = { guestIds: ['g3'], roomIds: ['r2'] };
+    assert.deepEqual(await found({ match }), ['last-night', 'ended-today', 'staying']);
+    assert.deepEqual(await found({ match, view: 'in-house' }), ['staying']);
+    const { rows } = await reservations.findListPageOfGuest('g1', { ...WHOLE_LIST, match });
+    assert.deepEqual(ids(rows), ['last-night']);
+    // A word that names nobody and no room finds nothing, not everything.
+    assert.deepEqual(await found({ match: { guestIds: [], roomIds: [] } }), []);
 });

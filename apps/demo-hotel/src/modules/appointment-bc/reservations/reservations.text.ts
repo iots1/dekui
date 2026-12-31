@@ -36,6 +36,7 @@ const THAI = {
     'All reservations': 'การจองทั้งหมด',
     'Search reservations': 'ค้นหาการจอง',
     'Search by guest or room': 'ค้นด้วยชื่อผู้เข้าพักหรือห้อง',
+    'Too many guests match: type more of the name': 'มีผู้เข้าพักตรงกันมากเกินไป พิมพ์ชื่อเพิ่ม',
     'Which reservations': 'แสดงการจองแบบใด',
     'No reservation in this view': 'ไม่มีการจองในมุมมองนี้',
     Arrival: 'วันเข้าพัก',

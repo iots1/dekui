@@ -20,35 +20,18 @@ import { askBooking } from '../view/components/reservation-dialog.component.ts';
 import type { IStayActionsDeps } from './interfaces/stay-actions-deps.interface.ts';
 import type { IStayActions } from './interfaces/stay-actions.interface.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
-import type { IStayScope } from './interfaces/stay-scope.interface.ts';
+import { byId } from './stay-page.util.ts';
 import { stayRefusalTextOf } from './stay-refusal.util.ts';
 
-const byId = <Item extends { id: string }>(items: Item[]): Map<string, Item> =>
-    new Map(items.map((item) => [item.id, item]));
-
-export async function readStayData(
-    ctx: IPageContext,
-    { guest, room }: IStayScope = {},
-): Promise<IStayData> {
+/** Every stay with its guest and room, as the room calendar shows them. */
+export async function readStayData(ctx: IPageContext): Promise<IStayData> {
     const { reservations, guests, rooms } = ctx.services;
-    const isWhole = guest === undefined && room === undefined;
-    const readStays = (): Promise<IReservation[]> => {
-        if (guest !== undefined) return reservations.findOfGuest(guest);
-        if (room !== undefined) return reservations.findOfRoom(room);
-        return reservations.findAll();
-    };
-    const staysRead = readStays();
-    // The guest the page is for is named in its title, with or without a stay.
-    const readGuests = async (): Promise<IGuest[]> => {
-        const ids = (await staysRead).map(({ guest_id }) => guest_id);
-        return guests.findByIds(guest === undefined ? ids : [guest, ...ids]);
-    };
-    const [stays, shownGuests, allRooms] = await Promise.all([
-        staysRead,
-        isWhole ? guests.findAll() : readGuests(),
+    const [stays, allGuests, allRooms] = await Promise.all([
+        reservations.findAll(),
+        guests.findAll(),
         rooms.findAll(),
     ]);
-    return { stays, guests: byId(shownGuests), rooms: byId(allRooms) };
+    return { stays, guests: byId(allGuests), rooms: byId(allRooms) };
 }
 
 export function createStayActions(
