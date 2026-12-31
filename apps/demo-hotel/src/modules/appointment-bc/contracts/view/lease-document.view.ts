@@ -1,4 +1,4 @@
-import { createAttachmentList, h } from '@dekui/desktop-shell';
+import { createAttachmentList, h, isOpenableUrl } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
 import type { IContractFile } from '../domain/interfaces/contract-file.interface.ts';
@@ -150,6 +150,7 @@ export function createLeaseDocumentView({
         pickFile: files.pick,
         setUploading: files.setBusy,
         openLink(url): boolean {
+            if (!isOpenableUrl(url, document.baseURI)) return false;
             const tab = window.open(url, '_blank');
             if (tab !== null) tab.opener = null;
             return tab !== null;

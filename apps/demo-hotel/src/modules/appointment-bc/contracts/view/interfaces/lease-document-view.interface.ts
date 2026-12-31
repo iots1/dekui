@@ -10,7 +10,7 @@ export interface ILeaseDocumentView {
     /** Asks for a scan. Only from a key press or a click. */
     pickFile: () => void;
     setUploading: (isUploading: boolean) => void;
-    /** Opens a file in a new tab. False when the browser would not. */
+    /** Opens a file in a new tab. False when the browser would not, or the link is not safe. */
     openLink: (url: string) => boolean;
     focus: () => void;
     /** Prints the paper alone, without the desktop around it. */
