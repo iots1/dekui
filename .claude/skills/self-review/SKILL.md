@@ -104,6 +104,10 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 - [ ] A field added to a record is in its guard, its mock table and its test too.
 - [ ] A refusal of the server is shown, and the page reads again.
 - [ ] A test fails when the rule it names is taken out. Try it once for each new rule.
+- [ ] What a message tells the user to do was done, after the failure it speaks of, and it ended well.
+- [ ] Each "low risk" or "cannot happen" in the report was tried with the worst input, or says "not tried".
+- [ ] No third party is named, in the commit message either (AGENTS.md, "Code rules").
+- [ ] A change to `packages/`, `index.html` or how a file is loaded was looked at in the built site too: `pnpm preview`.
 - [ ] Nothing says "safe", "guaranteed" or "only managers" of a check that runs in the browser alone.
 
 ## 4. Report

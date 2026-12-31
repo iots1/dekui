@@ -117,8 +117,8 @@ and in CI. It knows that from `package.json` alone, so:
 ## Code rules
 
 - No `innerHTML`: build DOM with `h()`, so data stays text.
-- No `any`, `x!`, `@ts-ignore`, `@ts-expect-error` or `eslint-disable`. When a rule fires, the
-  code changes, never the rule.
+- No `any`, `x!`, `@ts-ignore`, `@ts-expect-error` or `eslint-disable`, and no `as` to a type that nothing
+  checked: lint refuses it, tests aside. When a rule fires, the code changes, never the rule.
 - Only syntax that can be erased: no `enum`, `namespace` or parameter properties. Types come in
   with `import type`; a relative import is written with its `.ts`.
 - Every named function types its inputs and its return.
@@ -127,6 +127,10 @@ and in CI. It knows that from `package.json` alone, so:
 - Files are `kebab-case.type.ts`; the types are listed in `packages/tooling/src/constants/file-names.constants.ts`.
 - Data keys are `snake_case`; dates are ISO in data and formatted only on screen.
 - Identifiers, comments, commits and documents are English. A comment says why, not what.
+- **Nothing here names or is compared with a third party**: no other product, company or person, in code, class
+  names, comments, tests, sample data, commits, rules or documents. Say what the thing does ("a column fills
+  before the next one starts"), not what it is like. A name stays only where it is the fact itself: a
+  dependency, a browser or system whose keys differ, a font, a licence.
 
 ## Interfaces, types and constants
 

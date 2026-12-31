@@ -84,7 +84,8 @@ An action is pinned to a full commit hash, its version in a comment behind it: a
 
 | Mistake | Reported by |
 |---|---|
-| a new unsafe `as` in a file written with Write or Edit | the `type-guard` hook |
+| an unsafe `as` outside tests | lint; the few files that need one stand in `CASTING_FILES` of `eslint.config.mjs` |
+| a new one in a test or in those files, written with Write or Edit | the `type-guard` hook |
 | markup from text, `eval` | lint |
 | `as` directly on `JSON.parse(…)`, or on `.json()` outside tests | lint |
 | a runtime dependency of `desktop-shell` or `ui-framework` | `packages/tooling/tests/dependencies.test.ts` |

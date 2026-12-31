@@ -171,7 +171,7 @@ and is reported itself (`noInlineConfig`); `@ts-ignore`, `@ts-expect-error`, `an
 | It says | It usually wants |
 |---|---|
 | `no-unsafe-assignment`, `no-unsafe-member-access` | a type at the edge where the value comes in: `unknown` and a type guard such as `isEndedBy` |
-| `no-unsafe-type-assertion` (on new lines, from the `type-guard` hook only) | the same: a guard in the place of `as` |
+| `no-unsafe-type-assertion` (in tests only on new lines, from the `type-guard` hook) | the same: a guard in the place of `as` |
 | `no-floating-promises` | `await`, or `void` when nobody waits on purpose |
 
 ## 4. An interface or a type has a file of its own — `check`, `arch`

@@ -114,7 +114,7 @@ git rebase origin/main
 
 # 3. Verify what will be on main. A rebase does not run the pre-commit hook.
 pnpm install --frozen-lockfile          # only when the rebase changed pnpm-lock.yaml
-pnpm exec turbo run check test build --continue
+CI=true pnpm exec turbo run check test build --continue
 pnpm analyze:circular
 git log --oneline origin/main..HEAD     # only the commits of this task
 git diff --stat origin/main...HEAD      # only the files of this task
