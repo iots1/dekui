@@ -7,3 +7,6 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
     'Referrer-Policy': 'no-referrer',
     'Cross-Origin-Opener-Policy': 'same-origin',
 };
+
+/** Where the policy of a page goes: before anything it could be meant to stop. */
+export const CHARSET_TAG: RegExp = /<meta charset="UTF-8"\s*\/?>/;
