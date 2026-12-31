@@ -1,0 +1,33 @@
+version: 2
+
+updates:
+    # `npm` stands for pnpm too. The root holds the one lockfile, and the catalog of every workspace.
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: monthly
+      # A release that turns out to be bad is mostly taken back within days.
+      cooldown:
+          default-days: 7
+      # A major version is a task of its own.
+      ignore:
+          - dependency-name: '*'
+            update-types: ['version-update:semver-major']
+      groups:
+          packages:
+              patterns: ['*']
+      commit-message:
+          prefix: chore
+
+    # The actions are pinned to a commit hash, so no fix reaches them by itself.
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: monthly
+      cooldown:
+          default-days: 7
+      groups:
+          actions:
+              patterns: ['*']
+      commit-message:
+          prefix: chore

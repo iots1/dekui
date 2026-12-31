@@ -50,6 +50,7 @@ holds work from someone else.
 | A task that needs another one that is not merged | merge the other one first, then `origin/main` | fast-forward push |
 | Continuing a task that has a worktree | nothing: enter that worktree | fast-forward push |
 | The owner wants to review, or someone else's change | `origin/main` | pull request, rebase merge (§4) |
+| Dependabot opened a pull request, once a month (`.github/dependabot.yml`) | nothing: it has its branch | the owner's word when CI is green, rebase merge (§4) |
 | `main` is broken | `origin/main`, as `fix/<topic>` | fast-forward push, or a revert (§5) |
 | A question, a review, reading code | no branch | nothing |
 
