@@ -1,5 +1,6 @@
 import { h } from '../core/dom.util.ts';
 import { comboFromEvent } from '../keymap/keyboard.service.ts';
+import { createAsker } from '../utils/asker.util.ts';
 import type { ILookupItem } from './interfaces/lookup-item.interface.ts';
 import type { ILookupOptions } from './interfaces/lookup-options.interface.ts';
 import type { ILookup } from './interfaces/lookup.interface.ts';
@@ -22,7 +23,7 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
         'aria-expanded': 'false',
         'aria-autocomplete': 'list',
     });
-    let ticket = 0;
+    const finder = createAsker(search);
     let isOpen = false;
     let isPending = false; // the rows do not match what is typed yet
 
@@ -39,7 +40,7 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
     input.setAttribute('aria-controls', list.el.id);
 
     function close(): void {
-        ticket++;
+        finder.drop();
         isOpen = false;
         isPending = false;
         list.el.hidden = true;
@@ -58,10 +59,9 @@ export function createLookup<Item extends ILookupItem>(options: ILookupOptions<I
             close();
             return;
         }
-        const current = ++ticket;
         isPending = true;
-        const options = await search(keyword).catch(() => []);
-        if (current !== ticket || document.activeElement !== input) return;
+        const options = await finder.ask(keyword).catch(() => []);
+        if (options === undefined || document.activeElement !== input) return;
         isPending = false;
         isOpen = options.length > 0;
         list.el.hidden = !isOpen;

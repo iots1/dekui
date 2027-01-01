@@ -26,7 +26,8 @@ export interface IFieldTypes<Values> {
     /** Type-ahead against the server; `onPick` takes the rest of the row. */
     lookup: IBaseField<Values, string> & {
         type: 'lookup';
-        search: (keyword: string) => Promise<ILookupItem[]>;
+        /** `signal` gives the search up: see `ILookupOptions.search`. */
+        search: (keyword: string, signal: AbortSignal) => Promise<ILookupItem[]>;
         onPick?(option: ILookupItem, form: IFormApi<Values>): void;
         /** The value is the `id` of the row picked, not the words; other words are refused. */
         isPickOnly?: boolean;

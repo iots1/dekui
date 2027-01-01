@@ -13,6 +13,7 @@ import {
 
 import { VIEWS } from '../../../../shared/domain/constants/views.constants.ts';
 import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
+import { readLookup } from '../../../../shared/presenter/lookup-read.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../../../appointment-bc/reservations/domain/constants/permissions.constants.ts';
@@ -169,14 +170,11 @@ export function createCalendarPresenter(ctx: IPageContext): IPage {
         await load();
     }
 
-    async function findEventItems(keyword: string): Promise<ILookupItem[]> {
-        try {
-            const matching = await ctx.services.calendar.findMatching(keyword);
+    function findEventItems(keyword: string, signal: AbortSignal): Promise<ILookupItem[]> {
+        return readLookup(ctx, signal, async () => {
+            const matching = await ctx.services.calendar.findMatching(keyword, { signal });
             return searchOptionsOf(matching, keyword, todayIso());
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-            return [];
-        }
+        });
     }
 
     /** Goes to the day, and picks the event found as Tab would. */

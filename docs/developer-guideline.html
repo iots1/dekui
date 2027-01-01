@@ -2354,6 +2354,13 @@ onClose: list.close,</code></pre></figure>
     const found = await app.services.guests.search(keyword, GUEST_SEARCH_LIMIT, { signal });</code></pre></figure>
 <p lang="th">search ที่ล้มเหลวหลังถูกยกเลิกจะไม่ถูกรายงาน เพราะไม่มีใครรอคำตอบนั้นแล้ว ส่วนที่ล้มเหลวขณะยังรออยู่ขึ้น toast เหมือนเดิม และผลของ module อื่นยังแสดง</p>
 <p lang="en">A search that fails after it was given up is not reported: nobody waits for its answer. One that fails while it is still wanted shows a toast as before, and what the other modules found is still shown.</p>
+<p lang="th">ช่อง <code>lookup</code> ในฟอร์มก็ถามทุกตัวอักษรเช่นกัน <code>search</code> ของมันจึงได้รับ <code>signal</code> เป็นตัวที่สอง ซึ่งถูกยกเลิกเมื่อมีตัวอักษรถัดไป เมื่อเลือกแถวแล้ว หรือเมื่อออกจากช่อง presenter ส่งต่อสองที่: ให้ request และให้ <code>readLookup</code> ซึ่งแจ้งความล้มเหลวด้วย toast ยกเว้นความล้มเหลวของการค้นที่ถูกยกเลิกแล้ว</p>
+<p lang="en">A <code>lookup</code> field of a form asks at each letter too, so its <code>search</code> is handed a <code>signal</code> second, which is given up when the next letter follows, when a row is picked, or when the field is left. A presenter hands it on twice: to the request, and to <code>readLookup</code>, which tells a failure by a toast, except that of a search already given up.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts"><figcaption><span lang="th">ช่องเลือกแขกในฟอร์มจอง</span><span lang="en">the guest field of the booking form</span><code class="file">modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts</code></figcaption><pre tabindex="0"><code>function findGuests(keyword: string, signal: AbortSignal): Promise&lt;ILookupItem[]&gt; {
+    return readLookup(ctx, signal, async () =&gt;
+        (await guests.search(keyword, GUEST_PICK_LIMIT, { signal })).map(guestItemOf),
+    );
+}</code></pre></figure>
 <p lang="th">หน้าที่ไม่ใช่รายการ เช่น ผังห้องและปฏิทิน ยังไม่ส่ง signal: ปิดระหว่างโหลด คำตอบก็ยังมาถึงตามที่เล่าไว้ข้างบน</p>
 <p lang="en">The pages that are not lists, such as the room plan and the calendars, hand on no signal yet: closed while loading, they still get their answer, as told above.</p>
 <h3><span lang="th">ความล้มเหลวที่หน้าไม่ต้องจัดการเอง</span><span lang="en">Failures that a page leaves to the desktop</span></h3>

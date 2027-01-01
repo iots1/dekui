@@ -5,8 +5,8 @@ import type { IContractTerms } from '../../domain/interfaces/contract-terms.inte
 export interface IContractDialogOptions {
     title: string;
     values: Partial<IContractTerms>;
-    /** The guests named by what is typed. */
-    findTenants: (keyword: string) => Promise<ILookupItem[]>;
+    /** The guests named by what is typed. `signal` gives the search up. */
+    findTenants: (keyword: string, signal: AbortSignal) => Promise<ILookupItem[]>;
     /** The tenant the contract names. */
     tenant: ILookupItem | undefined;
     rooms: IOption[];

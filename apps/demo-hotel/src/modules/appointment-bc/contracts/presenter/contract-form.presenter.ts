@@ -2,12 +2,12 @@
 import {
     joinFacts,
     localized,
-    messageOf,
     todayIso,
     type ILookupItem,
     type IPageContext,
 } from '@dekui/desktop-shell';
 
+import { readLookup } from '../../../../shared/presenter/lookup-read.util.ts';
 import { readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuestName } from '../../../guest-bc/guests/domain/models/guest-name.model.ts';
@@ -33,14 +33,10 @@ export async function editTerms(
     const choices = await reading(() => readTermsChoices(contract?.guest_id, { guests, rooms }));
     if (choices === undefined) return null;
     const { tenant, rooms: allRooms } = choices.value;
-    const findTenants = async (keyword: string): Promise<ILookupItem[]> => {
-        try {
-            return (await guests.search(keyword, GUEST_PICK_LIMIT)).map(tenantItemOf);
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-            return [];
-        }
-    };
+    const findTenants = (keyword: string, signal: AbortSignal): Promise<ILookupItem[]> =>
+        readLookup(ctx, signal, async () =>
+            (await guests.search(keyword, GUEST_PICK_LIMIT, { signal })).map(tenantItemOf),
+        );
     const options: IContractDialogOptions = {
         title: contract === undefined ? t('New contract') : t('Edit contract'),
         values:

@@ -10,6 +10,7 @@ import {
 } from '@dekui/desktop-shell';
 
 import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
+import { readLookup } from '../../../../shared/presenter/lookup-read.util.ts';
 import { readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
@@ -38,13 +39,10 @@ export function createStayActions(
     const { reservations, guests } = ctx.services;
     const reading = createHeldRead();
 
-    async function findGuests(keyword: string): Promise<ILookupItem[]> {
-        try {
-            return (await guests.search(keyword, GUEST_PICK_LIMIT)).map(guestItemOf);
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-            return [];
-        }
+    function findGuests(keyword: string, signal: AbortSignal): Promise<ILookupItem[]> {
+        return readLookup(ctx, signal, async () =>
+            (await guests.search(keyword, GUEST_PICK_LIMIT, { signal })).map(guestItemOf),
+        );
     }
 
     /** Writes, then reads again. */

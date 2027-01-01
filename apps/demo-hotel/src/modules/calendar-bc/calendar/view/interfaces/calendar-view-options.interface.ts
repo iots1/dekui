@@ -18,8 +18,8 @@ export interface ICalendarViewOptions {
     onTurn: (step: number) => void;
     onNew: () => void;
     onToggle: (id: string, isVisible: boolean) => void;
-    /** The events that the search box offers for what is typed. */
-    findEvents: (keyword: string) => Promise<ILookupItem[]>;
+    /** The events that the search box offers for what is typed. `signal` gives the search up. */
+    findEvents: (keyword: string, signal: AbortSignal) => Promise<ILookupItem[]>;
     onFind: (value: string) => void;
     onOpen: (entry: ICalendarEntry) => void;
     onCreate: (range: ICalendarRange) => void;
