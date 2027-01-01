@@ -1,8 +1,4 @@
-/** What is sent to the server: flat columns, one per language. */
-export interface IGuestDraft {
-    name_th: string;
-    name_en: string | null;
-    phone: string;
-    email: string | null;
-    address: string | null;
-}
+import type { IGuest } from '../models/guest.model.ts';
+
+/** A guest to be written, before the server gives it an id. */
+export interface IGuestDraft extends Omit<IGuest, 'id'> {}

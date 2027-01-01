@@ -1,7 +1,7 @@
 /** Whether the question "delete this guest?" may be asked. No view, so a test can call it. */
 import { localized, messageOf } from '@dekui/desktop-shell';
 
-import type { IGuest } from '../domain/interfaces/guest.interface.ts';
+import type { IGuest } from '../domain/models/guest.model.ts';
 import { t } from '../guests.text.ts';
 import type { IDeleteCheck } from './interfaces/delete-check.interface.ts';
 

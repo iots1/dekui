@@ -3,9 +3,9 @@ import { localized } from '@dekui/desktop-shell';
 
 import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
-import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
 import type { IStayMatch } from '../domain/interfaces/stay-match.interface.ts';
-import { nightsOf } from '../domain/reservation.model.ts';
+import type { IReservation } from '../domain/models/reservation.model.ts';
+import { nightsOf } from '../domain/occupancy.usecase.ts';
 import type { IReservationRow } from '../view/interfaces/reservation-row.interface.ts';
 import type { IStayData } from './interfaces/stay-data.interface.ts';
 import type { IStayPageScope } from './interfaces/stay-page-scope.interface.ts';

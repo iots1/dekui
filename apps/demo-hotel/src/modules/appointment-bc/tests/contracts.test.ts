@@ -2,29 +2,29 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, addMonths, ApiClient, createMockFetch, todayIso } from '@dekui/desktop-shell';
 
-import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
-import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
-import { ContractService } from '../contracts/api/contract.service.ts';
+import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { bahtText, formatAmount } from '../contracts/domain/baht.util.ts';
+import { nextNumber } from '../contracts/domain/contract-number.usecase.ts';
+import type { IContract } from '../contracts/domain/models/contract.model.ts';
+import { paperOf, partiesOf, sign } from '../contracts/domain/signing.usecase.ts';
 import {
     checkTerms,
     endDateOf,
     isContractTerms,
-    nextNumber,
     termsOf,
-} from '../contracts/domain/contract.model.ts';
-import { paperOf, partiesOf, sign } from '../contracts/domain/signing.usecase.ts';
-import type { Contract } from '../contracts/domain/types/contract.type.ts';
+} from '../contracts/domain/terms.usecase.ts';
+import { ContractRepository } from '../contracts/infrastructure/repositories/contract.repository.ts';
 import { buildLease } from '../contracts/lease.text.ts';
 import { readContractPage } from '../contracts/presenter/contract-page.util.ts';
 import type { IContractPageServices } from '../contracts/presenter/interfaces/contract-page-services.interface.ts';
 import { mockResources } from '../mock/index.ts';
-import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../reservations/domain/models/reservation.model.ts';
 import { office } from './office.util.ts';
 
 const TODAY = '2027-03-10';
 
-const contract: Contract = {
+const contract: IContract = {
     id: 'c1',
     contract_number: 'L-2027-0001',
     status: 'DRAFT',
@@ -110,7 +110,7 @@ test('contracts: signing freezes the parties and books the room for the months',
 });
 
 test('contracts: a signed paper does not follow later edits of the tenant', () => {
-    const signed: Contract = { ...contract, status: 'SIGNED', tenant_address: 'เดิม' };
+    const signed: IContract = { ...contract, status: 'SIGNED', tenant_address: 'เดิม' };
     assert.equal(partiesOf(signed, { ...guest, address: 'ใหม่' }).tenant_address, 'เดิม');
     assert.equal(partiesOf(contract, { ...guest, address: 'ใหม่' }).tenant_address, 'ใหม่');
 });
@@ -202,7 +202,7 @@ test('contracts: a draft is saved, signed and read back', async () => {
         contracts: [],
         reservations: [],
     });
-    const service = new ContractService({ api });
+    const service = new ContractRepository({ api });
 
     const start_date = addDays(todayIso(), 20);
     const added = await service.save({
@@ -246,7 +246,7 @@ test('the contracts of a year are those the next number is counted on from', asy
         },
     };
     const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
-    const contracts = new ContractService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const contracts = new ContractRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
     const all = await contracts.findAll();
     for (const year of ['2026', '2027', '2028']) {
         const narrowed = await contracts.findNumberedIn(year);
@@ -276,7 +276,7 @@ function listServices(): IContractPageServices {
     const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
     const guests = [guest, { ...guest, id: 'g2', name: { th: 'คนอื่น', en: 'Somebody Else' } }];
     return {
-        contracts: new ContractService({ api: new ApiClient({ baseUrl: '/api', fetch }) }),
+        contracts: new ContractRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) }),
         guests: {
             findByName: (keyword): ReturnType<IContractPageServices['guests']['findByName']> => {
                 const named = guests.filter(

@@ -1,4 +1,4 @@
-import type { IContractFile } from '../../domain/interfaces/contract-file.interface.ts';
+import type { IContractFile } from '../../domain/models/contract-file.model.ts';
 import type { ILeaseData } from '../../interfaces/lease-data.interface.ts';
 import type { ILeaseState } from './lease-state.interface.ts';
 

@@ -3,7 +3,7 @@
  * days it shows, and a stay may be moved off them.
  */
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../domain/models/reservation.model.ts';
 import { reschedule } from '../domain/stay.usecase.ts';
 import type { RescheduleRefusal } from '../domain/types/reschedule-refusal.type.ts';
 import type { StayPlace } from '../domain/types/stay-place.type.ts';

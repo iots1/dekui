@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IReservation } from '../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../../appointment-bc/reservations/domain/models/reservation.model.ts';
 import { readCalendarData } from '../calendar/presenter/calendar-read.util.ts';
 import type { IDays } from '../calendar/presenter/interfaces/days.interface.ts';
 import { covers, createRangeReader } from '../calendar/presenter/range-reader.util.ts';

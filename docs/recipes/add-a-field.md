@@ -2,11 +2,11 @@
 
 To give a housekeeper a `phone`:
 
-1. `domain/interfaces/`: add `phone: string` to `IHousekeeper` (`housekeeper.interface.ts`) and
-   `IHousekeeperDraft` (`housekeeper-draft.interface.ts`). In `domain/housekeeper.model.ts`, set it
-   in `toHousekeeperDraft` and `toHousekeeperForm`. Add `phone: isText` to `isHousekeeper` there, which
-   checks what the server answers; it does not compile without. If people will search it, add `'phone'` to
-   `api/constants/housekeepers-searched-columns.constants.ts`.
+1. `domain/models/housekeeper.model.ts`: add `phone: string` to `IHousekeeper`, and `phone: isText` to
+   `isHousekeeper`, which checks what the server answers; it does not compile without. The draft and the DTO are made
+   from the model, so they have it already. Add it to `IHousekeeperForm` (`domain/interfaces/housekeeper-form.interface.ts`),
+   and set it in `toHousekeeperDraft` and `toHousekeeperForm` (`domain/housekeeper-form.usecase.ts`). If people will
+   search it, add `'phone'` to `infrastructure/constants/housekeepers-searched-columns.constants.ts`.
 2. `view/index.view.ts`: add a column.
    `{ title: t('Phone'), render: (row): string => row.phone }`
    To sort by it, the server sorts: `sort: { value: (row): string => row.phone, fields: ['phone'] }`.
@@ -22,7 +22,8 @@ To give a housekeeper a `phone`:
    field changed its type: the rows a browser already holds would not pass. They are removed and seeded again.
 
 A field in two languages is two columns, `title_th` and `title_en`, that arrive as
-`title: { th, en }`. The sample field `name` shows how.
+`title: { th, en }`. The model has the one field, the DTO in `infrastructure/dto/` the two columns, and the mapper turns
+one into the other. The sample field `name` shows how.
 
 A misspelt field name in the form does not compile.
 

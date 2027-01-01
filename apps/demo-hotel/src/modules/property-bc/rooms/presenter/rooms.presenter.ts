@@ -12,9 +12,9 @@ import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts'
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { ROOMS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
+import { byFloor } from '../domain/floor-plan.usecase.ts';
 import type { IRoomToday } from '../domain/interfaces/room-today.interface.ts';
-import type { IRoom } from '../domain/interfaces/room.interface.ts';
-import { byFloor } from '../domain/room.model.ts';
+import type { IRoom } from '../domain/models/room.model.ts';
 import type { RoomStatus } from '../domain/types/room-status.type.ts';
 import type { IRoomDesk } from '../interfaces/room-desk.interface.ts';
 import { t } from '../rooms.text.ts';

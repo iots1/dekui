@@ -6,12 +6,12 @@ import {
     type IMockTables,
 } from '@dekui/desktop-shell';
 
-import { isGuest } from '../../guest-bc/guests/domain/guest.model.ts';
-import { isRoom } from '../../property-bc/rooms/domain/room.model.ts';
-import { isContract } from '../contracts/domain/contract.model.ts';
+import { isGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
+import { isRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { endContract, freedStayOf, isEndingInput } from '../contracts/domain/ending.usecase.ts';
+import { isContract } from '../contracts/domain/models/contract.model.ts';
 import { isContractPaper, sign } from '../contracts/domain/signing.usecase.ts';
-import { isReservation } from '../reservations/domain/reservation.model.ts';
+import { isReservation } from '../reservations/domain/models/reservation.model.ts';
 
 /** Books the room and freezes the contract, which then names that stay. */
 export async function signContract(

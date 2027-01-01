@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
-import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { narrowingOf } from '../reservations/presenter/stay-narrowing.util.ts';
 
 const hana: IGuest = {

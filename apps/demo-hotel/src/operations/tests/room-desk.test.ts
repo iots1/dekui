@@ -3,15 +3,15 @@ import { test } from 'node:test';
 import { ApiClient, createMockFetch, type Fetch } from '@dekui/desktop-shell';
 
 import { mockResources as appointmentBc } from '../../modules/appointment-bc/mock/index.ts';
-import { ReservationService } from '../../modules/appointment-bc/reservations/api/reservation.service.ts';
 import { RESERVATIONS_ROUTES } from '../../modules/appointment-bc/reservations/domain/constants/routes.constants.ts';
-import { GuestService } from '../../modules/guest-bc/guests/api/guest.service.ts';
+import { ReservationRepository } from '../../modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts';
+import { GuestRepository } from '../../modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts';
 import { mockResources as guestBc } from '../../modules/guest-bc/mock/index.ts';
 import { mockResources as propertyBc } from '../../modules/property-bc/mock/index.ts';
-import { RoomService } from '../../modules/property-bc/rooms/api/room.service.ts';
+import { RoomRepository } from '../../modules/property-bc/rooms/infrastructure/repositories/room.repository.ts';
 import { deskFailureTextOf } from '../../modules/property-bc/rooms/presenter/desk-refusal.util.ts';
-import { GuestStaysOperationsService } from '../guest-stays/api/guest-stays-operations.service.ts';
-import { RoomDeskOperationsService } from '../room-desk/api/room-desk-operations.service.ts';
+import { GuestStaysOperationsService } from '../guest-stays/infrastructure/guest-stays-operations.service.ts';
+import { RoomDeskOperationsService } from '../room-desk/infrastructure/room-desk-operations.service.ts';
 
 const TODAY = '2027-03-10';
 const TOMORROW = '2027-03-11';
@@ -60,7 +60,7 @@ const stayOf = (id: string, guest_id: string, room_id: string): Record<string, s
 function hotel(reservationRows?: unknown[]): {
     desk: RoomDeskOperationsService;
     guestStays: GuestStaysOperationsService;
-    reservations: ReservationService;
+    reservations: ReservationRepository;
     /** The next write does not reach the server. */
     failNext: () => void;
 } {
@@ -88,12 +88,12 @@ function hotel(reservationRows?: unknown[]): {
         return Promise.reject(new Error('The server is away'));
     };
     const deps = { api: new ApiClient({ baseUrl: '/api', fetch }) };
-    const reservations = new ReservationService(deps);
+    const reservations = new ReservationRepository(deps);
     return {
         desk: new RoomDeskOperationsService(
-            new RoomService(deps),
+            new RoomRepository(deps),
             reservations,
-            new GuestService(deps),
+            new GuestRepository(deps),
         ),
         guestStays: new GuestStaysOperationsService(reservations),
         reservations,

@@ -1,0 +1,38 @@
+import { dayOf, daysBetween } from '@dekui/desktop-shell';
+
+import type { IEventDraft } from './interfaces/event-draft.interface.ts';
+import type { IAttendee } from './models/attendee.model.ts';
+import type { ICalendarEvent } from './models/calendar-event.model.ts';
+
+/** The event to write again. One that has no Thai title takes the English one. */
+export const draftOf = (event: ICalendarEvent): IEventDraft => ({
+    calendar_id: event.calendar_id,
+    title: { th: event.title.th ?? event.title.en ?? '', en: event.title.en },
+    description: event.description,
+    location: event.location,
+    room_id: event.room_id,
+    is_all_day: event.is_all_day,
+    starts_at: event.starts_at,
+    ends_at: event.ends_at,
+    recurrence_rule: event.recurrence_rule,
+    recurring_event_id: event.recurring_event_id,
+    original_starts_at: event.original_starts_at,
+    status: event.status,
+    attendees: event.attendees,
+    reminder_minutes: event.reminder_minutes,
+});
+
+/** One line for each name, keeping the answer of those who were already there. */
+export function attendeesOf(text: string, before: IAttendee[] | null = null): IAttendee[] {
+    const names = text
+        .split(/[\n,]/)
+        .map((name) => name.trim())
+        .filter((name) => name !== '');
+    return [...new Set(names)].map((name) => ({
+        name,
+        response: before?.find((attendee) => attendee.name === name)?.response ?? 'NEEDS_ACTION',
+    }));
+}
+
+/** How many days from one moment's day to another's. */
+export const dayShift = (from: string, to: string): number => daysBetween(dayOf(from), dayOf(to));

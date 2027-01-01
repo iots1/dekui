@@ -43,18 +43,18 @@ export const path = ({ page }: IPageNames): string =>
     `export const ${screaming(page)}_PATH = '/${page}';
 `;
 
-export const service = ({ page, record, Record }: IPageNames): string =>
+export const repository = ({ page, record, Record }: IPageNames): string =>
     `/** /${page} */
 import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 
-import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
-import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
-import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
-import { is${Record} } from '../domain/${record}.model.ts';
-import { ${screaming(page)}_PATH } from './constants/${page}-path.constants.ts';
-import { ${screaming(page)}_SEARCHED_COLUMNS } from './constants/${page}-searched-columns.constants.ts';
+import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
+import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
+import { is${Record}, type I${Record} } from '../../domain/models/${record}.model.ts';
+import { to${Record}WriteDto } from '../${record}.mapper.ts';
+import { ${screaming(page)}_PATH } from '../constants/${page}-path.constants.ts';
+import { ${screaming(page)}_SEARCHED_COLUMNS } from '../constants/${page}-searched-columns.constants.ts';
 
-export class ${Record}Service {
+export class ${Record}Repository {
     readonly #api: ApiClient;
 
     constructor({ api }: IServiceDeps) {
@@ -75,9 +75,10 @@ export class ${Record}Service {
     }
 
     save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
+        const dto = to${Record}WriteDto(draft);
         return id === undefined
-            ? this.#api.create(${screaming(page)}_PATH, is${Record}, draft)
-            : this.#api.update(\`\${${screaming(page)}_PATH}/\${encodeURIComponent(id)}\`, is${Record}, draft);
+            ? this.#api.create(${screaming(page)}_PATH, is${Record}, dto)
+            : this.#api.update(\`\${${screaming(page)}_PATH}/\${encodeURIComponent(id)}\`, is${Record}, dto);
     }
 
     remove(id: string): Promise<void> {
@@ -86,8 +87,14 @@ export class ${Record}Service {
 }
 `;
 
-export const recordShape = ({ Record }: IPageNames): string =>
-    `import type { ILocalizedText } from '@dekui/desktop-shell';
+export const model = ({ Record }: IPageNames): string =>
+    `import {
+    guardOf,
+    isLocalizedText,
+    isText,
+    type Guard,
+    type ILocalizedText,
+} from '@dekui/desktop-shell';
 
 /** Sample fields: replace them with the real ones. */
 export interface I${Record} {
@@ -95,22 +102,59 @@ export interface I${Record} {
     code: string;
     name: ILocalizedText;
 }
+
+/** What the server sends is a record only with every field: add each new one here. */
+export const is${Record}: Guard<I${Record}> = guardOf<I${Record}>({
+    id: isText,
+    code: isText,
+    name: isLocalizedText,
+});
 `;
 
-export const draftShape = ({ Record }: IPageNames): string =>
-    `/** What is sent to the server: flat columns, one per language. */
-export interface I${Record}Draft {
+export const draftShape = ({ record, Record }: IPageNames): string =>
+    `import type { I${Record} } from '../models/${record}.model.ts';
+
+/** One to be written, before the server gives it an id. */
+export interface I${Record}Draft extends Omit<I${Record}, 'id'> {}
+`;
+
+export const formShape = ({ Record }: IPageNames): string =>
+    `/** What the dialog asks: a field for each language. */
+export interface I${Record}Form {
     code: string;
     name_th: string;
     name_en: string | null;
 }
 `;
 
+/** What the server takes: made from the record, less what it does not take as it is. */
+export const writeDto = ({ record, Record }: IPageNames): string =>
+    `import type { I${Record} } from '../../domain/models/${record}.model.ts';
+
+/** What the server takes: a column for each language. */
+export interface I${Record}WriteDto extends Omit<I${Record}, 'id' | 'name'> {
+    name_th: string;
+    name_en: string | null;
+}
+`;
+
+export const mapper = ({ record, Record }: IPageNames): string =>
+    `/** Between the record and what the server takes. */
+import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
+import type { I${Record}WriteDto } from './dto/${record}-write.dto.ts';
+
+export const to${Record}WriteDto = ({ name, ...columns }: I${Record}Draft): I${Record}WriteDto => ({
+    ...columns,
+    name_th: name.th ?? '',
+    name_en: name.en,
+});
+`;
+
 export const viewShape = ({ record, Page, Record }: IPageNames): string =>
     `import type { IDataGrid } from '@dekui/desktop-shell';
 
 import type { IShownPage } from '../../../../../shared/view/interfaces/shown-page.interface.ts';
-import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
+import type { I${Record} } from '../../domain/models/${record}.model.ts';
 
 export interface I${Page}View {
     el: HTMLElement;
@@ -123,7 +167,7 @@ export interface I${Page}View {
 
 export const viewOptionsShape = ({ record, Page, Record }: IPageNames): string =>
     `import type { IPagedViewOptions } from '../../../../../shared/view/interfaces/paged-view-options.interface.ts';
-import type { I${Record} } from '../../domain/interfaces/${record}.interface.ts';
+import type { I${Record} } from '../../domain/models/${record}.model.ts';
 
 export interface I${Page}ViewOptions extends IPagedViewOptions {
     /** Whether to offer a button for a new record. */
@@ -148,37 +192,28 @@ export const componentShape = (name: string): string =>
 `;
 
 export const servicesShape = ({ record, Record, serviceKey, module }: IPageNames): string =>
-    `import type { ${Record}Service } from '../api/${record}.service.ts';
+    `import type { ${Record}Repository } from '../infrastructure/repositories/${record}.repository.ts';
 
 export interface I${pascal(module)}Services {
-    ${serviceKey}: ${Record}Service;
+    ${serviceKey}: ${Record}Repository;
 }
 `;
 
-export const model = ({ record, Record }: IPageNames): string =>
-    `import { guardOf, isLocalizedText, isText, type Guard } from '@dekui/desktop-shell';
-
+export const formRules = ({ record, Record }: IPageNames): string =>
+    `/** Between what the dialog asks and what is written. */
 import type { I${Record}Draft } from './interfaces/${record}-draft.interface.ts';
-import type { I${Record} } from './interfaces/${record}.interface.ts';
+import type { I${Record}Form } from './interfaces/${record}-form.interface.ts';
+import type { I${Record} } from './models/${record}.model.ts';
 
-/** What the server sends is a record only with every field: add each new one here. */
-export const is${Record}: Guard<I${Record}> = guardOf<I${Record}>({
-    id: isText,
-    code: isText,
-    name: isLocalizedText,
-});
-
-export function to${Record}Draft(values: Partial<I${Record}Draft>): I${Record}Draft {
+export function to${Record}Draft(values: Partial<I${Record}Form>): I${Record}Draft {
     const english = (values.name_en ?? '').trim();
     return {
         code: (values.code ?? '').trim(),
-        name_th: (values.name_th ?? '').trim(),
-        name_en: english === '' ? null : english,
+        name: { th: (values.name_th ?? '').trim(), en: english === '' ? null : english },
     };
 }
 
-/** Back to the columns, to edit. */
-export const to${Record}Form = ({ code, name }: I${Record}): I${Record}Draft => ({
+export const to${Record}Form = ({ code, name }: I${Record}): I${Record}Form => ({
     code,
     name_th: name.th ?? '',
     name_en: name.en,
@@ -190,7 +225,7 @@ export const view = ({ module, page, record, Page, Record, title }: IPageNames):
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
-import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
+import type { I${Record} } from '../domain/models/${record}.model.ts';
 import { t } from '../${module}.text.ts';
 import type { I${Page}ViewOptions } from './interfaces/${page}-view-options.interface.ts';
 import type { I${Page}View } from './interfaces/${page}-view.interface.ts';
@@ -270,10 +305,10 @@ export function create${Page}View({
 export const form = ({ module, record, Record, title }: IPageNames): string =>
     `import type { IFormSection } from '@dekui/desktop-shell';
 
-import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
+import type { I${Record}Form } from '../../domain/interfaces/${record}-form.interface.ts';
 import { t } from '../../${module}.text.ts';
 
-export const ${screaming(record)}_FORM: readonly IFormSection<I${Record}Draft>[] = [
+export const ${screaming(record)}_FORM: readonly IFormSection<I${Record}Form>[] = [
     {
         title: t(${title}),
         groups: [
@@ -298,14 +333,14 @@ export const ${screaming(record)}_FORM: readonly IFormSection<I${Record}Draft>[]
 export const dialog = ({ module, record, Record }: IPageNames): string =>
     `import { openFormDialog, type FormSave } from '@dekui/desktop-shell';
 
-import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
+import type { I${Record}Form } from '../../domain/interfaces/${record}-form.interface.ts';
 import { t } from '../../${module}.text.ts';
 import { ${screaming(record)}_FORM } from '../constants/${record}-form.constants.ts';
 
 /** Takes what is being edited and how it is written -> what was saved, or null when cancelled. */
 export const edit${Record} = <Saved>(
-    values: I${Record}Draft | undefined,
-    save: FormSave<I${Record}Draft, Saved>,
+    values: I${Record}Form | undefined,
+    save: FormSave<I${Record}Form, Saved>,
 ): Promise<Saved | null> =>
     openFormDialog({
         title: values === undefined ? t('Add') : t('Edit'),
@@ -339,8 +374,8 @@ import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.
 import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { ${permissions} } from '../domain/constants/permissions.constants.ts';
-import type { I${Record} } from '../domain/interfaces/${record}.interface.ts';
-import { to${Record}Draft, to${Record}Form } from '../domain/${record}.model.ts';
+import type { I${Record} } from '../domain/models/${record}.model.ts';
+import { to${Record}Draft, to${Record}Form } from '../domain/${record}-form.usecase.ts';
 import { t } from '../${module}.text.ts';
 import { create${Page}View } from '../view/${viewName}.view.ts';
 import { edit${Record} } from '../view/components/${record}-dialog.component.ts';
@@ -526,7 +561,8 @@ export const test = (
     const imports = `import assert from 'node:assert/strict';
 import { test } from 'node:test';
 `;
-    const rules = `import { is${Record}, to${Record}Draft } from '../${module}/domain/${record}.model.ts';
+    const rules = `import { to${Record}Draft } from '../${module}/domain/${record}-form.usecase.ts';
+import { is${Record} } from '../${module}/domain/models/${record}.model.ts';
 
 test('${page}: what the server answers is taken only as a whole record', () => {
     const record = { id: '1', code: 'A1', name: { th: 'ก', en: null } };
@@ -538,8 +574,7 @@ test('${page}: what the server answers is taken only as a whole record', () => {
 test('${page}: typed text is trimmed, and an empty optional field is null', () => {
     assert.deepEqual(to${Record}Draft({ code: ' A1 ', name_th: 'ก ', name_en: ' ' }), {
         code: 'A1',
-        name_th: 'ก',
-        name_en: null,
+        name: { th: 'ก', en: null },
     });
 });
 `;
@@ -547,7 +582,7 @@ test('${page}: typed text is trimmed, and an empty optional field is null', () =
     return `${imports}import { ApiClient, ApiError, createMockFetch, type IUser } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { ${Record}Service } from '../${module}/api/${record}.service.ts';
+import { ${Record}Repository } from '../${module}/infrastructure/repositories/${record}.repository.ts';
 import { ${permissions} } from '../${module}/domain/constants/permissions.constants.ts';
 ${rules}
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
@@ -560,8 +595,8 @@ const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     };
 };
 
-/** The service on the tables of this context, started with these rows. */
-function serviceOn(rows: object[], held?: () => string[]): ${Record}Service {
+/** The repository on the tables of this context, started with these rows. */
+function repositoryOn(rows: object[], held?: () => string[]): ${Record}Repository {
     const resources = mockResources.map((resource) => ({
         ...resource,
         seed: (): Promise<unknown> => Promise.resolve(rows),
@@ -577,37 +612,37 @@ function serviceOn(rows: object[], held?: () => string[]): ${Record}Service {
               session: (): IUser => ({ id: 'u1', fullname: 'A. Clerk', permissions: held() }),
           }),
     });
-    return new ${Record}Service({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    return new ${Record}Repository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
 
 const all = { page: 1, limit: 100, sort: undefined, search: '' };
 
 test('${page}: saving adds, then changes, and removing takes it out', async () => {
-    const service = serviceOn([]);
-    const added = await service.save({ code: 'A1', name_th: 'ก', name_en: null });
-    await service.save({ code: 'A1', name_th: 'ก', name_en: 'A' }, added.id);
+    const repository = repositoryOn([]);
+    const added = await repository.save({ code: 'A1', name: { th: 'ก', en: null } });
+    await repository.save({ code: 'A1', name: { th: 'ก', en: 'A' } }, added.id);
     assert.deepEqual(
-        (await service.findListPage(all)).rows.map((row) => row.name),
+        (await repository.findListPage(all)).rows.map((row) => row.name),
         [{ th: 'ก', en: 'A' }],
     );
-    await service.remove(added.id);
-    assert.deepEqual((await service.findListPage(all)).rows, []);
+    await repository.remove(added.id);
+    assert.deepEqual((await repository.findListPage(all)).rows, []);
 });
 
 test('${page}: the list is searched, ordered and cut into pages by the server', async () => {
-    const service = serviceOn([
+    const repository = repositoryOn([
         { id: '1', code: 'B2', name_th: 'สอง', name_en: null },
         { id: '2', code: 'A1', name_th: 'หนึ่ง', name_en: 'First' },
         { id: '3', code: 'C3', name_th: 'สาม', name_en: 'Third' },
     ]);
     const codes = async (query: Partial<typeof all>): Promise<string[]> =>
-        (await service.findListPage({ ...all, ...query })).rows.map(({ code }) => code);
+        (await repository.findListPage({ ...all, ...query })).rows.map(({ code }) => code);
     assert.deepEqual(await codes({}), ['A1', 'B2', 'C3']);
     assert.deepEqual(await codes({ search: ' b2 ' }), ['B2']);
     assert.deepEqual(await codes({ search: 'FIRST' }), ['A1']);
     assert.deepEqual(await codes({ search: 'สอง' }), ['B2']);
     assert.deepEqual(await codes({ search: 'nothing' }), []);
-    const second = await service.findListPage({ ...all, page: 2, limit: 2 });
+    const second = await repository.findListPage({ ...all, page: 2, limit: 2 });
     assert.deepEqual(
         second.rows.map(({ code }) => code),
         ['C3'],
@@ -617,21 +652,21 @@ test('${page}: the list is searched, ordered and cut into pages by the server', 
 
 test('${page}: the table takes each request only from a user who holds its permission', async () => {
     let held: string[] = [];
-    const service = serviceOn([], () => held);
-    const draft = { code: 'A1', name_th: 'ก', name_en: null };
+    const repository = repositoryOn([], () => held);
+    const draft = { code: 'A1', name: { th: 'ก', en: null } };
     const isRefused = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
 
-    await assert.rejects(service.findListPage(all), isRefused);
+    await assert.rejects(repository.findListPage(all), isRefused);
     held = [${permissions}.${routeKey}];
-    await assert.rejects(service.save(draft), isRefused);
+    await assert.rejects(repository.save(draft), isRefused);
     held = [${permissions}.${createKey}];
-    const added = await service.save(draft);
-    await assert.rejects(service.save(draft, added.id), isRefused);
+    const added = await repository.save(draft);
+    await assert.rejects(repository.save(draft, added.id), isRefused);
     held = [${permissions}.${updateKey}];
-    await service.save(draft, added.id);
-    await assert.rejects(service.remove(added.id), isRefused);
+    await repository.save(draft, added.id);
+    await assert.rejects(repository.remove(added.id), isRefused);
     held = [${permissions}.${deleteKey}];
-    await service.remove(added.id);
+    await repository.remove(added.id);
 });
 `;
 };

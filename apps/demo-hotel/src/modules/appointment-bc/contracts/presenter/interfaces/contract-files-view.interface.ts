@@ -1,4 +1,4 @@
-import type { IContractFile } from '../../domain/interfaces/contract-file.interface.ts';
+import type { IContractFile } from '../../domain/models/contract-file.model.ts';
 
 export interface IContractFilesView {
     showFiles: (files: IContractFile[]) => void;

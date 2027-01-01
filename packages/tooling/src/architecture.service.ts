@@ -1,7 +1,7 @@
 /**
  * Which file of an application may import which. A module has four layers (MVP, passive view):
  *
- *     presenter -> api (storage) -> domain (rules) -> view (screen)
+ *     presenter -> infrastructure (server, storage) -> domain (records, rules) -> view (screen)
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
@@ -40,8 +40,8 @@ import type { Layer } from './types/layer.type.ts';
 import { unnamedLinks } from './workspace-links.util.ts';
 
 const rules: Record<Layer, IRule> = {
-    api: {
-        own: ['api', 'domain'],
+    infrastructure: {
+        own: ['infrastructure', 'domain'],
         takesDomainValues: true,
         isAllowed: (name) => PURE_SHELL_NAMES.includes(name),
         hidden: ['IPageContext'],
@@ -59,7 +59,7 @@ const rules: Record<Layer, IRule> = {
         hidden: CONTEXT_TYPES,
     },
     presenter: {
-        own: ['api', 'domain', 'view', 'presenter'],
+        own: ['infrastructure', 'domain', 'view', 'presenter'],
         takesDomainValues: true,
         isAllowed: (name) => name !== 'h' && !WIRING_SHELL_NAMES.includes(name),
         hidden: [],
@@ -85,11 +85,11 @@ const isFacade = ({ unit }: IPlace): boolean => unit.startsWith(`${OPERATIONS_FO
  * and what the module says it needs.
  */
 function facadeProblem(target: string | undefined, layer: Layer, values: string[]): string | null {
-    if (layer !== 'api' || (target !== 'api' && target !== 'interfaces')) {
+    if (layer !== 'infrastructure' || (target !== 'infrastructure' && target !== 'interfaces')) {
         return 'another module is used through its domain/ only';
     }
     return values.length > 0
-        ? 'a facade takes only types from api/ and interfaces/: its manifest is given the services'
+        ? 'a facade takes only types from infrastructure/ and interfaces/: its manifest is given the services'
         : null;
 }
 
@@ -145,7 +145,7 @@ function manifestProblems(source: string, file: string, own: IPlace): string[] {
         .filter(({ from, values }) => {
             if (!from.startsWith('.') || values.length === 0) return false;
             const target = placeOf(source, resolve(dirname(file), from));
-            return target.folder === 'api' && target.unit !== own.unit;
+            return target.folder === 'infrastructure' && target.unit !== own.unit;
         })
         .map(
             ({ from }) =>
@@ -178,7 +178,7 @@ function buildProblems(source: string, file: string): string[] {
         .filter(({ from }) => {
             if (!isEntry || from === null) return true;
             const { unit, folder } = placeOf(source, resolve(dirname(file), from));
-            return unit !== SESSION_UNIT || folder !== 'api';
+            return unit !== SESSION_UNIT || folder !== 'infrastructure';
         })
         .map(
             ({ name }) =>

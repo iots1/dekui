@@ -35,7 +35,7 @@ pnpm gen page housekeeping-bc/housekeepers --title "Housekeepers" --title-th "�
 ```
 
 It writes a working list page in both languages with search, sorting, paging, add, edit and
-delete, its service, mock table, sample data and test, and wires them in, its page permission
+delete, its model, repository, mock table, sample data and test, and wires them in, its page permission
 included ("Who may do what"). A new module says its bounded context; a page of a module that exists
 is `<module>/<page>`. Then:
 
@@ -57,10 +57,29 @@ writes it, so the page is fetched when it is first opened: a manifest imports no
 
 | Layer | Holds | May import |
 |---|---|---|
-| `domain/` | rules and use cases; no DOM, no storage | `domain` |
-| `api/` | the only code that asks the server | `api`, `domain` |
+| `domain/` | the records in `models/`, rules and use cases; no DOM, no storage | `domain` |
+| `infrastructure/` | the only code that asks the server or storage: `repositories/`, `dto/`, mappers | `infrastructure`, `domain` |
 | `view/` | builds DOM from what it is given, reports by callback | `view`, types from `domain` |
-| `presenter/` | the page: asks `api` and `domain`, hands results to a view | all of the above |
+| `presenter/` | the page: asks `infrastructure` and `domain`, hands results to a view | all of the above |
+
+### Models, DTOs and repositories
+
+| File | Holds |
+|---|---|
+| `domain/models/guest.model.ts` | the record, `IGuest`, and the guard that checks it, `isGuest`. Nothing else: a rule is a `*.usecase.ts` |
+| `infrastructure/dto/guest-write.dto.ts` | one shape as it travels, `IGuestWriteDto` |
+| `infrastructure/guest.mapper.ts` | a DTO into a model, or back; the guard of a DTO that is read |
+| `infrastructure/repositories/guest.repository.ts` | `GuestRepository`: asks the server, checks the answer, hands on a model |
+
+- **The model is where a shape starts.** A DTO is made from it: `extends Omit<IGuest, 'id' | 'name'>` and the columns the
+  server has instead, or `extends Pick<IRoom, 'status'>` for a write of part of a record. An answer that the server puts
+  together for one page (several records, a sum) has no model behind it, and is a DTO of its own.
+- **A model never comes from a DTO**, and `domain/` and `view/` import none. A presenter may take the type of one that
+  has no model, and turns it into what its view shows.
+- **No DTO where it would repeat the model.** An answer with the fields of the record is checked by the guard of the model
+  itself. Once the server answers in another shape, it gets a DTO, its guard and a mapper, and the domain stays as it is.
+- The body of a write has the type of its DTO, or of a draft that is sent as it is: `ApiClient` takes any object, so a
+  wrong key is noticed by nothing else.
 
 Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it. A use case returns a code
 all the same, and the presenter finds the words: [.claude/rules/domain-and-data.md](.claude/rules/domain-and-data.md),
@@ -75,7 +94,7 @@ Those that the files beside the layers use, such as a module's services, stand i
 `view/components/*.component.ts`.
 
 `src/shared/` holds what more than two places of an application use, in the same layers
-(`shared/presenter/`, `shared/view/`, …) but `api/`. The same import rules hold, and `shared/` knows no
+(`shared/presenter/`, `shared/view/`, …) but `infrastructure/`. The same import rules hold, and `shared/` knows no
 module: no record, no stored status, nothing named for one. A list page takes its keys, delete question, load error and search box from there.
 
 So a presenter never calls `h()`, and a view never sees `ctx` or `services`. Another module is used
@@ -91,7 +110,7 @@ context needs something of one that already depends on it, in this order:
 1. **Move the code** to the side that owns it, or to `shared/` when both only show the same thing.
 2. **Put a facade over both**, in `src/operations/<name>/`. The context says what it needs as an
    interface in its own `<module>/interfaces/` (`IRoomDesk`), and adds it to `Services` in its
-   manifest. The facade, `api/<name>-operations.service.ts`, is given the services of both sides and
+   manifest. The facade, `infrastructure/<name>-operations.service.ts`, is given the services of both sides and
    does the work; its manifest `<name>.module.ts` builds it from `deps.services`, never with a
    `new` of another module's service, and stands in `registry.config.ts` after the modules it takes
    from. The shell refuses to start on a service that is not there yet, or a name given twice.
@@ -135,7 +154,8 @@ and in CI. It knows that from `package.json` alone, so:
 ## Interfaces, types and constants
 
 In `src/` of every package and application, an `interface`, a `type` alias or a constant is never
-declared in the file that uses it:
+declared in the file that uses it. A record in `models/` and a shape in `dto/` stand in the file named for them (above);
+for the rest:
 
 | What | Where | Name |
 |---|---|---|
@@ -173,7 +193,7 @@ that only look alike today stay apart.
 
 ## Data
 
-- A module reads and writes only through `ApiClient`, in `api/`. In the demo the answers come from
+- A module reads and writes only through `ApiClient`, in `infrastructure/repositories/`. In the demo the answers come from
   a mock, which behaves like the real server: register a table in `mock/index.ts` of its context with its
   `columns`, `required` and `unique`, and put its rows in the application's `data/`. The application's own
   `mock/index.ts` only lists the contexts. A browser keeps the rows: when a change means the stored ones no
@@ -188,12 +208,12 @@ that only look alike today stay apart.
   `mock/`, here `other-contexts.util.ts`. A table that nobody edits, such as the sessions, is `isReadOnly`:
   read from its seed every time.
 - A use case that writes more than once is one request: a table of the mock declares it in `actions`, what it
-  writes is stored as one or not at all, and a service asks for it with `ApiClient.act`
+  writes is stored as one or not at all, and a repository asks for it with `ApiClient.act`
   ([docs/recipes/add-a-use-case.md](docs/recipes/add-a-use-case.md)).
 - Nothing the server answers is typed until it is checked: `findAll`, `findPage`, `findOne`, `create`, `update`,
-  `act` and `upload` take the guard of the record, such as `isRoom` in `domain/`, built with `guardOf`, which does
+  `act` and `upload` take the guard of the record, such as `isRoom` in `domain/models/`, built with `guardOf`, which does
   not compile while a field of the interface has no check. An answer of another shape is an `ApiError`.
-- A table that grows with time is not read whole: the service has a method named for the question, which sends the
+- A table that grows with time is not read whole: the repository has a method named for the question, which sends the
   `filter`, and `findPage` answers one page with its total.
   [.claude/rules/domain-and-data.md](.claude/rules/domain-and-data.md).
 - What comes from outside is checked by a guard, and a rule that protects data is the server's:

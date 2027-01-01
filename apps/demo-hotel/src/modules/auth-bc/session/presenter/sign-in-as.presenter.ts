@@ -4,8 +4,8 @@
  */
 import { joinFacts, localized, openMenu, type IApp, type IMenuItem } from '@dekui/desktop-shell';
 
-import { createSessionChoiceStore } from '../api/session-choice.store.ts';
-import type { ISession } from '../domain/interfaces/session.interface.ts';
+import type { ISession } from '../domain/models/session.model.ts';
+import { createSessionChoiceStore } from '../infrastructure/session-choice.store.ts';
 import { t } from '../session.text.ts';
 
 export function askSignInAs(app: IApp): Promise<void> {

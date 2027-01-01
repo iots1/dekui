@@ -2,21 +2,21 @@
 import { guardOf, isNumber, isText, keyOf, type Guard } from '@dekui/desktop-shell';
 
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
-import type { IReservation } from '../../reservations/domain/interfaces/reservation.interface.ts';
-import { isRoomFree } from '../../reservations/domain/reservation.model.ts';
+import type { IGuest } from '../../../guest-bc/guests/domain/models/guest.model.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
+import type { IReservation } from '../../reservations/domain/models/reservation.model.ts';
+import { isRoomFree } from '../../reservations/domain/occupancy.usecase.ts';
 import { LESSOR } from './constants/lessor.constants.ts';
 import { SIGNING_REFUSAL_NAMES_ROOM } from './constants/refusals.constants.ts';
-import { checkTerms, departureOf, termsOf } from './contract.model.ts';
 import type { IContractPaper } from './interfaces/contract-paper.interface.ts';
 import type { IParties } from './interfaces/parties.interface.ts';
 import type { ISigning } from './interfaces/signing.interface.ts';
-import type { Contract } from './types/contract.type.ts';
+import type { IContract } from './models/contract.model.ts';
+import { checkTerms, departureOf, termsOf } from './terms.usecase.ts';
 import type { SigningRefusal } from './types/signing-refusal.type.ts';
 
 /** The parties as the paper shows them: frozen once signed, current until then. */
-export function partiesOf(contract: Contract, guest: IGuest | undefined): IParties {
+export function partiesOf(contract: IContract, guest: IGuest | undefined): IParties {
     if (contract.status === 'DRAFT') {
         return {
             ...LESSOR,
@@ -37,7 +37,7 @@ export function partiesOf(contract: Contract, guest: IGuest | undefined): IParti
 }
 
 /** The paper of a draft as it is shown and printed now. */
-export const paperOf = (contract: Contract, guest: IGuest | undefined): IContractPaper => ({
+export const paperOf = (contract: IContract, guest: IGuest | undefined): IContractPaper => ({
     ...termsOf(contract),
     ...partiesOf(contract, guest),
 });
@@ -75,7 +75,7 @@ export const isSigningRefusal = (value: unknown): value is SigningRefusal =>
 
 /** `shown` is the paper that was confirmed as signed: a draft changed since is not that paper. */
 export function sign(
-    contract: Contract,
+    contract: IContract,
     {
         guest,
         room,

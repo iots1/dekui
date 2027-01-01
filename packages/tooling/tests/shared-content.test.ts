@@ -56,14 +56,17 @@ export const labelled = (el: Element): string | null => el.getAttribute('aria-co
     }
 });
 
-test('the check of an application reports it, and shared/ has no api/', async () => {
+test('the check of an application reports it, and shared/ has no infrastructure/', async () => {
     await write('src/modules/guest-bc/guests/guests.module.ts', '');
     await write('src/shared/domain/guest.model.ts', '');
-    await write('src/shared/api/list.service.ts', '');
+    await write('src/shared/infrastructure/list.service.ts', '');
     const problems = layerViolations(root).join('\n');
     assert.match(
         problems,
         /src\/shared\/domain\/guest\.model\.ts is named for the module "guests"/,
     );
-    assert.match(problems, /shared\/api\/list\.service\.ts: shared\/ has no api\//);
+    assert.match(
+        problems,
+        /shared\/infrastructure\/list\.service\.ts: shared\/ has no infrastructure\//,
+    );
 });

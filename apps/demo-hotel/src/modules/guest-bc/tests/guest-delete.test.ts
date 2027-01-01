@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IGuest } from '../guests/domain/interfaces/guest.interface.ts';
+import type { IGuest } from '../guests/domain/models/guest.model.ts';
 import { mayDelete } from '../guests/presenter/guest-delete.util.ts';
 
 const hana: IGuest = {

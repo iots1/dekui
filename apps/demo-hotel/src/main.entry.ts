@@ -12,9 +12,9 @@ import {
 import { hotelTables } from '../mock/index.ts';
 import { APP_ID } from './constants/app.constants.ts';
 import { MOCK_DATA_VERSION } from './constants/mock.constants.ts';
-import { createSessionChoiceStore } from './modules/auth-bc/session/api/session-choice.store.ts';
-import { SessionService } from './modules/auth-bc/session/api/session.service.ts';
-import { demoSessionOf, userOf } from './modules/auth-bc/session/domain/session.model.ts';
+import { demoSessionOf, userOf } from './modules/auth-bc/session/domain/demo-session.usecase.ts';
+import { SessionRepository } from './modules/auth-bc/session/infrastructure/repositories/session.repository.ts';
+import { createSessionChoiceStore } from './modules/auth-bc/session/infrastructure/session-choice.store.ts';
 import { t } from './modules/auth-bc/session/session.text.ts';
 import { modules } from './registry.config.ts';
 
@@ -43,7 +43,7 @@ const api = new ApiClient({
 async function signedInUser(): Promise<IUser> {
     // The modules' services are built with the desktop, which needs the user first. This one is
     // for this one question, and keeps nothing.
-    const sessions = await new SessionService({ api }).findAll();
+    const sessions = await new SessionRepository({ api }).findAll();
     const chosenId = createSessionChoiceStore(window.localStorage, APP_ID).load();
     const session = demoSessionOf(sessions, chosenId);
     if (session === undefined) throw new Error(t('No demo user to sign in as'));

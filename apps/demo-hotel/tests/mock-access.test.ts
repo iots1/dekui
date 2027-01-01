@@ -21,20 +21,20 @@ import {
 import { hotelTables } from '../mock/index.ts';
 import { LESSOR } from '../src/modules/appointment-bc/contracts/domain/constants/lessor.constants.ts';
 import { CONTRACTS_PERMISSIONS as CONTRACTS } from '../src/modules/appointment-bc/contracts/domain/constants/permissions.constants.ts';
-import { ReservationService } from '../src/modules/appointment-bc/reservations/api/reservation.service.ts';
 import { RESERVATIONS_PERMISSIONS as STAYS } from '../src/modules/appointment-bc/reservations/domain/constants/permissions.constants.ts';
+import { ReservationRepository } from '../src/modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts';
 import { readStayWindow } from '../src/modules/appointment-bc/reservations/presenter/stay-window.util.ts';
-import { SessionService } from '../src/modules/auth-bc/session/api/session.service.ts';
-import { EventService } from '../src/modules/calendar-bc/calendar/api/event.service.ts';
+import { SessionRepository } from '../src/modules/auth-bc/session/infrastructure/repositories/session.repository.ts';
 import { CALENDAR_PERMISSIONS as CALENDAR } from '../src/modules/calendar-bc/calendar/domain/constants/permissions.constants.ts';
-import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event.model.ts';
+import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event-draft.usecase.ts';
 import type { IEventDraft } from '../src/modules/calendar-bc/calendar/domain/interfaces/event-draft.interface.ts';
+import { EventRepository } from '../src/modules/calendar-bc/calendar/infrastructure/repositories/event.repository.ts';
 import { readCalendarData } from '../src/modules/calendar-bc/calendar/presenter/calendar-read.util.ts';
-import { GuestService } from '../src/modules/guest-bc/guests/api/guest.service.ts';
 import { GUESTS_PERMISSIONS as GUESTS } from '../src/modules/guest-bc/guests/domain/constants/permissions.constants.ts';
-import { RoomService } from '../src/modules/property-bc/rooms/api/room.service.ts';
+import { GuestRepository } from '../src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts';
 import { ROOMS_PERMISSIONS as ROOMS } from '../src/modules/property-bc/rooms/domain/constants/permissions.constants.ts';
-import { RoomDeskOperationsService } from '../src/operations/room-desk/api/room-desk-operations.service.ts';
+import { RoomRepository } from '../src/modules/property-bc/rooms/infrastructure/repositories/room.repository.ts';
+import { RoomDeskOperationsService } from '../src/operations/room-desk/infrastructure/room-desk-operations.service.ts';
 import { writeThenReload } from '../src/shared/presenter/page-data.util.ts';
 
 // The pretend server signs and ends by its own clock, so the rows stand around the real day.
@@ -534,11 +534,11 @@ test('the front desk opens the scan of a contract only while its stay keeps the 
 test('who may check out does so at the room, and may not leave a room for cleaning by hand', async () => {
     for (const role of ['FRONT_DESK', 'MANAGER']) {
         const { api } = await server(sessionOf(role));
-        const rooms = new RoomService({ api });
+        const rooms = new RoomRepository({ api });
         const desk = new RoomDeskOperationsService(
             rooms,
-            new ReservationService({ api }),
-            new GuestService({ api }),
+            new ReservationRepository({ api }),
+            new GuestRepository({ api }),
         );
         await assert.rejects(rooms.setStatus('r1', 'CLEANING'), { status: 403 }, role);
         const outcome = await desk.checkOut('r1', TODAY);
@@ -563,7 +563,7 @@ test('a status that only an action writes is written by no other request', async
 
 test('the answer the calendar writes is taken as an answer, and another change is not', async () => {
     const { api } = await server({ permissions: [CALENDAR.main, CALENDAR.answer] });
-    const events = new EventService({ api });
+    const events = new EventRepository({ api });
     const single = (await events.findAll()).find(({ id }) => id === 'single');
     assert.ok(single !== undefined);
     const draft = draftOf(single);
@@ -577,7 +577,7 @@ test('the answer the calendar writes is taken as an answer, and another change i
         events.changeOccurrence('single', { scope: 'this', shown, draft: next });
     const attendees = [{ name: 'Hana', response: 'ACCEPTED' as const }];
     await change({ ...draft, attendees });
-    await assert.rejects(change({ ...draft, title_th: 'ใหม่' }), {
+    await assert.rejects(change({ ...draft, title: { th: 'ใหม่', en: draft.title.en } }), {
         status: 403,
         message: REFUSED,
     });
@@ -585,7 +585,7 @@ test('the answer the calendar writes is taken as an answer, and another change i
 
 test('a refused write is told in words, and the page reads again', async () => {
     const { api } = await server(sessionOf('HOUSEKEEPER'));
-    const guests = new GuestService({ api });
+    const guests = new GuestRepository({ api });
     const told: string[] = [];
     let reads = 0;
     await writeThenReload(
@@ -620,7 +620,7 @@ test('the sessions come from the data file every time, not from what was stored'
         prefix: 'demo-hotel.mock.',
         basePath: '/api',
     });
-    const sessions = new SessionService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const sessions = new SessionRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
     assert.equal((await sessions.findAll()).length, ROLES.length);
     assert.equal(stored.get('demo-hotel.mock.sessions'), '[]');
 });
@@ -664,7 +664,7 @@ test('a guest is whole to who may open the Guests page, and a name to who only r
             const held = await contactIn(hotel, path);
             assert.deepEqual(held, [isWhole ? CONTACT : []], `${role}: ${path}`);
         }
-        const guests = new GuestService({ api: hotel.api });
+        const guests = new GuestRepository({ api: hotel.api });
         assert.deepEqual(await guests.findNamesByIds(['g1']), [
             { id: 'g1', name: { th: 'ฮานะ', en: 'Hana' } },
         ]);
@@ -698,9 +698,9 @@ test('a housekeeper learns nothing of a phone, an e-mail or an address by asking
 
 test('the room plan and the calendar of a housekeeper name who is staying', async () => {
     const { api } = await server(sessionOf('HOUSEKEEPER'));
-    const rooms = new RoomService({ api });
-    const reservations = new ReservationService({ api });
-    const guests = new GuestService({ api });
+    const rooms = new RoomRepository({ api });
+    const reservations = new ReservationRepository({ api });
+    const guests = new GuestRepository({ api });
     const desk = new RoomDeskOperationsService(rooms, reservations, guests);
     const plan = await desk.findPlan(TODAY);
     assert.deepEqual(plan.find(({ room }) => room.id === 'r1')?.guest, { th: 'ฮานะ', en: 'Hana' });
@@ -709,7 +709,7 @@ test('the room plan and the calendar of a housekeeper name who is staying', asyn
         {
             // The test's calendars are no more than the writes need.
             calendarLists: { findAll: () => Promise.resolve([]) },
-            calendar: new EventService({ api }),
+            calendar: new EventRepository({ api }),
             reservations,
             guests,
             rooms,
@@ -724,15 +724,15 @@ test('the room plan and the calendar of a housekeeper name who is staying', asyn
 test('every other page that names a guest reads it with no more than its own permission', async () => {
     for (const page of [STAYS.list, STAYS.calendar, CONTRACTS.list, CONTRACTS.document]) {
         const { api } = await server({ permissions: [page] });
-        const guests = new GuestService({ api });
+        const guests = new GuestRepository({ api });
         assert.equal((await guests.findNamesByIds(['g1'])).length, 1, page);
         assert.equal((await guests.findByName('hana')).rows.length, 1, page);
     }
     const { api } = await server({ permissions: [STAYS.calendar] });
-    const reservations = new ReservationService({ api });
+    const reservations = new ReservationRepository({ api });
     const data = await readStayWindow(TODAY, LATER, {
         reservations: { findOverlapping: () => reservations.findHolding() },
-        guests: new GuestService({ api }),
+        guests: new GuestRepository({ api }),
         rooms: { findAll: () => Promise.resolve([]) },
     });
     assert.equal(data.guests.get('g1')?.name.en, 'Hana');

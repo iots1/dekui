@@ -2,9 +2,9 @@
 import { refusalIn, type FormSave } from '@dekui/desktop-shell';
 
 import { draftFromForm, ruleAfterEdit } from '../domain/event-form.usecase.ts';
-import { isSeriesRefusal } from '../domain/event.model.ts';
-import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
 import type { IEventForm } from '../domain/interfaces/event-form.interface.ts';
+import type { ICalendarEvent } from '../domain/models/calendar-event.model.ts';
+import { isSeriesRefusal } from '../domain/series-guard.util.ts';
 import { seriesIdOf, shownOf } from '../domain/series.usecase.ts';
 import { SERIES_REFUSAL_TEXTS } from './constants/series-refusals.constants.ts';
 import type { IEventEditSaveDeps } from './interfaces/event-edit-save-deps.interface.ts';

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import { EventService } from '../calendar/api/event.service.ts';
-import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
+import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
 import { longestOf, missingSeriesIds, onceEach } from '../calendar/domain/range.usecase.ts';
 import { occurrencesOf } from '../calendar/domain/recurrence.usecase.ts';
 import { seriesIdOf, shownOf } from '../calendar/domain/series.usecase.ts';
+import { EventRepository } from '../calendar/infrastructure/repositories/event.repository.ts';
 import { mockResources } from '../mock/index.ts';
 
 const event = (
@@ -85,7 +85,7 @@ const EVENTS: ICalendarEvent[] = [
     standIn('odd-brought', 'odd-later', '2027-04-07T09:00', '2027-03-09T09:00', '2027-03-09T10:00'),
 ];
 
-function service(events: ICalendarEvent[]): EventService {
+function service(events: ICalendarEvent[]): EventRepository {
     const rows = events.map(({ title, ...rest }) => ({
         ...rest,
         title_th: title.th,
@@ -103,7 +103,7 @@ function service(events: ICalendarEvent[]): EventService {
         seed: (): Promise<unknown> => Promise.resolve(resource.type === 'events' ? rows : []),
     }));
     const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
-    return new EventService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    return new EventRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
 
 /** The order of the rows is not the order of the screen. */

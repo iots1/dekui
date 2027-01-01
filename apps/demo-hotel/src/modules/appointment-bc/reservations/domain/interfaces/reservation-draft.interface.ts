@@ -1,10 +1,4 @@
-import type { ReservationStatus } from '../types/reservation-status.type.ts';
+import type { IReservation } from '../models/reservation.model.ts';
 
-export interface IReservationDraft {
-    guest_id: string;
-    room_id: string;
-    /** ISO dates. The departure day is not a night of the stay. */
-    arrival_date: string;
-    departure_date: string;
-    status: ReservationStatus;
-}
+/** A stay to be written, before the server gives it an id. */
+export interface IReservationDraft extends Omit<IReservation, 'id'> {}

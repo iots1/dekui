@@ -34,9 +34,9 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | What | Form | Example | Checked by |
 |---|---|---|---|
 | Folder | kebab-case; a bounded context ends in `-bc` | `property-bc/rooms` | `-bc`: `arch`; case: `you` |
-| File | `<kebab-case>.<type>.ts`, the types listed in `packages/tooling/src/constants/file-names.constants.ts` | `room-state.model.ts` | `check` |
+| File | `<kebab-case>.<type>.ts`, the types listed in `packages/tooling/src/constants/file-names.constants.ts` | `room-state.usecase.ts` | `check` |
 | Page: presenter, view | named for the page, a list in the plural | `guests.presenter.ts` | `you` |
-| Record: service, model | named for one record | `guest.service.ts` | `you` |
+| Record: repository, model, mapper, DTO | named for one record, a DTO also for what it is for | `guest.repository.ts`, `guest-write.dto.ts` | `you` |
 | First page of a module | `view/index.view.ts` | `rooms/view/index.view.ts` | `you` |
 | Test | named for what it tests, not for a file | `contract-ending.test.ts` | type: `check` |
 
@@ -46,7 +46,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 
 | What | Form | Example | Checked by |
 |---|---|---|---|
-| Class | PascalCase. In an app only a service is one: `<Record>Service`, in the singular | `ReservationService` | case: `lint` |
+| Class | PascalCase. In an app only a repository and a facade are one: `<Record>Repository`, in the singular, and `<Name>OperationsService` | `ReservationRepository` | case: `lint` |
 | Private member | `#name`, not the `private` keyword; `readonly #name` when it is never set again | `readonly #api` | `#`: `you`; `readonly`: `lint` |
 | Page factory | `create<Page>Presenter`, `create<Page>View` | `createRoomsPresenter` | `you` |
 | Part with an `el` | `create<Name>` | `createTimeline` | `you` |
@@ -55,6 +55,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | Use case | the verb the front desk would say | `checkIn`, `endContract` | `you` |
 | What a view reports | `on` and what happened | `onOpen`, `onAddFile` | `you` |
 | Interface | `I` + PascalCase | `IReservation`, `IGuestsView` | `check` |
+| DTO | `I` + the name of its file + `Dto` | `IGuestWriteDto` | `check` |
 | Type alias | PascalCase, no prefix | `RoomStatus`, `StayPlace` | `check` |
 | Constant (§5) | UPPER_SNAKE_CASE; a unit goes in the name | `MAX_MONTHS`, `NOTICE_DAYS` | place: `check`; name: `you` |
 
@@ -101,9 +102,9 @@ rooms.find(({ id }) => id === stay.room_id);                          // ✓ whe
 ```
 
 - A parameter of a callback is the record in the singular. One letter is for `(a, b)` in a comparison and `i` for an index.
-- A guest is `guest` in the service, the presenter and the view. Two of a kind differ by what sets them apart, `stay` and
+- A guest is `guest` in the repository, the presenter and the view. Two of a kind differ by what sets them apart, `stay` and
   `otherStay`, not by a synonym. A new name in a destructuring is for a clash, or for the case of a key (above).
-- When a service and its rows want the same name, the rows say more: `const allRooms = await rooms.…`.
+- When a repository and its rows want the same name, the rows say more: `const allRooms = await rooms.…`.
 - A file name means one thing in the application. Before making a presenter, a view or a use case, look for its name:
   `git ls-files 'apps/*/<name>.*.ts'`. A calendar of rooms is `room-calendar.presenter.ts`, not a second
   `calendar.presenter.ts`. `index.view.ts` and `routes.constants.ts` are the same thing in each module, and stay.
@@ -179,6 +180,9 @@ and is reported itself (`noInlineConfig`); `@ts-ignore`, `@ts-expect-error`, `an
 `interfaces/<name>.interface.ts` holds one interface, `I<Name>`; `types/<name>.type.ts` holds one alias,
 `<Name>`. The folder stands in the layer that owns the shape, or in the module for what the files beside
 the layers use (`rooms/interfaces/rooms-services.interface.ts`).
+
+The record in a `models/*.model.ts` and the shape in a `dto/*.dto.ts` stand in that file instead, the record with its guard
+(AGENTS.md, "Models, DTOs and repositories").
 
 This holds for a small shape that one file uses and does not export, too: the second user looks in
 `interfaces/`, and what they do not find there they declare again.

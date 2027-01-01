@@ -18,7 +18,7 @@ import type { PageView } from '../../../../shared/domain/types/page-view.type.ts
 import { createLatest } from '../../../../shared/presenter/latest.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
-import { byFloor } from '../../../property-bc/rooms/domain/room.model.ts';
+import { byFloor } from '../../../property-bc/rooms/domain/floor-plan.usecase.ts';
 import { RESERVATIONS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';

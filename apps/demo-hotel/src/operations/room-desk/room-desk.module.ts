@@ -2,7 +2,7 @@
 import type { IAppModule } from '@dekui/desktop-shell';
 
 import type { IRoomsNeeds } from '../../modules/property-bc/rooms/interfaces/rooms-needs.interface.ts';
-import { RoomDeskOperationsService } from './api/room-desk-operations.service.ts';
+import { RoomDeskOperationsService } from './infrastructure/room-desk-operations.service.ts';
 
 const roomDesk: IAppModule = {
     id: 'room-desk',

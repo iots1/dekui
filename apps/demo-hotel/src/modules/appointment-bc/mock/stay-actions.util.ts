@@ -1,8 +1,8 @@
 /** What the pretend server does to a stay in one request, deciding by the rows as they stand. */
 import type { IMockActionRequest, IMockRefusal, IMockTables } from '@dekui/desktop-shell';
 
-import { isRoom } from '../../property-bc/rooms/domain/room.model.ts';
-import { isReservation } from '../reservations/domain/reservation.model.ts';
+import { isRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
+import { isReservation } from '../reservations/domain/models/reservation.model.ts';
 import { checkOut } from '../reservations/domain/stay.usecase.ts';
 
 export async function checkOutStay(

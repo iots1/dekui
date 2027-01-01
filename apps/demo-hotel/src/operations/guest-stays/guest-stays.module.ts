@@ -2,7 +2,7 @@
 import type { IAppModule } from '@dekui/desktop-shell';
 
 import type { IGuestsNeeds } from '../../modules/guest-bc/guests/interfaces/guests-needs.interface.ts';
-import { GuestStaysOperationsService } from './api/guest-stays-operations.service.ts';
+import { GuestStaysOperationsService } from './infrastructure/guest-stays-operations.service.ts';
 
 const guestStays: IAppModule = {
     id: 'guest-stays',

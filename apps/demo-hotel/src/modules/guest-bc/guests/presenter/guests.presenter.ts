@@ -11,8 +11,8 @@ import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.
 import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUESTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import { toGuestDraft, toGuestForm } from '../domain/guest.model.ts';
-import type { IGuest } from '../domain/interfaces/guest.interface.ts';
+import { toGuestDraft, toGuestForm } from '../domain/guest-form.usecase.ts';
+import type { IGuest } from '../domain/models/guest.model.ts';
 import { t } from '../guests.text.ts';
 import { editGuest } from '../view/components/guest-dialog.component.ts';
 import { createGuestsView } from '../view/index.view.ts';

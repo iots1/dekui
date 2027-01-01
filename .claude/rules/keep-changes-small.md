@@ -46,7 +46,7 @@ context in one process. Turborepo runs the workspaces one by one, and skips thos
 | Mistake | Reported by |
 |---|---|
 | an import that `package.json` does not name | `tests/architecture.test.ts` |
-| `shared/` imports a module, or has an `api/` | `tests/architecture.test.ts` |
+| `shared/` imports a module, or has an `infrastructure/` | `tests/architecture.test.ts` |
 | code of a context in `shared/`: `ApiClient`, a path such as `'/guests'`, a `snake_case` key, a stored value such as `'CHECKED_IN'`, a name taken from a module | `tests/architecture.test.ts` |
 | contexts in a circle | `pnpm analyze:circular` |
 

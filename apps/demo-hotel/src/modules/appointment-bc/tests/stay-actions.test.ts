@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiError, type MockSession } from '@dekui/desktop-shell';
 
-import { RoomService } from '../../property-bc/rooms/api/room.service.ts';
-import { ReservationService } from '../reservations/api/reservation.service.ts';
+import { RoomRepository } from '../../property-bc/rooms/infrastructure/repositories/room.repository.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
+import { ReservationRepository } from '../reservations/infrastructure/repositories/reservation.repository.ts';
 import { stayFailureTextOf } from '../reservations/presenter/stay-refusal.util.ts';
 import { office } from './office.util.ts';
 
@@ -26,15 +26,15 @@ const ROWS = {
 };
 
 function desk(options: { session?: MockSession; isStopping?: boolean } = {}): {
-    reservations: ReservationService;
-    rooms: RoomService;
+    reservations: ReservationRepository;
+    rooms: RoomRepository;
     stored: () => Promise<string>;
     /** What the stay and the room are now. */
     states: () => Promise<[string | undefined, string | undefined]>;
 } {
     const { api, stored } = office(ROWS, options);
-    const reservations = new ReservationService({ api });
-    const rooms = new RoomService({ api });
+    const reservations = new ReservationRepository({ api });
+    const rooms = new RoomRepository({ api });
     return {
         reservations,
         rooms,

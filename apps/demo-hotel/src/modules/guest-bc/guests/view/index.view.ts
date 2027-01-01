@@ -2,7 +2,7 @@ import { createDataGrid, h, locale, localized } from '@dekui/desktop-shell';
 
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { connectSearch } from '../../../../shared/view/search-box.util.ts';
-import type { IGuest } from '../domain/interfaces/guest.interface.ts';
+import type { IGuest } from '../domain/models/guest.model.ts';
 import { t } from '../guests.text.ts';
 import type { IGuestsViewOptions } from './interfaces/guests-view-options.interface.ts';
 import type { IGuestsView } from './interfaces/guests-view.interface.ts';

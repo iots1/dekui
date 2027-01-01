@@ -1,7 +1,7 @@
-import type { ContractFileService } from '../api/contract-file.service.ts';
-import type { ContractService } from '../api/contract.service.ts';
+import type { ContractFileRepository } from '../infrastructure/repositories/contract-file.repository.ts';
+import type { ContractRepository } from '../infrastructure/repositories/contract.repository.ts';
 
 export interface IContractsServices {
-    contracts: ContractService;
-    contractFiles: ContractFileService;
+    contracts: ContractRepository;
+    contractFiles: ContractFileRepository;
 }

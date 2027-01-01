@@ -1,5 +1,5 @@
-import type { SessionService } from '../api/session.service.ts';
+import type { SessionRepository } from '../infrastructure/repositories/session.repository.ts';
 
 export interface ISessionServices {
-    sessions: SessionService;
+    sessions: SessionRepository;
 }

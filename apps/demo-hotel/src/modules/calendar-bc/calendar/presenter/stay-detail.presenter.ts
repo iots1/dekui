@@ -3,8 +3,8 @@ import { formatDateLong, type IPageContext } from '@dekui/desktop-shell';
 
 import { RESERVATIONS_PERMISSIONS } from '../../../appointment-bc/reservations/domain/constants/permissions.constants.ts';
 import { STATUS_LABELS } from '../../../appointment-bc/reservations/domain/constants/status.constants.ts';
-import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import { nightsOf } from '../../../appointment-bc/reservations/domain/reservation.model.ts';
+import type { IReservation } from '../../../appointment-bc/reservations/domain/models/reservation.model.ts';
+import { nightsOf } from '../../../appointment-bc/reservations/domain/occupancy.usecase.ts';
 import { t } from '../calendar.text.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { guestNameOf, stayTitleOf } from './calendar-entries.util.ts';

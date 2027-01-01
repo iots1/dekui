@@ -12,7 +12,7 @@ import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
 import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import { CONTRACTS_ROUTES } from '../domain/constants/routes.constants.ts';
-import type { Contract } from '../domain/types/contract.type.ts';
+import type { IContract } from '../domain/models/contract.model.ts';
 import { createContractsView } from '../view/index.view.ts';
 import type { IContractRow } from '../view/interfaces/contract-row.interface.ts';
 import { editTerms } from './contract-form.presenter.ts';
@@ -20,7 +20,7 @@ import { readContractPage } from './contract-page.util.ts';
 
 export function createContractsPresenter(ctx: IPageContext): IPage {
     const { contracts } = ctx.services;
-    let shownContracts: Contract[] = [];
+    let shownContracts: IContract[] = [];
     const reading = createHeldRead();
 
     const open = (id: string): void => {
@@ -48,7 +48,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
     });
 
     /** A signed contract is a paper someone holds: it is read, not rewritten. */
-    function draftAt(row: IContractRow | null): Contract | null {
+    function draftAt(row: IContractRow | null): IContract | null {
         const contract = shownContracts.find(({ id }) => id === row?.id);
         if (contract === undefined) return null;
         if (contract.status === 'DRAFT') return contract;
@@ -56,7 +56,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
         return null;
     }
 
-    async function edit(contract?: Contract): Promise<void> {
+    async function edit(contract?: IContract): Promise<void> {
         try {
             const saved = await editTerms(ctx, { reading, reload: list.reload }, contract);
             if (saved === null) return;

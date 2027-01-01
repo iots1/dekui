@@ -17,11 +17,11 @@ import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../../../appointment-bc/reservations/domain/constants/permissions.constants.ts';
 import { RESERVATIONS_ROUTES } from '../../../appointment-bc/reservations/domain/constants/routes.constants.ts';
-import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../../../appointment-bc/reservations/domain/models/reservation.model.ts';
 import { t } from '../calendar.text.ts';
+import { isCalendarView } from '../domain/calendar-view.util.ts';
 import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
-import { isCalendarView } from '../domain/view.model.ts';
 import { createCalendarView } from '../view/index.view.ts';
 import {
     calendarEntriesOf,

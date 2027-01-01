@@ -1,11 +1,11 @@
 /** Guests: who stays here. */
 import { localized, type IApp, type IAppModule, type ISearchResult } from '@dekui/desktop-shell';
 
-import { GuestService } from './api/guest.service.ts';
 import { GUEST_SEARCH_LIMIT } from './constants/search.constants.ts';
 import { GUESTS_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { GUESTS_ROUTES } from './domain/constants/routes.constants.ts';
 import { t } from './guests.text.ts';
+import { GuestRepository } from './infrastructure/repositories/guest.repository.ts';
 import type { IGuestsNeeds } from './interfaces/guests-needs.interface.ts';
 import type { IGuestsServices } from './interfaces/guests-services.interface.ts';
 
@@ -30,7 +30,7 @@ async function search(keyword: string, app: IApp): Promise<ISearchResult[]> {
 
 const guests: IAppModule = {
     id: 'guests',
-    services: (deps): IGuestsServices => ({ guests: new GuestService(deps) }),
+    services: (deps): IGuestsServices => ({ guests: new GuestRepository(deps) }),
     routes: [
         {
             name: GUESTS_ROUTES.list,

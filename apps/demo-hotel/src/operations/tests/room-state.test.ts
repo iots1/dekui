@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IReservation } from '../../modules/appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import type { IRoom } from '../../modules/property-bc/rooms/domain/interfaces/room.interface.ts';
-import { roomState } from '../room-desk/domain/room-state.model.ts';
+import type { IReservation } from '../../modules/appointment-bc/reservations/domain/models/reservation.model.ts';
+import type { IRoom } from '../../modules/property-bc/rooms/domain/models/room.model.ts';
+import { roomState } from '../room-desk/domain/room-state.usecase.ts';
 
 const TODAY = '2027-03-10';
 const room: IRoom = {

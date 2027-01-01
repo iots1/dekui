@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, addMonths, ApiError, todayIso, type MockSession } from '@dekui/desktop-shell';
 
-import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
-import { ContractService } from '../contracts/api/contract.service.ts';
+import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
 import type { IEndingInput } from '../contracts/domain/interfaces/ending-input.interface.ts';
+import type { IContract } from '../contracts/domain/models/contract.model.ts';
 import { paperOf } from '../contracts/domain/signing.usecase.ts';
-import type { Contract } from '../contracts/domain/types/contract.type.ts';
+import { ContractRepository } from '../contracts/infrastructure/repositories/contract.repository.ts';
 import { signingFailureTextOf } from '../contracts/presenter/refusal-text.util.ts';
-import { ReservationService } from '../reservations/api/reservation.service.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
-import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../reservations/domain/models/reservation.model.ts';
+import { ReservationRepository } from '../reservations/infrastructure/repositories/reservation.repository.ts';
 import { office } from './office.util.ts';
 
 const START = addDays(todayIso(), 20);
@@ -79,11 +79,11 @@ const signedRows = (arrival_date: string, status: string): Record<string, object
 });
 
 interface Office {
-    contracts: ContractService;
-    reservations: ReservationService;
+    contracts: ContractRepository;
+    reservations: ReservationRepository;
     stored: () => Promise<string>;
     /** The contract and the stays of the room as they are now. */
-    states: () => Promise<{ contract: Contract; stays: IReservation[] }>;
+    states: () => Promise<{ contract: IContract; stays: IReservation[] }>;
 }
 
 function hotel({
@@ -95,13 +95,13 @@ function hotel({
     isStopping?: boolean;
 } = {}): Office {
     const { api, stored } = office(rows, options);
-    const contracts = new ContractService({ api });
-    const reservations = new ReservationService({ api });
+    const contracts = new ContractRepository({ api });
+    const reservations = new ReservationRepository({ api });
     return {
         contracts,
         reservations,
         stored,
-        states: async (): Promise<{ contract: Contract; stays: IReservation[] }> => ({
+        states: async (): Promise<{ contract: IContract; stays: IReservation[] }> => ({
             contract: await contracts.findOne('c1'),
             stays: await reservations.findAll(),
         }),

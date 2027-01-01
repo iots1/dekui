@@ -1,9 +1,9 @@
 import type { IFormSection } from '@dekui/desktop-shell';
 
-import type { IGuestDraft } from '../../domain/interfaces/guest-draft.interface.ts';
+import type { IGuestForm } from '../../domain/interfaces/guest-form.interface.ts';
 import { t } from '../../guests.text.ts';
 
-export const GUEST_FORM: readonly IFormSection<IGuestDraft>[] = [
+export const GUEST_FORM: readonly IFormSection<IGuestForm>[] = [
     {
         title: t('Guest'),
         groups: [

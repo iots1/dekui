@@ -1,13 +1,13 @@
 import { openFormDialog, type FormSave } from '@dekui/desktop-shell';
 
-import type { IGuestDraft } from '../../domain/interfaces/guest-draft.interface.ts';
+import type { IGuestForm } from '../../domain/interfaces/guest-form.interface.ts';
 import { t } from '../../guests.text.ts';
 import { GUEST_FORM } from '../constants/guest-form.constants.ts';
 
 /** Takes what is being edited and how it is written -> what was saved, or null when cancelled. */
 export const editGuest = <Saved>(
-    values: IGuestDraft | undefined,
-    save: FormSave<IGuestDraft, Saved>,
+    values: IGuestForm | undefined,
+    save: FormSave<IGuestForm, Saved>,
 ): Promise<Saved | null> =>
     openFormDialog({
         title: values === undefined ? t('New guest') : t('Edit guest'),

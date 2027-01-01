@@ -11,14 +11,14 @@ import {
 } from '@dekui/desktop-shell';
 
 import { ROOMS_PERMISSIONS } from '../../property-bc/rooms/domain/constants/permissions.constants.ts';
-import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
-import { ReservationService } from './api/reservation.service.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { DASHBOARD_ARRIVALS } from './constants/dashboard.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { RESERVATIONS_ROUTES } from './domain/constants/routes.constants.ts';
 import { STATUS_LABELS } from './domain/constants/status.constants.ts';
-import type { IReservation } from './domain/interfaces/reservation.interface.ts';
-import { staysOf } from './domain/reservation.model.ts';
+import type { IReservation } from './domain/models/reservation.model.ts';
+import { staysOf } from './domain/occupancy.usecase.ts';
+import { ReservationRepository } from './infrastructure/repositories/reservation.repository.ts';
 import type { IReservationsNeeds } from './interfaces/reservations-needs.interface.ts';
 import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';
 import { t } from './reservations.text.ts';
@@ -81,7 +81,7 @@ async function dashboard(app: IApp): Promise<IDashboard> {
 
 const reservations: IAppModule = {
     id: 'reservations',
-    services: (deps): IReservationsServices => ({ reservations: new ReservationService(deps) }),
+    services: (deps): IReservationsServices => ({ reservations: new ReservationRepository(deps) }),
     routes: [
         {
             name: RESERVATIONS_ROUTES.calendar,

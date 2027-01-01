@@ -2,12 +2,12 @@
 import { addDays, addMinutes, dayOf, minutesBetween } from '@dekui/desktop-shell';
 
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import { dayShift, draftOf } from './event.model.ts';
-import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
+import { dayShift, draftOf } from './event-draft.usecase.ts';
 import type { IChanges } from './interfaces/changes.interface.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
 import type { IOccurrence } from './interfaces/occurrence.interface.ts';
 import type { IShownOccurrence } from './interfaces/shown-occurrence.interface.ts';
+import type { ICalendarEvent } from './models/calendar-event.model.ts';
 import {
     countBefore,
     formatRule,

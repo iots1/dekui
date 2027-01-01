@@ -23,7 +23,7 @@ Two of them the architecture test reports in part, and the rest of each is yours
 | About | The test reports | Yours to see |
 |---|---|---|
 | words in `domain/` | an import of a `*.text.ts` outside `domain/constants/` | a sentence written there as a literal, or made with `createTranslator` |
-| one instance of a service | a `new …Service(` outside a manifest, the session's in `main.entry.ts` aside; a manifest taking a value from the `api/` of another unit; a second `new` of a service in its own manifest | a service built without `new …Service(`, such as by a factory |
+| one instance of a service | a `new …Repository(` or `new …Service(` outside a manifest, the session's in `main.entry.ts` aside; a manifest taking a value from the `infrastructure/` of another unit; a second `new` of a service in its own manifest | a service built without either, such as by a factory |
 
 ## 1. Search what you added
 
@@ -54,9 +54,9 @@ added '1f URL decoded' 'decodeURI(Component)?\(' 'apps/*/src/*.ts' 'packages/*/s
 added '1g tag of a page' '[\x27"`]</?(meta|head|body|html|script|link)\b' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '1d link' 'window\.open\(|location\.(href|assign|replace)|\b(href|src)\b\s*[:=](?!=)' 'apps/*/src/*.ts' 'packages/desktop-shell/src/*.ts'
 added '2 words in the domain' '\bt\(' 'apps/*/domain/*.ts' ':!*/domain/constants/*'
-added '3 writes' '\b(?!ctx\b)\w+\.(create|update|remove|upload|reschedule|act|sign|end|checkOut|(change|remove)Occurrence|save\w*|set[A-Z]\w*)\(' 'apps/*/presenter/*.ts' 'apps/*/api/*.ts' 'apps/*.module.ts'
+added '3 writes' '\b(?!ctx\b)\w+\.(create|update|remove|upload|reschedule|act|sign|end|checkOut|(change|remove)Occurrence|save\w*|set[A-Z]\w*)\(' 'apps/*/presenter/*.ts' 'apps/*/infrastructure/*.ts' 'apps/*.module.ts'
 added '4 whole tables' '\.findAll\(' 'apps/*/presenter/*.ts' 'apps/*.module.ts' 'apps/*/src/operations/*.ts'
-added '5 second instance' 'new \w+Service\(' 'apps/*.module.ts'
+added '5 second instance' 'new \w+(Service|Repository)\(' 'apps/*.module.ts'
 added '6 what a user may do' '^\s*(routes|commands|userMenu|keymap)\b.*[\[(]|\b(role|permissions?|is_?admin)\b' 'apps/*/src/*.module.ts' 'apps/*/presenter/*.ts'
 added '7a all or nothing' 'Promise\.all\(' 'apps/*/src/*.ts' 'packages/*/src/*.ts'
 added '7b action not pinned' 'uses: (?!\./)\S+@(?![0-9a-f]{40}\b)' .github
@@ -66,7 +66,7 @@ added '8b renamed on the way' '[{,] ?\w+: [a-z]\w*(?=[ ,][^()]*\}(: I\w+| = ))' 
 echo '== 2b a test that matches words'
 git diff --unified=0 --no-color "$BASE" -- 'apps/*/tests/*.ts' | grep -E '^\+.*assert\.match\(.*(error|refused)'
 echo '== 8c one file name, two meanings'
-git ls-files 'apps/*/src/*.ts' | grep -E '\.(presenter|component|usecase|model|service)\.ts$' |
+git ls-files 'apps/*/src/*.ts' | grep -E '\.(presenter|component|usecase|model|repository|service)\.ts$' |
     awk -F/ '{ paths[$NF] = paths[$NF] "\n   " $0; count[$NF]++ } END { for (name in count) if (count[name] > 1) print name paths[name] }'
 echo '== 8d presenter above 300 lines, 9 presenter that no test imports'
 for file in $(git diff --name-only --diff-filter=d "$BASE" -- 'apps/*.presenter.ts'); do
@@ -101,6 +101,7 @@ A hit is a question, not a fault. Answer it, then fix the code or be able to say
 ## 3. What no search finds
 
 - [ ] Each guard checks **every** field of its type, unions and `null` included. Put the two files side by side.
+- [ ] No DTO only repeats its model, no model is made from a DTO, and the body of each write has a type.
 - [ ] A field added to a record is in its guard, its mock table and its test too.
 - [ ] A refusal of the server is shown, and the page reads again.
 - [ ] A test fails when the rule it names is taken out. Try it once for each new rule.

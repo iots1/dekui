@@ -1,5 +1,5 @@
 import type { IReservationDraft } from '../../domain/interfaces/reservation-draft.interface.ts';
-import type { IReservation } from '../../domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../../domain/models/reservation.model.ts';
 
 /** What saving the booking form asks. */
 export interface IBookingSaveDeps {

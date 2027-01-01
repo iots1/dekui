@@ -1,9 +1,9 @@
-import type { IRoom } from '../../../../property-bc/rooms/domain/interfaces/room.interface.ts';
-import type { ReservationService } from '../../api/reservation.service.ts';
+import type { IRoom } from '../../../../property-bc/rooms/domain/models/room.model.ts';
+import type { ReservationRepository } from '../../infrastructure/repositories/reservation.repository.ts';
 
 /** What a move of a stay is checked with. */
 export interface IMoveContext {
-    reservations: Pick<ReservationService, 'findById' | 'findHoldingRoom'>;
+    reservations: Pick<ReservationRepository, 'findById' | 'findHoldingRoom'>;
     /** The room the stay is moved to. */
     room: IRoom;
     today: string;

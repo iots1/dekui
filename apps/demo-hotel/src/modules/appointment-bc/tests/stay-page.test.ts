@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import type { IGuest } from '../../guest-bc/guests/domain/interfaces/guest.interface.ts';
-import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { mockResources } from '../mock/index.ts';
-import { ReservationService } from '../reservations/api/reservation.service.ts';
+import { ReservationRepository } from '../reservations/infrastructure/repositories/reservation.repository.ts';
 import type { IStayPageServices } from '../reservations/presenter/interfaces/stay-page-services.interface.ts';
 import { readStayPage } from '../reservations/presenter/stay-page.util.ts';
 
@@ -62,7 +62,7 @@ function services(named: IGuest[], total = named.length): IStayPageServices {
     const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
     const pagination = { page: 1, page_size: 100, total, total_records: total, total_pages: 1 };
     return {
-        reservations: new ReservationService({ api: new ApiClient({ baseUrl: '/api', fetch }) }),
+        reservations: new ReservationRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) }),
         guests: {
             findByName: () => Promise.resolve({ rows: named, pagination }),
             findNamesByIds: (ids) => Promise.resolve(GUESTS.filter(({ id }) => ids.includes(id))),

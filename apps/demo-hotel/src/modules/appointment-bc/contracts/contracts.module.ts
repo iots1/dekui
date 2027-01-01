@@ -1,11 +1,11 @@
 /** The `contracts` module. */
 import type { IAppModule } from '@dekui/desktop-shell';
 
-import { ContractFileService } from './api/contract-file.service.ts';
-import { ContractService } from './api/contract.service.ts';
 import { t } from './contracts.text.ts';
 import { CONTRACTS_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { CONTRACTS_ROUTES } from './domain/constants/routes.constants.ts';
+import { ContractFileRepository } from './infrastructure/repositories/contract-file.repository.ts';
+import { ContractRepository } from './infrastructure/repositories/contract.repository.ts';
 import type { IContractsServices } from './interfaces/contracts-services.interface.ts';
 
 declare module '@dekui/desktop-shell' {
@@ -15,8 +15,8 @@ declare module '@dekui/desktop-shell' {
 const contracts: IAppModule = {
     id: 'contracts',
     services: (deps): IContractsServices => ({
-        contracts: new ContractService(deps),
-        contractFiles: new ContractFileService(deps),
+        contracts: new ContractRepository(deps),
+        contractFiles: new ContractFileRepository(deps),
     }),
     routes: [
         {

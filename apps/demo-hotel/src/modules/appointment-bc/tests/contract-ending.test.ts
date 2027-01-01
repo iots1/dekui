@@ -3,9 +3,9 @@ import { test } from 'node:test';
 
 import { checkEnding, endContract, settlementOf } from '../contracts/domain/ending.usecase.ts';
 import type { IEndingInput } from '../contracts/domain/interfaces/ending-input.interface.ts';
-import type { Contract } from '../contracts/domain/types/contract.type.ts';
+import type { IContract } from '../contracts/domain/models/contract.model.ts';
 
-const contract: Contract = {
+const contract: IContract = {
     id: 'c1',
     contract_number: 'L-2027-0001',
     status: 'SIGNED',
@@ -105,6 +105,6 @@ test('ending: dates and amounts that cannot be are refused', () => {
 test('ending: only a signed contract ends', () => {
     const today = '2027-08-01';
     assert.equal(endContract(contract, input, today).result?.ending.deposit_refund, 10000);
-    const draft: Contract = { ...contract, status: 'DRAFT' };
+    const draft: IContract = { ...contract, status: 'DRAFT' };
     assert.equal(endContract(draft, input, today).error?.code, 'NOT_SIGNED');
 });

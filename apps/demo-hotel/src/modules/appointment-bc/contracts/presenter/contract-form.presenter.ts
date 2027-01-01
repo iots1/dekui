@@ -10,10 +10,10 @@ import {
 
 import { readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
-import type { IGuestName } from '../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
+import type { IGuestName } from '../../../guest-bc/guests/domain/models/guest-name.model.ts';
 import { t } from '../contracts.text.ts';
-import { checkTerms, termsOf } from '../domain/contract.model.ts';
-import type { Contract } from '../domain/types/contract.type.ts';
+import type { IContract } from '../domain/models/contract.model.ts';
+import { checkTerms, termsOf } from '../domain/terms.usecase.ts';
 import { askTerms } from '../view/components/contract-dialog.component.ts';
 import type { IContractDialogOptions } from '../view/interfaces/contract-dialog-options.interface.ts';
 import { TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
@@ -27,8 +27,8 @@ const tenantItemOf = ({ id, name }: IGuestName): ILookupItem => ({ id, label: lo
 export async function editTerms(
     ctx: IPageContext,
     { reading, reload }: ITermsEditDeps,
-    contract?: Contract,
-): Promise<Contract | null> {
+    contract?: IContract,
+): Promise<IContract | null> {
     const { contracts, guests, rooms } = ctx.services;
     const choices = await reading(() => readTermsChoices(contract?.guest_id, { guests, rooms }));
     if (choices === undefined) return null;

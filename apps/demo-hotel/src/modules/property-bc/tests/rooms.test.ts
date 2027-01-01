@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { RoomService } from '../rooms/api/room.service.ts';
-import type { IRoom } from '../rooms/domain/interfaces/room.interface.ts';
-import { byFloor } from '../rooms/domain/room.model.ts';
+import { byFloor } from '../rooms/domain/floor-plan.usecase.ts';
+import type { IRoom } from '../rooms/domain/models/room.model.ts';
+import { RoomRepository } from '../rooms/infrastructure/repositories/room.repository.ts';
 
 const room = (number: string, floor: number): IRoom => ({
     id: number,
@@ -43,7 +43,7 @@ test('the status of a room is stored, and nothing else of it changes', async () 
         },
     };
     const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
-    const rooms = new RoomService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const rooms = new RoomRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
     await rooms.setStatus('r1', 'CLEANING');
     const [found] = await rooms.findAll();
     assert.deepEqual([found?.number, found?.status], ['101', 'CLEANING']);

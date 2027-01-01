@@ -2,8 +2,8 @@
 import type { FormSave } from '@dekui/desktop-shell';
 
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
-import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
-import { isBookingRequest } from '../domain/reservation.model.ts';
+import type { IReservation } from '../domain/models/reservation.model.ts';
+import { isBookingRequest } from '../domain/occupancy.usecase.ts';
 import { book } from '../domain/stay.usecase.ts';
 import type { IBookingSaveDeps } from './interfaces/booking-save-deps.interface.ts';
 import { stayRefusalTextOf } from './stay-refusal.util.ts';

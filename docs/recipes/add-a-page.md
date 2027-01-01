@@ -16,12 +16,14 @@ You get, in `src/modules/housekeeping-bc/housekeepers/`:
 
 | File | Holds |
 |---|---|
-| `domain/housekeeper.model.ts` | the fields and the check of what the server answers |
-| `api/housekeeper.service.ts` | requests to `/housekeepers`, the list one page at a time |
-| `domain/interfaces/`, `view/interfaces/` | the shapes of the record and of the view |
+| `domain/models/housekeeper.model.ts` | the fields and the check of what the server answers |
+| `domain/housekeeper-form.usecase.ts` | between what the dialog asks and what is written |
+| `infrastructure/dto/`, `infrastructure/housekeeper.mapper.ts` | what the server takes, and how a record becomes that |
+| `infrastructure/repositories/housekeeper.repository.ts` | requests to `/housekeepers`, the list one page at a time |
+| `domain/interfaces/`, `view/interfaces/` | the draft and the form, and the shapes of the view |
 | `domain/constants/routes.constants.ts` | the name each page of the module opens by |
 | `domain/constants/permissions.constants.ts` | who may open each page, and add, change and delete |
-| `api/constants/`, `view/constants/` | the path of the API and the searched columns, the fields of the form |
+| `infrastructure/constants/`, `view/constants/` | the path of the API and the searched columns, the fields of the form |
 | `view/index.view.ts` | search box and table |
 | `view/components/housekeeper-dialog.component.ts` | the add and edit form |
 | `presenter/housekeepers.presenter.ts` | what happens, and the page's keys |
@@ -45,7 +47,7 @@ The dialog of add and edit stays open until the server has answered, and a refus
 typed ([guide](../guide.md#a-form-that-saves)).
 
 The server searches, sorts and pages the list, so it is never read whole. A column that is to be
-searched goes into `api/constants/housekeepers-searched-columns.constants.ts`; one that is to be sorted
+searched goes into `infrastructure/constants/housekeepers-searched-columns.constants.ts`; one that is to be sorted
 names its columns in `sort.fields`.
 
 The page names four permissions: `page:view_housekeepers` for the route and its command, and

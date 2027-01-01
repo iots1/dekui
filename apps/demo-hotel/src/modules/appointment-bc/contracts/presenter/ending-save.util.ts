@@ -3,7 +3,7 @@ import { refusalIn, type FormSave } from '@dekui/desktop-shell';
 
 import { endContract, isContractEndRefusal, isEndedBy } from '../domain/ending.usecase.ts';
 import type { IEndingInput } from '../domain/interfaces/ending-input.interface.ts';
-import type { Contract } from '../domain/types/contract.type.ts';
+import type { IContract } from '../domain/models/contract.model.ts';
 import type { IEndingSaveDeps } from './interfaces/ending-save-deps.interface.ts';
 import { endingTextOf } from './refusal-text.util.ts';
 
@@ -28,7 +28,7 @@ export function createEndingSave({
     today,
     contracts,
     confirm,
-}: IEndingSaveDeps): FormSave<IEndingInput, Contract> {
+}: IEndingSaveDeps): FormSave<IEndingInput, IContract> {
     return async (values) => {
         const input = inputOf(values);
         if (input === null) return null;

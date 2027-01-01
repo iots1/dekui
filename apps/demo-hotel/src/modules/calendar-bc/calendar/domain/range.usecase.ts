@@ -4,7 +4,7 @@
  */
 import { minutesBetween } from '@dekui/desktop-shell';
 
-import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
+import type { ICalendarEvent } from './models/calendar-event.model.ts';
 
 /**
  * The longest of these, in minutes: an occurrence of one that starts no longer than that before

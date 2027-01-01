@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
-import { GuestService } from '../guests/api/guest.service.ts';
-import { toGuestDraft } from '../guests/domain/guest.model.ts';
+import { toGuestDraft, toGuestForm } from '../guests/domain/guest-form.usecase.ts';
+import { toGuestWriteDto } from '../guests/infrastructure/guest.mapper.ts';
+import { GuestRepository } from '../guests/infrastructure/repositories/guest.repository.ts';
 import { mockResources } from '../mock/index.ts';
 
 const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
@@ -16,24 +17,30 @@ const memory = (): Pick<Storage, 'getItem' | 'setItem'> => {
     };
 };
 
-/** The service on the application's own tables, started with these rows. */
-function service(rows: object[] = []): GuestService {
+/** The repository on the application's own tables, started with these rows. */
+function service(rows: object[] = []): GuestRepository {
     const resources = mockResources.map((resource) => ({
         ...resource,
         seed: (): Promise<unknown> => Promise.resolve(rows),
     }));
     const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
-    return new GuestService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    return new GuestRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
 
 test('typed text is trimmed, and an optional field left empty is null', () => {
     assert.deepEqual(toGuestDraft({ name_th: ' ก ', name_en: '  ', phone: ' 1 ' }), {
-        name_th: 'ก',
-        name_en: null,
+        name: { th: 'ก', en: null },
         phone: '1',
         email: null,
         address: null,
     });
+});
+
+test('a guest is sent with a column for each language, and the form shows it as it was typed', () => {
+    const typed = { name_th: 'ก', name_en: 'A', phone: '1', email: null, address: 'x' };
+    const draft = toGuestDraft(typed);
+    assert.deepEqual(toGuestWriteDto(draft), typed);
+    assert.deepEqual(toGuestForm({ id: 'g1', ...draft }), typed);
 });
 
 test('a guest is added, changed and removed, the name coming back in both languages', async () => {

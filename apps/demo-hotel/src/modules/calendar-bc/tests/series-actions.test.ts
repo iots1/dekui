@@ -11,13 +11,13 @@ import {
     type MockSession,
 } from '@dekui/desktop-shell';
 
-import { EventService } from '../calendar/api/event.service.ts';
 import { CALENDAR_PERMISSIONS } from '../calendar/domain/constants/permissions.constants.ts';
-import { draftOf } from '../calendar/domain/event.model.ts';
-import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
+import { draftOf } from '../calendar/domain/event-draft.usecase.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
+import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
 import { occurrencesOf } from '../calendar/domain/recurrence.usecase.ts';
 import { seriesIdOf, shownOf } from '../calendar/domain/series.usecase.ts';
+import { EventRepository } from '../calendar/infrastructure/repositories/event.repository.ts';
 import { eventFailureTextOf } from '../calendar/presenter/series-refusal.util.ts';
 import { mockResources } from '../mock/index.ts';
 
@@ -91,7 +91,7 @@ const stopping = (resource: IMockResource): IMockResource => ({
 });
 
 interface Office {
-    events: EventService;
+    events: EventRepository;
     /** The rows as they are stored. */
     stored: () => Promise<ICalendarEvent[]>;
     /** What the page shows of one row on one day. */
@@ -120,8 +120,8 @@ function office({
         prefix: '',
         basePath: '/api',
     };
-    const serviceOf = (fetch: ReturnType<typeof createMockFetch>): EventService =>
-        new EventService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const serviceOf = (fetch: ReturnType<typeof createMockFetch>): EventRepository =>
+        new EventRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
     const events = serviceOf(
         createMockFetch({
             ...options,
@@ -146,10 +146,10 @@ function office({
 /** The title changed, the times as the page showed them. */
 const retitled = (
     { event, starts_at, ends_at, series }: IOccurrence,
-    title_th: string,
+    th: string,
 ): ReturnType<typeof draftOf> => ({
     ...draftOf(event),
-    title_th,
+    title: { th, en: null },
     starts_at,
     ends_at,
     recurrence_rule: series?.recurrence_rule ?? null,

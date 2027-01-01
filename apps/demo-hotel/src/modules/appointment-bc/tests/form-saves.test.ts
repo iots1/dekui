@@ -4,12 +4,12 @@ import { test } from 'node:test';
 import { ApiError } from '@dekui/desktop-shell';
 
 import type { IEndingInput } from '../contracts/domain/interfaces/ending-input.interface.ts';
+import type { IContract } from '../contracts/domain/models/contract.model.ts';
 import type { ContractDraft } from '../contracts/domain/types/contract-draft.type.ts';
-import type { Contract } from '../contracts/domain/types/contract.type.ts';
 import { createEndingSave } from '../contracts/presenter/ending-save.util.ts';
 import { createTermsSave } from '../contracts/presenter/terms-save.util.ts';
 import type { IReservationDraft } from '../reservations/domain/interfaces/reservation-draft.interface.ts';
-import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../reservations/domain/models/reservation.model.ts';
 import { createBookingSave } from '../reservations/presenter/booking-save.util.ts';
 
 const TODAY = '2027-03-10';
@@ -32,7 +32,7 @@ const terms = {
     advance_rent: 5000,
     payment_due_day: 5,
 };
-const signed: Contract = {
+const signed: IContract = {
     ...terms,
     id: 'c1',
     contract_number: 'L-2027-0001',
@@ -81,7 +81,7 @@ test('booking form: a free room is booked; a taken one is refused in words, unwr
 });
 
 /** The contracts table as the save of the terms form sees it: what it was asked to write. */
-function numbering(contract?: Contract): {
+function numbering(contract?: IContract): {
     written: [ContractDraft, string | undefined][];
     save: ReturnType<typeof createTermsSave>;
 } {
@@ -89,7 +89,7 @@ function numbering(contract?: Contract): {
     const save = createTermsSave({
         contracts: {
             findNumberedIn: () => Promise.resolve([signed]),
-            save: (draft, id): Promise<Contract> => {
+            save: (draft, id): Promise<IContract> => {
                 written.push([draft, id]);
                 return Promise.resolve(signed);
             },

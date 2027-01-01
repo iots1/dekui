@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
-import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { mockResources } from '../mock/index.ts';
-import { ReservationService } from '../reservations/api/reservation.service.ts';
-import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../reservations/domain/models/reservation.model.ts';
+import { ReservationRepository } from '../reservations/infrastructure/repositories/reservation.repository.ts';
 import { checkMove } from '../reservations/presenter/stay-move.util.ts';
 import { readStayWindow } from '../reservations/presenter/stay-window.util.ts';
 
@@ -38,7 +38,7 @@ const STAYS = [
     stay('far', 40, 43),
 ];
 
-function service(): ReservationService {
+function service(): ReservationRepository {
     const saved = new Map<string, string>();
     const storage = {
         getItem: (key: string): string | null => saved.get(key) ?? null,
@@ -52,7 +52,7 @@ function service(): ReservationService {
             Promise.resolve(resource.type === 'reservations' ? STAYS : []),
     }));
     const fetch = createMockFetch({ resources, storage, prefix: '', basePath: '/api' });
-    return new ReservationService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    return new ReservationRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
 
 const ids = (stays: IReservation[]): string[] => stays.map(({ id }) => id).sort();

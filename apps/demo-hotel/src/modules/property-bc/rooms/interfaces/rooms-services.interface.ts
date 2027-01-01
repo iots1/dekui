@@ -1,5 +1,5 @@
-import type { RoomService } from '../api/room.service.ts';
+import type { RoomRepository } from '../infrastructure/repositories/room.repository.ts';
 
 export interface IRoomsServices {
-    rooms: RoomService;
+    rooms: RoomRepository;
 }

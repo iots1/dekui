@@ -383,9 +383,11 @@ async function planTable(plan: Plan, folder: string, names: IPageNames): Promise
     const { page, viewName, record } = names;
     const base = baseOf(folder, names);
     const declarations = {
-        [`domain/interfaces/${record}.interface.ts`]: templates.recordShape(names),
+        [`domain/models/${record}.model.ts`]: templates.model(names),
         [`domain/interfaces/${record}-draft.interface.ts`]: templates.draftShape(names),
-        [`api/constants/${page}-path.constants.ts`]: templates.path(names),
+        [`domain/interfaces/${record}-form.interface.ts`]: templates.formShape(names),
+        [`infrastructure/dto/${record}-write.dto.ts`]: templates.writeDto(names),
+        [`infrastructure/constants/${page}-path.constants.ts`]: templates.path(names),
         [`view/constants/${record}-form.constants.ts`]: templates.form(names),
         [`view/interfaces/${page}-view.interface.ts`]: templates.viewShape(names),
         [`view/interfaces/${page}-view-options.interface.ts`]: templates.viewOptionsShape(names),
@@ -393,11 +395,15 @@ async function planTable(plan: Plan, folder: string, names: IPageNames): Promise
     for (const [path, content] of Object.entries(declarations))
         plan.create(`${base}/${path}`, content);
     plan.create(
-        `${base}/api/constants/${page}-searched-columns.constants.ts`,
+        `${base}/infrastructure/constants/${page}-searched-columns.constants.ts`,
         templates.searchedColumns(names),
     );
-    plan.create(`${base}/api/${record}.service.ts`, templates.service(names));
-    plan.create(`${base}/domain/${record}.model.ts`, templates.model(names));
+    plan.create(`${base}/infrastructure/${record}.mapper.ts`, templates.mapper(names));
+    plan.create(
+        `${base}/infrastructure/repositories/${record}.repository.ts`,
+        templates.repository(names),
+    );
+    plan.create(`${base}/domain/${record}-form.usecase.ts`, templates.formRules(names));
     plan.create(`${base}/view/${viewName}.view.ts`, templates.view(names));
     plan.create(`${base}/view/components/${record}-dialog.component.ts`, templates.dialog(names));
     plan.create(`${base}/presenter/${page}.presenter.ts`, templates.presenter(names));
@@ -439,12 +445,15 @@ async function planServices(plan: Plan, base: string, names: IPageNames): Promis
         plan.create(path, templates.servicesShape(names));
         return;
     }
-    const Service = `${Record}Service`;
+    const Repository = `${Record}Repository`;
     await plan.update(path, (code) =>
         addMember(
-            addImport(code, `import type { ${Service} } from '../api/${record}.service.ts';`),
+            addImport(
+                code,
+                `import type { ${Repository} } from '../infrastructure/repositories/${record}.repository.ts';`,
+            ),
             `I${pascal(module)}Services`,
-            `${serviceKey}: ${Service}`,
+            `${serviceKey}: ${Repository}`,
         ),
     );
 }
@@ -479,7 +488,7 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
     const { permissions } = names;
     const route = `${routes}.${routeKey}`;
     const permission = `${permissions}.${routeKey}`;
-    const Service = `${Record}Service`;
+    const Repository = `${Record}Repository`;
     const open = `run: () => app.workspace.open(${route})`;
     const words = `import { t } from './${module}.text.ts';`;
     const table = `import { ${routes} } from './domain/constants/routes.constants.ts';`;
@@ -498,13 +507,16 @@ function wirePage(code: string, names: IPageNames, { isBlank }: { isBlank: boole
         (source): string =>
             isBlank
                 ? source
-                : addImport(source, `import { ${Service} } from './api/${record}.service.ts';`),
+                : addImport(
+                      source,
+                      `import { ${Repository} } from './infrastructure/repositories/${record}.repository.ts';`,
+                  ),
         (source): string =>
             isBlank
                 ? source
                 : addService(source, {
                       key: serviceKey,
-                      Service,
+                      Service: Repository,
                       name: `I${pascal(module)}Services`,
                       from: `./interfaces/${module}-services.interface.ts`,
                   }),

@@ -1,7 +1,7 @@
 /** Why the desk refused, in words. */
 import { messageOf, refusalIn } from '@dekui/desktop-shell';
 
-import { isDeskRefusal } from '../domain/room.model.ts';
+import { isDeskRefusal } from '../domain/desk-refusal-guard.util.ts';
 import type { DeskRefusal } from '../domain/types/desk-refusal.type.ts';
 import { t } from '../rooms.text.ts';
 

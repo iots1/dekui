@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, buildServices } from '@dekui/desktop-shell';
 
-import { CalendarViewsOperationsService } from '../src/operations/calendar-views/api/calendar-views-operations.service.ts';
+import { CalendarViewsOperationsService } from '../src/operations/calendar-views/infrastructure/calendar-views-operations.service.ts';
 import { modules } from '../src/registry.config.ts';
 
 const api = new ApiClient({

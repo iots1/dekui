@@ -1,1 +1,1 @@
-export type Layer = 'api' | 'domain' | 'view' | 'presenter';
+export type Layer = 'infrastructure' | 'domain' | 'view' | 'presenter';

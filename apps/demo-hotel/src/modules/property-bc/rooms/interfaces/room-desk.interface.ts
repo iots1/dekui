@@ -1,7 +1,7 @@
 import type { IPageLink } from '../../../../shared/domain/interfaces/page-link.interface.ts';
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import type { IRoomToday } from '../domain/interfaces/room-today.interface.ts';
-import type { IRoom } from '../domain/interfaces/room.interface.ts';
+import type { IRoom } from '../domain/models/room.model.ts';
 import type { DeskRefusal } from '../domain/types/desk-refusal.type.ts';
 import type { IRoomDeskPermissions } from './room-desk-permissions.interface.ts';
 

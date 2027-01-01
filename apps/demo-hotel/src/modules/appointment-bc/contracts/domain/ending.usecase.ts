@@ -13,9 +13,9 @@ import {
 } from '@dekui/desktop-shell';
 
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
-import type { IReservation } from '../../reservations/domain/interfaces/reservation.interface.ts';
-import { holdsRoom } from '../../reservations/domain/reservation.model.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
+import type { IReservation } from '../../reservations/domain/models/reservation.model.ts';
+import { holdsRoom } from '../../reservations/domain/occupancy.usecase.ts';
 import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
 import type { CancelRefusal } from '../../reservations/domain/types/cancel-refusal.type.ts';
 import type { RescheduleRefusal } from '../../reservations/domain/types/reschedule-refusal.type.ts';
@@ -25,14 +25,14 @@ import {
     PREPAID_REFUND_DAYS,
 } from './constants/ending.constants.ts';
 import { CONTRACT_END_REFUSAL_NAMES_ROOM } from './constants/refusals.constants.ts';
-import { departureOf } from './contract.model.ts';
 import type { IEndingInput } from './interfaces/ending-input.interface.ts';
 import type { IEndingProblem } from './interfaces/ending-problem.interface.ts';
 import type { IEnding } from './interfaces/ending.interface.ts';
 import type { ISettlement } from './interfaces/settlement.interface.ts';
+import type { IContract } from './models/contract.model.ts';
+import { departureOf } from './terms.usecase.ts';
 import type { Breach } from './types/breach.type.ts';
 import type { ContractEndRefusal } from './types/contract-end-refusal.type.ts';
-import type { Contract } from './types/contract.type.ts';
 import type { EndedBy } from './types/ended-by.type.ts';
 import type { EndingCode } from './types/ending-code.type.ts';
 import type { EndingRefusal } from './types/ending-refusal.type.ts';
@@ -57,7 +57,7 @@ export const isContractEndRefusal = (value: unknown): value is ContractEndRefusa
     isContractEndCode(value) &&
     (!CONTRACT_END_REFUSAL_NAMES_ROOM[value.code] || ('room' in value && isText(value.room)));
 
-export function settlementOf(contract: Contract, input: IEndingInput): ISettlement {
+export function settlementOf(contract: IContract, input: IEndingInput): ISettlement {
     const { move_out_date, notice_date, damage_amount, unpaid_amount, prepaid_rent } = input;
     const taken = damage_amount + unpaid_amount;
     return {
@@ -77,7 +77,7 @@ export function settlementOf(contract: Contract, input: IEndingInput): ISettleme
  * A tenant may leave early after half the term, with the notice in writing and nothing owed
  * (clause 13 of the contract).
  */
-function breachesOf(contract: Contract, input: IEndingInput): Breach[] {
+function breachesOf(contract: IContract, input: IEndingInput): Breach[] {
     const full = departureOf(contract);
     if (input.ended_by !== 'TENANT' || input.move_out_date >= full) return [];
     const lived = daysBetween(contract.start_date, input.move_out_date);
@@ -94,7 +94,7 @@ function breachesOf(contract: Contract, input: IEndingInput): Breach[] {
 
 /** What cannot be true of the values typed so far. */
 export function checkEnding(
-    contract: Contract,
+    contract: IContract,
     input: Partial<IEndingInput>,
     today: string,
 ): IEndingProblem[] {
@@ -135,7 +135,7 @@ export function checkEnding(
 
 /** The contract's last facts, or why it cannot end this way. */
 export function endContract(
-    contract: Contract,
+    contract: IContract,
     input: IEndingInput,
     today: string,
 ): Outcome<{ ending: IEnding; settlement: ISettlement }, EndingRefusal> {

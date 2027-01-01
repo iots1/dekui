@@ -14,9 +14,9 @@ import {
 } from '@dekui/desktop-shell';
 
 import { FREQUENCIES, MAX_RULE_INTERVAL, RULE_WEEKDAYS } from './constants/recurrence.constants.ts';
-import type { ICalendarEvent } from './interfaces/calendar-event.interface.ts';
 import type { IOccurrence } from './interfaces/occurrence.interface.ts';
 import type { IRule } from './interfaces/rule.interface.ts';
+import type { ICalendarEvent } from './models/calendar-event.model.ts';
 import type { Frequency } from './types/frequency.type.ts';
 
 const isFrequency = (value: string | undefined): value is Frequency =>

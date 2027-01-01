@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Guard } from '@dekui/desktop-shell';
 
-import { isContractFile } from '../contracts/domain/contract-file.model.ts';
-import { isContract } from '../contracts/domain/contract.model.ts';
 import { isContractEndRefusal, isEndingInput } from '../contracts/domain/ending.usecase.ts';
+import { isContractFile } from '../contracts/domain/models/contract-file.model.ts';
+import { isContract } from '../contracts/domain/models/contract.model.ts';
 import { isContractPaper, isSigningRefusal } from '../contracts/domain/signing.usecase.ts';
-import { isCheckOutRefusal, isReservation } from '../reservations/domain/reservation.model.ts';
+import { isCheckOutRefusal } from '../reservations/domain/check-out-refusal-guard.util.ts';
+import { isReservation } from '../reservations/domain/models/reservation.model.ts';
 
 /** Accepts the record, and refuses it when any one field is gone. */
 function assertEveryField<Value>(isRecord: Guard<Value>, record: object): void {

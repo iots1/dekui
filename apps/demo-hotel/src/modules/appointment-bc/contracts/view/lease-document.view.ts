@@ -1,7 +1,7 @@
 import { createAttachmentList, formatCombo, h, isOpenableUrl } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
-import type { IContractFile } from '../domain/interfaces/contract-file.interface.ts';
+import type { IContractFile } from '../domain/models/contract-file.model.ts';
 import type { ILeaseData } from '../interfaces/lease-data.interface.ts';
 import { buildLease } from '../lease.text.ts';
 import type { ILeaseDocumentViewOptions } from './interfaces/lease-document-view-options.interface.ts';

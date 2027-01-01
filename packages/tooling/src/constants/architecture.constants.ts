@@ -49,8 +49,8 @@ export const WIRING_SHELL_NAMES: readonly string[] = [
 
 export const CONTEXT_TYPES: readonly string[] = ['IApp', 'IPageContext', 'Services'];
 
-/** Only a service is a class in an application, and it is named for one: `<Record>Service`. */
-export const SERVICE_CLASS: RegExp = /Service$/;
+/** The classes of an application: what is built once, in a manifest, and given to who uses it. */
+export const SERVICE_CLASS: RegExp = /(?:Service|Repository)$/;
 
 /**
  * The desktop builds the services, and needs to know who is signed in before it starts. So the entry

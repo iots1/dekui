@@ -12,7 +12,7 @@ The check-out of `demo-hotel` is the example.
    `permission`. A body is read with `bodyAs` and a guard that checks every field.
 3. Close the plain requests that could write the same: what only the action may write, no `PUT` may
    (`mock/access.util.ts`, `mock/constants/status-permissions.constants.ts`).
-4. `api/`: a method named for the use case, which calls `ApiClient.act` (`ReservationService.checkOut`).
+4. `infrastructure/repositories/`: a method named for the use case, which calls `ApiClient.act` (`ReservationRepository.checkOut`).
 5. `presenter/`: ask the use case for the fast answer, call the method, put a refusal of the server into the same
    words with `refusalIn` (`stayFailureTextOf`), and read the page again. In a form, throw those words from
    `save`: the form stays open.

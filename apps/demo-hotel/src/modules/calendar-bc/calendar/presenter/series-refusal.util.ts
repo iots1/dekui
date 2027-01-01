@@ -1,7 +1,7 @@
 /** A change of a series that was not made, in words. */
 import { messageOf, refusalIn } from '@dekui/desktop-shell';
 
-import { isSeriesRefusal } from '../domain/event.model.ts';
+import { isSeriesRefusal } from '../domain/series-guard.util.ts';
 import { SERIES_REFUSAL_TEXTS } from './constants/series-refusals.constants.ts';
 
 /** A write that the server did not do: a refusal of a rule by its code. */

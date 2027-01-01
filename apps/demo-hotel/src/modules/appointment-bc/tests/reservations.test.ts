@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IRoom } from '../../property-bc/rooms/domain/interfaces/room.interface.ts';
-import type { IReservation } from '../reservations/domain/interfaces/reservation.interface.ts';
-import { isBookingRequest, isRoomFree, staysOf } from '../reservations/domain/reservation.model.ts';
+import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
+import type { IReservation } from '../reservations/domain/models/reservation.model.ts';
+import { isBookingRequest, isRoomFree, staysOf } from '../reservations/domain/occupancy.usecase.ts';
 import {
     book,
     cancel,

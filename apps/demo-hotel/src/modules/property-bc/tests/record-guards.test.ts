@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isDeskRefusal, isRoom } from '../rooms/domain/room.model.ts';
+import { isDeskRefusal } from '../rooms/domain/desk-refusal-guard.util.ts';
+import { isRoom } from '../rooms/domain/models/room.model.ts';
 import { deskFailureTextOf } from '../rooms/presenter/desk-refusal.util.ts';
 
 const room = {

@@ -1,5 +1,5 @@
-import type { GuestService } from '../api/guest.service.ts';
+import type { GuestRepository } from '../infrastructure/repositories/guest.repository.ts';
 
 export interface IGuestsServices {
-    guests: GuestService;
+    guests: GuestRepository;
 }

@@ -4,18 +4,17 @@ import { test } from 'node:test';
 import { ApiError } from '@dekui/desktop-shell';
 
 import { formOf } from '../calendar/domain/event-form.usecase.ts';
-import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
 import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { ISeriesChange } from '../calendar/domain/interfaces/series-change.interface.ts';
+import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
 import { occurrencesOf } from '../calendar/domain/recurrence.usecase.ts';
 import type { Scope } from '../calendar/domain/types/scope.type.ts';
 import { createEventEditSave } from '../calendar/presenter/event-save.util.ts';
 
 const repeating: IEventDraft = {
     calendar_id: 'k1',
-    title_th: 'ประชุม',
-    title_en: null,
+    title: { th: 'ประชุม', en: null },
     description: null,
     location: null,
     room_id: null,
@@ -30,11 +29,7 @@ const repeating: IEventDraft = {
     reminder_minutes: [],
 };
 
-const series: ICalendarEvent = {
-    ...repeating,
-    id: 'e1',
-    title: { th: repeating.title_th, en: null },
-};
+const series: ICalendarEvent = { ...repeating, id: 'e1' };
 
 function secondDay(): IOccurrence {
     const [occurrence] = occurrencesOf([series], '2027-01-05', '2027-01-06');

@@ -1,5 +1,5 @@
-import type { ReservationService } from '../api/reservation.service.ts';
+import type { ReservationRepository } from '../infrastructure/repositories/reservation.repository.ts';
 
 export interface IReservationsServices {
-    reservations: ReservationService;
+    reservations: ReservationRepository;
 }

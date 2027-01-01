@@ -13,7 +13,7 @@ anybody with the address of the API, does not run our code. So ask these before 
 | drag and drop, the clipboard | from any other page, which can set any drag type | a guard, also when "only our code writes this"; what fails is ignored |
 | a file that was picked | any size and type | check both before the upload; the server checks again |
 
-- The guard of a record stands in its module's `domain/`, and **checks every field the type promises**: a union against
+- The guard of a record stands beside it in its module's `domain/models/`, that of a DTO in a mapper, and **checks every field the type promises**: a union against
   its members, `null` only where the type has it. A new field goes into the type and into the guard in one change.
 - Test a guard with a good row, one without a field, and one with a status that does not exist.
 - A server may leave fields out by right. Then the narrow read has its own interface and guard, such as `IGuestName`

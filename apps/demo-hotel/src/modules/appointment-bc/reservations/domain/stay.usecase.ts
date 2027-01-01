@@ -2,11 +2,11 @@
 import { addDays } from '@dekui/desktop-shell';
 
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
 import type { IBookingRequest } from './interfaces/booking-request.interface.ts';
 import type { IReservationDraft } from './interfaces/reservation-draft.interface.ts';
-import type { IReservation } from './interfaces/reservation.interface.ts';
-import { isRoomFree } from './reservation.model.ts';
+import type { IReservation } from './models/reservation.model.ts';
+import { isRoomFree } from './occupancy.usecase.ts';
 import type { BookingRefusal } from './types/booking-refusal.type.ts';
 import type { CancelRefusal } from './types/cancel-refusal.type.ts';
 import type { CheckInRefusal } from './types/check-in-refusal.type.ts';

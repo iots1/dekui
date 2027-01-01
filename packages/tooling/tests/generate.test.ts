@@ -161,7 +161,11 @@ test('the pages are wired into the module and the registry', async () => {
         join(app, 'src/modules/housekeeping-bc/housekeepers/housekeepers.module.ts'),
         'utf8',
     );
-    for (const part of ['HOUSEKEEPERS_ROUTES.list', 'HOUSEKEEPERS_ROUTES.rounds', 'RoundService']) {
+    for (const part of [
+        'HOUSEKEEPERS_ROUTES.list',
+        'HOUSEKEEPERS_ROUTES.rounds',
+        'RoundRepository',
+    ]) {
         assert.ok(module.includes(part), part);
     }
     // A page arrives when it is opened: the manifest imports no presenter at the start.
@@ -214,11 +218,13 @@ test('the first page of a module is view/index.view.ts, its parts are in view/co
     }
 });
 
-test('each interface the generator writes stands in interfaces/, the services one growing', async () => {
+test('each shape the generator writes stands in the folder of its kind, the services one growing', async () => {
     const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
     for (const file of [
-        'domain/interfaces/housekeeper.interface.ts',
+        'domain/models/housekeeper.model.ts',
         'domain/interfaces/housekeeper-draft.interface.ts',
+        'domain/interfaces/housekeeper-form.interface.ts',
+        'infrastructure/dto/housekeeper-write.dto.ts',
         'view/interfaces/housekeepers-view.interface.ts',
         'view/interfaces/round-card.interface.ts',
     ]) {
@@ -229,28 +235,34 @@ test('each interface the generator writes stands in interfaces/, the services on
         'utf8',
     );
     assert.match(services, /interface IHousekeepersServices \{/);
-    assert.match(services, /housekeepers: HousekeeperService;/);
-    assert.match(services, /rounds: RoundService;/);
+    assert.match(services, /housekeepers: HousekeeperRepository;/);
+    assert.match(services, /rounds: RoundRepository;/);
     const manifest = await readFile(join(module, 'housekeepers.module.ts'), 'utf8');
     assert.equal(manifest.match(/interface Services extends IHousekeepersServices/g)?.length, 1);
 });
 
-test('a generated record is checked before the service hands it on', async () => {
+test('a generated record is checked before the repository hands it on', async () => {
     const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
-    const model = await readFile(join(module, 'domain/round.model.ts'), 'utf8');
+    const model = await readFile(join(module, 'domain/models/round.model.ts'), 'utf8');
     assert.match(model, /export const isRound: Guard<IRound> = guardOf<IRound>/);
-    const service = await readFile(join(module, 'api/round.service.ts'), 'utf8');
-    assert.match(service, /findPage\(ROUNDS_PATH, isRound, /);
+    const repository = await readFile(
+        join(module, 'infrastructure/repositories/round.repository.ts'),
+        'utf8',
+    );
+    assert.match(repository, /findPage\(ROUNDS_PATH, isRound, /);
     // A table that grows is not read whole: a new page has no way to.
-    assert.doesNotMatch(service, /findAll/);
-    assert.doesNotMatch(service, /#api\.\w+</);
+    assert.doesNotMatch(repository, /findAll/);
+    assert.doesNotMatch(repository, /#api\.\w+</);
     const rules = await readFile(join(app, CONTEXT, 'tests/rounds.test.ts'), 'utf8');
     assert.match(rules, /assert\.equal\(isRound\(record\), true\)/);
 });
 
 test('each constant the generator writes stands in constants/', async () => {
     const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
-    const path = await readFile(join(module, 'api/constants/rounds-path.constants.ts'), 'utf8');
+    const path = await readFile(
+        join(module, 'infrastructure/constants/rounds-path.constants.ts'),
+        'utf8',
+    );
     assert.match(path, /export const ROUNDS_PATH = '\/rounds';/);
     const form = await readFile(
         join(module, 'view/constants/housekeeper-form.constants.ts'),
@@ -258,7 +270,7 @@ test('each constant the generator writes stands in constants/', async () => {
     );
     assert.match(
         form,
-        /export const HOUSEKEEPER_FORM: readonly IFormSection<IHousekeeperDraft>\[\]/,
+        /export const HOUSEKEEPER_FORM: readonly IFormSection<IHousekeeperForm>\[\]/,
     );
     assert.ok(existsSync(join(app, 'src/shared/view/constants/keys.constants.ts')));
 });

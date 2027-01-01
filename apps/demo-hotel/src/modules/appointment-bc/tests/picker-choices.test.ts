@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IGuestName } from '../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
+import type { IGuestName } from '../../guest-bc/guests/domain/models/guest-name.model.ts';
 import { readTermsChoices } from '../contracts/presenter/terms-choices.util.ts';
 import { readBookingChoices } from '../reservations/presenter/booking-choices.util.ts';
 

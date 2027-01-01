@@ -6,10 +6,10 @@ import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
 import { formatAmount } from '../domain/baht.util.ts';
 import { ENDED_BY_LABELS } from '../domain/constants/ending.constants.ts';
-import { departureOf } from '../domain/contract.model.ts';
 import { checkEnding } from '../domain/ending.usecase.ts';
 import type { ISettlement } from '../domain/interfaces/settlement.interface.ts';
-import type { Contract } from '../domain/types/contract.type.ts';
+import type { IContract } from '../domain/models/contract.model.ts';
+import { departureOf } from '../domain/terms.usecase.ts';
 import { askEnding } from '../view/components/contract-ending.component.ts';
 import { ENDING_TEXTS } from './constants/refusal-texts.constants.ts';
 import { createEndingSave } from './ending-save.util.ts';
@@ -45,7 +45,7 @@ function summaryOf(settlement: ISettlement): string {
 /** -> true when the contract was ended. */
 export async function endSigned(
     ctx: IPageContext,
-    { contract }: { contract: Contract },
+    { contract }: { contract: IContract },
     reload: () => Promise<void>,
 ): Promise<boolean> {
     const today = todayIso();

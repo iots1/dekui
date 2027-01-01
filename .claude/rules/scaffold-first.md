@@ -6,7 +6,7 @@ The generator makes the four MVP layers and wires them in. The order is:
 1. **Choose the bounded context** (below). It decides the folder and the module.
 2. **Look at the plan**: the command with `--dry-run`.
 3. **Run the command**, always with `--title` and `--title-th`.
-4. **Change what was generated**: the fields, then `domain/` with its tests, then `api/`, view, presenter.
+4. **Change what was generated**: the fields, then `domain/` with its tests, then `infrastructure/`, view, presenter.
 
 | You need | Command |
 |---|---|
@@ -21,8 +21,8 @@ makes the context a workspace: run `pnpm install` after it.
 A new interface, type alias or constant is a file in `interfaces/`, `types/` or `constants/` (AGENTS.md,
 "Interfaces, types and constants").
 
-Written by hand, in `shared/` or inside a module that exists: more `domain/` files (`*.usecase.ts`, `*.model.ts`), a service
-for another resource, a presenter that pages share, and a facade in `src/operations/`. Kit widgets in `packages/` have no generator either.
+Written by hand, in `shared/` or inside a module that exists: more `domain/` files (`*.usecase.ts`, `models/*.model.ts`), a repository
+for another resource, a DTO and its mapper, a presenter that pages share, and a facade in `src/operations/`. Kit widgets in `packages/` have no generator either.
 
 ## A module stands in its bounded context
 

@@ -4,25 +4,27 @@
  */
 import type { IMockActionRequest, IMockRefusal, IMockTables } from '@dekui/desktop-shell';
 
-import {
-    isCalendarEvent,
-    isSeriesChange,
-    isSeriesRemoval,
-} from '../calendar/domain/event.model.ts';
 import type { IChanges } from '../calendar/domain/interfaces/changes.interface.ts';
+import { isCalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
+import { isSeriesRemoval } from '../calendar/domain/series-guard.util.ts';
 import {
     changeOccurrence,
     occurrenceShown,
     removeOccurrence,
 } from '../calendar/domain/series.usecase.ts';
+import {
+    fromSeriesChangeDto,
+    isSeriesChangeDto,
+    toEventWriteDto,
+} from '../calendar/infrastructure/event.mapper.ts';
 
 /** What is new comes first, then what changes and what goes. */
 async function writeChanges(
     tables: IMockTables,
     { create, update, remove }: IChanges,
 ): Promise<void> {
-    for (const draft of create) await tables.create('events', draft);
-    for (const { id, draft } of update) await tables.update('events', id, draft);
+    for (const draft of create) await tables.create('events', toEventWriteDto(draft));
+    for (const { id, draft } of update) await tables.update('events', id, toEventWriteDto(draft));
     for (const id of remove) await tables.remove('events', id);
 }
 
@@ -30,7 +32,7 @@ export async function changeSeries(
     { id, bodyAs }: IMockActionRequest,
     tables: IMockTables,
 ): Promise<IMockRefusal | null> {
-    const { scope, shown, draft } = bodyAs(isSeriesChange);
+    const { scope, shown, draft } = fromSeriesChangeDto(bodyAs(isSeriesChangeDto));
     const events = await tables.findAll('events', isCalendarEvent);
     const { result, error } = occurrenceShown(events, id, shown);
     if (error !== undefined) return error;

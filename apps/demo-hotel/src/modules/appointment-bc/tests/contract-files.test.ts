@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
-import { ContractFileService } from '../contracts/api/contract-file.service.ts';
-import { canHoldScan } from '../contracts/domain/contract-file.model.ts';
+import { canHoldScan } from '../contracts/domain/scan.usecase.ts';
+import { ContractFileRepository } from '../contracts/infrastructure/repositories/contract-file.repository.ts';
 import { mockResources } from '../mock/index.ts';
 
-function service(): ContractFileService {
+function service(): ContractFileRepository {
     const map = new Map<string, string>();
     const resources = mockResources.map((resource) => ({
         ...resource,
@@ -23,7 +23,7 @@ function service(): ContractFileService {
         prefix: '',
         basePath: '/api',
     });
-    return new ContractFileService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    return new ContractFileRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
 
 const scan = (name: string): File => new File(['%PDF-1.7'], name, { type: 'application/pdf' });

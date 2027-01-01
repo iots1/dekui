@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isGuest, isGuestName } from '../guests/domain/guest.model.ts';
+import { isGuestName } from '../guests/domain/models/guest-name.model.ts';
+import { isGuest } from '../guests/domain/models/guest.model.ts';
 
 const guest = {
     id: 'g1',

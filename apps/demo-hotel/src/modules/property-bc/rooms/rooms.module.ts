@@ -1,9 +1,9 @@
 /** Rooms: the plan of the house. */
 import type { IAppModule } from '@dekui/desktop-shell';
 
-import { RoomService } from './api/room.service.ts';
 import { ROOMS_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { ROOMS_ROUTES } from './domain/constants/routes.constants.ts';
+import { RoomRepository } from './infrastructure/repositories/room.repository.ts';
 import type { IRoomsNeeds } from './interfaces/rooms-needs.interface.ts';
 import type { IRoomsServices } from './interfaces/rooms-services.interface.ts';
 import { t } from './rooms.text.ts';
@@ -14,7 +14,7 @@ declare module '@dekui/desktop-shell' {
 
 const rooms: IAppModule = {
     id: 'rooms',
-    services: (deps): IRoomsServices => ({ rooms: new RoomService(deps) }),
+    services: (deps): IRoomsServices => ({ rooms: new RoomRepository(deps) }),
     routes: [
         {
             name: ROOMS_ROUTES.plan,

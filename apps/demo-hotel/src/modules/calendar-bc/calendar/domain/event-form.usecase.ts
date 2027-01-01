@@ -4,11 +4,11 @@ import { addDays, atOf, dayOf, daysOf, timeOf, weekdayIndex } from '@dekui/deskt
 import { WEEKDAYS } from '../constants/weekdays.constants.ts';
 import { MAX_RULE_INTERVAL } from './constants/recurrence.constants.ts';
 import { REMINDERS } from './constants/reminders.constants.ts';
-import { attendeesOf } from './event.model.ts';
-import type { IAttendee } from './interfaces/attendee.interface.ts';
+import { attendeesOf } from './event-draft.usecase.ts';
 import type { IEventDraft } from './interfaces/event-draft.interface.ts';
 import type { IEventFormProblem } from './interfaces/event-form-problem.interface.ts';
 import type { IEventForm } from './interfaces/event-form.interface.ts';
+import type { IAttendee } from './models/attendee.model.ts';
 import { formatRule, parseRule } from './recurrence.usecase.ts';
 
 export function formOf(draft: IEventDraft): Partial<IEventForm> {
@@ -25,8 +25,8 @@ export function formOf(draft: IEventDraft): Partial<IEventForm> {
     if (rule !== null && rule.count !== null) ends = 'AFTER';
     else if (rule !== null && rule.until !== null) ends = 'ON';
     const form: Partial<IEventForm> = {
-        title_th: draft.title_th,
-        title_en: draft.title_en ?? '',
+        title_th: draft.title.th ?? '',
+        title_en: draft.title.en ?? '',
         calendar_id: draft.calendar_id,
         is_all_day: draft.is_all_day,
         start_date: first,
@@ -94,8 +94,7 @@ export function draftFromForm(
 ): IEventDraft {
     return {
         calendar_id: form.calendar_id ?? '',
-        title_th: (form.title_th ?? '').trim(),
-        title_en: orNull(form.title_en),
+        title: { th: (form.title_th ?? '').trim(), en: orNull(form.title_en) },
         description: orNull(form.description),
         location: orNull(form.location),
         room_id: orNull(form.room_id),

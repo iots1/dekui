@@ -21,7 +21,7 @@ web page could read the files.
 ```ts
 const housekeepers: IAppModule = {
     id: 'housekeepers',
-    services: (deps): IHousekeepersServices => ({ housekeepers: new HousekeeperService(deps) }),
+    services: (deps): IHousekeepersServices => ({ housekeepers: new HousekeeperRepository(deps) }),
     routes: [{ name: HOUSEKEEPERS_ROUTES.list, path: 'housekeepers', title: 'Housekeepers', permission, create }],
     commands: (app) => [{ id: HOUSEKEEPERS_ROUTES.list, title: 'Housekeepers', permission, run }],
     launcher: [{ icon: 'template', mark: 'Ho', title: 'Housekeepers', detail: '', command }],
@@ -142,7 +142,7 @@ A module asks the server through `ApiClient`: `findAll`, `findPage`, `findOne`, 
 as `204 No Content`, as done.
 
 `findAll` reads every row that matches, which suits a table the business bounds, such as rooms. For one
-that grows with time, a service has a method named for the question and sends a `filter`, such as
+that grows with time, a repository has a method named for the question and sends a `filter`, such as
 `reservations.findInHouse()`. `findPage` answers one page of the matches with the total of all of them.
 
 A list page of such a table asks the server for the page it shows: `page`, `limit`, `sort`, and the search as

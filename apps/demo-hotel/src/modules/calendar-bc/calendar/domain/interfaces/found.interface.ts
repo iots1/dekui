@@ -1,4 +1,4 @@
-import type { ICalendarEvent } from './calendar-event.interface.ts';
+import type { ICalendarEvent } from '../models/calendar-event.model.ts';
 
 export interface IFound {
     event: ICalendarEvent;

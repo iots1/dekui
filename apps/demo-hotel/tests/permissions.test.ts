@@ -11,9 +11,9 @@ import { CONTRACTS_PERMISSIONS } from '../src/modules/appointment-bc/contracts/d
 import { CONTRACTS_ROUTES } from '../src/modules/appointment-bc/contracts/domain/constants/routes.constants.ts';
 import { offeredStayActions } from '../src/modules/appointment-bc/reservations/presenter/offered-stay-actions.util.ts';
 import { mockResources as authBc } from '../src/modules/auth-bc/mock/index.ts';
-import { SessionService } from '../src/modules/auth-bc/session/api/session.service.ts';
-import type { ISession } from '../src/modules/auth-bc/session/domain/interfaces/session.interface.ts';
-import { userOf } from '../src/modules/auth-bc/session/domain/session.model.ts';
+import { userOf } from '../src/modules/auth-bc/session/domain/demo-session.usecase.ts';
+import type { ISession } from '../src/modules/auth-bc/session/domain/models/session.model.ts';
+import { SessionRepository } from '../src/modules/auth-bc/session/infrastructure/repositories/session.repository.ts';
 import { CALENDAR_ROUTES } from '../src/modules/calendar-bc/calendar/domain/constants/routes.constants.ts';
 import { ROOMS_ROUTES } from '../src/modules/property-bc/rooms/domain/constants/routes.constants.ts';
 import { modules } from '../src/registry.config.ts';
@@ -67,7 +67,7 @@ function demoSessions(): Promise<ISession[]> {
         basePath: '/api',
     });
     const api = new ApiClient({ baseUrl: '/api', fetch });
-    return new SessionService({ api }).findAll();
+    return new SessionRepository({ api }).findAll();
 }
 
 async function sessionOf(role: string): Promise<ISession> {

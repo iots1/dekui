@@ -6,9 +6,11 @@ import ts from 'typescript';
 import {
     CONSTANT_NAME,
     CONSTANTS_FILE,
+    GUARD_NAME,
     INTERFACES_EXTENDED_BY_APPS,
     READONLY_FORMS,
     READONLY_TYPES,
+    RECORD_FILE,
     SHAPE_FILE,
 } from './constants/declarations.constants.ts';
 import { TEXT_FILE } from './constants/placement.constants.ts';
@@ -93,6 +95,38 @@ function constantProblems(file: string, source: ts.SourceFile): string[] {
         .map((word) => `declares ${word}: a constant goes in constants/`);
 }
 
+/** A model holds its record and the guards of it, a DTO its shape alone: what is done with them is a rule. */
+function recordProblems(source: ts.SourceFile, kind: string, expected: string): string[] {
+    const shapes = source.statements.filter(
+        (node) => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node),
+    );
+    const [only, ...more] = shapes;
+    const isExpected =
+        only !== undefined &&
+        more.length === 0 &&
+        only.name.text === (ts.isInterfaceDeclaration(only) ? `I${expected}` : expected);
+    const others = source.statements.filter(
+        (node) =>
+            !ts.isImportDeclaration(node) &&
+            node !== only &&
+            !(
+                kind === 'model' &&
+                isConst(node) &&
+                namesOf(node).every((name) => GUARD_NAME.test(name))
+            ),
+    );
+    return [
+        ...(isExpected ? [] : [`holds one record, named I${expected}`]),
+        ...(others.length === 0
+            ? []
+            : [
+                  kind === 'model'
+                      ? 'holds its record and the guard of it: a rule goes in a *.usecase.ts'
+                      : 'holds a shape alone: what turns it into a record goes in a *.mapper.ts',
+              ]),
+    ];
+}
+
 /** What a file declares that it may not, or does not hold that its name promises. */
 export function declarationProblems(file: string): string[] {
     const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ESNext);
@@ -100,6 +134,13 @@ export function declarationProblems(file: string): string[] {
     const declared = source.statements.filter(
         (node) => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node),
     );
+    const record = RECORD_FILE.exec(file.split(sep).join('/'));
+    if (record !== null) {
+        const [, model, dto = ''] = record;
+        return model === undefined
+            ? recordProblems(source, 'dto', `${pascal(dto)}Dto`)
+            : recordProblems(source, 'model', pascal(model));
+    }
     const [, stem = '', kind] = SHAPE_FILE.exec(basename(file)) ?? [];
     if (kind === undefined) {
         const shapes = declared.map((node) => {

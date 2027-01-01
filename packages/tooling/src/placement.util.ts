@@ -7,6 +7,7 @@ import {
     ANY_LAYER_TYPES,
     BESIDE_MODULES,
     DECLARATION_FOLDERS,
+    LAYER_FOLDERS,
     LAYER_TYPES,
     MODULE_HOME,
     TESTS_FOLDER,
@@ -23,7 +24,10 @@ export const isDeclarationFolder = (name: string): boolean =>
     Object.hasOwn(DECLARATION_FOLDERS, name);
 
 function declarationFolderProblem(folder: string, rest: string[]): string | null {
-    const type = DECLARATION_FOLDERS[folder];
+    return oneTypeProblem(folder, DECLARATION_FOLDERS[folder] ?? '', rest);
+}
+
+function oneTypeProblem(folder: string, type: string, rest: string[]): string | null {
     const [name, ...deeper] = rest;
     return deeper.length === 0 && name?.endsWith(`.${type}.ts`) === true
         ? null
@@ -39,11 +43,13 @@ function partProblem(type: string, isAmongParts: boolean): string | null {
     return null;
 }
 
-/** `path` starts at `src/shared/`: what modules share, in the same layers but api/. */
+/** `path` starts at `src/shared/`: what modules share, in the same layers but infrastructure/. */
 export function sharedPlacementProblem(path: string): string | null {
     const [folder = '', ...rest] = path.split('/');
     if (isDeclarationFolder(folder)) return declarationFolderProblem(folder, rest);
-    if (folder === 'api') return 'shared/ has no api/: the context that owns the data asks for it';
+    if (folder === 'infrastructure') {
+        return 'shared/ has no infrastructure/: the context that owns the data asks for it';
+    }
     if (rest.length > 0) return layerProblem(folder, rest);
     return TEXT_FILE.test(folder) ? null : 'only *.text.ts stands beside the layers of shared/';
 }
@@ -51,12 +57,19 @@ export function sharedPlacementProblem(path: string): string | null {
 /** A file below a layer, in a module or in shared/. */
 function layerProblem(folder: string, rest: string[]): string | null {
     if (!isLayer(folder))
-        return `${folder}/ is not a layer: use domain/, api/, view/ or presenter/`;
+        return `${folder}/ is not a layer: use domain/, infrastructure/, view/ or presenter/`;
     const [first = '', ...below] = rest;
     if (isDeclarationFolder(first)) return declarationFolderProblem(first, below);
     const type = rest.at(-1)?.split('.').at(-2) ?? '';
     const folderOfType = Object.entries(DECLARATION_FOLDERS).find(([, kind]) => kind === type)?.[0];
     if (folderOfType !== undefined) return `*.${type}.ts belongs in ${folderOfType}/`;
+    const ownType = LAYER_FOLDERS[folder]?.[first];
+    if (ownType !== undefined && below.length > 0) return oneTypeProblem(first, ownType, below);
+    const homes = Object.entries(LAYER_FOLDERS).flatMap(([layer, folders]) =>
+        Object.entries(folders).map(([name, kind]) => ({ kind, place: `${layer}/${name}/` })),
+    );
+    const place = homes.find(({ kind }) => kind === type)?.place;
+    if (place !== undefined) return `*.${type}.ts belongs in ${place}`;
     const misfiled = folder === 'view' ? partProblem(type, rest[0] === 'components') : null;
     if (misfiled !== null) return misfiled;
     if (ANY_LAYER_TYPES.includes(type) || LAYER_TYPES[folder].includes(type)) return null;

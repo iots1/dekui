@@ -13,15 +13,15 @@ import {
 import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
-import type { IGuest } from '../../../guest-bc/guests/domain/interfaces/guest.interface.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IGuest } from '../../../guest-bc/guests/domain/models/guest.model.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
 import { t } from '../contracts.text.ts';
 import { bahtText, formatAmount } from '../domain/baht.util.ts';
 import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import { canHoldScan } from '../domain/contract-file.model.ts';
-import { endDateOf } from '../domain/contract.model.ts';
+import type { IContract } from '../domain/models/contract.model.ts';
+import { canHoldScan } from '../domain/scan.usecase.ts';
 import { paperOf, partiesOf, sign } from '../domain/signing.usecase.ts';
-import type { Contract } from '../domain/types/contract.type.ts';
+import { endDateOf } from '../domain/terms.usecase.ts';
 import { createLeaseDocumentView } from '../view/lease-document.view.ts';
 import { endSigned } from './contract-ending.presenter.ts';
 import { createContractFiles } from './contract-files.presenter.ts';
@@ -33,7 +33,7 @@ const money = (amount: number): string => `${formatAmount(amount)} บาท (${
 export function createLeasePresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms, reservations } = ctx.services;
     const id = ctx.params['contract'] ?? '';
-    let shown: { contract: Contract; guest: IGuest; room: IRoom } | null = null;
+    let shown: { contract: IContract; guest: IGuest; room: IRoom } | null = null;
     const reading = createHeldRead();
 
     const scans = createContractFiles(ctx, () => view);
@@ -52,7 +52,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         else ctx.toast(t('Sign the contract before attaching a scan'), 'error');
     }
 
-    function standingOf(contract: Contract): string {
+    function standingOf(contract: IContract): string {
         if (contract.status === 'DRAFT') {
             return t('Draft. Print two copies, sign them, then mark it as signed');
         }

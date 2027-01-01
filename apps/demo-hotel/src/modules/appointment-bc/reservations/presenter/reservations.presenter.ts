@@ -11,7 +11,7 @@ import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.
 import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import type { IReservation } from '../domain/interfaces/reservation.interface.ts';
+import type { IReservation } from '../domain/models/reservation.model.ts';
 import type { StayView } from '../domain/types/stay-view.type.ts';
 import { t } from '../reservations.text.ts';
 import { createReservationsView } from '../view/index.view.ts';

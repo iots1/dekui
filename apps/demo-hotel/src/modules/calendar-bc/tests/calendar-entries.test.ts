@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { IReservation } from '../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
-import type { ICalendarInfo } from '../calendar/domain/interfaces/calendar-info.interface.ts';
+import type { IReservation } from '../../appointment-bc/reservations/domain/models/reservation.model.ts';
+import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
+import type { ICalendarInfo } from '../calendar/domain/models/calendar-info.model.ts';
 import {
     calendarEntriesOf,
     calendarItemsOf,

@@ -2,21 +2,20 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
 
-import { EventService } from '../calendar/api/event.service.ts';
 import { MAX_RULE_INTERVAL } from '../calendar/domain/constants/recurrence.constants.ts';
 import { isUnreadRule, reminderLeadOf, rulePartsOf } from '../calendar/domain/describe.usecase.ts';
+import { draftOf } from '../calendar/domain/event-draft.usecase.ts';
 import {
     checkForm,
     draftFromForm,
     formOf,
     ruleAfterEdit,
 } from '../calendar/domain/event-form.usecase.ts';
-import { draftOf } from '../calendar/domain/event.model.ts';
-import type { ICalendarEvent } from '../calendar/domain/interfaces/calendar-event.interface.ts';
 import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';
 import type { IEventForm } from '../calendar/domain/interfaces/event-form.interface.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { IRule } from '../calendar/domain/interfaces/rule.interface.ts';
+import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
 import {
     formatRule,
     occurrencesOf,
@@ -31,6 +30,7 @@ import {
     seriesIdOf,
     shownOf,
 } from '../calendar/domain/series.usecase.ts';
+import { EventRepository } from '../calendar/infrastructure/repositories/event.repository.ts';
 import { describeRule } from '../calendar/presenter/describe.util.ts';
 import { mockResources } from '../mock/index.ts';
 
@@ -490,7 +490,7 @@ test('calendar: new words for the whole series keep its single changes', () => {
         original_starts_at: '2027-01-05T09:00',
     });
     const target = occurrence([daily, single], '2027-01-04');
-    const draft = { ...draftOf(daily), title_th: 'ใหม่' };
+    const draft = { ...draftOf(daily), title: { th: 'ใหม่', en: null } };
     assert.deepEqual(changeOccurrence([daily, single], target, draft, 'all').remove, []);
 });
 
@@ -614,7 +614,7 @@ test('calendar: a series and its changes are written and read back', async () =>
         prefix: '',
         basePath: '/api',
     });
-    const service = new EventService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    const service = new EventRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 
     await service.create(draftOf(daily));
     const events = await service.findAll();
@@ -629,7 +629,7 @@ test('calendar: a series and its changes are written and read back', async () =>
 });
 
 /** The events of this test, in the columns of the table. */
-function seeded(events: ICalendarEvent[]): EventService {
+function seeded(events: ICalendarEvent[]): EventRepository {
     const rows = events.map(({ title, ...rest }) => ({
         ...rest,
         title_th: title.th,
@@ -640,7 +640,7 @@ function seeded(events: ICalendarEvent[]): EventService {
         seed: (): Promise<unknown> => Promise.resolve(resource.type === 'events' ? rows : []),
     }));
     const fetch = createMockFetch({ resources, storage: memory(), prefix: '', basePath: '/api' });
-    return new EventService({ api: new ApiClient({ baseUrl: '/api', fetch }) });
+    return new EventRepository({ api: new ApiClient({ baseUrl: '/api', fetch }) });
 }
 
 const at = (id: string, starts_at: string, more: Partial<ICalendarEvent> = {}): ICalendarEvent =>

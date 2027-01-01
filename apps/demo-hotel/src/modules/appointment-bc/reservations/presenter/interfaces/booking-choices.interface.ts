@@ -1,5 +1,5 @@
-import type { IGuestName } from '../../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
-import type { IReservation } from '../../domain/interfaces/reservation.interface.ts';
+import type { IGuestName } from '../../../../guest-bc/guests/domain/models/guest-name.model.ts';
+import type { IReservation } from '../../domain/models/reservation.model.ts';
 
 /** What the booking form is opened with. */
 export interface IBookingChoices {

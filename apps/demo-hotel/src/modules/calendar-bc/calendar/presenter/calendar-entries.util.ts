@@ -12,13 +12,13 @@ import {
 } from '@dekui/desktop-shell';
 
 import { STATUS_LABELS } from '../../../appointment-bc/reservations/domain/constants/status.constants.ts';
-import type { IReservation } from '../../../appointment-bc/reservations/domain/interfaces/reservation.interface.ts';
-import type { IGuestName } from '../../../guest-bc/guests/domain/interfaces/guest-name.interface.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/interfaces/room.interface.ts';
+import type { IReservation } from '../../../appointment-bc/reservations/domain/models/reservation.model.ts';
+import type { IGuestName } from '../../../guest-bc/guests/domain/models/guest-name.model.ts';
+import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
 import { t } from '../calendar.text.ts';
-import type { ICalendarEvent } from '../domain/interfaces/calendar-event.interface.ts';
-import type { ICalendarInfo } from '../domain/interfaces/calendar-info.interface.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
+import type { ICalendarEvent } from '../domain/models/calendar-event.model.ts';
+import type { ICalendarInfo } from '../domain/models/calendar-info.model.ts';
 import { occurrencesOf } from '../domain/recurrence.usecase.ts';
 import { findEvents } from '../domain/search.usecase.ts';
 import type { ICalendarItem } from '../view/interfaces/calendar-item.interface.ts';

@@ -20,16 +20,19 @@ async function write(path: string, code: string): Promise<void> {
 
 test('a layer that reaches where it may not is named', async () => {
     const base = 'src/modules/x-bc/a';
-    await write(`${base}/domain/bad.model.ts`, "import { h } from '@dekui/desktop-shell';\n");
+    await write(`${base}/domain/bad.usecase.ts`, "import { h } from '@dekui/desktop-shell';\n");
     await write(`${base}/view/bad.view.ts`, "import { rule } from '../domain/a.model.ts';\n");
-    await write(`${base}/api/bad.service.ts`, "import { x } from '../view/a.view.ts';\n");
+    await write(
+        `${base}/infrastructure/bad.service.ts`,
+        "import { x } from '../view/a.view.ts';\n",
+    );
     await write(
         `${base}/presenter/bad.presenter.ts`,
         "import { h } from '@dekui/desktop-shell';\n",
     );
     await write(
         `${base}/presenter/other.presenter.ts`,
-        "import { x } from '../../b/api/b.service.ts';\n",
+        "import { x } from '../../b/infrastructure/b.service.ts';\n",
     );
     await write(
         `${base}/view/fine.view.ts`,
@@ -38,7 +41,7 @@ test('a layer that reaches where it may not is named', async () => {
     // The same module name in another context is another module.
     await write(
         `${base}/presenter/far.presenter.ts`,
-        "import { x } from '../../../y-bc/a/api/a.service.ts';\n",
+        "import { x } from '../../../y-bc/a/infrastructure/a.service.ts';\n",
     );
     const found = layerViolations(app);
     assert.equal(found.length, 6, found.join('\n'));
@@ -97,19 +100,76 @@ test('an interface or a type alias stands in a file of its own, named for it', a
     assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
 
     await write(
-        `${module}/domain/room.model.ts`,
+        `${module}/domain/room.usecase.ts`,
         'export interface Room {}\ntype Code = string;\n',
     );
     await write(`${module}/domain/interfaces/two.interface.ts`, 'export interface Two {}\n');
     await write(`${module}/domain/stray.interface.ts`, 'export interface IStray {}\n');
     await write(`${module}/domain/types/rule.util.ts`, '');
     const problems = layerViolations(app).join('\n');
-    assert.match(problems, /room\.model\.ts declares Room: .*in interfaces\//);
-    assert.match(problems, /room\.model\.ts declares Code: .*in types\//);
+    assert.match(problems, /room\.usecase\.ts declares Room: .*in interfaces\//);
+    assert.match(problems, /room\.usecase\.ts declares Code: .*in types\//);
     assert.match(problems, /two\.interface\.ts holds one interface, named ITwo/);
     assert.match(problems, /stray\.interface\.ts: \*\.interface\.ts belongs in interfaces\//);
     assert.match(problems, /rule\.util\.ts: only \*\.type\.ts stands in types\//);
     assert.equal(layerViolations(app).length, before + 5, problems);
+});
+
+test('models/ holds a record and its guard, dto/ a shape alone, and each stands nowhere else', async () => {
+    const module = 'src/modules/x-bc/records';
+    const before = layerViolations(app).length;
+    await write(
+        `${module}/domain/models/guest.model.ts`,
+        'export interface IGuest {}\nexport const isGuest = (value: unknown): value is IGuest => true;\n',
+    );
+    await write(
+        `${module}/infrastructure/dto/guest-write.dto.ts`,
+        "import type { IGuest } from '../../domain/models/guest.model.ts';\n\nexport interface IGuestWriteDto extends Omit<IGuest, 'id'> {}\n",
+    );
+    // One that no model stands behind, and one that is a union.
+    await write(
+        `${module}/infrastructure/dto/desk-today.dto.ts`,
+        'export interface IDeskTodayDto {}\n',
+    );
+    await write(
+        `${module}/infrastructure/dto/answer.dto.ts`,
+        "export type AnswerDto = { code: 'A' } | { code: 'B' };\n",
+    );
+    await write(`${module}/infrastructure/repositories/guest.repository.ts`, '');
+    await write(`${module}/infrastructure/guest.mapper.ts`, '');
+    assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
+
+    await write(
+        `${module}/domain/models/rule.model.ts`,
+        'export interface IRule {}\nexport const holds = (): boolean => true;\n',
+    );
+    await write(`${module}/domain/models/named.model.ts`, 'export interface IOther {}\n');
+    await write(`${module}/domain/loose.model.ts`, '');
+    await write(
+        `${module}/infrastructure/dto/checked.dto.ts`,
+        'export interface ICheckedDto {}\nexport const isChecked = true;\n',
+    );
+    await write(`${module}/infrastructure/dto/plain.dto.ts`, 'export interface IPlain {}\n');
+    await write(`${module}/infrastructure/stray.repository.ts`, '');
+    await write(`${module}/infrastructure/repositories/odd.util.ts`, '');
+    await write(
+        `${module}/view/sent.view.ts`,
+        "import type { IPlain } from '../infrastructure/dto/plain.dto.ts';\n",
+    );
+    const problems = layerViolations(app).join('\n');
+    for (const expected of [
+        /rule\.model\.ts holds its record and the guard of it: .*usecase/,
+        /named\.model\.ts holds one record, named INamed/,
+        /loose\.model\.ts: \*\.model\.ts belongs in domain\/models\//,
+        /checked\.dto\.ts holds a shape alone: .*mapper/,
+        /plain\.dto\.ts holds one record, named IPlainDto/,
+        /stray\.repository\.ts: \*\.repository\.ts belongs in infrastructure\/repositories\//,
+        /odd\.util\.ts: only \*\.repository\.ts stands in repositories\//,
+        /sent\.view\.ts imports .*view\/ may not import from infrastructure\//,
+    ]) {
+        assert.match(problems, expected);
+    }
+    assert.equal(layerViolations(app).length, before + 8, problems);
 });
 
 test('constants/ stands in a layer, or beside the layers for all of them', async () => {
@@ -164,9 +224,9 @@ test('operations/ may use both sides, and no context knows it', async () => {
     const before = layerViolations(app).length;
     await write('src/modules/p-bc/a/interfaces/b-of-a.interface.ts', 'export interface IBOfA {}\n');
     await write(
-        `${facade}/api/a-with-b-operations.service.ts`,
+        `${facade}/infrastructure/a-with-b-operations.service.ts`,
         [
-            "import type { AService } from '../../../modules/p-bc/a/api/a.service.ts';",
+            "import type { AService } from '../../../modules/p-bc/a/infrastructure/a.service.ts';",
             "import type { IBOfA } from '../../../modules/p-bc/a/interfaces/b-of-a.interface.ts';",
             "import { rule } from '../../../modules/q-bc/b/domain/b.model.ts';",
         ].join('\n'),
@@ -174,12 +234,12 @@ test('operations/ may use both sides, and no context knows it', async () => {
     assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
 
     await write(
-        `${facade}/api/builds.service.ts`,
-        "import { AService } from '../../../modules/p-bc/a/api/a.service.ts';\n",
+        `${facade}/infrastructure/builds.service.ts`,
+        "import { AService } from '../../../modules/p-bc/a/infrastructure/a.service.ts';\n",
     );
     await write(
-        `${facade}/domain/reaches.model.ts`,
-        "import type { AService } from '../../../modules/p-bc/a/api/a.service.ts';\n",
+        `${facade}/domain/reaches.usecase.ts`,
+        "import type { AService } from '../../../modules/p-bc/a/infrastructure/a.service.ts';\n",
     );
     await write(`${facade}/loose.util.ts`, '');
     await write(
@@ -188,7 +248,7 @@ test('operations/ may use both sides, and no context knows it', async () => {
     );
     const problems = layerViolations(app).join('\n');
     assert.match(problems, /builds\.service\.ts imports .*only types/);
-    assert.match(problems, /reaches\.model\.ts imports .*through its domain/);
+    assert.match(problems, /reaches\.usecase\.ts imports .*through its domain/);
     assert.match(problems, /loose\.util\.ts: only a-with-b\.module\.ts/);
     assert.match(problems, /knows\.presenter\.ts imports .*no context knows operations/);
     assert.equal(layerViolations(app).length, before + 4, problems);
@@ -223,23 +283,23 @@ test('the manifest of a facade is given the services, and builds only its own', 
     await write(
         `${facade}/c-with-d.module.ts`,
         [
-            "import type { CService } from '../../modules/p-bc/c/api/c.service.ts';",
-            "import { type DService } from '../../modules/q-bc/d/api/d.service.ts';",
-            "import { CWithDOperationsService } from './api/c-with-d-operations.service.ts';",
+            "import type { CService } from '../../modules/p-bc/c/infrastructure/c.service.ts';",
+            "import { type DService } from '../../modules/q-bc/d/infrastructure/d.service.ts';",
+            "import { CWithDOperationsService } from './infrastructure/c-with-d-operations.service.ts';",
         ].join('\n'),
     );
     await write(
         'src/modules/p-bc/c/c.module.ts',
-        "import { CService } from './api/c.service.ts';\n",
+        "import { CService } from './infrastructure/c.service.ts';\n",
     );
     assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
 
     await write(
         `${facade}/c-with-d.module.ts`,
         [
-            "import { CService } from '../../modules/p-bc/c/api/c.service.ts';",
-            "const load = () => import('../../modules/q-bc/d/api/d.service.ts');",
-            "import { OtherOperationsService } from '../a-with-b/api/a-with-b-operations.service.ts';",
+            "import { CService } from '../../modules/p-bc/c/infrastructure/c.service.ts';",
+            "const load = () => import('../../modules/q-bc/d/infrastructure/d.service.ts');",
+            "import { OtherOperationsService } from '../a-with-b/infrastructure/a-with-b-operations.service.ts';",
         ].join('\n'),
     );
     const problems = layerViolations(app).join('\n');
@@ -295,7 +355,7 @@ test('no layer takes all of the kit, which holds what it may not use', async () 
         'view/all.view.ts': "import * as kit from '@dekui/desktop-shell';",
         'view/seen.view.ts': "import type * as kit from '@dekui/desktop-shell';",
         'presenter/all.presenter.ts': "export * from '@dekui/desktop-shell';",
-        'api/all.service.ts': "const kit = () => import('@dekui/desktop-shell');",
+        'infrastructure/all.service.ts': "const kit = () => import('@dekui/desktop-shell');",
     };
     for (const [path, code] of Object.entries(files)) await write(`${module}/${path}`, code);
     const problems = layerViolations(app).join('\n');
@@ -310,8 +370,8 @@ test('a facade builds no second service through a namespace either', async () =>
     await write(
         'src/operations/e-with-f/e-with-f.module.ts',
         [
-            "import type * as types from '../../modules/p-bc/e/api/e.service.ts';",
-            "import * as api from '../../modules/q-bc/f/api/f.service.ts';",
+            "import type * as types from '../../modules/p-bc/e/infrastructure/e.service.ts';",
+            "import * as api from '../../modules/q-bc/f/infrastructure/f.service.ts';",
         ].join('\n'),
     );
     const problems = layerViolations(app).join('\n');
@@ -324,8 +384,8 @@ test('a manifest builds its own services, and is given those of another module',
     await write(
         'src/modules/p-bc/g/g.module.ts',
         [
-            "import { GService } from './api/g.service.ts';",
-            "import type { HService } from '../../q-bc/h/api/h.service.ts';",
+            "import { GService } from './infrastructure/g.service.ts';",
+            "import type { HService } from '../../q-bc/h/infrastructure/h.service.ts';",
             "import { rule } from '../../q-bc/h/domain/h.model.ts';",
             'const services = (deps: unknown) => ({ g: new GService(deps) });',
         ].join('\n'),
@@ -335,7 +395,7 @@ test('a manifest builds its own services, and is given those of another module',
     await write(
         'src/modules/p-bc/g/g.module.ts',
         [
-            "import { HService } from '../../q-bc/h/api/h.service.ts';",
+            "import { HService } from '../../q-bc/h/infrastructure/h.service.ts';",
             'const services = (deps: unknown) => ({ h: new HService(deps) });',
         ].join('\n'),
     );
@@ -351,14 +411,14 @@ test('what is no manifest builds no service, under any name', async () => {
     await write('src/modules/x-bc/tests/desk.util.ts', 'const made = new BService();\n');
     assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
 
-    const own = "from '../api/b.service.ts';";
+    const own = "from '../infrastructure/b.service.ts';";
     const files = {
         [`${module}/presenter/b.presenter.ts`]: `import { BService } ${own}\nnew BService();`,
         [`${module}/presenter/other-name.presenter.ts`]: `import { BService as B } ${own}\nnew B();`,
         [`${module}/presenter/all.presenter.ts`]: `import * as api ${own}\nnew api.BService();`,
         [`${module}/view/b.view.ts`]: 'const make = () => new BService();',
         [`${module}/domain/b.usecase.ts`]: 'const make = () => new BService();',
-        [`${module}/api/c.service.ts`]:
+        [`${module}/infrastructure/c.service.ts`]:
             "import { BService } from './b.service.ts';\nnew BService();",
         'src/shared/presenter/builds.util.ts': 'const make = () => new BService();',
         'src/registry.config.ts': 'const made = new BService();',
@@ -377,7 +437,7 @@ test('what is no manifest builds no service, under any name', async () => {
 test('the entry point builds the service of the session, and no other', async () => {
     const before = layerViolations(app).length;
     const session =
-        "import { SessionService } from './modules/auth-bc/session/api/session.service.ts';\n" +
+        "import { SessionService } from './modules/auth-bc/session/infrastructure/session.service.ts';\n" +
         'await new SessionService({}).findAll();\n';
     await write('src/main.entry.ts', session);
     assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
@@ -385,11 +445,11 @@ test('the entry point builds the service of the session, and no other', async ()
     await write(
         'src/main.entry.ts',
         session +
-            "import { GService } from './modules/p-bc/g/api/g.service.ts';\nnew GService();\n",
+            "import { GService } from './modules/p-bc/g/infrastructure/g.service.ts';\nnew GService();\n",
     );
     await write(
         'src/other.entry.ts',
-        "import { SessionService } from './modules/auth-bc/session/api/session.service.ts';\n" +
+        "import { SessionService } from './modules/auth-bc/session/infrastructure/session.service.ts';\n" +
             'new SessionService({});\n',
     );
     const problems = layerViolations(app).join('\n');
@@ -409,14 +469,17 @@ test('a template without ${} is a path like a quoted one', async () => {
 
     await write(
         `${module}/view/reaches.view.ts`,
-        'const load = () => import(`../api/a.service.ts`);\n',
+        'const load = () => import(`../infrastructure/a.service.ts`);\n',
     );
     await write(
         `${module}/templates.module.ts`,
-        'const load = () => import(`../../q-bc/h/api/h.service.ts`);\n',
+        'const load = () => import(`../../q-bc/h/infrastructure/h.service.ts`);\n',
     );
     const problems = layerViolations(app).join('\n');
-    assert.match(problems, /reaches\.view\.ts imports '\.\.\/api\/a\.service\.ts': view\/ may not/);
+    assert.match(
+        problems,
+        /reaches\.view\.ts imports '\.\.\/infrastructure\/a\.service\.ts': view\/ may not/,
+    );
     assert.match(problems, /templates\.module\.ts imports .*h\.service\.ts.*deps\.services/);
     assert.equal(layerViolations(app).length, before + 2, problems);
 });
@@ -433,7 +496,7 @@ test('an import() whose path is worked out is one the check cannot follow', asyn
 
     const files = {
         [`${module}/view/a.view.ts`]: 'const load = (name) => import(`./${name}.view.ts`);',
-        [`${module}/domain/a.model.ts`]: "const load = (name) => import('./' + name);",
+        [`${module}/domain/a.usecase.ts`]: "const load = (name) => import('./' + name);",
         [`${module}/presenter/a.presenter.ts`]: 'const load = (path) => import(path);',
         [`${module}/computed.module.ts`]: 'const load = (name) => import(`./view/${name}.ts`);',
         'src/shared/presenter/loads.util.ts': 'const load = (path) => import(path);',
@@ -454,8 +517,8 @@ test('an import() whose path is worked out is one the check cannot follow', asyn
 test('the manifest of a module builds each of its services once', async () => {
     const manifest = 'src/modules/p-bc/twice/twice.module.ts';
     const own =
-        "import { TService } from './api/t.service.ts';\n" +
-        "import { UService } from './api/u.service.ts';\n";
+        "import { TService } from './infrastructure/t.service.ts';\n" +
+        "import { UService } from './infrastructure/u.service.ts';\n";
     const before = layerViolations(app).length;
     await write(
         manifest,
@@ -465,10 +528,10 @@ test('the manifest of a module builds each of its services once', async () => {
 
     const second = {
         'the same name': `${own}const a = new TService();\nconst b = () => new TService();`,
-        'another name': `${own}import { TService as T } from './api/t.service.ts';
+        'another name': `${own}import { TService as T } from './infrastructure/t.service.ts';
 new TService();
 new T();`,
-        'a namespace': `${own}import * as api from './api/t.service.ts';
+        'a namespace': `${own}import * as api from './infrastructure/t.service.ts';
 new TService();
 new api.TService();`,
     };

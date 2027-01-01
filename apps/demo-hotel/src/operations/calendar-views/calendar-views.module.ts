@@ -2,7 +2,7 @@
 import type { IAppModule } from '@dekui/desktop-shell';
 
 import type { IReservationsNeeds } from '../../modules/appointment-bc/reservations/interfaces/reservations-needs.interface.ts';
-import { CalendarViewsOperationsService } from './api/calendar-views-operations.service.ts';
+import { CalendarViewsOperationsService } from './infrastructure/calendar-views-operations.service.ts';
 
 const calendarViews: IAppModule = {
     id: 'calendar-views',
