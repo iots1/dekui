@@ -37,7 +37,7 @@ import { RoomRepository } from '../src/modules/property-bc/rooms/infrastructure/
 import { RoomDeskOperationsService } from '../src/operations/room-desk/infrastructure/room-desk-operations.service.ts';
 import { writeThenReload } from '../src/shared/presenter/page-data.util.ts';
 
-// The pretend server signs and ends by its own clock, so the rows stand around the real day.
+// The pretend server checks in, signs and ends by its own clock, so the rows stand around the real day.
 const TODAY = todayIso();
 const LATER = addDays(TODAY, 2);
 const REFUSED = 'You have no permission to do this';
@@ -279,9 +279,9 @@ const WRITES: Write[] = [
     { name: 'book', method: 'POST', path: '/reservations', body: booking, needs: [STAYS.create] },
     {
         name: 'check in',
-        method: 'PUT',
-        path: '/reservations/booked',
-        body: { status: 'CHECKED_IN' },
+        method: 'POST',
+        path: '/reservations/booked/check-in',
+        body: {},
         needs: [STAYS.checkIn],
     },
     {
@@ -551,6 +551,7 @@ test('a status that only an action writes is written by no other request', async
     const hotel = await server(sessionOf('ADMIN'));
     const before = await everyRow(hotel);
     const writes: [string, object][] = [
+        ['/reservations/booked', { status: 'CHECKED_IN' }],
         ['/reservations/in', { status: 'CHECKED_OUT' }],
         ['/contracts/draft', { status: 'SIGNED' }],
         ['/contracts/to-come', { status: 'ENDED' }],

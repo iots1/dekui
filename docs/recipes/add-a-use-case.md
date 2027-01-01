@@ -2,7 +2,8 @@
 
 Checking a guest out writes the stay and the room. With two requests, one could be written and not the other, so
 it is one request: an action of the mock ([how actions work](../guide.md#actions-writes-that-belong-together)).
-The check-out of `demo-hotel` is the example.
+The check-out of `demo-hotel` is the example. Its check-in writes once, and is an action all the same, so that the
+server asks the rule of the rows as they are now.
 
 1. `domain/`: the use case is a pure function that answers what is to be written, or a code (`checkOut` in
    `reservations/domain/usecases/stay.usecase.ts`). Add the action's name to `domain/constants/actions.constants.ts`, and

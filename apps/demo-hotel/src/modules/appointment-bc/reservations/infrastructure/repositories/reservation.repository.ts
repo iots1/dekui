@@ -145,6 +145,12 @@ export class ReservationRepository {
         return this.#api.update(path, isReservation, dto);
     }
 
+    /** The server asks the rule again, of the stay and the room as they are now. */
+    checkIn(id: string): Promise<IReservation> {
+        const stay = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
+        return this.#api.act(`${stay}/${STAY_ACTIONS.checkIn}`, isReservation);
+    }
+
     /** Checks the stay out and leaves its room for cleaning: one request. */
     checkOut(id: string): Promise<IReservation> {
         const stay = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;

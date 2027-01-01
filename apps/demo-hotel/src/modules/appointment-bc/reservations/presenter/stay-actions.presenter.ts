@@ -76,10 +76,7 @@ export function createStayActions(
                 ctx.toast(stayRefusalTextOf(outcome.error), 'error');
                 return;
             }
-            await change(
-                () => reservations.setStatus(stay.id, outcome.result.status),
-                t('Checked in'),
-            );
+            await change(() => reservations.checkIn(stay.id), t('Checked in'));
         },
 
         async checkOut(id): Promise<void> {

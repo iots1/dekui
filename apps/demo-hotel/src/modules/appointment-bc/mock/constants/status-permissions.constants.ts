@@ -2,9 +2,8 @@ import { RESERVATIONS_PERMISSIONS } from '../../reservations/domain/constants/pe
 
 /**
  * What writing each status of a stay needs. A status that is not here, nobody writes: a stay is
- * checked out by its action, which leaves the room for cleaning with it.
+ * checked in and out by its actions, which ask the rule of the rows as they are now.
  */
 export const STAY_STATUS_PERMISSIONS: ReadonlyMap<unknown, string> = new Map([
-    ['CHECKED_IN', RESERVATIONS_PERMISSIONS.checkIn],
     ['CANCELLED', RESERVATIONS_PERMISSIONS.cancel],
 ]);

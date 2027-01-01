@@ -66,7 +66,7 @@ export class RoomDeskOperationsService implements IRoomDesk {
         const { room, stay } = found;
         const outcome = checkIn(stay, room, today);
         if (outcome.error !== undefined) return outcome;
-        await this.#reservations.setStatus(stay.id, outcome.result.status);
+        await this.#reservations.checkIn(stay.id);
         return { result: room };
     }
 

@@ -9,8 +9,11 @@ import {
     isEndingInput,
 } from '../contracts/domain/usecases/ending.usecase.ts';
 import { isContractPaper, isSigningRefusal } from '../contracts/domain/usecases/signing.usecase.ts';
-import { isCheckOutRefusal } from '../reservations/domain/check-out-refusal-guard.util.ts';
 import { isReservation } from '../reservations/domain/models/reservation.model.ts';
+import {
+    isCheckInRefusal,
+    isCheckOutRefusal,
+} from '../reservations/domain/stay-refusal-guard.util.ts';
 
 /** Accepts the record, and refuses it when any one field is gone. */
 function assertEveryField<Value>(isRecord: Guard<Value>, record: object): void {
@@ -84,6 +87,13 @@ test('a kept file has every field', () => {
         size: 12,
     };
     assertEveryField(isContractFile, file);
+});
+
+test('a refused check-in is known by its code, and names the room where its words do', () => {
+    assert.equal(isCheckInRefusal({ code: 'NOT_DUE' }), true);
+    assert.equal(isCheckInRefusal({ code: 'ROOM_NOT_READY', room: '101' }), true);
+    assert.equal(isCheckInRefusal({ code: 'ROOM_NOT_READY' }), false);
+    assert.equal(isCheckInRefusal({ code: 'NOT_CHECKED_IN' }), false);
 });
 
 test('a refused check-out is known by its code', () => {

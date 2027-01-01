@@ -1,7 +1,7 @@
 /** Why a stay rule refused, in words. */
 import { messageOf, refusalIn } from '@dekui/desktop-shell';
 
-import { isCheckOutRefusal } from '../domain/check-out-refusal-guard.util.ts';
+import { isStayActionRefusal } from '../domain/stay-refusal-guard.util.ts';
 import type { StayRefusal } from '../domain/types/stay-refusal.type.ts';
 import { t } from '../reservations.text.ts';
 
@@ -38,6 +38,6 @@ export function stayRefusalTextOf(refusal: StayRefusal): string {
 
 /** A write that the server did not do, in words: a refusal by its code. */
 export function stayFailureTextOf(error: unknown): string {
-    const refusal = refusalIn(error, isCheckOutRefusal);
+    const refusal = refusalIn(error, isStayActionRefusal);
     return refusal === null ? messageOf(error) : stayRefusalTextOf(refusal);
 }

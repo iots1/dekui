@@ -1,10 +1,11 @@
-/** A check-out is one request: the stay and its room are written together, or neither. */
+/** What the server does to a stay in one request, asking the rule of the rows as they are now. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiError, type MockSession } from '@dekui/desktop-shell';
+import { addDays, ApiError, todayIso, type MockSession } from '@dekui/desktop-shell';
 
 import { RoomRepository } from '../../property-bc/rooms/infrastructure/repositories/room.repository.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
+import type { ReservationStatus } from '../reservations/domain/types/reservation-status.type.ts';
 import { ReservationRepository } from '../reservations/infrastructure/repositories/reservation.repository.ts';
 import { stayFailureTextOf } from '../reservations/presenter/stay-refusal.util.ts';
 import { office } from './office.util.ts';
@@ -87,4 +88,74 @@ test('a check-out that stops between its two writes leaves both as they were', a
 
 test('a failure that is no refusal is told as it came', () => {
     assert.equal(stayFailureTextOf(new Error('The server is away')), 'The server is away');
+});
+
+// The server checks in by its own clock, so these rows stand around the real day.
+const TODAY = todayIso();
+
+/** A stay that may be checked in today, but for what is said otherwise. */
+function due(
+    { arrival = 0, nights = 2, status = 'BOOKED', room = 'READY' } = {},
+    session?: MockSession,
+): ReturnType<typeof office> & { reservations: ReservationRepository } {
+    const arrival_date = addDays(TODAY, arrival);
+    const rows = {
+        rooms: [{ ...ROWS.rooms[0], status: room }],
+        reservations: [
+            {
+                id: 'due',
+                guest_id: 'g1',
+                room_id: 'r1',
+                arrival_date,
+                departure_date: addDays(arrival_date, nights),
+                status,
+            },
+        ],
+    };
+    const server = office(rows, session === undefined ? {} : { session });
+    return { ...server, reservations: new ReservationRepository({ api: server.api }) };
+}
+
+const failureOf = (asked: Promise<unknown>): Promise<unknown> =>
+    asked.then(
+        () => null,
+        (caught: unknown) => caught,
+    );
+
+test('a check-in is written once, and the second front desk is told why not', async () => {
+    const { reservations, stored } = due();
+    assert.equal((await reservations.checkIn('due')).status, 'CHECKED_IN');
+    const before = await stored();
+    const error = await failureOf(reservations.checkIn('due'));
+    assert.equal(stayFailureTextOf(error), 'Only a booked stay can be checked in');
+    assert.equal(await stored(), before);
+});
+
+test('the server refuses a check-in by the rows as they are, whatever the page showed', async () => {
+    const refused: [Parameters<typeof due>[0], string][] = [
+        [{ status: 'CANCELLED' }, 'Only a booked stay can be checked in'],
+        [{ arrival: 1 }, 'The guest is not due yet'],
+        [{ arrival: -2 }, 'This stay has already ended'],
+        [{ room: 'CLEANING' }, 'Room 101 is not ready'],
+        [{ room: 'MAINTENANCE' }, 'Room 101 is not ready'],
+    ];
+    for (const [rows, words] of refused) {
+        const { reservations, stored } = due(rows);
+        const before = await stored();
+        const error = await failureOf(reservations.checkIn('due'));
+        assert.ok(error instanceof ApiError, words);
+        assert.equal(error.status, 409, words);
+        assert.equal(stayFailureTextOf(error), words);
+        assert.equal(await stored(), before, words);
+    }
+});
+
+test('a stay is checked in by its action only, and by who may', async () => {
+    const status: ReservationStatus = 'CHECKED_IN';
+    const clerk = due({}, { permissions: [RESERVATIONS_PERMISSIONS.checkIn] });
+    const before = await clerk.stored();
+    await assert.rejects(clerk.reservations.setStatus('due', status), { status: 403 });
+    const reader = due({}, { permissions: [RESERVATIONS_PERMISSIONS.list, 'page:view_rooms'] });
+    await assert.rejects(reader.reservations.checkIn('due'), { status: 403 });
+    assert.deepEqual([await clerk.stored(), await reader.stored()], [before, before]);
 });

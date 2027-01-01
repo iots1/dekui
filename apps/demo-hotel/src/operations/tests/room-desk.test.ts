@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiClient, createMockFetch, type Fetch } from '@dekui/desktop-shell';
+import { addDays, ApiClient, createMockFetch, todayIso, type Fetch } from '@dekui/desktop-shell';
 
 import { mockResources as appointmentBc } from '../../modules/appointment-bc/mock/index.ts';
 import { RESERVATIONS_ROUTES } from '../../modules/appointment-bc/reservations/domain/constants/routes.constants.ts';
@@ -13,8 +13,9 @@ import { deskFailureTextOf } from '../../modules/property-bc/rooms/presenter/des
 import { GuestStaysOperationsService } from '../guest-stays/infrastructure/guest-stays-operations.service.ts';
 import { RoomDeskOperationsService } from '../room-desk/infrastructure/room-desk-operations.service.ts';
 
-const TODAY = '2027-03-10';
-const TOMORROW = '2027-03-11';
+// The pretend server checks in by its own clock, so the rows stand around the real day.
+const TODAY = todayIso();
+const TOMORROW = addDays(TODAY, 1);
 
 const ROWS: Record<string, unknown[]> = {
     rooms: [
@@ -139,6 +140,17 @@ test('a check-out that does not reach the server leaves the stay and the room as
     assert.deepEqual([room?.room.status, room?.stay], ['READY', 'IN_HOUSE']);
 });
 
+test('of two desks that check a guest in at once, the second is told why not', async () => {
+    const { desk } = hotel();
+    const [first, second] = await Promise.allSettled([
+        desk.checkIn('r1', TODAY),
+        desk.checkIn('r1', TODAY),
+    ]);
+    assert.equal(first.status, 'fulfilled');
+    assert.ok(second.status === 'rejected');
+    assert.equal(deskFailureTextOf(second.reason), 'Only a booked stay can be checked in');
+});
+
 test('of two desks that check a room out at once, the second is told why not', async () => {
     const { desk } = hotel();
     await desk.checkIn('r1', TODAY);
@@ -178,11 +190,15 @@ test('the plan keeps a guest past the departure day in the room, and no ended bo
     const rows = [
         {
             ...stayOf('late', 'g1', 'r1'),
-            arrival_date: '2027-03-01',
-            departure_date: '2027-03-09',
+            arrival_date: addDays(TODAY, -9),
+            departure_date: addDays(TODAY, -1),
             status: 'CHECKED_IN',
         },
-        { ...stayOf('ended', 'g2', 'r2'), arrival_date: '2027-03-01', departure_date: TODAY },
+        {
+            ...stayOf('ended', 'g2', 'r2'),
+            arrival_date: addDays(TODAY, -9),
+            departure_date: TODAY,
+        },
         { ...stayOf('gone', 'g3', 'r3'), status: 'CANCELLED' },
     ];
     const plan = await hotel(rows).desk.findPlan(TODAY);

@@ -247,9 +247,13 @@ asked of the rows as they are now. A table declares it in `actions`, by name, an
 
 ```ts
 actions: {
+    'check-in': { permission: RESERVATIONS_PERMISSIONS.checkIn, run: checkInStay },
     'check-out': { permission: RESERVATIONS_PERMISSIONS.checkOut, run: checkOutStay },
 },
 ```
+
+A single write is an action too when the server is to ask its rule again: the check-in writes the stay alone, but
+another desk may have checked the guest in, or the room may no longer be ready. Any other write is taken as sent.
 
 | What `run` is given | Holds |
 |---|---|

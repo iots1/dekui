@@ -16,7 +16,7 @@ import { endSignedContract, signContract } from './contract-actions.util.ts';
 import type { ISeedContract } from './interfaces/seed-contract.interface.ts';
 import type { ISeedStay } from './interfaces/seed-stay.interface.ts';
 import { onToday, startingFrom } from './seed.util.ts';
-import { checkOutStay } from './stay-actions.util.ts';
+import { checkInStay, checkOutStay } from './stay-actions.util.ts';
 
 const reservations = seedFrom('data/reservations.json');
 const contracts = seedFrom('data/contracts.json');
@@ -39,6 +39,10 @@ export const mockResources: IMockResource[] = [
             update: stayUpdateNeedOf,
         },
         actions: {
+            [STAY_ACTIONS.checkIn]: {
+                permission: RESERVATIONS_PERMISSIONS.checkIn,
+                run: checkInStay,
+            },
             [STAY_ACTIONS.checkOut]: {
                 permission: RESERVATIONS_PERMISSIONS.checkOut,
                 run: checkOutStay,
