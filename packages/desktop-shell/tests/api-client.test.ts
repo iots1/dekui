@@ -165,3 +165,119 @@ test('api: a download link is text', async () => {
     const { api } = answering(200, success(resource({ url: 7 })));
     await assert.rejects(api.downloadUrl('/items/1'), isUnreadable(200));
 });
+
+/** A server that answers each request after `delayMs`, with a good record, whatever its signal. */
+function slow(
+    delayMs: number,
+    timeoutMs?: number,
+): { api: ApiClient; asked: string[]; signals: (AbortSignal | null | undefined)[] } {
+    const asked: string[] = [];
+    const signals: (AbortSignal | null | undefined)[] = [];
+    const body = JSON.stringify(success(resource({ qty: 2 })));
+    const fetch: Fetch = (url, { method, signal }) => {
+        asked.push(`${method ?? ''} ${url}`);
+        signals.push(signal);
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                resolve(new Response(body, { status: 200 }));
+            }, delayMs);
+        });
+    };
+    const options = timeoutMs === undefined ? {} : { timeoutMs };
+    return { api: new ApiClient({ baseUrl: '/api', fetch, ...options }), asked, signals };
+}
+
+const isGivenUp = (error: unknown): boolean =>
+    error instanceof ApiError && error.status === 0 && error.isAborted;
+
+test('api: a read that is given up rejects at once, and says that nobody waits for it', async () => {
+    const { api, asked } = slow(20);
+    const reading = new AbortController();
+    const read = api.findOne('/items/1', isItem, { signal: reading.signal });
+    reading.abort();
+    await assert.rejects(read, isGivenUp);
+    assert.deepEqual(asked, ['GET /api/items/1']);
+});
+
+test('api: a read that was given up before it started asks nothing', async () => {
+    const { api, asked } = slow(0);
+    const signal = AbortSignal.abort();
+    await assert.rejects(api.findOne('/items/1', isItem, { signal }), isGivenUp);
+    await assert.rejects(api.findPage('/items', isItem, {}, { signal }), isGivenUp);
+    await assert.rejects(api.findAll('/items', isItem, {}, { signal }), isGivenUp);
+    assert.deepEqual(asked, []);
+});
+
+test('api: the request itself is told when its read is given up', async () => {
+    const { api, signals } = slow(20);
+    const reading = new AbortController();
+    const read = api.findOne('/items/1', isItem, { signal: reading.signal });
+    const isTold = (): boolean | undefined => signals[0]?.aborted;
+    assert.equal(isTold(), false);
+    reading.abort();
+    await assert.rejects(read, isGivenUp);
+    assert.equal(isTold(), true);
+});
+
+test('api: a list that is read page by page stops at the page it was given up on', async () => {
+    const asked: string[] = [];
+    const reading = new AbortController();
+    const pagination = { page: 1, page_size: 1, total: 3, total_records: 3, total_pages: 3 };
+    const page = { status, data: [resource({ qty: 2 })], meta: { ...meta, pagination }, links };
+    const fetch: Fetch = (url) => {
+        asked.push(url);
+        if (asked.length === 2) reading.abort();
+        return Promise.resolve(new Response(JSON.stringify(page), { status: 200 }));
+    };
+    const api = new ApiClient({ baseUrl: '/api', fetch });
+    await assert.rejects(api.findAll('/items', isItem, {}, { signal: reading.signal }), isGivenUp);
+    assert.equal(asked.length, 2);
+});
+
+test('api: an answer that takes too long is an error that the user is told', async () => {
+    const { api } = slow(40, 5);
+    await assert.rejects(
+        api.findOne('/items/1', isItem),
+        (error) =>
+            error instanceof ApiError &&
+            error.status === 0 &&
+            !error.isAborted &&
+            error.message === 'The server took too long to answer',
+    );
+    await assert.rejects(api.create('/items', isItem, {}), { status: 0, isAborted: false });
+});
+
+test('api: an answer in time is read, with or without a signal', async () => {
+    const { api } = slow(5, 1000);
+    const { signal } = new AbortController();
+    assert.deepEqual(await api.findOne('/items/1', isItem, { signal }), { id: '1', qty: 2 });
+    assert.deepEqual(await api.findOne('/items/1', isItem), { id: '1', qty: 2 });
+});
+
+test('api: a server that cannot be reached is not a read that was given up', async () => {
+    const fetch: Fetch = () => Promise.reject(new TypeError('Failed to fetch'));
+    const api = new ApiClient({ baseUrl: '/api', fetch });
+    const { signal } = new AbortController();
+    await assert.rejects(api.findOne('/items/1', isItem, { signal }), {
+        status: 0,
+        isAborted: false,
+        message: 'Cannot reach the server',
+    });
+});
+
+test('api: the bytes of an upload are waited for as long as they take', async () => {
+    const ticket = success(resource({ upload_url: '/store/a.pdf', object_key: 'items/a.pdf' }));
+    const record = success(resource({ qty: 2 }));
+    const fetch: Fetch = (url, { method }) => {
+        const answer = (body: object | null, afterMs: number): Promise<Response> =>
+            new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve(new Response(body === null ? null : JSON.stringify(body)));
+                }, afterMs);
+            });
+        if (method === 'PUT') return answer(null, 40);
+        return answer(url.endsWith('/presign') ? ticket : record, 0);
+    };
+    const api = new ApiClient({ baseUrl: '/api', fetch, timeoutMs: 20 });
+    assert.deepEqual(await api.upload('/items', isItem, file()), { id: '1', qty: 2 });
+});

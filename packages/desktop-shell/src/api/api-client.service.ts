@@ -2,8 +2,10 @@
 import { t } from '../i18n/shell.text.ts';
 import { listOf } from '../utils/guard.util.ts';
 import type { Guard } from '../utils/types/guard.type.ts';
+import { answeredUnless } from './answered.util.ts';
 import { REQUEST_PAGE_SIZE } from './constants/paging.constants.ts';
 import { CODE_SPAN } from './constants/status-code.constants.ts';
+import { REQUEST_TIMEOUT_MS } from './constants/timeout.constants.ts';
 import {
     isDownloadLink,
     isErrorBody,
@@ -15,6 +17,7 @@ import type { IApiClientOptions } from './interfaces/api-client-options.interfac
 import type { IErrorBody } from './interfaces/error-body.interface.ts';
 import type { IErrorObject } from './interfaces/error-object.interface.ts';
 import type { IPagedRows } from './interfaces/paged-rows.interface.ts';
+import type { IReadOptions } from './interfaces/read-options.interface.ts';
 import type { IResource } from './interfaces/resource.interface.ts';
 import type { IStatus } from './interfaces/status.interface.ts';
 import type { ISuccessBody } from './interfaces/success-body.interface.ts';
@@ -38,8 +41,10 @@ export class ApiError extends Error {
     readonly errors: IErrorObject[];
     /** The attribute a validation error points at. */
     readonly field: string | null;
+    /** The caller gave the request up: nobody waits for it, and there is nothing to tell the user. */
+    readonly isAborted: boolean;
 
-    constructor(status: number, body?: Partial<IErrorBody>) {
+    constructor(status: number, body?: Partial<IErrorBody>, isAborted = false) {
         const first = body?.errors?.[0];
         super(messageFor(first, body?.status?.message ?? `HTTP ${status}`));
         this.name = 'ApiError';
@@ -47,8 +52,16 @@ export class ApiError extends Error {
         this.code = body?.status?.code ?? status * CODE_SPAN;
         this.errors = body?.errors ?? [];
         this.field = first?.source?.pointer?.replace('/data/attributes/', '') ?? null;
+        this.isAborted = isAborted;
     }
 }
+
+/** Asked each time: a signal that was not aborted before a request may be after it. */
+const isGivenUp = (signal: AbortSignal | undefined): boolean => signal?.aborted === true;
+
+/** A request that got no answer, and why. */
+const unanswered = (message: string, isAborted = false): ApiError =>
+    new ApiError(0, { status: { code: 0, message } }, isAborted);
 
 /** An answer that is not what was promised: nothing of it may be used. */
 function unreadable(status: number): ApiError {
@@ -87,8 +100,9 @@ export class ApiClient {
     async #send(
         method: string,
         path: string,
-        { query = {}, body }: { query?: Query; body?: object } = {},
+        { query = {}, body, signal }: { query?: Query; body?: object; signal?: AbortSignal } = {},
     ): Promise<Response> {
+        if (isGivenUp(signal)) throw unanswered(t('The request was given up'), true);
         const params = new URLSearchParams();
         for (const [key, value] of Object.entries(query)) {
             for (const item of [value].flat()) {
@@ -101,16 +115,22 @@ export class ApiClient {
             ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
             ...this.#options.headers?.(),
         };
+        const timeout = AbortSignal.timeout(this.#options.timeoutMs ?? REQUEST_TIMEOUT_MS);
+        const either = signal === undefined ? timeout : AbortSignal.any([signal, timeout]);
         try {
-            return await this.#options.fetch(`${this.#options.baseUrl}${path}${search}`, {
-                method,
-                headers,
-                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-            });
+            return await answeredUnless(
+                this.#options.fetch(`${this.#options.baseUrl}${path}${search}`, {
+                    method,
+                    headers,
+                    signal: either,
+                    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+                }),
+                either,
+            );
         } catch {
-            throw new ApiError(0, {
-                status: { code: 0, message: t('Cannot reach the server') },
-            });
+            if (isGivenUp(signal)) throw unanswered(t('The request was given up'), true);
+            if (timeout.aborted) throw unanswered(t('The server took too long to answer'));
+            throw unanswered(t('Cannot reach the server'));
         }
     }
 
@@ -118,7 +138,7 @@ export class ApiClient {
         method: string,
         path: string,
         isData: Guard<Data>,
-        options: { query?: Query; body?: object } = {},
+        options: { query?: Query; body?: object; signal?: AbortSignal } = {},
     ): Promise<ISuccessBody<Data>> {
         return envelopeOf(await this.#send(method, path, options), isData);
     }
@@ -128,18 +148,24 @@ export class ApiClient {
         method: string,
         path: string,
         isItem: Guard<Item>,
-        body?: object,
+        options: { body?: object; signal?: AbortSignal } = {},
     ): Promise<Item> {
-        const options = body === undefined ? {} : { body };
         const answer = await this.#request(method, path, isResource, options);
         return itemOf(answer.data, isItem, answer.status);
     }
 
     /** Every row of a list. The server sends ten unless asked, and may refuse `ignore_limit`. */
-    async findAll<Item>(path: string, isItem: Guard<Item>, query: Query = {}): Promise<Item[]> {
+    async findAll<Item>(
+        path: string,
+        isItem: Guard<Item>,
+        query: Query = {},
+        { signal }: IReadOptions = {},
+    ): Promise<Item[]> {
         const isList = listOf(isResource);
+        const asked = signal === undefined ? {} : { signal };
         const first = await this.#request('GET', path, isList, {
             query: { ...query, ignore_limit: true },
+            ...asked,
         });
         let rows = first.data;
         const { pagination } = first.meta;
@@ -148,6 +174,7 @@ export class ApiClient {
             for (let page = 1; rows.length < pagination.total; page += 1) {
                 const next = await this.#request('GET', path, isList, {
                     query: { ...query, page, limit: REQUEST_PAGE_SIZE },
+                    ...asked,
                 });
                 if (next.data.length === 0) break;
                 rows = [...rows, ...next.data];
@@ -164,8 +191,12 @@ export class ApiClient {
         path: string,
         isItem: Guard<Item>,
         query: Query = {},
+        { signal }: IReadOptions = {},
     ): Promise<IPagedRows<Item>> {
-        const answer = await this.#request('GET', path, listOf(isResource), { query });
+        const answer = await this.#request('GET', path, listOf(isResource), {
+            query,
+            ...(signal === undefined ? {} : { signal }),
+        });
         const { pagination } = answer.meta;
         if (pagination === undefined) throw unreadable(Math.floor(answer.status.code / CODE_SPAN));
         return {
@@ -174,16 +205,16 @@ export class ApiClient {
         };
     }
 
-    findOne<Item>(path: string, isItem: Guard<Item>): Promise<Item> {
-        return this.#record('GET', path, isItem);
+    findOne<Item>(path: string, isItem: Guard<Item>, { signal }: IReadOptions = {}): Promise<Item> {
+        return this.#record('GET', path, isItem, signal === undefined ? {} : { signal });
     }
 
     create<Item>(path: string, isItem: Guard<Item>, dto: object): Promise<Item> {
-        return this.#record('POST', path, isItem, dto);
+        return this.#record('POST', path, isItem, { body: dto });
     }
 
     update<Item>(path: string, isItem: Guard<Item>, dto: object): Promise<Item> {
-        return this.#record('PUT', path, isItem, dto);
+        return this.#record('PUT', path, isItem, { body: dto });
     }
 
     /**
@@ -192,7 +223,7 @@ export class ApiClient {
      * the server refused.
      */
     act<Item>(path: string, isItem: Guard<Item>, body: object = {}): Promise<Item> {
-        return this.#record('POST', path, isItem, body);
+        return this.#record('POST', path, isItem, { body });
     }
 
     /**
@@ -209,14 +240,15 @@ export class ApiClient {
         const ticket = await this.create(`${path}/presign`, isUploadTicket, { ...dto, ...about });
         let response: Response;
         try {
-            // The URL is signed by itself: the client's own headers do not go with it.
+            // The URL is signed by itself: the client's own headers do not go with it. A large file
+            // takes as long as it takes, so this one request is not timed.
             response = await this.#options.fetch(ticket.upload_url, {
                 method: 'PUT',
                 headers: { 'Content-Type': file.type },
                 body: file,
             });
         } catch {
-            throw new ApiError(0, { status: { code: 0, message: t('Cannot reach the server') } });
+            throw unanswered(t('Cannot reach the server'));
         }
         if (!response.ok) throw new ApiError(response.status);
         const record = { ...dto, ...about, object_key: ticket.object_key };

@@ -152,6 +152,12 @@ as `204 No Content`, as done.
 that grows with time, a repository has a method named for the question and sends a `filter`, such as
 `reservations.findInHouse()`. `findPage` answers one page of the matches with the total of all of them.
 
+The three reads take `{ signal }` last, so that a page can give up what it asked, as when it closes:
+the read rejects with an `ApiError` whose `isAborted` is true, which is not for the user. A write is
+never given up half-way. Every request but the bytes of an upload is waited for 30 seconds, or what
+`timeoutMs` of the `ApiClient` says; after that it is an `ApiError` that says so, and a write may
+still have been done.
+
 A list page of such a table asks the server for the page it shows: `page`, `limit`, `sort`, and the search as
 `or` filters. The data grid takes the answer's `pagination` as `meta` and reports `onPage` and `onSort`;
 `src/shared/presenter/paged-list.util.ts` asks after typing pauses, shows only the answer to the latest
