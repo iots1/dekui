@@ -6,7 +6,7 @@
  * who is asking, it refuses what the user may not do.
  */
 
-import { CODE_SPAN } from '../api/constants/status-code.constants.ts';
+import { CODE_SPAN, HTTP_FORBIDDEN } from '../api/constants/status-code.constants.ts';
 import type { IResource } from '../api/interfaces/resource.interface.ts';
 import type { Fetch } from '../api/types/fetch.type.ts';
 import type { Guard } from '../utils/types/guard.type.ts';
@@ -37,7 +37,7 @@ import {
 } from './mock-rows.util.ts';
 import { createMockUnit } from './mock-unit.store.ts';
 import { createLinks, createTickets, refusalOf, storedFile } from './mock-upload.service.ts';
-import { badBody, forbidden, notFound, Problem, refused } from './problem.util.ts';
+import { badBody, forbidden, notFound, Problem, refused, unauthorized } from './problem.util.ts';
 import { listed } from './query.util.ts';
 import { createQueue } from './queue.util.ts';
 import type { MockRowsOf } from './types/mock-rows-of.type.ts';
@@ -338,7 +338,10 @@ export function createMockFetch({
             const handle = (): Promise<IAnswer> => route(asked, rest, basePath);
             result = await (method === 'GET' ? handle() : inTurn(handle));
         } catch (error) {
-            result = failure(error);
+            // Read again here: who is signed in may have changed while the request was answered.
+            const isNobody = session !== undefined && session() === undefined;
+            const isForbidden = error instanceof Problem && error.status === HTTP_FORBIDDEN;
+            result = failure(isNobody && isForbidden ? unauthorized() : error);
         }
         return new Response(JSON.stringify(result.body), {
             status: result.status,

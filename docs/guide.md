@@ -195,6 +195,8 @@ not a table is copied to `<key>.broken` and seeded again.
 
 Give `createMockFetch` a `session` function and it refuses what a real server would, with `403` and the
 code `FORBIDDEN`, which `ApiError` turns into "You have no permission to do this". Nothing is written.
+While the function gives nobody, the answer is `401` and `UNAUTHORIZED` instead, but for what a table
+opens to `MOCK_ANYONE`.
 
 ```ts
 createMockFetch({ resources, storage, prefix, basePath: '/api', session: () => signedInUser });
@@ -284,6 +286,14 @@ See [add a use case that writes more than once](recipes/add-a-use-case.md).
 
 For a real server, give `ApiClient` its `baseUrl`, the browser's `fetch` and a `headers` function,
 and delete each `mock/`. The server then has a route for each action.
+
+A server that no longer knows who asks answers 401. Give `ApiClient` a `renewSession` that gets the
+session going again or rejects: the request is then sent once more, which is sound only when the
+server refuses such a request before it does anything. Requests refused together share one renewal,
+and it is waited for no longer than an answer. When it fails, or there is no `renewSession`, the
+session has ended: the desktop says so over whatever is open, and its one button leads to `signIn`
+of `startDesktop`, or loads the application again. The button works after a moment, so that an
+Enter meant for a form does not press it.
 
 ## Two languages
 

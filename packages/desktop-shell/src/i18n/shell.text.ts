@@ -42,6 +42,11 @@ const THAI = {
     'Cannot reach the server': 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',
     'The server took too long to answer': 'เซิร์ฟเวอร์ใช้เวลาตอบนานเกินไป',
     'The request was given up': 'ยกเลิกคำขอแล้ว',
+    'Your session has ended. Sign in again': 'เซสชันสิ้นสุดแล้ว กรุณาเข้าสู่ระบบอีกครั้ง',
+    'Your session has ended': 'เซสชันของคุณสิ้นสุดแล้ว',
+    'Sign in again to go on. What was not saved in the open windows will be lost.':
+        'เข้าสู่ระบบอีกครั้งเพื่อใช้งานต่อ ข้อมูลที่ยังไม่ได้บันทึกในหน้าต่างที่เปิดอยู่จะหายไป',
+    'Sign in again': 'เข้าสู่ระบบอีกครั้ง',
     'Something went wrong. Check your last step before you go on.':
         'เกิดข้อผิดพลาด โปรดตรวจสอบขั้นตอนล่าสุดก่อนทำต่อ',
     'The answer of the server could not be read (HTTP {status})':

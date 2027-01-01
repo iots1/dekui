@@ -21,6 +21,12 @@ export const notFound = (what: string): Problem =>
         { code: 'NOT_FOUND', title: 'Not Found', detail: `${what} not found` },
     ]);
 
+/** Nobody is signed in: the server does not get as far as asking what the user may do. */
+export const unauthorized = (): Problem =>
+    new Problem(401000, 'Unauthorized', [
+        { code: 'UNAUTHORIZED', title: 'Unauthorized', detail: 'Nobody is signed in' },
+    ]);
+
 export const forbidden = (what: string): Problem =>
     new Problem(403000, 'Forbidden', [
         { code: 'FORBIDDEN', title: 'Forbidden', detail: `You may not do this to ${what}` },

@@ -35,6 +35,7 @@ import { answersOf } from './answers.util.ts';
 import { openHelp } from './help.component.ts';
 import type { IDesktopOptions } from './interfaces/desktop-options.interface.ts';
 import { buildServices } from './services.util.ts';
+import { wasSeen } from './session-end.util.ts';
 import { createShell } from './shell.view.ts';
 import { unhandledMessageOf } from './unhandled.util.ts';
 
@@ -45,6 +46,9 @@ export async function startDesktop({
     user,
     modules,
     api,
+    signIn = (): void => {
+        window.location.reload();
+    },
 }: IDesktopOptions): Promise<void> {
     // For screen readers, hyphenation and the font of each script.
     document.documentElement.lang = locale;
@@ -66,6 +70,30 @@ export async function startDesktop({
     function reportError(error: unknown): void {
         toast(messageOf(error), 'error');
     }
+
+    /** Over whatever is open, and with one way on: nothing more can be read or saved here. */
+    let isSessionEndTold = false;
+    async function tellSessionEnd(): Promise<void> {
+        if (isSessionEndTold) return;
+        isSessionEndTold = true;
+        const shownAt = Date.now();
+        await openDialog({
+            title: t('Your session has ended'),
+            body: t('Sign in again to go on. What was not saved in the open windows will be lost.'),
+            actions: [
+                {
+                    label: t('Sign in again'),
+                    value: true,
+                    isPrimary: true,
+                    validate: (): boolean => wasSeen(shownAt, Date.now()),
+                },
+            ],
+            beforeDismiss: () => false,
+        });
+        isSessionEndTold = false;
+        signIn();
+    }
+    api.whenSessionEnds(() => void tellSessionEnd());
 
     function refuse(title: string): void {
         toast(t('You have no permission to open {title}', { title }), 'error');

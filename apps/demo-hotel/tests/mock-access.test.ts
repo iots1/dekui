@@ -489,14 +489,15 @@ test('every action that a session can hold is tried above', () => {
 });
 
 test('each role reads the tables its pages show, and nobody signed in only the sessions', async () => {
-    const refusedOf = async (user: MockSession | undefined): Promise<string[]> => {
+    const answeredOf = async (user: MockSession | undefined, status: number): Promise<string[]> => {
         const hotel = await server(user);
-        const refused: string[] = [];
+        const answered: string[] = [];
         for (const { type } of hotelTables) {
-            if ((await statusOf(hotel, 'GET', `/${type}`)) === 403) refused.push(type);
+            if ((await statusOf(hotel, 'GET', `/${type}`)) === status) answered.push(type);
         }
-        return refused.sort();
+        return answered.sort();
     };
+    const refusedOf = (user: MockSession): Promise<string[]> => answeredOf(user, 403);
     assert.deepEqual(await refusedOf(sessionOf('FRONT_DESK')), []);
     assert.deepEqual(await refusedOf(sessionOf('MANAGER')), []);
     assert.deepEqual(await refusedOf(sessionOf('ADMIN')), []);
@@ -505,13 +506,15 @@ test('each role reads the tables its pages show, and nobody signed in only the s
         'contract-attachments',
         'contracts',
     ]);
+    // To nobody the server says that nobody is signed in, not what a user may not read.
     assert.deepEqual(
-        await refusedOf(undefined),
+        await answeredOf(undefined, 401),
         hotelTables
             .map(({ type }) => type)
             .filter((type) => type !== 'sessions')
             .sort(),
     );
+    assert.deepEqual(await answeredOf(undefined, 200), ['sessions']);
 });
 
 test('the front desk opens the scan of a contract only while its stay keeps the room', async () => {

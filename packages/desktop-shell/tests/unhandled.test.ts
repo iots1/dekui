@@ -32,3 +32,11 @@ test('any other failure is told in words for the user, not in those of the code'
     ];
     for (const reason of thrown) assert.equal(unhandledMessageOf(reason), UNEXPECTED);
 });
+
+test('the end of the session is not told a second time: the desktop has said it', () => {
+    const signedOut = new ApiError(401, {
+        status: { code: 401000, message: 'Unauthorized' },
+        errors: [{ code: 'UNAUTHORIZED', title: 'Unauthorized', detail: 'Nobody is signed in' }],
+    });
+    assert.equal(unhandledMessageOf(signedOut), null);
+});

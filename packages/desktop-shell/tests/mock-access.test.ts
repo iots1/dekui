@@ -173,8 +173,11 @@ test('before anybody is signed in, only what anyone may do is answered', async (
     };
     const { send } = server(undefined, [tasks, notices]);
     assert.equal((await send('GET', '/notices')).status, 200);
-    assert.equal((await send('GET', '/tasks')).status, 403);
-    assert.equal((await send('POST', '/notices', { code: 'C' })).status, 403);
+    // Not 403: the server does not know who asks, which is another answer than "you may not".
+    const refused = [await send('GET', '/tasks'), await send('POST', '/notices', { code: 'C' })];
+    for (const { status, code, error } of refused) {
+        assert.deepEqual([status, code, error], [401, 401000, 'UNAUTHORIZED']);
+    }
 });
 
 const conditional: MockSession = {

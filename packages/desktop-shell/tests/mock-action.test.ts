@@ -237,7 +237,8 @@ test('an action is refused to who lacks its permission, and closed when it names
         basePath: '/api',
         session: () => undefined,
     });
-    assert.equal((await nobody('/api/doors/a/open', { method: 'POST', body: '{}' })).status, 403);
+    // To nobody the answer is that nobody is signed in, before what a user may do is weighed.
+    assert.equal((await nobody('/api/doors/a/open', { method: 'POST', body: '{}' })).status, 401);
     assert.deepEqual(await server().send('/doors/a/unnamed'), [403, 'FORBIDDEN']);
     // Without access control, as for every other request, everything is let through.
     assert.deepEqual(await server({}).send('/doors/a/unnamed'), [200, undefined]);

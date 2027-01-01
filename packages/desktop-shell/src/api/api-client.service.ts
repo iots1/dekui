@@ -4,7 +4,7 @@ import { listOf } from '../utils/guard.util.ts';
 import type { Guard } from '../utils/types/guard.type.ts';
 import { answeredUnless } from './answered.util.ts';
 import { REQUEST_PAGE_SIZE } from './constants/paging.constants.ts';
-import { CODE_SPAN } from './constants/status-code.constants.ts';
+import { CODE_SPAN, HTTP_UNAUTHORIZED } from './constants/status-code.constants.ts';
 import { REQUEST_TIMEOUT_MS } from './constants/timeout.constants.ts';
 import {
     isDownloadLink,
@@ -28,6 +28,7 @@ function messageFor(error: IErrorObject | undefined, fallback: string): string {
     if (error === undefined) return fallback;
     if (error.code === 'NOT_FOUND') return t('Record not found');
     if (error.code === 'FORBIDDEN') return t('You have no permission to do this');
+    if (error.code === 'UNAUTHORIZED') return t('Your session has ended. Sign in again');
     if (error.code === '23505') return t('This value is already used');
     if (error.code === 'VALIDATION_ERROR') return `${t('Check what you typed')}: ${error.detail}`;
     return error.detail;
@@ -91,13 +92,79 @@ async function envelopeOf<Data>(
 
 export class ApiClient {
     readonly #options: IApiClientOptions;
+    #renewing: Promise<boolean> | null = null;
+    #hasEnded = false;
+    #onSessionEnd: (() => void) | null = null;
 
     constructor(options: IApiClientOptions) {
         this.#options = options;
     }
 
-    /** The answer as it came, whatever its status. No answer at all is an `ApiError`. */
+    /**
+     * `listener` is called when the server no longer knows who asks and the session could not be
+     * renewed: once, until the server answers as to somebody again. The request that found out
+     * still rejects, with an `ApiError` of status 401.
+     */
+    whenSessionEnds(listener: () => void): void {
+        this.#onSessionEnd = listener;
+    }
+
+    #timeout(): AbortSignal {
+        return AbortSignal.timeout(this.#options.timeoutMs ?? REQUEST_TIMEOUT_MS);
+    }
+
+    /**
+     * Whether there is a session again. One renewal serves every request that waits for it, is
+     * waited for no longer than an answer, and is not asked for again once the session has ended.
+     */
+    #isRenewed(): Promise<boolean> {
+        const renew = this.#options.renewSession;
+        if (renew === undefined || this.#hasEnded) return Promise.resolve(false);
+        this.#renewing ??= answeredUnless(Promise.resolve().then(renew), this.#timeout())
+            .then(
+                () => true,
+                () => false,
+            )
+            .finally(() => {
+                this.#renewing = null;
+            });
+        return this.#renewing;
+    }
+
+    /** The server answered as to somebody: a session that had ended is there again. */
+    #known(answer: Response): Response {
+        if (answer.status !== HTTP_UNAUTHORIZED) this.#hasEnded = false;
+        return answer;
+    }
+
+    #endSession(): void {
+        if (this.#hasEnded) return;
+        this.#hasEnded = true;
+        this.#onSessionEnd?.();
+    }
+
+    /**
+     * The answer as it came, whatever its status. A request that the server refuses because nobody
+     * is signed in was not carried out, so it is sent again, once, when the session is renewed.
+     */
     async #send(
+        method: string,
+        path: string,
+        options: { query?: Query; body?: object; signal?: AbortSignal } = {},
+    ): Promise<Response> {
+        const answer = await this.#sendOnce(method, path, options);
+        if (answer.status !== HTTP_UNAUTHORIZED) return this.#known(answer);
+        if (!(await this.#isRenewed())) {
+            this.#endSession();
+            return answer;
+        }
+        const again = await this.#sendOnce(method, path, options);
+        if (again.status === HTTP_UNAUTHORIZED) this.#endSession();
+        return this.#known(again);
+    }
+
+    /** No answer at all is an `ApiError`. */
+    async #sendOnce(
         method: string,
         path: string,
         { query = {}, body, signal }: { query?: Query; body?: object; signal?: AbortSignal } = {},
@@ -115,7 +182,7 @@ export class ApiClient {
             ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
             ...this.#options.headers?.(),
         };
-        const timeout = AbortSignal.timeout(this.#options.timeoutMs ?? REQUEST_TIMEOUT_MS);
+        const timeout = this.#timeout();
         const either = signal === undefined ? timeout : AbortSignal.any([signal, timeout]);
         try {
             return await answeredUnless(

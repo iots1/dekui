@@ -20,8 +20,9 @@ export interface IMockOptions {
     /** The `baseUrl` of the client. */
     basePath: string;
     /**
-     * Who is asking, read for each request: undefined while nobody is signed in. Without it every
-     * request is let through, as for an application that has no access control.
+     * Who is asking, read for each request: undefined while nobody is signed in, and then what not
+     * everyone may do is answered 401. Without it every request is let through, as for an
+     * application that has no access control.
      */
     session?: () => MockSession | undefined;
 }

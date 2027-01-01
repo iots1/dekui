@@ -13,4 +13,9 @@ export interface IDesktopOptions {
     modules: IAppModule[];
     /** Where the modules' data comes from: a server, or the mock. */
     api: ApiClient;
+    /**
+     * Where "Sign in again" leads once the session has ended, such as the page that signs in.
+     * Without it the application is loaded again.
+     */
+    signIn?: () => void;
 }

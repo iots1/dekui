@@ -281,3 +281,165 @@ test('api: the bytes of an upload are waited for as long as they take', async ()
     const api = new ApiClient({ baseUrl: '/api', fetch, timeoutMs: 20 });
     assert.deepEqual(await api.upload('/items', isItem, file()), { id: '1', qty: 2 });
 });
+
+const signedOut = {
+    status: { code: 401000, message: 'Unauthorized' },
+    errors: [{ code: 'UNAUTHORIZED', title: 'Unauthorized', detail: 'Missing access token.' }],
+    meta,
+};
+
+const isSignedOut = (error: unknown): boolean =>
+    error instanceof ApiError &&
+    error.status === 401 &&
+    error.message === 'Your session has ended. Sign in again';
+
+/**
+ * A server that answers 401 to the first `refusals` requests, then a good record. `renewed` is how
+ * the session is renewed; without it the client is given no way to.
+ */
+function expiring(
+    refusals: number,
+    renewed?: () => Promise<void>,
+): { api: ApiClient; asked: string[]; counts: { renewals: number; ends: number } } {
+    const asked: string[] = [];
+    const counts = { renewals: 0, ends: 0 };
+    const fetch: Fetch = (url, { method, body }) => {
+        asked.push(`${method ?? ''} ${url} ${typeof body === 'string' ? body : ''}`.trim());
+        const isRefused = asked.length <= refusals;
+        const answer = isRefused ? signedOut : success(resource({ qty: 2 }));
+        return Promise.resolve(
+            new Response(JSON.stringify(answer), { status: isRefused ? 401 : 200 }),
+        );
+    };
+    const renewSession = async (): Promise<void> => {
+        counts.renewals += 1;
+        await renewed?.();
+    };
+    const api = new ApiClient({
+        baseUrl: '/api',
+        fetch,
+        ...(renewed === undefined ? {} : { renewSession }),
+    });
+    api.whenSessionEnds(() => {
+        counts.ends += 1;
+    });
+    return { api, asked, counts };
+}
+
+test('api: a request answered 401 is sent again once the session is renewed', async () => {
+    const { api, asked, counts } = expiring(1, () => Promise.resolve());
+    assert.deepEqual(await api.findOne('/items/1', isItem), { id: '1', qty: 2 });
+    assert.deepEqual(asked, ['GET /api/items/1', 'GET /api/items/1']);
+    assert.deepEqual(counts, { renewals: 1, ends: 0 });
+});
+
+test('api: a write answered 401 is sent again as it was', async () => {
+    const { api, asked } = expiring(1, () => Promise.resolve());
+    await api.create('/items', isItem, { qty: 2 });
+    assert.deepEqual(asked, ['POST /api/items {"qty":2}', 'POST /api/items {"qty":2}']);
+});
+
+test('api: requests that are refused together share one renewal', async () => {
+    const renewedLater = (): Promise<void> =>
+        new Promise((resolve) => {
+            setTimeout(resolve, 5);
+        });
+    const { api, asked, counts } = expiring(2, renewedLater);
+    const [one, other] = await Promise.all([
+        api.findOne('/items/1', isItem),
+        api.findOne('/items/2', isItem),
+    ]);
+    assert.deepEqual([one.qty, other.qty], [2, 2]);
+    assert.equal(asked.length, 4);
+    assert.deepEqual(counts, { renewals: 1, ends: 0 });
+});
+
+test('api: a session that cannot be renewed has ended, and that is said once', async () => {
+    const { api, asked, counts } = expiring(2, () => Promise.reject(new Error('no session')));
+    const settled = await Promise.allSettled([
+        api.findOne('/items/1', isItem),
+        api.findOne('/items/2', isItem),
+    ]);
+    for (const outcome of settled) {
+        assert.equal(outcome.status, 'rejected');
+        assert.equal(isSignedOut(outcome.reason), true);
+    }
+    assert.equal(asked.length, 2);
+    assert.equal(counts.ends, 1);
+});
+
+test('api: with no way to renew, the first 401 ends the session', async () => {
+    const { api, asked, counts } = expiring(1);
+    await assert.rejects(api.findOne('/items/1', isItem), isSignedOut);
+    assert.deepEqual(asked, ['GET /api/items/1']);
+    assert.deepEqual(counts, { renewals: 0, ends: 1 });
+});
+
+test('api: a request refused again after the renewal is not sent a third time', async () => {
+    const { api, asked, counts } = expiring(2, () => Promise.resolve());
+    await assert.rejects(api.findOne('/items/1', isItem), isSignedOut);
+    assert.equal(asked.length, 2);
+    assert.deepEqual(counts, { renewals: 1, ends: 1 });
+});
+
+test('api: any other refusal renews nothing and ends nothing', async () => {
+    const forbidden = {
+        status: { code: 403000, message: 'Forbidden' },
+        errors: [{ code: 'FORBIDDEN', title: 'Forbidden', detail: 'no' }],
+        meta,
+    };
+    const counts = { renewals: 0, ends: 0 };
+    const fetch: Fetch = () =>
+        Promise.resolve(new Response(JSON.stringify(forbidden), { status: 403 }));
+    const renewSession = (): Promise<void> => {
+        counts.renewals += 1;
+        return Promise.resolve();
+    };
+    const api = new ApiClient({ baseUrl: '/api', fetch, renewSession });
+    api.whenSessionEnds(() => {
+        counts.ends += 1;
+    });
+    await assert.rejects(api.findOne('/items/1', isItem), { status: 403 });
+    assert.deepEqual(counts, { renewals: 0, ends: 0 });
+});
+
+test('api: a renewal that never answers is not waited for', async () => {
+    const asked: string[] = [];
+    const counts = { ends: 0 };
+    const fetch: Fetch = (url) => {
+        asked.push(url);
+        return Promise.resolve(new Response(JSON.stringify(signedOut), { status: 401 }));
+    };
+    const renewSession = (): Promise<void> => new Promise(() => undefined);
+    const api = new ApiClient({ baseUrl: '/api', fetch, renewSession, timeoutMs: 10 });
+    api.whenSessionEnds(() => {
+        counts.ends += 1;
+    });
+    await assert.rejects(api.findOne('/items/1', isItem), isSignedOut);
+    assert.deepEqual([asked.length, counts.ends], [1, 1]);
+});
+
+test('api: once the session has ended, no request asks to renew it again', async () => {
+    const { api, counts } = expiring(9, () => Promise.reject(new Error('no session')));
+    await assert.rejects(api.findOne('/items/1', isItem), isSignedOut);
+    await assert.rejects(api.findOne('/items/2', isItem), isSignedOut);
+    assert.deepEqual(counts, { renewals: 1, ends: 1 });
+});
+
+test('api: a session that is there again can end again, and that is said again', async () => {
+    const statuses = [401, 200, 401];
+    const counts = { ends: 0 };
+    const fetch: Fetch = () => {
+        const status = statuses.shift() ?? 200;
+        const answer = status === 401 ? signedOut : success(resource({ qty: 2 }));
+        return Promise.resolve(new Response(JSON.stringify(answer), { status }));
+    };
+    const api = new ApiClient({ baseUrl: '/api', fetch });
+    api.whenSessionEnds(() => {
+        counts.ends += 1;
+    });
+    await assert.rejects(api.findOne('/items/1', isItem), isSignedOut);
+    assert.equal((await api.findOne('/items/1', isItem)).qty, 2);
+    await assert.rejects(api.findOne('/items/1', isItem), isSignedOut);
+    assert.equal(counts.ends, 2);
+});
