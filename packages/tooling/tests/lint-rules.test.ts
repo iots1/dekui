@@ -122,7 +122,7 @@ test('what ships may not cast to what nothing checked; a test may, for its stand
     assert.deepEqual(await reported([head, ...code], TEST, [UNSAFE_CAST]), []);
 });
 
-test('a page and a rule may not ask the server themselves: a repository does', async () => {
+test('nothing of an application asks the server but through ApiClient', async () => {
     const code = [...REQUESTS, ...NO_REQUESTS];
     // Files of shared/, which turbo.json names as what this test reads.
     const application = `${repository}apps/demo-hotel/src`;
@@ -137,6 +137,13 @@ test('a page and a rule may not ask the server themselves: a repository does', a
     assert.deepEqual(await rulesAt(`${guests}/guests.module.ts`), inLayer);
     assert.deepEqual(await rulesAt(`${guests}/view/components/guest.component.ts`), inLayer);
     assert.deepEqual(await rulesAt('operations/room-desk/domain/usecases/a.usecase.ts'), inLayer);
+    // A repository too: what it asks past ApiClient, no guard sees.
+    const repositoryFile = `${guests}/infrastructure/repositories/guest.repository.ts`;
+    assert.deepEqual(await rulesAt(repositoryFile), inLayer);
+    assert.deepEqual(await rulesAt(`${guests}/infrastructure/guest.mapper.ts`), inLayer);
+    const facade = 'operations/room-desk/infrastructure/room-desk-operations.service.ts';
+    assert.deepEqual(await rulesAt(facade), inLayer);
+    assert.deepEqual(await rulesAt('registry.config.ts'), inLayer);
     // The entry point hands the browser's `fetch` to ApiClient when there is a real server.
     assert.deepEqual(await rulesAt('main.entry.ts'), []);
 });

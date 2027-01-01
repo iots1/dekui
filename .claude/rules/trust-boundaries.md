@@ -93,7 +93,7 @@ An action is pinned to a full commit hash, its version in a comment behind it: a
 | an unsafe `as` outside tests | lint; the few files that need one stand in `CASTING_FILES` of `eslint.config.mjs` |
 | a new one in a test or in those files, written with Write or Edit | the `type-guard` hook |
 | markup from text, `eval` | lint |
-| `fetch`, or another way to a server, in `domain/`, `view/`, `presenter/` or a manifest: it passes the guard by | lint |
+| `fetch`, or another way to a server, in an application, its entry point aside: it passes the guard by | lint |
 | `as` directly on `JSON.parse(…)`, or on `.json()` outside tests | lint |
 | a runtime dependency of `desktop-shell` or `ui-framework` | `packages/tooling/tests/dependencies.test.ts` |
 | the policy missing from the demo's page or a generated one | `packages/tooling/tests/security.test.ts` |

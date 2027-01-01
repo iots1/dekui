@@ -85,8 +85,8 @@ writes it, so the page is fetched when it is first opened: a manifest imports no
 What the names mean here:
 
 - **Repository**: asks the server about one kind of record and hands on models. Every request of an application goes
-  through one: lint refuses `fetch` in the other layers and in a manifest. It may also send an action of that record,
-  such as `checkOut`. It decides no rule.
+  through one, and it asks through `ApiClient`, which takes the guard: lint refuses `fetch` everywhere but in the entry
+  point. It may also send an action of that record, such as `checkOut`. It decides no rule.
 - **Operations service**: a facade over what several contexts give, in `src/operations/`. It asks their repositories,
   never the server itself.
 - **Store**: what the browser keeps, such as the session that was chosen. It asks no server.

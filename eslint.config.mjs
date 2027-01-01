@@ -216,8 +216,9 @@ export default tseslint.config(
         rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ANSWER_CAST] },
     },
     {
-        // The entry point is none of these: it may hand the browser's `fetch` to ApiClient.
-        files: ['apps/*/src/**/{domain,view,presenter}/**/*.ts', 'apps/*/src/**/*.module.ts'],
+        // Only the entry point may name the browser's `fetch`: it hands it to ApiClient.
+        files: ['apps/*/src/**/*.ts'],
+        ignores: ['apps/*/src/*.entry.ts', '**/tests/**'],
         rules: {
             'no-restricted-globals': [
                 'error',
