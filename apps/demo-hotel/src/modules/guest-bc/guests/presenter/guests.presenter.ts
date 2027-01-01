@@ -39,7 +39,7 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
     const list = createPagedList({
         grid: view.grid,
         keyword: () => view.keyword,
-        read: (query) => guests.findListPage(query),
+        read: (query, signal) => guests.findListPage(query, { signal }),
         show: ({ rows, pagination }, shouldReset) => {
             view.show(rows, { meta: pagination, shouldReset });
         },
@@ -114,5 +114,6 @@ export function createGuestsPresenter(ctx: IPageContext): IPage {
         ],
         focusDefault: view.focus,
         onActivate: list.reload,
+        onClose: list.close,
     };
 }

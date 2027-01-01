@@ -1,5 +1,5 @@
 /** /reservations */
-import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IPagedRows, IReadOptions, IServiceDeps } from '@dekui/desktop-shell';
 
 import { STAY_ACTIONS } from '../../domain/constants/actions.constants.ts';
 import { HOLDING_STATUSES } from '../../domain/constants/status.constants.ts';
@@ -47,6 +47,7 @@ export class ReservationRepository {
 
     #findPage(
         { page, limit, sort, view, today, match }: IStayListQuery,
+        options: IReadOptions,
         ...narrowed: string[]
     ): Promise<IPagedRows<IReservation>> {
         const filter = [...viewFilters(view, today), ...narrowed];
@@ -56,27 +57,34 @@ export class ReservationRepository {
                 : [...oneOf('guest_id', match.guestIds), ...oneOf('room_id', match.roomIds)];
         // Nothing is named so: with no filter for it, the server would answer every stay.
         if (match !== null && or.length === 0) filter.push(NO_ROW);
-        return this.#api.findPage(RESERVATIONS_PATH, isReservation, {
-            page,
-            limit,
-            filter,
-            or,
-            // Stays that are alike in the order asked for stay in the order of arrival.
-            sort: sort === undefined ? 'arrival_date:asc' : `${sort},arrival_date:asc`,
-        });
+        // Stays that are alike in the order asked for stay in the order of arrival.
+        const ordered = sort === undefined ? 'arrival_date:asc' : `${sort},arrival_date:asc`;
+        const query = { page, limit, filter, or, sort: ordered };
+        return this.#api.findPage(RESERVATIONS_PATH, isReservation, query, options);
     }
 
     /** One page of the list, by arrival unless another order is asked for. */
-    findListPage(query: IStayListQuery): Promise<IPagedRows<IReservation>> {
-        return this.#findPage(query);
+    findListPage(
+        query: IStayListQuery,
+        options: IReadOptions = {},
+    ): Promise<IPagedRows<IReservation>> {
+        return this.#findPage(query, options);
     }
 
-    findListPageOfGuest(guestId: string, query: IStayListQuery): Promise<IPagedRows<IReservation>> {
-        return this.#findPage(query, `guest_id||$eq||${encodeURIComponent(guestId)}`);
+    findListPageOfGuest(
+        guestId: string,
+        query: IStayListQuery,
+        options: IReadOptions = {},
+    ): Promise<IPagedRows<IReservation>> {
+        return this.#findPage(query, options, `guest_id||$eq||${encodeURIComponent(guestId)}`);
     }
 
-    findListPageOfRoom(roomId: string, query: IStayListQuery): Promise<IPagedRows<IReservation>> {
-        return this.#findPage(query, `room_id||$eq||${encodeURIComponent(roomId)}`);
+    findListPageOfRoom(
+        roomId: string,
+        query: IStayListQuery,
+        options: IReadOptions = {},
+    ): Promise<IPagedRows<IReservation>> {
+        return this.#findPage(query, options, `room_id||$eq||${encodeURIComponent(roomId)}`);
     }
 
     /** The stay, or undefined when there is none any more. */

@@ -166,3 +166,13 @@ test('the guests named so, for a list of another table that searches by their id
     const first = await many.findByName('same');
     assert.deepEqual([first.rows.length, first.pagination.total], [100, 101]);
 });
+
+test('what a list reads of the guests is given up with the list', async () => {
+    const guests = service(PEOPLE);
+    const gone = { signal: AbortSignal.abort() };
+    const isGivenUp = (error: unknown): boolean => error instanceof ApiError && error.isAborted;
+    const query = { page: 1, limit: 5, sort: undefined, search: '' };
+    await assert.rejects(guests.findListPage(query, gone), isGivenUp);
+    await assert.rejects(guests.findByName('hana', gone), isGivenUp);
+    await assert.rejects(guests.findNamesByIds(['hana'], gone), isGivenUp);
+});

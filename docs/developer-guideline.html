@@ -564,7 +564,7 @@ if (hadFocus) stop.focus();</code></pre></figure>
 const list = createPagedList({
     grid: view.grid,
     keyword: () =&gt; view.keyword,
-    read: (query) =&gt; guests.findListPage(query),
+    read: (query, signal) =&gt; guests.findListPage(query, { signal }),
     show: ({ rows, pagination }, shouldReset) =&gt; {
         view.show(rows, { meta: pagination, shouldReset });
     },
@@ -573,11 +573,14 @@ const list = createPagedList({
         if (canAdd) void edit();
     },
 });</code></pre></figure>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">3. repository แปลงคำค้นเป็นคำถามที่ server เข้าใจ แล้วตรวจคำตอบด้วย isGuest</span><span lang="en">3. The repository turns the keyword into a question the server understands, and checks the answer with isGuest</span><code class="file">modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>findListPage({ page, limit, sort, search }: IListQuery): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">3. repository แปลงคำค้นเป็นคำถามที่ server เข้าใจ แล้วตรวจคำตอบด้วย isGuest</span><span lang="en">3. The repository turns the keyword into a question the server understands, and checks the answer with isGuest</span><code class="file">modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>findListPage(
+    { page, limit, sort, search }: IListQuery,
+    options: IReadOptions = {},
+): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
     const needle = asValue(search);
     const or = needle === '' ? [] : containing(SEARCHED_COLUMNS, needle);
     if (isPhoneKeyword(needle)) or.push(`phone||$digits||${needle}`);
-    return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or });
+    return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or }, options);
 }</code></pre></figure>
 <figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/phone-search.util.ts"><figcaption><span lang="th">4. domain ตอบคำถามเดียว: คำนี้เป็นเบอร์โทรไหม repository เป็นคนถาม</span><span lang="en">4. The domain answers one question for the repository: is this word a phone number?</span><code class="file">modules/guest-bc/guests/domain/phone-search.util.ts</code></figcaption><pre tabindex="0"><code>export const isPhoneKeyword = (keyword: string): boolean =&gt; PHONE_KEYWORD_PATTERN.test(keyword);</code></pre></figure>
 <figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">5. ผลกลับมาถึง view ซึ่งวาดแถวลงตาราง</span><span lang="en">5. The result is back at the view, which puts the rows in the table</span><code class="file">modules/guest-bc/guests/view/index.view.ts</code></figcaption><pre tabindex="0"><code>show: (rows, shown) =&gt; grid.setRows(rows, shown),</code></pre></figure>
@@ -1465,8 +1468,8 @@ return this.#api.update(path, isRoom, dto);</code></pre></div>
         this.#api = api;
     }
 
-    findAll(): Promise&lt;IRoom[]&gt; {
-        return this.#api.findAll(ROOMS_PATH, isRoom, { sort: 'number:asc' });
+    findAll(options: IReadOptions = {}): Promise&lt;IRoom[]&gt; {
+        return this.#api.findAll(ROOMS_PATH, isRoom, { sort: 'number:asc' }, options);
     }
 
     setStatus(id: string, status: RoomStatus): Promise&lt;IRoom&gt; {
@@ -1485,6 +1488,7 @@ return this.#api.update(path, isRoom, dto);</code></pre></div>
 <tr><td><code>ROOMS_PATH</code></td><td><span lang="th"><code>/rooms</code> เขียนไว้ที่เดียวใน <code>constants/</code></span><span lang="en"><code>/rooms</code>, written once, in <code>constants/</code></span></td></tr>
 <tr><td><code>isRoom</code></td><td><span lang="th"><a href="#model">guard</a> ที่ตรวจทุกแถวก่อนส่งต่อ ไม่ใส่ก็ไม่ compile</span><span lang="en">the <a href="#model">guard</a> that checks every row; without it this does not compile</span></td></tr>
 <tr><td><code>{ sort: 'number:asc' }</code></td><td><span lang="th">ให้ server เรียงตามเลขห้อง</span><span lang="en">the server sorts by room number</span></td></tr>
+<tr><td><code>options</code></td><td><span lang="th">คนเรียกส่ง <code>{ signal }</code> มาได้ เพื่อยกเลิกการอ่าน ไม่ส่งก็ได้ (ดู “คำตอบที่มาช้า” ของ <a href="#presenter">presenter</a>)</span><span lang="en">a caller may hand in <code>{ signal }</code> to give the read up, or nothing (see “A late answer” under the <a href="#presenter">presenter</a>)</span></td></tr>
 <tr><td><code>encodeURIComponent(id)</code></td><td><span lang="th">กัน id แปลกๆ ไม่ให้เปลี่ยนความหมายของ path (ดูข้างล่าง)</span><span lang="en">keeps an odd id from changing what the path means (see below)</span></td></tr>
 <tr><td><code>const dto: IRoomStatusDTO</code></td><td><span lang="th">บอก type ให้ <a href="#dto">DTO</a> เพื่อให้พิมพ์ key ผิดแล้วรู้ทันที</span><span lang="en">the type of the <a href="#dto">DTO</a> catches a misspelt key</span></td></tr>
 </tbody></table></div>
@@ -1564,12 +1568,17 @@ findDue(today: string): Promise&lt;IReservation[]&gt; {
 <h3><span lang="th">ทีละหน้า</span><span lang="en">A page at a time</span></h3>
 <p lang="th">ตารางที่พลิกหน้าได้ใช้ <code>findPage</code> ของ <code>ApiClient</code> ซึ่งตอบแถวของหน้านั้นพร้อมจำนวนทั้งหมด การค้นหา การเรียง และการตัดหน้าต้องทำที่ server ทั้งหมด เพราะเบราว์เซอร์มีแค่ 20 แถว เรียง 20 แถวนั้นเองไม่ได้แปลว่าเรียงทั้งตาราง</p>
 <p lang="en">A grid with pages uses <code>findPage</code> of <code>ApiClient</code>, which answers the rows of that page and how many there are in all. Searching, sorting and cutting are then all the server’s work: the browser has 20 rows, and to sort those is not to sort the table.</p>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">หนึ่งหน้าของแขก ตามคำที่ค้น</span><span lang="en">one page of guests, for what was typed</span><code class="file">modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>findListPage({ page, limit, sort, search }: IListQuery): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">หนึ่งหน้าของแขก ตามคำที่ค้น</span><span lang="en">one page of guests, for what was typed</span><code class="file">modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>findListPage(
+    { page, limit, sort, search }: IListQuery,
+    options: IReadOptions = {},
+): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
     const needle = asValue(search);
     const or = needle === '' ? [] : containing(SEARCHED_COLUMNS, needle);
     if (isPhoneKeyword(needle)) or.push(`phone||$digits||${needle}`);
-    return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or });
+    return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or }, options);
 }</code></pre></figure>
+<p lang="th"><code>options</code> คือ <code>{ signal }</code> ที่หน้ารายการส่งมา เพื่อยกเลิกการอ่านเมื่อไม่ต้องการคำตอบแล้ว repository แค่ส่งต่อให้ <code>ApiClient</code> เรื่องนี้อยู่ใน “คำตอบที่มาช้า” ของ <a href="#presenter">presenter</a></p>
+<p lang="en"><code>options</code> is the <code>{ signal }</code> of the list page, which gives the read up once its answer is not wanted. The repository only hands it on to <code>ApiClient</code>: see “A late answer” under the <a href="#presenter">presenter</a>.</p>
 <p lang="th"><code>filter</code> ต้องจริง<strong>ทุกข้อ</strong> ส่วน <code>or</code> จริง<strong>ข้อเดียว</strong>ก็พอ ที่นี่คำที่พิมพ์จะอยู่ในชื่อไทย ชื่ออังกฤษ อีเมล หรือเบอร์โทรก็ได้</p>
 <p lang="en">Of <code>filter</code>, <strong>every</strong> part has to hold. Of <code>or</code>, <strong>one</strong> is enough: here the word may be in the Thai name, the English name, the e-mail or the phone number.</p>
 <aside class="warn"><strong><span lang="th">ระวัง</span><span lang="en">Watch out</span></strong>
@@ -2151,12 +2160,12 @@ const start: StayView = isNarrowed ? 'all' : 'arrivals';</code></pre></figure>
 <tr><td><code>onActivate</code></td><td><span lang="th">เรียกตอนเปิด และทุกครั้งที่หน้าต่างได้คีย์บอร์ดกลับมาจากที่อื่น</span><span lang="en">called on opening, and each time the window gets the keyboard back</span></td><td><span lang="th">ทุกหน้า ใช้โหลดข้อมูล</span><span lang="en">every page, to load</span></td></tr>
 <tr><td><code>isDirty</code></td><td><span lang="th">มีจุดบนชื่อหน้าต่าง และเบราว์เซอร์ถามก่อนออกจากแอป</span><span lang="en">a dot by the title, and the browser asks before leaving</span></td><td><span lang="th">ยังไม่มีหน้าไหน</span><span lang="en">no page yet</span></td></tr>
 <tr><td><code>canClose</code></td><td><span lang="th">ถามก่อนปิดหน้าต่าง ตอบ <code>false</code> คือไม่ปิด</span><span lang="en">asked before the window closes; <code>false</code> keeps it</span></td><td><span lang="th">ยังไม่มีหน้าไหน</span><span lang="en">no page yet</span></td></tr>
-<tr><td><code>onClose</code></td><td><span lang="th">บอกว่าหน้านี้ไม่อยู่แล้ว</span><span lang="en">says that the page is gone</span></td><td><span lang="th">ยังไม่มีหน้าไหน</span><span lang="en">no page yet</span></td></tr>
+<tr><td><code>onClose</code></td><td><span lang="th">บอกว่าหน้านี้ไม่อยู่แล้ว</span><span lang="en">says that the page is gone</span></td><td><span lang="th">หน้ารายการ ใช้ยกเลิกการอ่าน</span><span lang="en">the list pages, to give up their read</span></td></tr>
 </tbody></table></div>
 <p lang="th"><code>onActivate</code> สำคัญสุดสำหรับมือใหม่ เราลองลบออกจากผังห้อง: compile ผ่าน lint ผ่าน แต่หน้าต่าง<strong>ว่างเปล่า</strong> เราลองเปิดเมนูแล้วปิด ไม่มีการโหลดใหม่ แต่สลับไปเดสก์ท็อปแล้วกลับมา โหลดใหม่หนึ่งครั้ง</p>
 <p lang="en">For a beginner <code>onActivate</code> matters most. We took it off the room plan: it compiled, it passed lint, and the window was <strong>empty</strong>. Opening a menu and closing it did not load again; going to the desktop and back did, once.</p>
-<p lang="th">สามตัวล่างยังไม่มีใครใช้ เราจึงลองเติมเอง <code>isDirty</code> อย่างเดียวปิดหน้าต่างได้ทันทีโดยไม่ถาม ต้องมี <code>canClose</code> จึงกันได้ และ <code>canClose</code> <strong>ไม่ถูกถาม</strong> เมื่อหน้าอื่นเข้ามาแทนในหน้าต่างเดิม เช่น ปฏิทินสลับไปมุมมองห้อง ตอนนั้นมีแค่ <code>onClose</code></p>
-<p lang="en">Nobody uses the last three, so we added them to try. With <code>isDirty</code> alone the window closed at once, without a question: it takes <code>canClose</code> to keep it. And <code>canClose</code> is <strong>not asked</strong> when another page takes the window’s place, as when the calendar changes to the rooms view. Then there is only <code>onClose</code>.</p>
+<p lang="th"><code>isDirty</code> กับ <code>canClose</code> ยังไม่มีใครใช้ เราจึงลองเติมเอง <code>isDirty</code> อย่างเดียวปิดหน้าต่างได้ทันทีโดยไม่ถาม ต้องมี <code>canClose</code> จึงกันได้ และ <code>canClose</code> <strong>ไม่ถูกถาม</strong> เมื่อหน้าอื่นเข้ามาแทนในหน้าต่างเดิม เช่น ปฏิทินสลับไปมุมมองห้อง ตอนนั้นมีแค่ <code>onClose</code> ซึ่งหน้ารายการใช้ยกเลิกการอ่านที่ค้างอยู่ (ดู “คำตอบที่มาช้า” ข้างล่าง)</p>
+<p lang="en">Nobody uses <code>isDirty</code> and <code>canClose</code>, so we added them to try. With <code>isDirty</code> alone the window closed at once, without a question: it takes <code>canClose</code> to keep it. And <code>canClose</code> is <strong>not asked</strong> when another page takes the window’s place, as when the calendar changes to the rooms view. Then there is only <code>onClose</code>, with which the list pages give up a read that is on its way (see “A late answer” below).</p>
 <p lang="th">ฟอร์มในกล่องถามไม่ต้องพึ่งสามตัวนี้ กล่องถาม “ทิ้งข้อมูลที่พิมพ์ไว้?” เองอยู่แล้ว</p>
 <p lang="en">A form in a dialog needs none of the three: it asks “Discard what you typed?” by itself.</p>
 <h3><span lang="th">โหลด: อ่าน แปลง แล้วส่งให้ view</span><span lang="en">Loading: read, turn, show</span></h3>
@@ -2197,7 +2206,7 @@ const start: StayView = isNarrowed ? 'all' : 'arrivals';</code></pre></figure>
 <figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าแขก: อ่าน และทำอะไรเมื่ออ่านไม่ได้</span><span lang="en">the guests page: what to read, and what on failure</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>const list = createPagedList({
     grid: view.grid,
     keyword: () =&gt; view.keyword,
-    read: (query) =&gt; guests.findListPage(query),
+    read: (query, signal) =&gt; guests.findListPage(query, { signal }),
     <i>// …</i>
     onError: (error) =&gt; showLoadError(ctx, view.grid, error, list.reload),
     <i>// …</i>
@@ -2294,8 +2303,45 @@ return {
         clearInterval(clock);
     },
 };</code></pre></figure>
-<p lang="th">ส่วนการอ่านยกเลิกได้: <code>findAll</code>, <code>findPage</code> และ <code>findOne</code> ของ <code>ApiClient</code> รับ <code>{ signal }</code> เป็นตัวสุดท้าย การอ่านที่ยกเลิกจบด้วย <code>ApiError</code> ที่ <code>isAborted</code> เป็น <code>true</code> แต่ยังไม่มี repository หรือหน้าไหนในแอปนี้ส่ง signal เลย</p>
-<p lang="en">A read can be given up: <code>findAll</code>, <code>findPage</code> and <code>findOne</code> of <code>ApiClient</code> take <code>{ signal }</code> as their last argument, and a read given up ends in an <code>ApiError</code> whose <code>isAborted</code> is <code>true</code>. No repository and no page of this application passes a signal yet.</p>
+<p lang="th">การอ่านยกเลิกได้: <code>findAll</code>, <code>findPage</code> และ <code>findOne</code> ของ <code>ApiClient</code> รับ <code>{ signal }</code> เป็นตัวสุดท้าย การอ่านที่ถูกยกเลิกจบด้วย <code>ApiError</code> ที่ <code>isAborted</code> เป็น <code>true</code> ซึ่งไม่ใช่เรื่องที่ต้องบอกผู้ใช้</p>
+<p lang="en">A read can be given up: <code>findAll</code>, <code>findPage</code> and <code>findOne</code> of <code>ApiClient</code> take <code>{ signal }</code> as their last argument. A read given up ends in an <code>ApiError</code> whose <code>isAborted</code> is <code>true</code>, which is not for the user.</p>
+<p lang="th">หน้ารายการใช้สิ่งนี้ผ่าน <code>createPagedList</code> ซึ่งสร้าง signal ให้คำถามแต่ละครั้ง แล้วยกเลิกเมื่อมีคำถามใหม่กว่า หรือเมื่อหน้าปิด หลังปิดแล้วมันไม่ถามอะไรอีก</p>
+<p lang="en">The list pages do so through <code>createPagedList</code>. It makes a signal for each question, and gives the read up when a newer question is asked, or when the page is gone. Once the page is gone it asks nothing more.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/paged-list.util.ts"><figcaption><span lang="th">คำถามใหม่และการปิดหน้า ยกเลิกการอ่านที่ค้างอยู่</span><span lang="en">a newer question, and the page going, give up the read on its way</span><code class="file">shared/presenter/paged-list.util.ts</code></figcaption><pre tabindex="0"><code><i>/** What is on its way, or waiting for the typing to pause, is not wanted any more. */</i>
+function forget(): void {
+    clearTimeout(timer);
+    timer = undefined;
+    questions.drop();
+    isAsking = false;
+    reading?.abort();
+    reading = undefined;
+}
+
+async function ask(): Promise&lt;void&gt; {
+    if (isGone) return;
+    forget();
+    const isLatest = questions.ask();
+    const asking = new AbortController();
+    reading = asking;
+    <i>// …</i>
+    answer = await read(query, asking.signal);
+    <i>// …</i>
+}
+<i>// …</i>
+close(): void {
+    isGone = true;
+    forget();
+    takeHeld();
+},</code></pre></figure>
+<p lang="th">หน้าทำสองอย่าง: ส่ง <code>signal</code> ต่อให้ repository และคืน <code>onClose: list.close</code></p>
+<p lang="en">A page does two things: it hands the <code>signal</code> on to the repository, and returns <code>onClose: list.close</code>.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าแขก</span><span lang="en">the guests page</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>read: (query, signal) =&gt; guests.findListPage(query, { signal }),
+<i>// …</i>
+onClose: list.close,</code></pre></figure>
+<p lang="th">การอ่านที่มีหลายคำขอต้องส่ง <code>signal</code> ให้ครบทุกตัว รายการจองอ่านห้อง แขกที่ชื่อตรงกับคำค้น การจอง และชื่อแขกของแถวที่แสดง รวมสี่คำขอ ตัวที่ไม่ได้รับ signal จะวิ่งต่อจนจบ <code>apps/demo-hotel/src/modules/appointment-bc/tests/given-up-reads.test.ts</code> ตรวจว่าได้รับครบ</p>
+<p lang="en">A read made of several requests hands the <code>signal</code> to each. The reservations list asks for the rooms, the guests named so, the stays, and the names of the guests shown: four requests. One that is not handed the signal goes on to its end. <code>apps/demo-hotel/src/modules/appointment-bc/tests/given-up-reads.test.ts</code> checks that each is.</p>
+<p lang="th">หน้าที่ไม่ใช่รายการ เช่น ผังห้องและปฏิทิน ยังไม่ส่ง signal: ปิดระหว่างโหลด คำตอบก็ยังมาถึงตามที่เล่าไว้ข้างบน</p>
+<p lang="en">The pages that are not lists, such as the room plan and the calendars, hand on no signal yet: closed while loading, they still get their answer, as told above.</p>
 <h3><span lang="th">จากกดปุ่มถึงข้อความแจ้ง</span><span lang="en">From key press to message</span></h3>
 <ol>
 <li><span lang="th">ปุ่มใน <code>keymap</code> เรียกฟังก์ชันของงาน</span><span lang="en">A key of the <code>keymap</code> calls the function of the action.</span></li>

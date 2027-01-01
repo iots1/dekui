@@ -8,7 +8,11 @@ export interface IPagedListOptions<Answer extends IPagedRows<unknown>, Key exten
     grid: IPagedGrid<Key>;
     /** What is in the search box now. */
     keyword: () => string;
-    read: (query: IListQuery) => Promise<Answer>;
+    /**
+     * `signal` gives the read up, when a newer question is asked or the page is gone: hand it to
+     * every request that the read makes.
+     */
+    read: (query: IListQuery, signal: AbortSignal) => Promise<Answer>;
     /** Given the answer to the latest question only. */
     show: (answer: Answer, shouldReset: boolean) => void;
     onError: (error: unknown) => void;

@@ -1,5 +1,5 @@
 /** What the list reads for one question: a page of contracts, and the tenants and rooms it names. */
-import { localized } from '@dekui/desktop-shell';
+import { localized, type IReadOptions } from '@dekui/desktop-shell';
 
 import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
@@ -9,24 +9,24 @@ import type { IContractPage } from './interfaces/contract-page.interface.ts';
 export async function readContractPage(
     query: IListQuery,
     { contracts, guests, rooms }: IContractPageServices,
+    options: IReadOptions = {},
 ): Promise<IContractPage> {
     const needle = query.search.trim().toLowerCase();
     // The rooms are those of the house; the guests grow with time, so the server is asked.
     const [allRooms, named] = await Promise.all([
-        rooms.findAll(),
-        needle === '' ? null : guests.findByName(needle),
+        rooms.findAll(options),
+        needle === '' ? null : guests.findByName(needle, options),
     ]);
-    const found = await contracts.findListPage({
-        ...query,
-        guestIds: named?.rows.map(({ id }) => id) ?? [],
-        roomIds:
-            needle === ''
-                ? []
-                : allRooms
-                      .filter(({ number }) => number.toLowerCase().includes(needle))
-                      .map(({ id }) => id),
-    });
-    const tenants = await guests.findNamesByIds(found.rows.map(({ guest_id }) => guest_id));
+    const roomIds =
+        needle === ''
+            ? []
+            : allRooms
+                  .filter(({ number }) => number.toLowerCase().includes(needle))
+                  .map(({ id }) => id);
+    const guestIds = named?.rows.map(({ id }) => id) ?? [];
+    const found = await contracts.findListPage({ ...query, guestIds, roomIds }, options);
+    const tenantIds = found.rows.map(({ guest_id }) => guest_id);
+    const tenants = await guests.findNamesByIds(tenantIds, options);
     return {
         rows: found.rows.map((contract) => ({
             id: contract.id,

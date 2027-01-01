@@ -280,8 +280,23 @@ test('a generated list page asks the server for one page, through what the pages
     const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
     const presenter = await readFile(join(module, 'presenter/rounds.presenter.ts'), 'utf8');
     assert.match(presenter, /createPagedList\(\{/);
-    assert.match(presenter, /rounds\.findListPage\(query\)/);
+    assert.match(presenter, /rounds\.findListPage\(query, /);
     assert.ok(existsSync(join(app, 'src/shared/presenter/paged-list.util.ts')));
+});
+
+test('a generated list page gives its read up when a newer one is asked, or the page closes', async () => {
+    const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
+    const presenter = await readFile(join(module, 'presenter/rounds.presenter.ts'), 'utf8');
+    assert.match(
+        presenter,
+        /read: \(query, signal\) => rounds\.findListPage\(query, \{ signal \}\)/,
+    );
+    assert.match(presenter, /onClose: list\.close,/);
+    const repository = await readFile(
+        join(module, 'infrastructure/repositories/round.repository.ts'),
+        'utf8',
+    );
+    assert.match(repository, /findPage\(ROUNDS_PATH, isRound, query, options\)/);
 });
 
 test('adding, changing and deleting have permissions, which the page and its table name', async () => {

@@ -1,6 +1,7 @@
 /**
  * A list that the server searches, sorts and pages. Only the answer to the latest question is shown,
- * and a key meant for its rows waits until they are there.
+ * a read that is not wanted any more is given up, and a key meant for its rows waits until they are
+ * there.
  */
 import type { IPagedRows } from '@dekui/desktop-shell';
 
@@ -24,6 +25,10 @@ export function createPagedList<Answer extends IPagedRows<unknown>, Key extends 
     /** Whether the latest question is on its way. */
     let isAsking = false;
     const questions = createLatest();
+    /** Gives up the read that is on its way. */
+    let reading: AbortController | undefined;
+    /** The page is gone: nothing is asked for it any more. */
+    let isGone = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let held: (() => void)[] = [];
     /** Nothing is held after what acts on a row: a second Enter would open a second dialog. */
@@ -42,18 +47,25 @@ export function createPagedList<Answer extends IPagedRows<unknown>, Key extends 
         timer = undefined;
         questions.drop();
         isAsking = false;
+        reading?.abort();
+        reading = undefined;
     }
 
     async function ask(): Promise<void> {
+        if (isGone) return;
         forget();
         const isLatest = questions.ask();
+        const asking = new AbortController();
+        reading = asking;
         isAsking = true;
         grid.showLoading();
         let answer: Answer;
         try {
             const { pageSize: limit, sortParam: sort } = grid;
-            answer = await read({ page, limit, sort, search: keyword().trim() });
+            const query = { page, limit, sort, search: keyword().trim() };
+            answer = await read(query, asking.signal);
         } catch (error) {
+            // A read that was given up ends here too: it has nothing to tell.
             if (!isLatest()) return;
             isAsking = false;
             takeHeld();
@@ -121,6 +133,11 @@ export function createPagedList<Answer extends IPagedRows<unknown>, Key extends 
             isClosed = event.key === 'Enter';
             hurry();
             return true;
+        },
+        close(): void {
+            isGone = true;
+            forget();
+            takeHeld();
         },
     };
 }

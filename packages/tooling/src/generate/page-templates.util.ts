@@ -45,7 +45,7 @@ export const path = ({ page }: IPageNames): string =>
 
 export const repository = ({ page, record, Record }: IPageNames): string =>
     `/** /${page} */
-import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IPagedRows, IReadOptions, IServiceDeps } from '@dekui/desktop-shell';
 
 import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
@@ -62,16 +62,16 @@ export class ${Record}Repository {
     }
 
     /** One page of those whose code or name holds what was typed, by code unless asked otherwise. */
-    findListPage({ page, limit, sort, search }: IListQuery): Promise<IPagedRows<I${Record}>> {
+    findListPage(
+        { page, limit, sort, search }: IListQuery,
+        options: IReadOptions = {},
+    ): Promise<IPagedRows<I${Record}>> {
         // \`||\` separates the parts of a filter, so a run of bars that was typed counts as one.
         const needle = search.trim().replace(/\\|{2,}/g, '|');
         const columns = needle === '' ? [] : ${screaming(page)}_SEARCHED_COLUMNS;
-        return this.#api.findPage(${screaming(page)}_PATH, is${Record}, {
-            page,
-            limit,
-            sort: sort ?? 'code:asc',
-            or: columns.map((column) => \`\${column}||$cont||\${needle}\`),
-        });
+        const or = columns.map((column) => \`\${column}||$cont||\${needle}\`);
+        const query = { page, limit, sort: sort ?? 'code:asc', or };
+        return this.#api.findPage(${screaming(page)}_PATH, is${Record}, query, options);
     }
 
     save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
@@ -400,7 +400,7 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
     const list = createPagedList({
         grid: view.grid,
         keyword: () => view.keyword,
-        read: (query) => ${serviceKey}.findListPage(query),
+        read: (query, signal) => ${serviceKey}.findListPage(query, { signal }),
         show: ({ rows, pagination }, shouldReset) => {
             view.show(rows, { meta: pagination, shouldReset });
         },
@@ -454,6 +454,7 @@ export function create${Page}Presenter(ctx: IPageContext): IPage {
         ],
         focusDefault: view.focus,
         onActivate: list.reload,
+        onClose: list.close,
     };
 }
 `;
@@ -648,6 +649,12 @@ test('${page}: the list is searched, ordered and cut into pages by the server', 
         ['C3'],
     );
     assert.equal(second.pagination.total, 3);
+});
+
+test('${page}: a list that was given up, as by a page that closed, is not read', async () => {
+    const repository = repositoryOn([]);
+    const isGivenUp = (error: unknown): boolean => error instanceof ApiError && error.isAborted;
+    await assert.rejects(repository.findListPage(all, { signal: AbortSignal.abort() }), isGivenUp);
 });
 
 test('${page}: the table takes each request only from a user who holds its permission', async () => {

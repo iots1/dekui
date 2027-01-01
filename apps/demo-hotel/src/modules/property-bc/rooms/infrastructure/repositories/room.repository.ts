@@ -1,5 +1,5 @@
 /** /rooms */
-import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IReadOptions, IServiceDeps } from '@dekui/desktop-shell';
 
 import { isRoom, type IRoom } from '../../domain/models/room.model.ts';
 import type { RoomStatus } from '../../domain/types/room-status.type.ts';
@@ -13,8 +13,8 @@ export class RoomRepository {
         this.#api = api;
     }
 
-    findAll(): Promise<IRoom[]> {
-        return this.#api.findAll(ROOMS_PATH, isRoom, { sort: 'number:asc' });
+    findAll(options: IReadOptions = {}): Promise<IRoom[]> {
+        return this.#api.findAll(ROOMS_PATH, isRoom, { sort: 'number:asc' }, options);
     }
 
     setStatus(id: string, status: RoomStatus): Promise<IRoom> {

@@ -1,5 +1,5 @@
 /** /contracts */
-import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
+import type { ApiClient, IPagedRows, IReadOptions, IServiceDeps } from '@dekui/desktop-shell';
 
 import { CONTRACT_ACTIONS } from '../../domain/constants/actions.constants.ts';
 import type { IContractListQuery } from '../../domain/interfaces/contract-list-query.interface.ts';
@@ -28,14 +28,10 @@ export class ContractRepository {
     }
 
     /** One page of the list, the latest number first unless another order is asked for. */
-    findListPage({
-        page,
-        limit,
-        sort,
-        search,
-        guestIds,
-        roomIds,
-    }: IContractListQuery): Promise<IPagedRows<IContract>> {
+    findListPage(
+        { page, limit, sort, search, guestIds, roomIds }: IContractListQuery,
+        options: IReadOptions = {},
+    ): Promise<IPagedRows<IContract>> {
         // `||` separates the parts of a filter, so a run of bars that was typed counts as one.
         const needle = search.trim().replace(/\|{2,}/g, '|');
         const or =
@@ -46,13 +42,11 @@ export class ContractRepository {
                       ...oneOf('guest_id', guestIds),
                       ...oneOf('room_id', roomIds),
                   ];
-        return this.#api.findPage(CONTRACTS_PATH, isContract, {
-            page,
-            limit,
-            or,
-            // Contracts that are alike in the order asked for stay in the order of their numbers.
-            sort: sort === undefined ? 'contract_number:desc' : `${sort},contract_number:desc`,
-        });
+        // Contracts that are alike in the order asked for stay in the order of their numbers.
+        const ordered =
+            sort === undefined ? 'contract_number:desc' : `${sort},contract_number:desc`;
+        const query = { page, limit, or, sort: ordered };
+        return this.#api.findPage(CONTRACTS_PATH, isContract, query, options);
     }
 
     /** Those numbered in a year, which the next number is counted on from. */

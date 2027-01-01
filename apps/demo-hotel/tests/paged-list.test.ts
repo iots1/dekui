@@ -9,6 +9,8 @@ import type { HeldKey } from '../src/shared/presenter/types/held-key.type.ts';
 
 interface Asked {
     query: IListQuery;
+    /** What gives this read up. */
+    signal: AbortSignal;
     answer: (rows: string[], total?: number) => Promise<void>;
     fail: () => Promise<void>;
 }
@@ -39,10 +41,11 @@ function setUp(t: TestContext): {
             },
         },
         keyword: () => typed,
-        read: (query) =>
+        read: (query, signal) =>
             new Promise((resolve, reject) => {
                 asked.push({
                     query,
+                    signal,
                     async answer(rows, total = rows.length): Promise<void> {
                         const pagination = {
                             page: query.page,
@@ -164,4 +167,46 @@ test('what acts on a row is dropped when the question changes again, or fails', 
     list.whenShown(() => log.push('third'));
     await asked[2]?.answer(['b']);
     assert.deepEqual(log, ['error', 'show b from the top', 'third']);
+});
+
+test('a newer question gives up the read before it, and not its own', async (t) => {
+    const { list, asked } = setUp(t);
+    void list.reload();
+    list.turn(2);
+    assert.deepEqual(
+        asked.map(({ signal }) => signal.aborted),
+        [true, false],
+    );
+    await asked[1]?.answer(['c'], 3);
+    assert.equal(asked[1]?.signal.aborted, false, 'an answer that is shown was not given up');
+});
+
+test('a page that is gone gives up its read, and says nothing of how it ends', async (t) => {
+    for (const end of ['answer', 'fail'] as const) {
+        const { list, asked, log } = setUp(t);
+        void list.reload();
+        list.close();
+        const [read] = asked;
+        assert.equal(read?.signal.aborted, true);
+        await (end === 'answer' ? read.answer(['a']) : read.fail());
+        assert.deepEqual(log, [], end);
+        t.mock.timers.reset();
+    }
+});
+
+test('a page that is gone asks nothing more', async (t) => {
+    const { list, asked, log, type } = setUp(t);
+    type('h');
+    list.close();
+    t.mock.timers.tick(SEARCH_DELAY_MS);
+    // As a form does that was saved after its window had closed.
+    void list.reload();
+    list.turn(2);
+    list.resort();
+    type('ha');
+    t.mock.timers.tick(SEARCH_DELAY_MS);
+    list.whenShown(() => log.push('act'));
+    await settled();
+    assert.equal(asked.length, 0);
+    assert.deepEqual(log, []);
 });

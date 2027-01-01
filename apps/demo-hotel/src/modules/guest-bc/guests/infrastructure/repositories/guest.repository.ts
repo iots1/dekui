@@ -1,5 +1,12 @@
 /** /guests */
-import type { ApiClient, Guard, IPagedRows, IServiceDeps, Query } from '@dekui/desktop-shell';
+import type {
+    ApiClient,
+    Guard,
+    IPagedRows,
+    IReadOptions,
+    IServiceDeps,
+    Query,
+} from '@dekui/desktop-shell';
 
 import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
 import type { IGuestDraft } from '../../domain/interfaces/guest-draft.interface.ts';
@@ -36,46 +43,48 @@ export class GuestRepository {
     }
 
     /** The names of the guests of these ids, for a page that shows no more of them. */
-    findNamesByIds(ids: string[]): Promise<IGuestName[]> {
-        return this.#findInBatches(ids, isGuestName, { fields: NAME_FIELDS });
+    findNamesByIds(ids: string[], options: IReadOptions = {}): Promise<IGuestName[]> {
+        return this.#findInBatches(ids, isGuestName, { fields: NAME_FIELDS }, options);
     }
 
     async #findInBatches<Item>(
         ids: string[],
         isItem: Guard<Item>,
         query: Query = {},
+        options: IReadOptions = {},
     ): Promise<Item[]> {
         const wanted = [...new Set(ids)].map((id) => encodeURIComponent(id));
         const batches = Array.from({ length: Math.ceil(wanted.length / IDS_PER_REQUEST) }, (_, i) =>
             wanted.slice(i * IDS_PER_REQUEST, (i + 1) * IDS_PER_REQUEST),
         );
         const found = await Promise.all(
-            batches.map((batch) =>
-                this.#api.findAll(GUESTS_PATH, isItem, {
-                    ...query,
-                    filter: [`id||$in||${batch.join(',')}`],
-                }),
-            ),
+            batches.map((batch) => {
+                const asked = { ...query, filter: [`id||$in||${batch.join(',')}`] };
+                return this.#api.findAll(GUESTS_PATH, isItem, asked, options);
+            }),
         );
         return found.flat();
     }
 
     /** One page of the guests found by name, e-mail or the digits of a phone number. */
-    findListPage({ page, limit, sort, search }: IListQuery): Promise<IPagedRows<IGuest>> {
+    findListPage(
+        { page, limit, sort, search }: IListQuery,
+        options: IReadOptions = {},
+    ): Promise<IPagedRows<IGuest>> {
         const needle = asValue(search);
         const or = needle === '' ? [] : containing(SEARCHED_COLUMNS, needle);
         if (isPhoneKeyword(needle)) or.push(`phone||$digits||${needle}`);
-        return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or });
+        return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or }, options);
     }
 
     /**
      * The first guests named so in either language, with how many there are: a list of another
      * table is searched by their ids, and no more of them go in one request.
      */
-    findByName(keyword: string): Promise<IPagedRows<IGuestName>> {
+    findByName(keyword: string, options: IReadOptions = {}): Promise<IPagedRows<IGuestName>> {
         const or = containing(NAME_COLUMNS, asValue(keyword));
         const query = { or, limit: IDS_PER_REQUEST, fields: NAME_FIELDS };
-        return this.#api.findPage(GUESTS_PATH, isGuestName, query);
+        return this.#api.findPage(GUESTS_PATH, isGuestName, query, options);
     }
 
     /** The first guests that the list page would find for the keyword. */

@@ -38,7 +38,7 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
     const list = createPagedList({
         grid: view.grid,
         keyword: () => view.keyword,
-        read: (query) => readContractPage(query, ctx.services),
+        read: (query, signal) => readContractPage(query, ctx.services, { signal }),
         show: ({ rows, pagination, contracts: shown, isCut }, shouldReset) => {
             shownContracts = shown;
             view.show(rows, { meta: pagination, shouldReset });
@@ -114,5 +114,6 @@ export function createContractsPresenter(ctx: IPageContext): IPage {
         ],
         focusDefault: view.focus,
         onActivate: list.reload,
+        onClose: list.close,
     };
 }

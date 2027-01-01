@@ -7,6 +7,7 @@ import {
     createMockFetch,
     guardOf,
     isText,
+    type Fetch,
     type Guard,
     type IMockAction,
     type IMockRefusal,
@@ -57,10 +58,17 @@ const stopping = (resource: IMockResource): IMockResource => ({
     ),
 });
 
-/** `session` is who asks; `isStopping` lets each action write once and then fail. */
+/**
+ * `session` is who asks; `isStopping` lets each action write once and then fail; `through` stands
+ * between the client and the server, and sees each request.
+ */
 export function office(
     rows: Readonly<Record<string, object[]>>,
-    { session, isStopping = false }: { session?: MockSession; isStopping?: boolean } = {},
+    {
+        session,
+        isStopping = false,
+        through = (fetch): Fetch => fetch,
+    }: { session?: MockSession; isStopping?: boolean; through?: (fetch: Fetch) => Fetch } = {},
 ): {
     api: ApiClient;
     /** Every row of these tables as it is stored, whoever asks. */
@@ -89,7 +97,7 @@ export function office(
     });
     const unasked = new ApiClient({ baseUrl: '/api', fetch: createMockFetch(options) });
     return {
-        api: new ApiClient({ baseUrl: '/api', fetch }),
+        api: new ApiClient({ baseUrl: '/api', fetch: through(fetch) }),
         stored: async (): Promise<string> =>
             JSON.stringify(
                 await Promise.all(

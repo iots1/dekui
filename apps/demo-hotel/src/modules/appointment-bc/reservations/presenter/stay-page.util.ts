@@ -1,5 +1,5 @@
 /** What the list reads for one question: a page of stays, and the guests and rooms it names. */
-import { localized } from '@dekui/desktop-shell';
+import { localized, type IReadOptions } from '@dekui/desktop-shell';
 
 import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
@@ -31,12 +31,13 @@ export async function readStayPage(
     { page, limit, sort, search }: IListQuery,
     { view, today, guest, room }: IStayPageScope,
     { reservations, guests, rooms }: IStayPageServices,
+    options: IReadOptions = {},
 ): Promise<IStayPage> {
     const needle = search.trim().toLowerCase();
     // The rooms are those of the house; the guests grow with time, so the server is asked.
     const [allRooms, named] = await Promise.all([
-        rooms.findAll(),
-        needle === '' ? null : guests.findByName(needle),
+        rooms.findAll(options),
+        needle === '' ? null : guests.findByName(needle, options),
     ]);
     const match: IStayMatch | null =
         named === null
@@ -49,15 +50,16 @@ export async function readStayPage(
               };
     const query = { page, limit, sort, view, today, match };
     const readStays = (): ReturnType<IStayPageServices['reservations']['findListPage']> => {
-        if (guest !== undefined) return reservations.findListPageOfGuest(guest, query);
-        if (room !== undefined) return reservations.findListPageOfRoom(room, query);
-        return reservations.findListPage(query);
+        if (guest !== undefined) return reservations.findListPageOfGuest(guest, query, options);
+        if (room !== undefined) return reservations.findListPageOfRoom(room, query, options);
+        return reservations.findListPage(query, options);
     };
     const { rows: stays, pagination } = await readStays();
     const guestIds = stays.map(({ guest_id }) => guest_id);
     // The guest the page is for is named in its title, with or without a stay.
     const shownGuests = await guests.findNamesByIds(
         guest === undefined ? guestIds : [guest, ...guestIds],
+        options,
     );
     const data = { stays, guests: byId(shownGuests), rooms: byId(allRooms) };
     return {

@@ -15,4 +15,6 @@ export interface IPagedList<Key extends HeldKey> {
     whenShown: (action: () => void) => void;
     /** Takes a key of the search box that would act on rows about to be replaced. */
     hold: (event: Key) => boolean;
+    /** The page is gone, so its `onClose`: the read on its way is given up, and none follows. */
+    close: () => void;
 }

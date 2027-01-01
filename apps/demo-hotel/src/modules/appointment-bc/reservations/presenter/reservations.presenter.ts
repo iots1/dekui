@@ -59,9 +59,9 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
     const list = createPagedList({
         grid: view.grid,
         keyword: () => view.keyword,
-        read: (query) => {
+        read: (query, signal) => {
             const scope = { view: view.filter, today: todayIso(), guest: guestId, room: roomId };
-            return readStayPage(query, scope, ctx.services);
+            return readStayPage(query, scope, ctx.services, { signal });
         },
         show: ({ rows, pagination, data: shownData, isCut }, shouldReset) => {
             data = shownData;
@@ -140,5 +140,6 @@ export function createReservationsPresenter(ctx: IPageContext): IPage {
         ],
         focusDefault: view.focus,
         onActivate: list.reload,
+        onClose: list.close,
     };
 }
