@@ -1733,25 +1733,122 @@ findAll(): Promise&lt;IRoom[]&gt; {
 </section>
 <section class="topic" aria-labelledby="view">
 <h2 id="view" tabindex="-1"><span lang="th">View: สิ่งที่เห็นบนจอ</span><span lang="en">View: what is on screen</span></h2>
-<p lang="th">view รับข้อมูลมาแสดง และบอกกลับว่าผู้ใช้ทำอะไร มันไม่รู้ว่าข้อมูลมาจากไหน และไม่รู้ว่ากดแล้วจะเกิดอะไรขึ้น</p>
-<p lang="en">A view shows what it is given, and reports what the user did. It does not know where the data comes from, nor what a press leads to.</p>
+<p lang="th"><strong>view</strong> คือสิ่งที่เห็นบนจอของหนึ่งหน้า มันรับข้อมูลมาแสดง และบอกกลับว่าผู้ใช้ทำอะไร เทียบกับโรงแรมคือป้ายกับกระดิ่งหน้าเคาน์เตอร์: ป้ายแสดงตามที่มีคนเขียนให้ กระดิ่งดังเมื่อมีคนกด แต่ทั้งสองไม่รู้ว่าข้อมูลมาจากไหน และไม่รู้ว่ากดแล้วใครจะออกมา</p>
+<p lang="en">A <strong>view</strong> is what is on screen of one page. It shows what it is given, and reports what the user did. In hotel terms it is the board and the bell on the counter. The board shows what somebody wrote on it. The bell rings when it is pressed. Neither knows where the words came from, nor who will come out.</p>
+<p lang="th">ถ้ายังสงสัยว่า HTML หายไปไหน หรือ <code>h()</code> คืออะไร อ่าน <a href="#html">HTML อยู่ตรงไหน</a> ก่อน หน้านี้ต่อจากตรงนั้น</p>
+<p lang="en">If you wonder where the HTML is, or what <code>h()</code> does, read <a href="#html">where is the HTML?</a> first. This page goes on from there.</p>
 <h3><span lang="th">เข้าทางหนึ่ง ออกทางหนึ่ง</span><span lang="en">One way in, one way out</span></h3>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts"><figcaption><span lang="th">ออก: view เรียกฟังก์ชันพวกนี้เมื่อมีอะไรเกิดขึ้น</span><span lang="en">out: the view calls these when something happens</span><code class="file">modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestsViewOptions extends IPagedViewOptions {
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/interfaces/rooms-view.interface.ts"><figcaption><span lang="th">เข้า: presenter สั่ง view ผ่านสิ่งเหล่านี้</span><span lang="en">in: the presenter drives the view through these</span><code class="file">modules/property-bc/rooms/view/interfaces/rooms-view.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IRoomsView {
+    el: HTMLElement;
+    <i>/** The room that has, or last had, the keyboard. */</i>
+    readonly current: string | null;
+    focus: () =&gt; void;
+    show: (floors: IFloorRow[]) =&gt; void;
+}</code></pre></figure>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts"><figcaption><span lang="th">ออก: view เรียกฟังก์ชันพวกนี้เมื่อมีอะไรเกิดขึ้น (หน้าแขก)</span><span lang="en">out: the view calls these when something happens (the guests page)</span><code class="file">modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestsViewOptions extends IPagedViewOptions {
     <i>/** Whether to offer a button for a new guest. */</i>
     canAdd: boolean;
     onOpen: (row: IGuest) =&gt; void;
     onAdd: () =&gt; void;
 }</code></pre></figure>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view.interface.ts"><figcaption><span lang="th">เข้า: presenter สั่ง view ผ่านสิ่งเหล่านี้</span><span lang="en">in: the presenter drives the view through these</span><code class="file">modules/guest-bc/guests/view/interfaces/guests-view.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestsView {
-    el: HTMLElement;
-    grid: IDataGrid&lt;IGuest&gt;;
-    readonly keyword: string;
-    focus: () =&gt; void;
-    show: (rows: IGuest[], shown: IShownPage) =&gt; void;
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ชื่อ</span><span lang="en">Name</span></th><th scope="col"><span lang="th">ใครเรียกใคร</span><span lang="en">Who calls whom</span></th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
+<tbody>
+<tr><td><code>el</code></td><td><span lang="th">presenter หยิบ</span><span lang="en">the presenter takes it</span></td><td><span lang="th">element นอกสุดของหน้า แอปเอาไปใส่ในหน้าต่าง</span><span lang="en">the outermost element; the application puts it in a window</span></td></tr>
+<tr><td><code>show(…)</code></td><td>presenter → view</td><td><span lang="th">“ข้อมูลใหม่มาแล้ว วาดเลย”</span><span lang="en">“here is new data, draw it”</span></td></tr>
+<tr><td><code>focus()</code></td><td>presenter → view</td><td><span lang="th">“เอาคีย์บอร์ดไปไว้จุดเริ่มต้นของหน้า”</span><span lang="en">“put the keyboard where the page begins”</span></td></tr>
+<tr><td><code>current</code></td><td><span lang="th">presenter อ่าน</span><span lang="en">the presenter reads it</span></td><td><span lang="th">ตอนนี้ผู้ใช้อยู่ที่ห้องไหน</span><span lang="en">which room the user is on</span></td></tr>
+<tr><td><code>onOpen</code>, <code>onAdd</code></td><td>view → presenter</td><td><span lang="th">“ผู้ใช้เปิดแถวนี้” “ผู้ใช้กดเพิ่ม”</span><span lang="en">“this row was opened”, “add was pressed”</span></td></tr>
+</tbody></table></div>
+<p lang="th">สังเกตชื่อ: ขาออกขึ้นต้นด้วย <code>on</code> และบอกว่า<strong>เกิดอะไรขึ้น</strong> ไม่ใช่<strong>ให้ทำอะไร</strong> จึงเป็น <code>onAdd</code> ไม่ใช่ <code>saveGuest</code> เพราะ view ไม่รู้ว่ากดแล้วจะเกิดอะไรต่อ</p>
+<p lang="en">Look at the names. What goes out begins with <code>on</code> and says <strong>what happened</strong>, not <strong>what to do</strong>: <code>onAdd</code>, never <code>saveGuest</code>, because the view does not know what comes of it.</p>
+<h3><span lang="th">view คือฟังก์ชันหนึ่งตัว</span><span lang="en">A view is one function</span></h3>
+<p lang="th">ผังห้องทั้งหน้าคือ <code>createRoomsView</code> ตัวเดียว ข้างในมีสามส่วนเสมอ</p>
+<p lang="en">The whole room plan is the one function <code>createRoomsView</code>. Inside there are always three parts.</p>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">1. สิ่งที่สร้างครั้งเดียวและสิ่งที่จำไว้</span><span lang="en">1. what is made once, and what is remembered</span><code class="file">modules/property-bc/rooms/view/index.view.ts</code></figcaption><pre tabindex="0"><code>export function createRoomsView({ onOpen }: { onOpen: (id: string) =&gt; void }): IRoomsView {
+    const el = h('div', { class: 'room-plan', role: 'group', 'aria-label': t('Room plan') });
+    let rows: HTMLButtonElement[][] = [];
+    let current: string | null = null;</code></pre></figure>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">2. ชิ้นส่วน: ห้องหนึ่งห้องคือปุ่มหนึ่งปุ่ม</span><span lang="en">2. the parts: one room is one button</span><code class="file">modules/property-bc/rooms/view/index.view.ts</code></figcaption><pre tabindex="0"><code>function tile(room: IRoomTile): HTMLButtonElement {
+    const button: HTMLButtonElement = h(
+        'button',
+        {
+            type: 'button',
+            class: `room room--${room.state}`,
+            <i>// …</i>
+            onclick: () =&gt; onOpen(room.id),
+            <i>// …</i>
+        },
+        h('strong', {}, room.number),
+        h('small', {}, room.type),
+        h('span', { class: 'room__state' }, room.label),
+        h('small', { class: 'room__guest' }, room.guest),
+    );
+    return button;
 }</code></pre></figure>
-<h3><span lang="th">สร้าง DOM ด้วย h()</span><span lang="en">Build DOM with h()</span></h3>
-<p lang="th"><code>h(tag, attributes, ...children)</code> สร้าง element หนึ่งตัว ข้อความที่ใส่เป็นข้อความเสมอ ต่อให้ชื่อแขกมี <code>&lt;script&gt;</code> อยู่ก็ไม่ถูกรัน ถ้าเพิ่งเคยเห็น อ่าน <a href="#html">HTML อยู่ตรงไหน</a> ก่อน</p>
-<p lang="en"><code>h(tag, attributes, ...children)</code> makes one element. Text stays text: a guest named <code>&lt;script&gt;</code> runs nothing. New to this? Read <a href="#html">where is the HTML?</a> first.</p>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">3. สิ่งที่คืนให้ presenter: show วาดห้องใหม่ทั้งชุด</span><span lang="en">3. what the presenter gets: show draws the rooms again</span><code class="file">modules/property-bc/rooms/view/index.view.ts</code></figcaption><pre tabindex="0"><code>show(floors): void {
+    const hadFocus = el.contains(document.activeElement);
+    rows = floors.map((floor) =&gt; floor.rooms.map(tile));
+    el.replaceChildren(
+        <i>// …</i>
+    );
+    <i>// …</i>
+    if (hadFocus) stop.focus();
+},</code></pre></figure>
+<p lang="th">ฟังก์ชันนี้ถูกเรียก<strong>ครั้งเดียว</strong>ตอนเปิดหน้า ส่วน <code>show</code> ถูกเรียก<strong>ทุกครั้ง</strong>ที่ข้อมูลเปลี่ยน เปิดหน้าเดียวกันสองหน้าต่างคือเรียกสองครั้ง แต่ละหน้าต่างจึงมี <code>rows</code> กับ <code>current</code> ของตัวเอง ไม่ปนกัน</p>
+<p lang="en">The function is called <strong>once</strong>, when the page is opened. <code>show</code> is called <strong>every time</strong> the data changes. The same page in two windows is two calls, so each window has its own <code>rows</code> and <code>current</code>.</p>
+<h3><span lang="th">ได้มาเป็นของพร้อมแสดง</span><span lang="en">It is given what is ready to show</span></h3>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/interfaces/room-tile.interface.ts"><figcaption><span lang="th">ห้องหนึ่งห้อง ในรูปที่วาดได้เลย</span><span lang="en">one room, ready to be drawn</span><code class="file">modules/property-bc/rooms/view/interfaces/room-tile.interface.ts</code></figcaption><pre tabindex="0"><code><i>/** One room on the plan, ready to be drawn. */</i>
+export interface IRoomTile {
+    id: string;
+    number: string;
+    type: string;
+    <i>/** Names the style, and `label` is what is read. */</i>
+    state: string;
+    label: string;
+    guest: string;
+}</code></pre></figure>
+<p lang="th">ไม่มี <code>IRoom</code> ไม่มีการจอง และไม่มีวันที่ <span class="layer presenter">presenter/</span> คิดมาแล้วว่าห้องนี้ “มีผู้เข้าพัก” และชื่อแขกเป็นภาษาที่เปิดอยู่ view แค่วาง ถ้า view เริ่มคิดเอง กติกาจะไปอยู่ในที่ที่ทดสอบไม่ได้</p>
+<p lang="en">There is no <code>IRoom</code>, no reservation and no date. The <span class="layer presenter">presenter/</span> has worked out that the room is “occupied”, and has the guest’s name in the language on screen. The view only puts it in place. Once a view starts to think, a rule stands where no test reaches it.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// The view works it out.</i>
+const stay = stays.find(
+    (one) =&gt; one.room_id === room.id,
+);
+const label = stay?.status === 'CHECKED_IN'
+    ? t('Occupied')
+    : t('Ready');
+h('span', {}, label);</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// The view is told.</i>
+h(
+    'span',
+    { class: 'room__state' },
+    room.label,
+);</code></pre></div>
+</div>
+<p lang="th">ตารางง่ายๆ เช่น รายชื่อแขก รับ <code>IGuest</code> ตรงๆ ก็ได้ เพราะไม่ต้องคิดอะไร แค่เลือกว่าคอลัมน์ไหนแสดง field ไหน</p>
+<p lang="en">A simple list, such as the guests, may take <code>IGuest</code> as it is: nothing has to be worked out, only which column shows which field.</p>
+<h3><span lang="th">บอกกลับ ไม่ลงมือเอง</span><span lang="en">Report, do not act</span></h3>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// The view asks the server.</i>
+h(
+    'button',
+    {
+        type: 'button',
+        onclick: () =&gt; guests.remove(guest.id),
+    },
+    t('Delete'),
+);</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// The view reports.</i>
+h(
+    'button',
+    { type: 'button', onclick: onRemove },
+    t('Delete'),
+);</code></pre></div>
+</div>
+<p lang="th">ตัวขวาใช้ซ้ำได้ และ <span class="layer presenter">presenter/</span> ถามยืนยันก่อนลบได้โดยที่ view ไม่ต้องรู้ ที่ผังห้องก็เหมือนกัน: กดห้องแล้ว view บอกแค่ <code>onOpen(room.id)</code> ส่วนเมนูที่เด้งขึ้นมาเป็นงานของ presenter</p>
+<p lang="en">The right one can be used again, and the <span class="layer presenter">presenter/</span> can ask “are you sure?” without the view knowing. The room plan does the same: press a room, and the view says <code>onOpen(room.id)</code> and no more. The menu that opens is the presenter’s work.</p>
+<h3><span lang="th">แสดงเฉพาะคนที่มีสิทธิ์</span><span lang="en">Shown to those who may</span></h3>
 <figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">ปุ่ม “เพิ่มผู้เข้าพัก”: แสดงเมื่อ presenter บอกว่า canAdd</span><span lang="en">the “New guest” button, there when the presenter says canAdd</span><code class="file">modules/guest-bc/guests/view/index.view.ts</code></figcaption><pre tabindex="0"><code>canAdd
     ? h(
           'button',
@@ -1760,26 +1857,171 @@ findAll(): Promise&lt;IRoom[]&gt; {
           h('kbd', {}, KEYS.add),
       )
     : null,</code></pre></figure>
+<p lang="th">view ได้มาแค่ <code>true</code> หรือ <code>false</code> ไม่รู้ชื่อสิทธิ์และไม่รู้บทบาทของใคร การซ่อนปุ่มเป็นแค่ความสุภาพ คนที่ปฏิเสธจริงคือ server ดู <a href="#permissions">สิทธิ์</a></p>
+<p lang="en">The view gets <code>true</code> or <code>false</code>. It knows no permission by name, and nobody’s role. Hiding a button is a courtesy; it is the server that refuses. See <a href="#permissions">permissions</a>.</p>
+<h3><span lang="th">วาดใหม่แค่ส่วนที่เปลี่ยน</span><span lang="en">Draw again only what changes</span></h3>
+<p lang="th"><code>show</code> วาดใหม่ด้วยการสร้าง element ชุดใหม่แทนชุดเดิม ถ้าผู้ใช้กำลังพิมพ์อยู่ในช่องที่ถูกแทน คีย์บอร์ดจะหลุด เราลองแทนช่องที่มี focus ด้วยช่องใหม่หน้าตาเหมือนกัน: focus ไปอยู่ที่ <code>&lt;body&gt;</code> ตัวอักษรถัดไปจึงหายไปเฉยๆ</p>
+<p lang="en"><code>show</code> puts new elements in the place of the old. If the user is typing in one that is replaced, the keyboard is lost. We put a new field, alike in every way, in the place of one that had the focus: the focus went to <code>&lt;body&gt;</code>, and the next letter would go nowhere.</p>
+<p lang="th">หน้ารายการจึงสร้างช่องค้นหา<strong>ครั้งเดียวนอก</strong> <code>show</code> แล้วให้ <code>show</code> เปลี่ยนแค่แถว เราพิมพ์ <code>ama</code> ในหน้าแขก: แถวเดิมทั้ง 8 ถูกแทน เหลือ 1 แถว แต่ช่องค้นหายังเป็นตัวเดิมและพิมพ์ต่อได้</p>
+<p lang="en">So a list page makes its search box <strong>once, outside</strong> <code>show</code>, and <code>show</code> changes the rows alone. We typed <code>ama</code> on the guests page: all 8 old rows were replaced and 1 was left, while the search box was still the same one, ready for the next letter.</p>
 <div class="pair">
-<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// The view asks the server and decides by itself.</i>
-el.innerHTML = `&lt;b&gt;${guest.name.th}&lt;/b&gt;`;
-button.onclick = () =&gt; guests.remove(guest.id);
-if (isPhoneKeyword(text)) { … }</code></pre></div>
-<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// It is told, and it reports.</i>
-h('b', {}, localized(guest.name));
-h(
-    'button',
-    { type: 'button', onclick: onRemove },
-    t('Delete'),
-);</code></pre></div>
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code>show(rows): void {
+    <i>// A new box for each letter typed.</i>
+    const input = h('input', { type: 'text' });
+    el.replaceChildren(input, table(rows));
+}</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// Made once.</i>
+const input = h('input', { type: 'text' });
+<i>// …</i>
+show: (rows) =&gt; grid.setRows(rows),</code></pre></div>
 </div>
+<p lang="th">ผังห้องต้องวาดทุกปุ่มใหม่ มันจึงจำว่าตัวเองมีคีย์บอร์ดอยู่ไหม แล้วคืนให้ห้องเดิม นั่นคือ <code>hadFocus</code> ในโค้ดข้างบน</p>
+<p lang="en">The room plan has to draw every button again. So it notes whether it has the keyboard, and gives it back to the same room: that is <code>hadFocus</code> in the code above.</p>
+<h3><span lang="th">ทุกอย่างต้องกดได้ด้วยคีย์บอร์ด</span><span lang="en">Everything works from the keyboard</span></h3>
+<ol>
+<li><span lang="th">ใช้ <code>&lt;button&gt;</code> <strong>จริง</strong> ไม่ใช่ <code>&lt;div onclick&gt;</code> เราลองแล้ว <code>&lt;div&gt;</code> รับ focus ไม่ได้ คนที่ไม่ใช้เมาส์จึงไปไม่ถึง</span><span lang="en">Use a <strong>real</strong> <code>&lt;button&gt;</code>, not a <code>&lt;div onclick&gt;</code>. We tried: a <code>&lt;div&gt;</code> does not take the focus, so nobody without a mouse gets there.</span></li>
+<li><span lang="th"><strong>กลุ่มหนึ่งมีจุดหยุดของ</strong> <kbd>Tab</kbd> <strong>จุดเดียว</strong> ผังห้องมี 18 ห้อง แต่ <kbd>Tab</kbd> หยุดครั้งเดียว ข้างในใช้ลูกศร ไม่อย่างนั้นต้องกด 18 ครั้งเพื่อผ่านไป</span><span lang="en"><strong>A group is one stop of</strong> <kbd>Tab</kbd>. The plan has 18 rooms and <kbd>Tab</kbd> stops once; inside, the arrows move. Otherwise it takes 18 presses to get past.</span></li>
+<li><span lang="th"><strong>ใช้ปุ่มแล้วต้องบอก</strong> ด้วย <code>event.preventDefault()</code> เพื่อให้เบราว์เซอร์ไม่เลื่อนหน้าตาม และปุ่มลัดของทั้งแอปข้ามปุ่มนี้ไป</span><span lang="en"><strong>Say that you took a key</strong>, with <code>event.preventDefault()</code>: then the browser does not scroll as well, and the keys of the application pass it over.</span></li>
+<li><span lang="th"><strong>ปุ่มลัดของหน้าไม่อยู่ที่นี่</strong> เช่น <kbd>Alt+I</kbd> อยู่ใน <code>keymap</code> ของ <span class="layer presenter">presenter/</span> แถบล่างและหน้าช่วยเหลือจึงแสดงให้เอง ดู <a href="#keyboard">คีย์บอร์ด</a></span><span lang="en"><strong>The shortcuts of a page are not here.</strong> <kbd>Alt+I</kbd> and the like stand in the <code>keymap</code> of the <span class="layer presenter">presenter/</span>, so that the status bar and the help show them: see <a href="#keyboard">keyboard</a>.</span></li>
+</ol>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">ลูกศรในผังห้อง: ปุ่มที่ไม่รู้จักปล่อยผ่านไป</span><span lang="en">the arrows of the plan: a key it does not know passes on</span><code class="file">modules/property-bc/rooms/view/index.view.ts</code></figcaption><pre tabindex="0"><code>onkeydown: (event) =&gt; {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const step = ROOM_PLAN_ARROW_STEPS[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    move(button, step);
+},</code></pre></figure>
+<h3><span lang="th">อย่าเพิ่งเขียนเอง kit มีให้แล้ว</span><span lang="en">Look in the kit first</span></h3>
+<p lang="th">ชิ้นส่วนเหล่านี้ใช้คีย์บอร์ดได้ครบแล้ว เปิดดูและลองกดได้ด้วย <code>pnpm storybook</code></p>
+<p lang="en">These work from the keyboard already. See and try them with <code>pnpm storybook</code>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">อยากได้</span><span lang="en">You want</span></th><th scope="col"><span lang="th">ใช้</span><span lang="en">Use</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ตารางที่เรียงและพลิกหน้าได้</span><span lang="en">a table that sorts and has pages</span></td><td><code>createDataGrid</code></td></tr>
+<tr><td><span lang="th">ฟอร์มในหน้าต่างเล็ก</span><span lang="en">a form in a dialog</span></td><td><code>openFormDialog</code></td></tr>
+<tr><td><span lang="th">เมนูให้เลือกว่าจะทำอะไร</span><span lang="en">a menu of things to do</span></td><td><code>openMenu</code></td></tr>
+<tr><td><span lang="th">เลือกจากรายการยาว</span><span lang="en">a choice from a long list</span></td><td><code>createCombobox</code></td></tr>
+<tr><td><span lang="th">ค้นหาคนหรือของจาก server ขณะพิมพ์</span><span lang="en">a person or thing the server finds as you type</span></td><td><code>createLookup</code></td></tr>
+<tr><td><span lang="th">ปฏิทิน</span><span lang="en">a calendar</span></td><td><code>createCalendar</code></td></tr>
+<tr><td><span lang="th">แถบเวลาของหลายห้อง</span><span lang="en">a bar of time for each room</span></td><td><code>createTimeline</code></td></tr>
+</tbody></table></div>
+<p lang="th">ส่วนใหญ่จึงเป็นการ<strong>บอกว่าอยากได้อะไร</strong> ไม่ใช่การวาด เช่น คอลัมน์ของตารางแขก</p>
+<p lang="en">So most of it is <strong>saying what you want</strong>, not drawing. A column of the guests:</p>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">หัวคอลัมน์ วิธีแสดง และ field ที่ให้ server ใช้เรียง</span><span lang="en">its title, how a row shows it, and the field the server sorts by</span><code class="file">modules/guest-bc/guests/view/index.view.ts</code></figcaption><pre tabindex="0"><code>title: t('E-mail'),
+render: (row): string =&gt; row.email ?? '',
+sort: { value: (row): string =&gt; row.email ?? '', fields: ['email'] },</code></pre></figure>
+<h3><span lang="th">ส่วนย่อยและ dialog</span><span lang="en">Parts and dialogs</span></h3>
+<p lang="th">ไฟล์หลักคือ <code>view/index.view.ts</code> เมื่อส่วนไหนใหญ่ขึ้น หรือเป็น dialog ให้แยกไป <code>view/components/</code> ด้วย <code>pnpm gen component &lt;module&gt;/&lt;name&gt;</code> ซึ่งสร้างทั้งไฟล์และ interface ให้</p>
+<p lang="en">The first file is <code>view/index.view.ts</code>. A part that grows, or a dialog, goes to <code>view/components/</code>, made by <code>pnpm gen component &lt;module&gt;/&lt;name&gt;</code>, which writes the file and its interface.</p>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/components/guest-dialog.component.ts"><figcaption><span lang="th">dialog แก้ไขแขก: เปิด แล้วตอบว่าบันทึกอะไรไป หรือ null เมื่อยกเลิก</span><span lang="en">the dialog of a guest: it opens, and answers what was saved, or null when cancelled</span><code class="file">modules/guest-bc/guests/view/components/guest-dialog.component.ts</code></figcaption><pre tabindex="0"><code>export const editGuest = &lt;Saved&gt;(
+    values: IGuestForm | undefined,
+    save: FormSave&lt;IGuestForm, Saved&gt;,
+): Promise&lt;Saved | null&gt; =&gt;
+    openFormDialog({
+        title: values === undefined ? t('New guest') : t('Edit guest'),
+        schema: GUEST_FORM,
+        values,
+        save,
+    });</code></pre></figure>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/constants/guest-form.constants.ts"><figcaption><span lang="th">ช่องในฟอร์มเป็นข้อมูล ลำดับในนี้คือลำดับของ Tab และ span คือความกว้างจาก 12 ส่วน</span><span lang="en">the fields are data; their order is the order of Tab, and span is a width out of 12</span><code class="file">modules/guest-bc/guests/view/constants/guest-form.constants.ts</code></figcaption><pre tabindex="0"><code>{ name: 'name_en', label: t('Name (English)'), maxLength: 120, span: 12 },
+{ name: 'phone', label: t('Phone'), maxLength: 30, span: 5, required: true },
+{ name: 'email', label: t('E-mail'), maxLength: 120, span: 7 },</code></pre></figure>
+<p lang="th">แม้แต่ตรงนี้ view ก็ไม่ได้บันทึกเอง <code>save</code> ถูกส่งเข้ามาจาก <span class="layer presenter">presenter/</span></p>
+<p lang="en">Even here the view does not save: <code>save</code> is handed in by the <span class="layer presenter">presenter/</span>.</p>
+<h3><span lang="th">หน้าตา</span><span lang="en">How it looks</span></h3>
+<p lang="th">view ใส่แค่<strong>ชื่อ class</strong> สีและขนาดอยู่ใน <code>styles/index.scss</code> ชื่อมีรูปเดียว: <code>กลุ่ม__ส่วนย่อย--สถานะ</code></p>
+<p lang="en">A view gives a <strong>class name</strong> and no more. Colours and sizes stand in <code>styles/index.scss</code>. A name has one form: <code>block__part--state</code>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col">class</th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
+<tbody>
+<tr><td><code>room</code></td><td><span lang="th">ช่องของห้องหนึ่งห้อง</span><span lang="en">the box of one room</span></td></tr>
+<tr><td><code>room__guest</code></td><td><span lang="th">ชื่อแขกที่อยู่ในช่องนั้น</span><span lang="en">the guest’s name inside it</span></td></tr>
+<tr><td><code>room--cleaning</code></td><td><span lang="th">ช่องนั้นเมื่อห้องรอทำความสะอาด</span><span lang="en">that box when the room waits for cleaning</span></td></tr>
+</tbody></table></div>
+<figure class="code"><figcaption><span lang="th">สีมาจาก token ของธีม ไม่ใช่รหัสสี</span><span lang="en">a colour comes from a token of the theme, never from a code</span><code class="file">apps/demo-hotel/styles/index.scss</code></figcaption><pre data-plain tabindex="0"><code>&amp;--cleaning {
+    @include state-bar(var(--color-warning));
+    background: var(--color-warning-bg);
+}</code></pre></figure>
+<p lang="th">เขียนสีใน view ตรงๆ ไม่ได้ผลด้วย เราลองใส่ attribute <code>style</code> แบบที่ <code>h('p', { style: 'color: red' })</code> ใส่ให้: compile ผ่าน ไม่มีใครเตือน แต่<strong>สีไม่เปลี่ยน</strong> เพราะนโยบายความปลอดภัยของหน้าไม่รับ <code>style</code> ที่เขียนใน element</p>
+<p lang="en">Colours written in a view do not even work. We set a <code>style</code> attribute, as <code>h('p', { style: 'color: red' })</code> does: it compiles, nothing warns, and <strong>the colour does not change</strong>, because the security policy of the page takes no <code>style</code> written on an element.</p>
+<p lang="th">และอย่าให้สีเป็นสิ่งเดียวที่บอกสถานะ ช่องของห้องจึงมีคำว่า “รอทำความสะอาด” ด้วยเสมอ</p>
+<p lang="en">And never let colour be the only sign: the box always says “Cleaning” in words too.</p>
+<h3><span lang="th">คำบนจอ</span><span lang="en">Words on screen</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">คำแบบไหน</span><span lang="en">Which words</span></th><th scope="col"><span lang="th">เขียน</span><span lang="en">Write</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">คำของเรา</span><span lang="en">our own</span></td><td><code>t('New guest')</code></td></tr>
+<tr><td><span lang="th">คำที่มีค่าอยู่ข้างใน</span><span lang="en">with a value inside</span></td><td><code>t('Floor {floor}', { floor })</code></td></tr>
+<tr><td><span lang="th">ชื่อจากข้อมูลที่มีสองภาษา</span><span lang="en">a name from data, in two languages</span></td><td><code>localized(row.name)</code></td></tr>
+<tr><td><span lang="th">ช่องหรือกลุ่มที่ไม่มีป้ายให้เห็น</span><span lang="en">a field or group without a visible label</span></td><td><code>'aria-label': t('Search guests')</code></td></tr>
+</tbody></table></div>
+<p lang="th">แถวสุดท้ายสำหรับคนที่ใช้โปรแกรมอ่านหน้าจอ ถ้าไม่มี จะได้ยินแค่ว่า “ช่องข้อความ” โดยไม่รู้ว่าช่องของอะไร</p>
+<p lang="en">The last is for those who hear the screen read aloud. Without it they hear “edit text”, and not of what.</p>
+<h3><span lang="th">ใครจะบอกเราเมื่อเขียนผิด</span><span lang="en">Who tells you when it is wrong</span></h3>
+<p lang="th">ลองทำผิดจริงทีละข้อในผังห้องแล้วดูว่าอะไรเตือน</p>
+<p lang="en">We made each mistake once in the room plan, to see what notices it.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ทำผิดแบบนี้</span><span lang="en">The mistake</span></th><th scope="col"><span lang="th">อะไรเตือน</span><span lang="en">What notices</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">เรียกฟังก์ชันของ <span class="layer domain">domain/</span></span><span lang="en">it calls a function of <span class="layer domain">domain/</span></span></td><td><code>pnpm test</code>: <code>a view takes only types from domain/</code></td></tr>
+<tr><td><span lang="th">import จาก <span class="layer presenter">presenter/</span></span><span lang="en">it imports from <span class="layer presenter">presenter/</span></span></td><td><code>pnpm test</code>: <code>view/ may not import from presenter/</code></td></tr>
+<tr><td><span lang="th">รับ <code>ctx</code> เข้ามา</span><span lang="en">it takes <code>ctx</code></span></td><td><code>pnpm test</code>: <code>view/ does not see the application</code></td></tr>
+<tr><td><code>fetch</code></td><td><code>pnpm check</code>: <code>Ask through a repository</code></td></tr>
+<tr><td><code>innerHTML</code></td><td><code>pnpm check</code>: <code>Markup is never parsed from text: build elements with h()</code></td></tr>
+<tr><td><span lang="th">คำที่ยังไม่มีคำไทย</span><span lang="en">a word without its Thai</span></td><td><span lang="th">ไม่ compile</span><span lang="en">does not compile</span></td></tr>
+<tr><td><span lang="th">ใส่ <code>room.type</code> ทั้งก้อนแทน <code>localized(room.type)</code></span><span lang="en"><code>room.type</code> in the place of <code>localized(room.type)</code></span></td><td><span lang="th">ไม่ compile: <code>'ILocalizedText' is not assignable</code></span><span lang="en">does not compile: <code>'ILocalizedText' is not assignable</code></span></td></tr>
+<tr><td><span lang="th">เขียนภาษาอังกฤษตรงๆ ไม่ผ่าน <code>t()</code></span><span lang="en">plain English, without <code>t()</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> เปิดภาษาไทยจึงจะเห็น</span><span lang="en"><strong>nothing</strong>: you see it when you switch to Thai</span></td></tr>
+<tr><td><span lang="th"><code>&lt;div onclick&gt;</code> แทนปุ่ม</span><span lang="en">a <code>&lt;div onclick&gt;</code> for a button</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> ลองใช้โดยไม่แตะเมาส์จึงจะรู้</span><span lang="en"><strong>nothing</strong>: you find out when you leave the mouse alone</span></td></tr>
+<tr><td><span lang="th"><code>document.addEventListener</code> ในหน้า</span><span lang="en"><code>document.addEventListener</code> in a page</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> มันจะทำงานต่อแม้ปิดหน้าต่างไปแล้ว</span><span lang="en"><strong>nothing</strong>: it goes on after the window is closed</span></td></tr>
+<tr><td><span lang="th"><code>id: 'save'</code> ตายตัว</span><span lang="en">a fixed <code>id: 'save'</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> เปิดสองหน้าต่างแล้ว id ซ้ำ ใช้ <code>uid()</code> ของ kit</span><span lang="en"><strong>nothing</strong>: in two windows the id is there twice. Use <code>uid()</code> of the kit</span></td></tr>
+<tr><td><span lang="th">รูปที่ไม่มี <code>alt</code></span><span lang="en">an image without <code>alt</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong></span><span lang="en"><strong>nothing</strong></span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">view ไม่มี test ต้องลองเอง</span><span lang="en">A view has no test: try it</span></h3>
+<p lang="th">test ของโปรเจกต์รันโดยไม่มีเบราว์เซอร์ จึงไม่มีอันไหนเห็นจอ นี่คือเหตุผลที่ view ต้องบาง และเป็นเหตุผลที่ต้องทำสิ่งนี้ทุกครั้งที่แก้</p>
+<p lang="en">Our tests run without a browser, so none of them sees the screen. That is why a view is kept thin, and why you do this after every change:</p>
+<ol>
+<li><span lang="th">เปิดหน้าแล้ว<strong>เอามือออกจากเมาส์</strong> ทำงานให้จบด้วยคีย์บอร์ด</span><span lang="en">Open the page and <strong>take your hand off the mouse</strong>. Do the whole task by keyboard.</span></li>
+<li><span lang="th">ดูว่าเห็นตลอดไหมว่า focus อยู่ตรงไหน รวมทั้งหลังบันทึก</span><span lang="en">Can you always see where the focus is, after saving too?</span></li>
+<li><span lang="th">สลับภาษา แล้วดูอีกรอบ คำไทยยาวกว่าอาจล้น</span><span lang="en">Switch the language and look again: words of another length may not fit.</span></li>
+<li><span lang="th">ลองตอนไม่มีข้อมูล และตอนมีข้อความยาวมาก</span><span lang="en">Try it with no data, and with very long text.</span></li>
+<li><span lang="th">เปิด <kbd>F12</kbd> ดูว่า console ว่าง</span><span lang="en">Open <kbd>F12</kbd>: the console should be empty.</span></li>
+</ol>
+<h3><span lang="th">ข้อดี ข้อเสีย และจุดอ่อน</span><span lang="en">For, against, and where it is weak</span></h3>
+<p lang="th">ข้อดีข้อเสียของ <code>h()</code> เองอยู่ใน <a href="#html">HTML อยู่ตรงไหน</a> ส่วนนี้คือของการแยก view ออกมา</p>
+<p lang="en">What speaks for and against <code>h()</code> itself is in <a href="#html">where is the HTML?</a>. This is about keeping the view apart.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ด้าน</span><span lang="en">Side</span></th><th scope="col"><span lang="th">เรื่อง</span><span lang="en">What</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">เปลี่ยนหน้าตาได้โดยไม่เสี่ยงทำกติกาพัง</span><span lang="en">the look can change without putting a rule at risk</span></td></tr>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">อ่าน interface สองไฟล์ก็รู้ว่าหน้านี้แสดงอะไรและกดอะไรได้</span><span lang="en">two interfaces tell you what a page shows and what can be pressed</span></td></tr>
+<tr><td><span lang="th">เสีย</span><span lang="en">against</span></td><td><span lang="th">เพิ่มปุ่มหนึ่งปุ่มต้องแก้ทั้ง interface, view และ presenter</span><span lang="en">one new button changes the interface, the view and the presenter</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ไม่มี test อัตโนมัติ ของที่พังเห็นได้ด้วยตาเท่านั้น</span><span lang="en">there is no automatic test: only an eye sees what broke</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th"><code>show</code> วาดใหม่ทั้งชุด ข้อมูลหลายพันแถวจะช้า จึงต้องขอ <a href="#repository">ทีละหน้า</a></span><span lang="en"><code>show</code> draws everything again. Thousands of rows would be slow, so ask for <a href="#repository">a page at a time</a></span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ตารางบอกชื่อ column ของ server ที่ใช้เรียง ดู <a href="#dto">DTO</a></span><span lang="en">a table names the server’s columns to sort by: see <a href="#dto">DTO</a></span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">อะไรไม่ควรอยู่ใน view</span><span lang="en">What does not belong here</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ถ้ากำลังเขียน</span><span lang="en">You are writing</span></th><th scope="col"><span lang="th">ไปที่</span><span lang="en">It goes to</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">“ห้องนี้ว่างไหม”</span><span lang="en">“is this room free?”</span></td><td><a href="#usecase">use case</a></td></tr>
+<tr><td><span lang="th">แปลงการจองเป็นคำว่า “มีผู้เข้าพัก”</span><span lang="en">turning a stay into the word “Occupied”</span></td><td><a href="#presenter">presenter</a></td></tr>
+<tr><td><span lang="th">ขอหรือบันทึกข้อมูล</span><span lang="en">asking for data, or saving it</span></td><td><span lang="th"><a href="#presenter">presenter</a> ซึ่งเรียก <a href="#repository">repository</a></span><span lang="en">the <a href="#presenter">presenter</a>, which asks the <a href="#repository">repository</a></span></td></tr>
+<tr><td><span lang="th">ข้อความเด้งว่า “บันทึกแล้ว”</span><span lang="en">the message “saved”</span></td><td><span lang="th"><a href="#presenter">presenter</a> ด้วย <code>ctx.toast</code></span><span lang="en">the <a href="#presenter">presenter</a>, with <code>ctx.toast</code></span></td></tr>
+<tr><td><span lang="th">สีหรือระยะห่าง</span><span lang="en">a colour or a distance</span></td><td><code>styles/index.scss</code></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เมื่อต้องเขียนใหม่</span><span lang="en">When you write one</span></h3>
+<ol>
+<li><span lang="th">หน้าใหม่: <code>pnpm gen page</code> ส่วนย่อย: <code>pnpm gen component</code></span><span lang="en">A new page: <code>pnpm gen page</code>. A part: <code>pnpm gen component</code>.</span></li>
+<li><span lang="th">เขียน interface ก่อน: หน้านี้ต้อง<strong>รู้</strong>อะไร และ<strong>บอก</strong>อะไรได้บ้าง</span><span lang="en">Write the interfaces first: what does it have to <strong>know</strong>, and what can it <strong>report</strong>?</span></li>
+<li><span lang="th">หาใน kit ว่ามีชิ้นส่วนที่ต้องการแล้วหรือยัง</span><span lang="en">Look in the kit for the part you need.</span></li>
+<li><span lang="th">สร้างของที่อยู่ตลอดไว้นอก <code>show</code> และของที่เปลี่ยนตามข้อมูลไว้ข้างใน</span><span lang="en">Make what stays outside <code>show</code>, and what follows the data inside it.</span></li>
+<li><span lang="th">ใส่คำผ่าน <code>t()</code> และชื่อ class ตามรูป <code>กลุ่ม__ส่วนย่อย--สถานะ</code></span><span lang="en">Put words through <code>t()</code>, and name classes <code>block__part--state</code>.</span></li>
+<li><span lang="th">ลองด้วยคีย์บอร์ดอย่างเดียว ทั้งสองภาษา</span><span lang="en">Try it by keyboard alone, in both languages.</span></li>
+</ol>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
-<p lang="th">view import <strong>type</strong> จาก <span class="layer domain">domain/</span> ได้ (<code>import type { IGuest }</code>) แต่เรียกฟังก์ชันของ domain ไม่ได้ ถ้าต้องคำนวณก่อนแสดง ให้ <span class="layer presenter">presenter/</span> คำนวณแล้วส่งผลมา</p>
-<p lang="en">A view may import <strong>types</strong> from <span class="layer domain">domain/</span> (<code>import type { IGuest }</code>) but not call its functions. When something has to be worked out first, the <span class="layer presenter">presenter/</span> does it and hands over the result.</p>
+<p lang="th">view import <strong>type</strong> จาก <span class="layer domain">domain/</span> ได้ (<code>import type { IGuest }</code>) แต่เรียกฟังก์ชันของ domain ไม่ได้ <strong>ถ้าต้องคิดก่อนแสดง ให้</strong> <span class="layer presenter">presenter/</span> <strong>คิดแล้วส่งผลมา</strong></p>
+<p lang="en">A view may import <strong>types</strong> from <span class="layer domain">domain/</span> (<code>import type { IGuest }</code>) but not call its functions. <strong>When something has to be worked out first, the</strong> <span class="layer presenter">presenter/</span> <strong>does it and hands over the result.</strong></p>
 </aside>
-<h3><span lang="th">ส่วนย่อยของหน้า</span><span lang="en">Parts of a page</span></h3>
-<p lang="th">หน้าหลักคือ <code>view/index.view.ts</code> ส่วนย่อยและ dialog อยู่ใน <code>view/components/</code> เช่น <code>guest-dialog.component.ts</code> สร้างไฟล์ใหม่ด้วย <code>pnpm gen component &lt;module&gt;/&lt;name&gt;</code></p>
-<p lang="en">The first page is <code>view/index.view.ts</code>. Its parts and dialogs are in <code>view/components/</code>, such as <code>guest-dialog.component.ts</code>. Make a new one with <code>pnpm gen component &lt;module&gt;/&lt;name&gt;</code>.</p>
 </section>
 <section class="topic" aria-labelledby="presenter">
 <h2 id="presenter" tabindex="-1"><span lang="th">Presenter: คนประสานงาน</span><span lang="en">Presenter: runs the page</span></h2>
