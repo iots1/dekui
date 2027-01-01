@@ -75,7 +75,6 @@ const THAI = {
     'Code or letters + Enter': 'รหัสหรือตัวอักษร + Enter',
     Commands: 'สั่งงาน',
     'Could not load: {message}': 'โหลดข้อมูลไม่สำเร็จ: {message}',
-    'Could not start: {reason}. Press F5 to try again.': 'เริ่มระบบไม่ได้: {reason} กด F5 เพื่อลองใหม่',
     Desktop: 'เดสก์ท็อป',
     'Desktop panels': 'แผงบนเดสก์ท็อป',
     'Desktop shortcuts': 'ทางลัดบนเดสก์ท็อป',
@@ -183,6 +182,9 @@ const THAI = {
     Workspaces: 'พื้นที่ทำงาน',
     'You have no permission to do this': 'คุณไม่มีสิทธิ์ทำรายการนี้',
     'You have no permission to open {title}': 'คุณไม่มีสิทธิ์เปิด {title}',
+    '{title} could not start. Press F5 to try again.': 'เริ่ม{title}ไม่สำเร็จ กด F5 เพื่อลองใหม่',
+    '{title} could not start: {reason}. Press F5 to try again.':
+        'เริ่ม{title}ไม่สำเร็จ: {reason} กด F5 เพื่อลองใหม่',
     '{title} is no longer in this application': 'ไม่มี {title} ในแอปนี้แล้ว',
     '{count} rows': '{count} แถว',
     '{first}–{last} of {total}': '{first}–{last} จาก {total} รายการ',

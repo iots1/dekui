@@ -1,9 +1,11 @@
 /** Puts an application's modules on a desktop: services, shell, windows and the global keys. */
 import { createThemeManager } from '@dekui/ui-framework/theme';
 
+import type { IAppModule } from '../core/interfaces/app-module.interface.ts';
 import type { IApp } from '../core/interfaces/app.interface.ts';
 import type { IBinding } from '../core/interfaces/binding.interface.ts';
 import type { ICommand } from '../core/interfaces/command.interface.ts';
+import type { IRoute } from '../core/interfaces/route.interface.ts';
 import type { IShortcut } from '../core/interfaces/shortcut.interface.ts';
 import type { IUserMenuItem } from '../core/interfaces/user-menu-item.interface.ts';
 import { createDesktop } from '../desktop/presenter/desktop.presenter.ts';
@@ -37,6 +39,7 @@ import type { IDesktopOptions } from './interfaces/desktop-options.interface.ts'
 import { buildServices } from './services.util.ts';
 import { wasSeen } from './session-end.util.ts';
 import { createShell } from './shell.view.ts';
+import { closedCommands, startModules, titleOf } from './start-modules.util.ts';
 import { unhandledMessageOf } from './unhandled.util.ts';
 
 export async function startDesktop({
@@ -99,6 +102,25 @@ export async function startDesktop({
         toast(t('You have no permission to open {title}', { title }), 'error');
     }
 
+    /** Those that did not start. What they read first is not there, so no page of theirs opens. */
+    let closed: IAppModule[] = [];
+    const running = (): IAppModule[] => modules.filter((appModule) => !closed.includes(appModule));
+    const closedOwnerOf = (route: IRoute): IAppModule | undefined =>
+        closed.find(({ routes: pages }) => pages?.includes(route) === true);
+
+    function tellClosed(appModule: IAppModule): void {
+        const title = titleOf(appModule);
+        toast(t('{title} could not start. Press F5 to try again.', { title }), 'error');
+    }
+
+    const commandsOf = (appModule: IAppModule): ICommand[] => {
+        const make = (): ICommand[] => appModule.commands?.(app) ?? [];
+        if (!closed.includes(appModule)) return make();
+        return closedCommands(appModule.launcher ?? [], make, () => {
+            tellClosed(appModule);
+        });
+    };
+
     const app: IApp = {
         id,
         services,
@@ -107,7 +129,7 @@ export async function startDesktop({
             offeredDashboards(
                 user,
                 await answersOf(
-                    modules.flatMap((appModule) => appModule.dashboard?.(app) ?? []),
+                    running().flatMap((appModule) => appModule.dashboard?.(app) ?? []),
                     reportError,
                 ),
                 routes,
@@ -130,7 +152,7 @@ export async function startDesktop({
                 user,
                 (
                     await answersOf(
-                        modules.flatMap(
+                        running().flatMap(
                             (appModule) => appModule.search?.(query, app, signal) ?? [],
                         ),
                         reportError,
@@ -178,14 +200,14 @@ export async function startDesktop({
             keys: ['Alt+O'],
             run: (): void => openWindowMenu(workspace),
         },
-        ...modules.flatMap((appModule) => appModule.commands?.(app) ?? []),
+        ...modules.flatMap(commandsOf),
         ...allUserMenu().map((item) => ({ ...item, detail: t('User menu') })),
         ...themeCommands(),
     ];
 
     const allUserMenu = (): IUserMenuItem[] =>
         [
-            ...modules.flatMap((appModule) => appModule.userMenu?.(app) ?? []),
+            ...running().flatMap((appModule) => appModule.userMenu?.(app) ?? []),
             {
                 id: 'desktop.wallpaper',
                 order: 30,
@@ -218,8 +240,12 @@ export async function startDesktop({
     const workspace: IWindowManager = createWindowManager({
         screen: shell.screen,
         routes,
-        canOpen: (route) => isRouteAllowed(user, route),
-        onRefused: (route) => refuse(route.title),
+        canOpen: (route) => isRouteAllowed(user, route) && closedOwnerOf(route) === undefined,
+        onRefused(route) {
+            const owner = closedOwnerOf(route);
+            if (owner === undefined || !isRouteAllowed(user, route)) refuse(route.title);
+            else tellClosed(owner);
+        },
         dockSlot: (slot) => desktop.slotOf(slot),
         onChange() {
             const { list, space } = workspace;
@@ -291,13 +317,12 @@ export async function startDesktop({
 
     // Reference data must be there before any form is built.
     shell.showMessage(t('Loading…'));
-    try {
-        await Promise.all(modules.flatMap((appModule) => appModule.init?.(app) ?? []));
-    } catch (error) {
-        shell.showMessage(
-            t('Could not start: {reason}. Press F5 to try again.', { reason: messageOf(error) }),
-        );
-        throw error;
+    const failures = await startModules(modules, (appModule) => appModule.init?.(app));
+    closed = failures.map(({ appModule }) => appModule);
+    for (const { appModule, error } of failures) {
+        console.error(error);
+        const words = { title: titleOf(appModule), reason: messageOf(error) };
+        toast(t('{title} could not start: {reason}. Press F5 to try again.', words), 'error');
     }
     shell.showMessage('');
     // Commands may need what the modules have just started with.

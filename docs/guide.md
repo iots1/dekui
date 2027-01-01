@@ -49,7 +49,9 @@ modules give a service the same name.
 desktop, `userMenu` and `init` are the rest; a search or dashboard that fails is reported and leaves
 the others in place. A `search` is asked at each letter that is typed, and is handed a `signal` third:
 it hands that to the requests it makes, `guests.search(keyword, limit, { signal })`, so that the next
-letter, or the palette closing, gives them up. `IAppModule` in
+letter, or the palette closing, gives them up. `init` is awaited before the first page. When it fails,
+the user is told which module could not start and why, and the others start: the pages of that module
+stay closed, and its icons and commands say so. `IAppModule` in
 `packages/desktop-shell/src/core/interfaces/app-module.interface.ts` describes each.
 
 ## A page

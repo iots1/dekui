@@ -12,7 +12,10 @@ export interface IAppModule {
     id: string;
     /** The module's part of `Services`, which its own declaration types. */
     services?: (deps: IModuleDeps) => object;
-    /** Awaited before the first page. */
+    /**
+     * Awaited before the first page: what the pages of the module cannot do without. When it fails,
+     * the module stays closed and the others start. What the module can do without, it catches.
+     */
     init?: (app: IApp) => Promise<void>;
     routes?: IRoute[];
     commands?: (app: IApp) => ICommand[];

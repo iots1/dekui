@@ -70,7 +70,8 @@ the server refuses:** do not call it access control or security, in a comment or
 - **What you draw yourself is yours to leave out.** The shell filters what it is handed; a button, a row's action or a
   dialog's action is not. The presenter asks `ctx.isAllowed(…)` and tells the view.
 - **Read nothing that would be refused.** A search, a dashboard or an `init` asks `app.isAllowed(…)` before the server,
-  or the user gets an error for what they never asked for. An `init` that fails stops the application.
+  or the user gets an error for what they never asked for. An `init` that fails leaves its module
+  closed.
 - **Do not invent a role or a permission, and never decide by a role.** When a request says "only managers", ask which
   permission the server gives for that. `roles` is there to be shown.
 - **The session is from outside:** guard it. A `permissions` list that is missing switches all hiding off, so the guard
@@ -80,6 +81,9 @@ the server refuses:** do not call it access control or security, in a comment or
 
 `Promise.all` fails as a whole. Use it when the result needs every part, as a row needs its guest. Parts that are shown
 side by side (a dashboard, a search over all modules, start-up) use `Promise.allSettled`, and the one that failed says so.
+
+An `init` awaits only what no page of its module can do without: when it fails, none of them opens. What the module can
+do without, such as reminders, is caught where it is read.
 
 ## CI
 
