@@ -1,0 +1,8 @@
+{
+    "$schema": "https://turborepo.com/schema.json",
+    "extends": ["//"],
+    "tasks": {
+        // The developer guideline quotes this application, and a test here compares the two.
+        "test": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/developer-guideline.html"] }
+    }
+}

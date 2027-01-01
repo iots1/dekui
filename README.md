@@ -13,8 +13,9 @@ each role is offered.
 
 **Storybook:** <https://iots1.github.io/dekui/storybook/> — the widgets one by one.
 
-**Developer guideline:** <https://iots1.github.io/dekui/docs/developer-guideline.html> — the ideas
-behind the structure, how to start a feature and how to scale up, in Thai and English.
+**Developer guideline:** <https://iots1.github.io/dekui/docs/developer-guideline.html> — for
+newcomers, one topic at a time: the parts of a page with real code, exercises, common errors and how to
+scale up, in Thai and English.
 
 ## Start
 
@@ -155,7 +156,7 @@ Applications use the packages; a package never imports from an application.
 
 ## Documents
 
-- [Developer guideline](docs/developer-guideline.html): the concepts, for people; open it in a browser
+- [Developer guideline](docs/developer-guideline.html): for people, one topic at a time, with examples and exercises; open it in a browser
 - [Developer guide](docs/guide.md): how the parts fit, data, themes and publishing
 - [Code of conduct](CODE_OF_CONDUCT.md): how to take part, and the rules and skills of the project
 - [Keyboard](docs/keyboard.md)
