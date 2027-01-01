@@ -112,6 +112,12 @@ pre > code, li pre > code { padding: 0; background: none; font-size: 0.875rem; o
 .done ul { margin: 0; padding-left: 1.2rem; } .done code { background: #fff; }
 
 .file { display: block; width: fit-content; margin-top: 0.1rem; color: inherit; overflow-wrap: anywhere; }
+.open { padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.open::before { content: '▸ '; } .open[aria-expanded='true']::before { content: '▾ '; }
+.whole { margin: 0.75rem 0 1.5rem; border: 1px solid var(--line); } .code > .whole { margin: 0; }
+.whole figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; background: var(--tint) !important; }
+.whole pre { max-height: 32rem; overflow: auto; } .whole .prose { white-space: pre-wrap; }
+.whole mark { display: inline-block; min-width: 100%; color: inherit; background: #fff3c4; }
 pre i { color: var(--soft); font-style: normal; }
 ins { display: inline-block; min-width: calc(100% + 1.15rem); margin-left: -1.15rem; padding-left: calc(1.15rem - 4px); border-left: 4px solid #2f9e5c; background: #e6f7ed; text-decoration: none; }
 aside { max-width: 44rem; margin: 1.75rem 0; padding: 0.9rem 1.15rem; border-left: 4px solid var(--line); background: var(--wash); }
@@ -700,8 +706,8 @@ view.show(floors);</code></pre></div>
 </section>
 <section class="topic" aria-labelledby="model">
 <h2 id="model" tabindex="-1"><span lang="th">Model และ guard</span><span lang="en">Model and guard</span></h2>
-<p lang="th"><strong>model</strong> บอกว่า record หนึ่งตัวมีอะไรบ้าง ส่วน <strong>guard</strong> ตรวจว่าข้อมูลที่ได้มาเป็นแบบนั้นจริง ทั้งสองอยู่ไฟล์เดียวกัน เพราะเมื่อเพิ่ม field ต้องแก้คู่กันเสมอ</p>
-<p lang="en">A <strong>model</strong> says what a record holds. Its <strong>guard</strong> checks that what arrived really is one. They share a file, because a new field changes both.</p>
+<p lang="th"><strong>model</strong> บอกว่า record หนึ่งตัวมีอะไรบ้าง ส่วน <strong>guard</strong> ตรวจว่าข้อมูลที่ได้มาเป็นแบบนั้นจริง เทียบกับโรงแรม model คือแบบฟอร์มลงทะเบียนเปล่า ส่วน guard คือคนที่ตรวจว่าใบที่ยื่นมากรอกครบทุกช่องก่อนรับเข้าแฟ้ม</p>
+<p lang="en">A <strong>model</strong> says what a record holds. Its <strong>guard</strong> checks that what arrived really is one. In hotel terms, the model is the blank registration form, and the guard is the person who checks that every box is filled in before the form is filed.</p>
 <figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest.model.ts"><figcaption><span lang="th">model ของแขก และ guard ของมัน</span><span lang="en">the model of a guest, and its guard</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest.model.ts"><code>modules/guest-bc/guests/domain/models/guest.model.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuest {
     id: string;
     name: ILocalizedText;
@@ -718,6 +724,19 @@ export const isGuest: Guard&lt;IGuest&gt; = guardOf&lt;IGuest&gt;({
     email: nullOr(isText),
     address: nullOr(isText),
 });</code></pre></figure>
+<p lang="th">ทั้งสองอยู่ไฟล์เดียวกัน เพราะเมื่อเพิ่ม field ต้องแก้คู่กันเสมอ</p>
+<p lang="en">They share a file, because a new field changes both.</p>
+<h3><span lang="th">อ่าน model ทีละบรรทัด</span><span lang="en">The model, line by line</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">บรรทัด</span><span lang="en">Line</span></th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
+<tbody>
+<tr><td><code>id: string</code></td><td><span lang="th">server เป็นคนตั้งให้ ใช้อ้างถึงแขกคนนี้จากที่อื่น</span><span lang="en">the server gives it; others refer to this guest by it</span></td></tr>
+<tr><td><code>name: ILocalizedText</code></td><td><span lang="th">ชื่อสองภาษา <code>{ th, en }</code> แสดงด้วย <code>localized(guest.name)</code> (<a href="#languages">สองภาษา</a>)</span><span lang="en">a name in two languages, <code>{ th, en }</code>, shown with <code>localized(guest.name)</code> (<a href="#languages">two languages</a>)</span></td></tr>
+<tr><td><code>phone: string</code></td><td><span lang="th">มีเสมอ เป็น <code>null</code> ไม่ได้</span><span lang="en">always there, and never <code>null</code></span></td></tr>
+<tr><td><code>email: string | null</code></td><td><span lang="th">มี field นี้เสมอ แต่อาจไม่มีค่า <code>null</code> แปลว่า “ไม่มีอีเมล”</span><span lang="en">the field is always there, but may be empty: <code>null</code> says “no email”</span></td></tr>
+</tbody></table></div>
+<p lang="th"><code>I</code> หน้าชื่อแปลว่า interface และชื่อ field เป็น <code>snake_case</code> เหมือนที่ server ส่งมา เช่น <code>arrival_date</code> ในการจอง</p>
+<p lang="en">The <code>I</code> in front says interface. Fields are in <code>snake_case</code>, as the server sends them: <code>arrival_date</code> in a reservation.</p>
 <h3><span lang="th">มี type แล้ว ทำไมยังต้องมี guard</span><span lang="en">We have types. Why a guard too?</span></h3>
 <p lang="th">type ของ TypeScript มีอยู่แค่ตอนเขียนโค้ด พอโปรแกรมทำงานจริง type หายไปหมด ถ้า server ส่ง <code>phone</code> เป็น <code>null</code> ทั้งที่ type บอกว่าเป็นข้อความ จะไม่มีใครเตือน จนไปพังที่หน้าอื่นซึ่งไม่เกี่ยวกันเลย guard จับได้ตั้งแต่ประตู</p>
 <p lang="en">TypeScript’s types exist only while you write. When the program runs they are gone. If the server sends <code>phone</code> as <code>null</code> where the type says text, nothing warns you, until some other page breaks. A guard catches it at the door.</p>
@@ -731,28 +750,181 @@ const guests = await this.#api.findAll(
     isGuest,
 );</code></pre></div>
 </div>
-<p lang="th">คุณไม่ต้องเรียก guard เอง แค่ส่งให้ <code>ApiClient</code> แล้วมันตรวจให้ทุกแถว ถ้าผิดรูปจะได้ <code>ApiError</code></p>
-<p lang="en">You do not call the guard yourself: hand it to <code>ApiClient</code>, which checks every row. An answer of another shape is an <code>ApiError</code>.</p>
-<h3><span lang="th">อ่าน guard ให้ออก</span><span lang="en">Reading a guard</span></h3>
+<h3><span lang="th">guard ทำงานตอนไหน</span><span lang="en">When does the guard run?</span></h3>
+<p lang="th">คุณไม่ต้องเรียก guard เอง <span class="layer api">infrastructure/</span> ส่งมันให้ <code>ApiClient</code> แล้วเกิดสิ่งนี้ทุกครั้งที่อ่านหรือบันทึก</p>
+<p lang="en">You do not call it yourself. <span class="layer api">infrastructure/</span> hands it to <code>ApiClient</code>, and this happens at every read and every write:</p>
+<ol>
+<li><span lang="th">server ตอบ JSON มา ตอนนี้ยังเป็น <code>unknown</code>: อะไรก็ได้</span><span lang="en">The server answers with JSON. So far it is <code>unknown</code>: it could be anything.</span></li>
+<li><span lang="th"><code>ApiClient</code> รวม <code>id</code> กับข้อมูลที่เหลือเป็นก้อนเดียว</span><span lang="en"><code>ApiClient</code> joins the <code>id</code> and the rest into one object.</span></li>
+<li><span lang="th">ส่งทีละแถวให้ <code>isGuest</code> ตรวจ</span><span lang="en">It gives each row to <code>isGuest</code>.</span></li>
+<li><span lang="th">ผ่านทุกแถว: <span class="layer presenter">presenter/</span> ได้ <code>IGuest[]</code> ที่เชื่อได้</span><span lang="en">Every row passes: the <span class="layer presenter">presenter/</span> gets an <code>IGuest[]</code> it can trust.</span></li>
+<li><span lang="th">ไม่ผ่านแม้แถวเดียว: ได้ <code>ApiError</code> และไม่ได้ข้อมูลเลย</span><span lang="en">One row fails: it gets an <code>ApiError</code>, and no data at all.</span></li>
+</ol>
+<figure class="code api" data-source="packages/desktop-shell/src/api/api-client.service.ts"><figcaption><span lang="th">ข้อ 2 ถึง 5 ในโค้ดของ ApiClient</span><span lang="en">steps 2 to 5, in ApiClient</span><a class="file" href="https://github.com/iots1/dekui/blob/main/packages/desktop-shell/src/api/api-client.service.ts"><code>api/api-client.service.ts</code></a></figcaption><pre tabindex="0"><code>function itemOf&lt;Item&gt;(resource: IResource, isItem: Guard&lt;Item&gt;, { code }: IStatus): Item {
+    const record: unknown = { ...resource.attributes, id: resource.id };
+    if (!isItem(record)) throw unreadable(Math.floor(code / CODE_SPAN));
+    return record;
+}</code></pre></figure>
+<h3><span lang="th">ลองทำให้พัง</span><span lang="en">What a failure looks like</span></h3>
+<p lang="th">เราแก้ <code>phone</code> ของแขกคนเดียวใน <code>data/guests.json</code> เป็น <code>null</code> แล้วเปิดแอป นี่คือสิ่งที่เกิดขึ้นจริง</p>
+<p lang="en">We set the <code>phone</code> of one guest in <code>data/guests.json</code> to <code>null</code> and opened the application. This is what happened.</p>
 <div class="scroll" tabindex="0"><table>
-<thead><tr><th scope="col"><span lang="th">เขียน</span><span lang="en">Write</span></th><th scope="col"><span lang="th">ผ่านเมื่อ</span><span lang="en">Passes when it is</span></th></tr></thead>
+<thead><tr><th scope="col"><span lang="th">ที่</span><span lang="en">Where</span></th><th scope="col"><span lang="th">เห็นอะไร</span><span lang="en">What we saw</span></th><th scope="col"><span lang="th">เพราะ</span><span lang="en">Because</span></th></tr></thead>
 <tbody>
-<tr><td><code>isText</code> · <code>isNumber</code> · <code>isFlag</code></td><td><span lang="th">เป็นข้อความ · ตัวเลข · true หรือ false</span><span lang="en">text · a number · true or false</span></td></tr>
-<tr><td><code>nullOr(isText)</code></td><td><span lang="th">เป็นข้อความ หรือ <code>null</code></span><span lang="en">text, or <code>null</code></span></td></tr>
-<tr><td><code>listOf(isText)</code></td><td><span lang="th">เป็น array ที่ทุกตัวเป็นข้อความ</span><span lang="en">an array of text</span></td></tr>
-<tr><td><code>isLocalizedText</code></td><td><span lang="th">เป็น <code>{ th, en }</code></span><span lang="en"><code>{ th, en }</code></span></td></tr>
-<tr><td><code>keyOf(ROOM_STATUSES)</code></td><td><span lang="th">เป็นค่าหนึ่งในชุดที่กำหนด เช่น <code>READY</code></span><span lang="en">one of a fixed set, such as <code>READY</code></span></td></tr>
+<tr><td><span lang="th">หน้าผู้เข้าพัก</span><span lang="en">the Guests page</span></td><td><span lang="th">ไม่มีแขกสักคน มีแต่ “โหลดข้อมูลไม่สำเร็จ: อ่านคำตอบจากเซิร์ฟเวอร์ไม่ได้ (HTTP 200)”</span><span lang="en">no guest at all, only a message that the answer of the server could not be read (HTTP 200)</span></td><td><span lang="th">ใช้ <code>isGuest</code> ซึ่งต้องมีเบอร์โทร</span><span lang="en">it uses <code>isGuest</code>, which wants a phone</span></td></tr>
+<tr><td><span lang="th">แผง “เข้าพักวันนี้” บนเดสก์ท็อป</span><span lang="en">the panel of today’s arrivals on the desktop</span></td><td><span lang="th">แสดงชื่อแขกตามปกติ</span><span lang="en">the names, as always</span></td><td><span lang="th">ใช้ <code>isGuestName</code> ซึ่งดูแค่ <code>id</code> กับ <code>name</code></span><span lang="en">it uses <code>isGuestName</code>, which looks at <code>id</code> and <code>name</code> only</span></td></tr>
+</tbody></table></div>
+<p lang="th"><strong>HTTP 200 คือคำใบ้</strong>: server ตอบสำเร็จ แต่รูปร่างไม่ตรงกับ guard ให้ทำตามนี้</p>
+<p lang="en"><strong>HTTP 200 is the clue</strong>: the server answered well, but not in the shape the guard wants. Then:</p>
+<ol>
+<li><span lang="th">ดูว่าหน้านั้นใช้ guard ตัวไหน จาก repository</span><span lang="en">See in the repository which guard the page uses.</span></li>
+<li><span lang="th">เปิดข้อมูลดิบ: ใน demo คือไฟล์ใน <code>data/</code> ถ้าเป็น server จริงดูที่แท็บ Network ของ <kbd>F12</kbd></span><span lang="en">Open the raw data: in the demo, the file in <code>data/</code>; with a real server, the Network tab of <kbd>F12</kbd>.</span></li>
+<li><span lang="th">เทียบทีละ field กับ guard หา field ที่ขาด เป็น <code>null</code> หรือผิดชนิด</span><span lang="en">Compare it with the guard, field by field: one is missing, is <code>null</code>, or is of another type.</span></li>
+<li><span lang="th">ถ้าเพิ่งเพิ่ม field ใน demo ให้เพิ่ม <code>MOCK_DATA_VERSION</code> (<a href="#mock">ข้อมูลจำลอง</a>)</span><span lang="en">If you have just added a field in the demo, raise <code>MOCK_DATA_VERSION</code> (<a href="#mock">pretend data</a>).</span></li>
+</ol>
+<h3><span lang="th">เขียน guard ให้ตรงกับ type</span><span lang="en">From a type to its guard</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ใน interface</span><span lang="en">In the interface</span></th><th scope="col"><span lang="th">ใน guard</span><span lang="en">In the guard</span></th><th scope="col"><span lang="th">ผ่านเมื่อ</span><span lang="en">Passes when it is</span></th></tr></thead>
+<tbody>
+<tr><td><code>string</code></td><td><code>isText</code></td><td><span lang="th">ข้อความ รวมถึงข้อความว่าง</span><span lang="en">text, the empty one too</span></td></tr>
+<tr><td><code>number</code></td><td><code>isNumber</code></td><td><span lang="th">ตัวเลขจริง ไม่ใช่ <code>NaN</code> และไม่ใช่ <code>'12'</code></span><span lang="en">a real number: not <code>NaN</code>, and not <code>'12'</code></span></td></tr>
+<tr><td><code>boolean</code></td><td><code>isFlag</code></td><td><span lang="th"><code>true</code> หรือ <code>false</code></span><span lang="en"><code>true</code> or <code>false</code></span></td></tr>
+<tr><td><code>string | null</code></td><td><code>nullOr(isText)</code></td><td><span lang="th">ข้อความ หรือ <code>null</code></span><span lang="en">text, or <code>null</code></span></td></tr>
+<tr><td><code>string | undefined</code></td><td><code>undefinedOr(isText)</code></td><td><span lang="th">ข้อความ หรือไม่มี field นี้</span><span lang="en">text, or the field is not there</span></td></tr>
+<tr><td><code>number[]</code></td><td><code>listOf(isNumber)</code></td><td><span lang="th">array ที่ทุกตัวเป็นตัวเลข</span><span lang="en">an array of numbers only</span></td></tr>
+<tr><td><code>ILocalizedText</code></td><td><code>isLocalizedText</code></td><td><code>{ th, en }</code></td></tr>
+<tr><td><code>RoomStatus</code></td><td><code>keyOf(ROOM_STATUSES)</code></td><td><span lang="th">ค่าหนึ่งในชุด เช่น <code>READY</code></span><span lang="en">one of the set, such as <code>READY</code></span></td></tr>
+<tr><td><code>IAttendee[] | null</code></td><td><code>nullOr(listOf(isAttendee))</code></td><td><span lang="th">ต่อกันได้: <code>null</code> หรือ array ของ model อื่น</span><span lang="en">they combine: <code>null</code>, or an array of another model</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ชุดค่าที่กำหนดไว้</span><span lang="en">A fixed set of values</span></h3>
+<p lang="th">สถานะห้องมีได้แค่สามค่า จึงเขียนเป็น type แยก แล้วทำตารางของมันให้ guard ใช้ เพราะตอนโปรแกรมทำงาน type หายไปแล้ว แต่ตารางยังอยู่</p>
+<p lang="en">A room has one of three statuses. They are a type of their own, and a table of it for the guard: when the program runs the type is gone, and the table is still there.</p>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/types/room-status.type.ts"><figcaption><span lang="th">ชุดค่า</span><span lang="en">the set</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/domain/types/room-status.type.ts"><code>modules/property-bc/rooms/domain/types/room-status.type.ts</code></a></figcaption><pre tabindex="0"><code>export type RoomStatus = 'READY' | 'CLEANING' | 'MAINTENANCE';</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/constants/room-status.constants.ts"><figcaption><span lang="th">ตาราง: ลืมค่าไหน compile ไม่ผ่าน</span><span lang="en">the table: leave one out and it does not compile</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/domain/constants/room-status.constants.ts"><code>modules/property-bc/rooms/domain/constants/room-status.constants.ts</code></a></figcaption><pre tabindex="0"><code>export const ROOM_STATUSES: Readonly&lt;Record&lt;RoomStatus, true&gt;&gt; = {
+    READY: true,
+    CLEANING: true,
+    MAINTENANCE: true,
+};</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/models/room.model.ts"><figcaption><span lang="th">guard ใช้ตารางนั้น</span><span lang="en">the guard uses it</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/domain/models/room.model.ts"><code>modules/property-bc/rooms/domain/models/room.model.ts</code></a></figcaption><pre tabindex="0"><code>export const isRoom: Guard&lt;IRoom&gt; = guardOf&lt;IRoom&gt;({
+    id: isText,
+    number: isText,
+    floor: isNumber,
+    type_code: keyOf(ROOM_TYPE_CODES),
+    type: isLocalizedText,
+    rate: isNumber,
+    status: keyOf(ROOM_STATUSES),
+});</code></pre></figure>
+<h3><span lang="th">หลายรูปร่างจาก model เดียว</span><span lang="en">Several shapes from one model</span></h3>
+<p lang="th">บางที่ใช้ไม่ครบทุก field อย่าเขียน interface ใหม่ทั้งตัว ให้ตัดจาก model ด้วย <code>Pick</code> (เอาเฉพาะ) หรือ <code>Omit</code> (เอาออก) เมื่อ model เปลี่ยน รูปร่างเหล่านี้เปลี่ยนตามเอง</p>
+<p lang="en">Some places need only part of it. Do not write a new interface from nothing: cut it from the model, with <code>Pick</code> (only these) or <code>Omit</code> (all but these). When the model changes, they follow.</p>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest-name.model.ts"><figcaption><span lang="th">แค่ชื่อ: สิ่งที่หน้าอื่นใช้เมื่อพูดถึงแขก</span><span lang="en">the name only: what other pages show of a guest</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest-name.model.ts"><code>modules/guest-bc/guests/domain/models/guest-name.model.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuestName extends Pick&lt;IGuest, 'id' | 'name'&gt; {}
+
+export const isGuestName: Guard&lt;IGuestName&gt; = guardOf&lt;IGuestName&gt;({
+    id: isText,
+    name: isLocalizedText,
+});</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts"><figcaption><span lang="th">แขกที่ยังไม่บันทึก จึงยังไม่มี id</span><span lang="en">a guest not saved yet, and so without an id</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts"><code>modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuestDraft extends Omit&lt;IGuest, 'id'&gt; {}</code></pre></figure>
+<p lang="th"><code>IGuestName</code> มี guard เพราะ server ส่งมา ส่วน <code>IGuestDraft</code> ไม่มี เพราะโค้ดของเราสร้างเอง compiler ตรวจให้แล้ว ส่วนรูปร่างที่ server รับอยู่ในหน้า <a href="#dto">DTO และ mapper</a></p>
+<p lang="en"><code>IGuestName</code> has a guard, because the server sends it. <code>IGuestDraft</code> has none: our own code makes it, and the compiler has checked that. The shape the server takes is in <a href="#dto">DTO and mapper</a>.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// Everything may be missing. Every reader</i>
+<i>// has to ask, and nobody knows when.</i>
+interface IGuest {
+    id: string;
+    name: ILocalizedText;
+    phone?: string;
+    email?: string | null;
+}</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// Two shapes, each of them certain.</i>
+interface IGuestName
+    extends Pick&lt;IGuest, 'id' | 'name'&gt; {}</code></pre></div>
+</div>
+<h3><span lang="th">compiler ช่วยจับอะไรได้ และอะไรไม่ได้</span><span lang="en">What the compiler catches, and what it does not</span></h3>
+<p lang="th">สมมติ model มี <code>nickname: string | null</code> เราลองเขียน guard ผิดสี่แบบ</p>
+<p lang="en">Say the model has <code>nickname: string | null</code>. We wrote its guard wrong in four ways.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">เขียนใน guard</span><span lang="en">In the guard</span></th><th scope="col"><span lang="th">ผล</span><span lang="en">Result</span></th><th scope="col"><span lang="th">ข้อความ</span><span lang="en">Message</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ไม่ได้เขียน <code>nickname</code></span><span lang="en">no <code>nickname</code></span></td><td><span lang="th">ไม่ผ่าน</span><span lang="en">refused</span></td><td><code>Property 'nickname' is missing in type …</code></td></tr>
+<tr><td><code>nickname: isNumber</code></td><td><span lang="th">ไม่ผ่าน</span><span lang="en">refused</span></td><td><code>Type 'Guard&lt;number&gt;' is not assignable to type 'Guard&lt;string | null&gt;'</code></td></tr>
+<tr><td><span lang="th"><code>extra: isText</code> ที่ไม่มีใน model</span><span lang="en"><code>extra: isText</code>, not in the model</span></td><td><span lang="th">ไม่ผ่าน</span><span lang="en">refused</span></td><td><code>'extra' does not exist in type …</code></td></tr>
+<tr><td><code>nickname: isText</code></td><td><span lang="th"><strong>ผ่าน ทั้งที่ผิด</strong></span><span lang="en"><strong>accepted, though wrong</strong></span></td><td><span lang="th">ไม่มี จนกว่าจะเจอแขกที่ไม่มีชื่อเล่น แล้วทั้งหน้าโหลดไม่ขึ้น</span><span lang="en">none, until a guest has no nickname: then the whole page does not load</span></td></tr>
+</tbody></table></div>
+<aside class="warn"><strong><span lang="th">ระวัง</span><span lang="en">Watch out</span></strong>
+<p lang="th">type มี <code>| null</code> เมื่อไหร่ guard ต้องมี <code>nullOr(…)</code> เสมอ compiler ไม่เตือนข้อนี้ จึงต้องมี test</p>
+<p lang="en">Wherever the type has <code>| null</code>, the guard needs <code>nullOr(…)</code>. The compiler does not remind you, so a test has to.</p>
+</aside>
+<h3><span lang="th">test ของ guard</span><span lang="en">Testing a guard</span></h3>
+<p lang="th">ลองสามอย่าง: แถวที่ดีต้องผ่าน ขาด field ไหนก็ต้องไม่ผ่าน และค่าผิดชนิดต้องไม่ผ่าน ใส่ <code>null</code> ในแถวที่ดีทุก field ที่เป็น <code>null</code> ได้ จะจับ guard ที่เข้มเกินไปได้</p>
+<p lang="en">Try three things: a good row passes, a row without any one field does not, and neither does a value of the wrong type. Put <code>null</code> in the good row wherever it is allowed: that catches a guard that is too strict.</p>
+<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/tests/record-guards.test.ts"><figcaption><span lang="th">แถวที่ดี และ test ของมัน</span><span lang="en">the good row, and its test</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/tests/record-guards.test.ts"><code>modules/guest-bc/tests/record-guards.test.ts</code></a></figcaption><pre tabindex="0"><code>const guest = {
+    id: 'g1',
+    name: { th: 'ฮานะ', en: 'Hana' },
+    phone: '088',
+    email: null,
+    address: null,
+};
+<i>// …</i>
+test('a guest has every field, the name in two languages', () =&gt; {
+    assert.equal(isGuest(guest), true);
+    for (const field of Object.keys(guest)) {
+        const without = Object.fromEntries(Object.entries(guest).filter(([key]) =&gt; key !== field));
+        assert.equal(isGuest(without), false, field);
+    }
+    assert.equal(isGuest({ ...guest, name: 'Hana' }), false);
+    assert.equal(isGuest({ ...guest, name: { th: 'ฮานะ' } }), false);
+    assert.equal(isGuest({ ...guest, phone: null }), false);
+});</code></pre></figure>
+<h3><span lang="th">ข้อมูลอื่นที่มาจากข้างนอก</span><span lang="en">Other things that come from outside</span></h3>
+<p lang="th">กฎเดียวกันใช้กับทุกอย่างที่โค้ดเราไม่ได้สร้างเอง: <code>localStorage</code>, <code>JSON.parse</code>, การลากวาง และ URL รับมาเป็น <code>unknown</code> ตรวจ แล้วค่อยใช้ ถ้าไม่ผ่านให้ใช้ค่าเริ่มต้นหรือไม่ทำอะไร</p>
+<p lang="en">The same goes for all that our code did not make: <code>localStorage</code>, <code>JSON.parse</code>, drag and drop, the URL. Take it as <code>unknown</code>, check it, then use it. What fails gives the default, or nothing.</p>
+<figure class="code" data-source="packages/desktop-shell/src/desktop/domain/shortcuts.model.ts"><figcaption><span lang="th">ไอคอนที่ลากมาวางบนเดสก์ท็อป ซึ่งหน้าเว็บอื่นก็ลากมาได้</span><span lang="en">an icon dropped on the desktop, which any other web page can send</span><a class="file" href="https://github.com/iots1/dekui/blob/main/packages/desktop-shell/src/desktop/domain/shortcuts.model.ts"><code>desktop/domain/shortcuts.model.ts</code></a></figcaption><pre tabindex="0"><code>export function shortcutOf(text: string): IDesktopShortcut | null {
+    try {
+        const value: unknown = JSON.parse(text);
+        return isShortcut(value) ? value : null;
+    } catch {
+        return null;
+    }
+}</code></pre></figure>
+<h3><span lang="th">guard ไม่ใช่กติกา</span><span lang="en">A guard is not a rule</span></h3>
+<p lang="th">guard ถามแค่ว่า <strong>“รูปร่างถูกไหม”</strong> ไม่ได้ถามว่าค่าสมเหตุสมผลไหม เราลองแล้วได้ผลดังนี้</p>
+<p lang="en">A guard asks only <strong>“is it the right shape?”</strong>, not whether the value makes sense. We tried:</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ข้อมูล</span><span lang="en">Data</span></th><th scope="col"><span lang="th">ผล</span><span lang="en">Result</span></th><th scope="col"><span lang="th">ใครควรตรวจ</span><span lang="en">Whose job it is</span></th></tr></thead>
+<tbody>
+<tr><td><code>phone: 88</code></td><td><span lang="th">ไม่ผ่าน</span><span lang="en">refused</span></td><td>guard</td></tr>
+<tr><td><code>status: 'SLEEPING'</code></td><td><span lang="th">ไม่ผ่าน</span><span lang="en">refused</span></td><td>guard</td></tr>
+<tr><td><code>phone: ''</code></td><td><span lang="th">ผ่าน</span><span lang="en">accepted</span></td><td><span lang="th">ฟอร์ม และ server</span><span lang="en">the form, and the server</span></td></tr>
+<tr><td><code>email: 'not-an-email'</code></td><td><span lang="th">ผ่าน</span><span lang="en">accepted</span></td><td><span lang="th">ฟอร์ม และ server</span><span lang="en">the form, and the server</span></td></tr>
+<tr><td><code>arrival_date: 'banana'</code></td><td><span lang="th">ผ่าน</span><span lang="en">accepted</span></td><td><span lang="th">server</span><span lang="en">the server</span></td></tr>
+<tr><td><span lang="th">วันออกก่อนวันเข้า</span><span lang="en">a departure before the arrival</span></td><td><span lang="th">ผ่าน</span><span lang="en">accepted</span></td><td><span lang="th"><a href="#usecase">use case</a> และ server</span><span lang="en">the <a href="#usecase">use case</a>, and the server</span></td></tr>
+<tr><td><span lang="th">มี field เกินมา <code>vip: true</code></span><span lang="en">a field too many, <code>vip: true</code></span></td><td><span lang="th">ผ่าน ไม่สนใจ</span><span lang="en">accepted, not looked at</span></td><td><span lang="th">ไม่ต้องตรวจ server เพิ่ม field ได้โดยแอปไม่พัง</span><span lang="en">nobody’s: a server may add a field without breaking us</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ข้อดี ข้อเสีย และจุดอ่อน</span><span lang="en">Good, bad and weak</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ข้อดี</span><span lang="en">Good</span></th><th scope="col"><span lang="th">ข้อเสียและจุดอ่อน</span><span lang="en">Bad, and weak</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">เจอข้อมูลผิดที่ประตู ไม่ใช่ที่หน้าซึ่งไม่เกี่ยวกัน</span><span lang="en">Wrong data is found at the door, not on some unrelated page</span></td><td><span lang="th">ข้อความ error ไม่บอกว่า field ไหนผิด ต้องเทียบเอง</span><span lang="en">The error does not name the field: you compare by hand</span></td></tr>
+<tr><td><span lang="th">หลังผ่าน guard แล้ว ไม่ต้องเช็กซ้ำในทุกหน้า</span><span lang="en">Past the guard, no page has to check again</span></td><td><span lang="th">แถวเดียวผิด ทั้งรายการไม่ขึ้น</span><span lang="en">One bad row, and the whole list does not show</span></td></tr>
+<tr><td><span lang="th">ลืม field แล้ว compile ไม่ผ่าน</span><span lang="en">A forgotten field does not compile</span></td><td><span lang="th">guard ที่เข้มเกินไป compile ผ่าน</span><span lang="en">A guard that is too strict does compile</span></td></tr>
+<tr><td><span lang="th">ไม่ต้องลง library เพิ่ม อ่านโค้ดทั้งหมดได้ใน <code>packages/desktop-shell/src/utils/guard.util.ts</code></span><span lang="en">No library to add: read all of it in <code>packages/desktop-shell/src/utils/guard.util.ts</code></span></td><td><span lang="th">เขียนแต่ละ field สองครั้ง ใน interface และใน guard</span><span lang="en">Each field is written twice, in the interface and in the guard</span></td></tr>
+</tbody></table></div>
+<p lang="th">ที่เลือกให้ทั้งรายการไม่ขึ้นแทนการข้ามแถวที่ผิด เพราะรายการที่ขาดไปเงียบๆ อันตรายกว่า พนักงานจะคิดว่าแขกคนนั้นไม่มีอยู่</p>
+<p lang="en">Why refuse the whole list and not skip the bad row? A list that is silently short is worse: the front desk would believe that the guest does not exist.</p>
+<h3><span lang="th">อะไรไม่อยู่ในไฟล์นี้</span><span lang="en">What does not go here</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">สิ่งนี้</span><span lang="en">This</span></th><th scope="col"><span lang="th">อยู่ที่</span><span lang="en">Is in</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">กติกา เช่น “เช็กอินได้ไหม”</span><span lang="en">rules, such as “may they check in?”</span></td><td><code>domain/usecases/</code></td></tr>
+<tr><td><span lang="th">ชุดค่าที่เป็นไปได้ เช่น <code>RoomStatus</code></span><span lang="en">sets of values, such as <code>RoomStatus</code></span></td><td><code>domain/types/</code></td></tr>
+<tr><td><span lang="th">รูปร่างที่ตัดจาก model และไม่ได้มาจาก server เช่น <code>IGuestDraft</code></span><span lang="en">shapes cut from the model that no server sends, such as <code>IGuestDraft</code></span></td><td><code>domain/interfaces/</code></td></tr>
+<tr><td><span lang="th">ชื่อ column ของ server ที่ไม่เหมือน model</span><span lang="en">columns of the server that differ from the model</span></td><td><code>infrastructure/dto/</code></td></tr>
+<tr><td><span lang="th">คำบนจอของแต่ละสถานะ</span><span lang="en">the words for each status</span></td><td><code>&lt;module&gt;.text.ts</code></td></tr>
 </tbody></table></div>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
-<p lang="th"><code>guardOf&lt;IGuest&gt;({…})</code> <strong>จะ compile ไม่ผ่านถ้าลืม field</strong> เพิ่ม field ใน interface แล้วเจอเส้นแดงที่ guard แปลว่าระบบกำลังเตือนถูกแล้ว</p>
-<p lang="en"><code>guardOf&lt;IGuest&gt;({…})</code> <strong>does not compile while a field is missing</strong>. A red line in the guard after adding a field is the system reminding you.</p>
+<p lang="th"><strong>model คือคำสัญญา guard คือคนตรวจว่าสัญญาเป็นจริง</strong> ข้อมูลที่โค้ดเราไม่ได้สร้างเอง ต้องผ่าน guard ก่อนใช้เสมอ ลองเพิ่ม field เองได้ใน <a href="#add-field">ฝึก 1</a></p>
+<p lang="en"><strong>The model is a promise; the guard checks that it was kept.</strong> What our own code did not make goes through a guard before it is used. Add a field yourself in <a href="#add-field">exercise 1</a>.</p>
 </aside>
-<h3><span lang="th">อะไรไม่อยู่ในไฟล์นี้</span><span lang="en">What does not go here</span></h3>
-<ul>
-<li><span lang="th">กติกา เช่น “เช็กอินได้ไหม” อยู่ใน <code>usecases/</code></span><span lang="en">Rules, such as “may they check in”, are in <code>usecases/</code>.</span></li>
-<li><span lang="th">ชื่อ column ของ server ที่ไม่เหมือน model อยู่ใน DTO</span><span lang="en">Columns of the server that differ from the model are in a DTO.</span></li>
-<li><span lang="th">ชุดค่าที่เป็นไปได้ เช่น <code>RoomStatus</code> อยู่ใน <code>domain/types/</code></span><span lang="en">Sets of values, such as <code>RoomStatus</code>, are in <code>domain/types/</code>.</span></li>
-</ul>
 </section>
 <section class="topic" aria-labelledby="usecase">
 <h2 id="usecase" tabindex="-1"><span lang="th">Use case: กติกา</span><span lang="en">Use case: the rules</span></h2>
@@ -1910,8 +2082,21 @@ function firstAmount(rows: IInvoice[]): number {
 <li><span lang="th">ทำงานนั้นจบในเบราว์เซอร์ด้วยคีย์บอร์ดอย่างเดียว ทั้งไทยและอังกฤษ และ console ไม่มี error</span><span lang="en">The task was finished in a browser with the keyboard alone, in Thai and English, with a clean console.</span></li>
 <li><span lang="th">ถ้าอะไรยังไม่ผ่าน บอกไว้ตรงๆ</span><span lang="en">Anything still failing is said plainly.</span></li>
 </ul></div>
-<p lang="th">อ่านต่อ: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> คือกฎฉบับเต็ม, <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> คือวิธีทำทีละเรื่อง และ <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> คือฐานข้อมูลของทั้ง 7 context</p>
-<p lang="en">Read on: <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a> has the full rules, the <a href="https://github.com/iots1/dekui/tree/main/docs/recipes">recipes</a> take one job at a time, and the <a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">hotel schema</a> is the database of all seven contexts.</p>
+<h3><span lang="th">อ่านต่อ</span><span lang="en">Read on</span></h3>
+<p lang="th">กดชื่อไฟล์เพื่อเปิดอ่านตรงนี้ เอกสารเหล่านี้เป็นภาษาอังกฤษ</p>
+<p lang="en">Press a name to read the file right here.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ไฟล์</span><span lang="en">File</span></th><th scope="col"><span lang="th">มีอะไร</span><span lang="en">Holds</span></th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/AGENTS.md">AGENTS.md</a></td><td><span lang="th">กฎฉบับเต็มของโปรเจกต์</span><span lang="en">the full rules of the project</span></td></tr>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/docs/recipes/add-a-page.md">docs/recipes/add-a-page.md</a></td><td><span lang="th">วิธีเพิ่มหน้า</span><span lang="en">how to add a page</span></td></tr>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/docs/recipes/add-a-field.md">docs/recipes/add-a-field.md</a></td><td><span lang="th">วิธีเพิ่ม field</span><span lang="en">how to add a field</span></td></tr>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/docs/recipes/add-a-use-case.md">docs/recipes/add-a-use-case.md</a></td><td><span lang="th">วิธีเพิ่ม use case ที่เขียนข้อมูลมากกว่าหนึ่งที่</span><span lang="en">how to add a use case that writes more than once</span></td></tr>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/docs/recipes/add-a-shortcut.md">docs/recipes/add-a-shortcut.md</a></td><td><span lang="th">วิธีเพิ่มปุ่มลัด</span><span lang="en">how to add a shortcut</span></td></tr>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/docs/recipes/add-a-theme.md">docs/recipes/add-a-theme.md</a></td><td><span lang="th">วิธีเพิ่มธีม</span><span lang="en">how to add a theme</span></td></tr>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/docs/keyboard.md">docs/keyboard.md</a></td><td><span lang="th">ปุ่มทั้งหมด และปุ่มที่เป็นของเบราว์เซอร์</span><span lang="en">every key, and those that belong to the browser</span></td></tr>
+<tr><td><a href="https://github.com/iots1/dekui/blob/main/docs/design/hotel-schema.md">docs/design/hotel-schema.md</a></td><td><span lang="th">ฐานข้อมูลของทั้ง 7 context</span><span lang="en">the database of all seven contexts</span></td></tr>
+</tbody></table></div>
 </section>
 <div class="pager"></div>
 </main>
@@ -1921,6 +2106,7 @@ function firstAmount(rows: IInvoice[]): number {
 <span><kbd>/</kbd> <span lang="th">ค้นหัวข้อ</span><span lang="en">find a topic</span></span>
 <a href="https://github.com/iots1/dekui">GitHub</a>
 </footer>
+<script type="application/json" id="files">{}</script>
 <script>
 // Without this script the page is one long document. With it, one topic is open at a time.
 const root = document.documentElement;
@@ -1941,12 +2127,7 @@ function pagerLink(index, name, words) {
     link.href = links[index].hash;
     link.className = name;
     const label = document.createElement('small');
-    for (const [lang, word] of Object.entries(words)) {
-        const span = document.createElement('span');
-        span.lang = lang;
-        span.textContent = word;
-        label.append(span);
-    }
+    label.append(...bilingual(words));
     link.append(label, ...[...links[index].childNodes].map((node) => node.cloneNode(true)));
     return link;
 }
@@ -2007,6 +2188,120 @@ function filter() {
 function clear() {
     find.value = '';
     filter();
+}
+
+/**
+ * Published, the page holds the files it refers to, and shows one where it is named. Opened from the
+ * repository it holds none, and a name stays a link.
+ */
+const files = JSON.parse(document.getElementById('files').textContent);
+const GITHUB = `${document.querySelector('footer a').href}/blob/main/`;
+const opened = new Map();
+
+function bilingual(words) {
+    return Object.entries(words).map(([lang, word]) => {
+        const span = document.createElement('span');
+        span.lang = lang;
+        span.textContent = word;
+        return span;
+    });
+}
+/** The lines of the file that the sample above it shows, found in their order. */
+function quotedIn(lines, sample) {
+    const quoted = new Set();
+    let from = 0;
+    for (const line of sample) {
+        const at = lines.findIndex((other, i) => i >= from && other.trim() === line);
+        if (line === '' || at === -1) continue;
+        quoted.add(at);
+        from = at + 1;
+    }
+    return quoted;
+}
+function wholeFile(path, sample, close) {
+    const lines = files[path].trimEnd().split('\n');
+    const quoted = quotedIn(lines, sample);
+    const code = document.createElement('code');
+    lines.forEach((line, i) => {
+        const mark = document.createElement('mark');
+        mark.textContent = line;
+        code.append(quoted.has(i) && line !== '' ? mark : line, '\n');
+    });
+    const pre = document.createElement('pre');
+    pre.tabIndex = 0;
+    pre.setAttribute('aria-label', path);
+    pre.classList.toggle('prose', path.endsWith('.md'));
+    pre.append(code);
+    const name = document.createElement('code');
+    name.textContent = path;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'open';
+    button.setAttribute('aria-expanded', 'true');
+    button.append(...bilingual({ th: `ปิด (${lines.length} บรรทัด)`, en: `Close (${lines.length} lines)` }));
+    button.addEventListener('click', close);
+    const caption = document.createElement('figcaption');
+    caption.append(name, button);
+    const figure = document.createElement('figure');
+    figure.className = 'code whole';
+    figure.append(caption, pre);
+    return figure;
+}
+/** Where the file is shown: in its figure, or right after the row or the text that names it. */
+function placeOf(element) {
+    const place = element.closest('figure') ?? element.closest('tr, li, p');
+    // Both languages open the same one.
+    return place.matches('p[lang=th]') ? place.nextElementSibling : place;
+}
+function makeOpener(element, path) {
+    const figure = element.closest('figure');
+    const sample = figure?.querySelector('pre').textContent.split('\n').map((line) => line.trim()) ?? [];
+    if (figure !== null && figure.querySelector('pre').textContent.trim() === files[path].trim()) {
+        element.removeAttribute('href');
+        return;
+    }
+    const place = placeOf(element);
+    const key = `${path} ${places.indexOf(place) === -1 ? places.push(place) - 1 : places.indexOf(place)}`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `open ${element.className}`;
+    button.setAttribute('aria-expanded', 'false');
+    button.append(...(element.localName === 'a' ? element.childNodes : [element.cloneNode(true)]));
+    if (figure !== null) button.append(' ', ...bilingual({ th: 'ดูทั้งไฟล์', en: 'whole file' }));
+    element.replaceWith(button);
+    const entry = opened.get(key) ?? { buttons: [], block: null };
+    entry.buttons.push(button);
+    opened.set(key, entry);
+    button.addEventListener('click', () => {
+        if (entry.block === null) {
+            entry.block = wholeFile(path, sample, () => {
+                button.click();
+                entry.buttons.find((other) => other.offsetParent !== null)?.focus();
+            });
+            if (place.matches('figure, li')) place.append(entry.block);
+            else if (place.matches('tr')) {
+                const cell = document.createElement('td');
+                cell.colSpan = place.cells.length;
+                cell.append(entry.block);
+                entry.block = document.createElement('tr');
+                entry.block.append(cell);
+                place.after(entry.block);
+            } else place.after(entry.block);
+            const first = entry.block.querySelector('mark');
+            const pre = entry.block.querySelector('pre');
+            if (first !== null) pre.scrollTop = first.offsetTop - pre.offsetTop - 60;
+        } else {
+            entry.block.remove();
+            entry.block = null;
+        }
+        for (const other of entry.buttons) other.setAttribute('aria-expanded', String(entry.block !== null));
+    });
+}
+const places = [];
+for (const name of document.querySelectorAll(`main a[href^="${GITHUB}"], main code`)) {
+    const path = name.localName === 'a' ? name.getAttribute('href').slice(GITHUB.length) : name.textContent;
+    if (name.localName === 'code' && name.closest('a, pre, button, h3') !== null) continue;
+    if (Object.hasOwn(files, path)) makeOpener(name, path);
 }
 
 document.getElementById('lang').addEventListener('click', toggle);

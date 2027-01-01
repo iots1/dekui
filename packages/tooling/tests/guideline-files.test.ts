@@ -1,0 +1,48 @@
+/** The published guideline holds the files it refers to. The page that is read here is the real one. */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { FILES_SLOT } from '../src/site/constants/guideline.constants.ts';
+import { filesNamedIn, withFiles } from '../src/site/guideline.util.ts';
+
+const page = readFileSync(
+    new URL('../../../docs/developer-guideline.html', import.meta.url),
+    'utf8',
+);
+const filesIn = (filled: string): unknown =>
+    JSON.parse(/ id="files">(.*?)<\/script>/s.exec(filled)?.[1] ?? '');
+
+test('a file is found by its sample, its link and its name, and once', () => {
+    const text = `<figure data-source="apps/a.ts"><a href="https://github.com/iots1/dekui/blob/main/apps/a.ts">
+        <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md"> <code>docs/b.md</code>
+        <code>packages/</code> <code>pnpm test</code>`;
+    assert.deepEqual(filesNamedIn(text), ['AGENTS.md', 'apps/a.ts', 'docs/b.md']);
+});
+
+test('the page has a place for the files, and is filled with each of them', () => {
+    const named = filesNamedIn(page);
+    assert.ok(named.length > 0);
+    const filled = withFiles(page, (path) => `text of ${path}`);
+    assert.deepEqual(
+        filesIn(filled),
+        Object.fromEntries(named.map((path) => [path, `text of ${path}`])),
+    );
+});
+
+test('no file can end the script it stands in, or change under way', () => {
+    const text = '</script><img src=x> $& $1 {}';
+    const filled = withFiles(`<code>docs/b.md</code>${FILES_SLOT}`, () => text);
+    assert.equal(filled.match(/<\/script>/g)?.length, 1);
+    assert.deepEqual(filesIn(filled), { 'docs/b.md': text });
+});
+
+test('a file that is not there is left out, and the page is published all the same', () => {
+    const source = `<code>docs/a.md</code><code>docs/b.md</code>${FILES_SLOT}`;
+    const filled = withFiles(source, (path) => (path === 'docs/a.md' ? null : 'b'));
+    assert.deepEqual(filesIn(filled), { 'docs/b.md': 'b' });
+});
+
+test('a page without a place for them is not published as if it had one', () => {
+    assert.throws(() => withFiles('<p></p>', () => ''), /no <script/);
+});

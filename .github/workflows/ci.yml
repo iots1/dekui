@@ -49,9 +49,10 @@ jobs:
             # Storybook is published beside the application, under storybook/.
             - if: github.event_name == 'push'
               run: cp -r apps/storybook/dist "apps/$APP/dist/site/storybook"
-            # In docs/, as in the repository, so its paths to the fonts of the kit hold.
+            # In docs/, as in the repository, so its paths to the fonts of the kit hold. It is filled with
+            # the files it refers to.
             - if: github.event_name == 'push'
-              run: mkdir "apps/$APP/dist/site/docs" && cp docs/developer-guideline.html "apps/$APP/dist/site/docs/"
+              run: node packages/tooling/src/site/guideline.command.ts "apps/$APP/dist/site/docs"
             - if: github.event_name == 'push'
               uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
               with:
