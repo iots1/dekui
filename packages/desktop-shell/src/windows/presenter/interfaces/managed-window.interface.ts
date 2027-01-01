@@ -11,4 +11,6 @@ export interface IManagedWindow extends IAppWindow {
     isMinimized: boolean;
     depth: number;
     lastFocus: HTMLElement | null;
+    /** Tells the page that the window is gone. */
+    readonly closePage: () => void;
 }

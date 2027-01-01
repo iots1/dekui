@@ -17,6 +17,7 @@ import type { IFocusOptions } from './interfaces/focus-options.interface.ts';
 import type { IManagedWindow } from './interfaces/managed-window.interface.ts';
 import type { IWindowManagerOptions } from './interfaces/window-manager-options.interface.ts';
 import type { IWindowManager } from './interfaces/window-manager.interface.ts';
+import { createPageSlot } from './page-slot.presenter.ts';
 import { createSpaceSwitch } from './space-switch.presenter.ts';
 
 /**
@@ -155,7 +156,7 @@ export function createWindowManager({
     function build(route: IRoute, params: Params, path: string, bounds?: Bounds): IManagedWindow {
         sequence += 1;
         let beforeDrag: Pick<IManagedWindow, 'bounds' | 'isMaximized'> | null = null;
-        let page: IPage | null = null;
+        const slot = createPageSlot<IPage>(route.name);
         const view = createWindowView({
             focus: (isByPointer) => focus(win, { isByPointer }),
             focusMoved(element) {
@@ -220,9 +221,9 @@ export function createWindowManager({
             depth: 0,
             lastFocus: null,
             get page() {
-                if (page === null) throw new Error(`"${route.name}" is still being created`);
-                return page;
+                return slot.page;
             },
+            closePage: slot.close,
         };
         screen.el.append(view.el);
         const made = route.create(makeContext(win, params));
@@ -233,12 +234,11 @@ export function createWindowManager({
                 // A page that never arrives brings no key of its own to close it with.
                 keymap: [{ keys: ['Escape'], label: t('Close window'), run: () => close(win) }],
             };
-            page = waiting;
+            slot.show(waiting);
             made.then(
                 (loaded) => {
                     // Closed, or replaced by another page, while its code was on the way.
-                    if (!windows.includes(win)) return;
-                    page = loaded;
+                    if (!slot.show(loaded)) return;
                     view.mount(loaded.el);
                     render();
                     if (active !== win) return;
@@ -254,9 +254,9 @@ export function createWindowManager({
                 },
             );
         } else {
-            page = made;
+            slot.show(made);
         }
-        view.mount(page.el);
+        view.mount(slot.page.el);
         return win;
     }
 
@@ -277,6 +277,7 @@ export function createWindowManager({
         windows.splice(windows.indexOf(win), 1);
         hidden = hidden.filter((other) => other !== win);
         win.view.el.remove();
+        win.closePage();
         if (active === win) settle();
         else render();
     }
@@ -308,6 +309,7 @@ export function createWindowManager({
         next.isMinimized = win.isMinimized;
         windows.splice(windows.indexOf(win), 1, next);
         win.view.el.remove();
+        win.closePage();
         if (active === win) {
             active = null;
             focus(next);

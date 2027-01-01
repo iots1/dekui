@@ -9,4 +9,9 @@ export interface IPage {
     onActivate?: () => unknown;
     isDirty?: () => boolean;
     canClose?: () => boolean | Promise<boolean>;
+    /**
+     * The page is gone: its window was closed, or another page took its place. Stop here what
+     * would go on without it, such as a timer. Not called when the browser leaves the application.
+     */
+    onClose?: () => void;
 }

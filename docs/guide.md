@@ -52,7 +52,9 @@ the others in place. `IAppModule` in
 
 ## A page
 
-`create(ctx)` returns `{ el, keymap?, focusDefault?, onActivate?, isDirty?, canClose? }`.
+`create(ctx)` returns `{ el, keymap?, focusDefault?, onActivate?, isDirty?, canClose?, onClose? }`.
+`onClose` runs once when the page is gone, because its window was closed or another page took its
+place: stop there what would go on without the page, such as a timer.
 `ctx` has the services, `toast`, `dialog`, `workspace`, the route's `params`, `setTitle` and
 `isAllowed`.
 Each page opens in its own window; do not rely on global ids.
