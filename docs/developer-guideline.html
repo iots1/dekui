@@ -1191,8 +1191,21 @@ const { status } = outcome.result;</code></pre></div>
 </section>
 <section class="topic" aria-labelledby="dto">
 <h2 id="dto" tabindex="-1"><span lang="th">DTO และ mapper</span><span lang="en">DTO and mapper</span></h2>
-<p lang="th">บางครั้ง server เก็บข้อมูลคนละรูปกับที่เราอยากใช้ เช่น เราใช้ <code>name: { th, en }</code> แต่ server มีสอง column คือ <code>name_th</code> กับ <code>name_en</code> <strong>DTO</strong> คือชื่อของรูปร่างที่ server ใช้ และ <strong>mapper</strong> คือฟังก์ชันที่แปลงให้</p>
-<p lang="en">Sometimes the server keeps data in another shape than the one we want. We use <code>name: { th, en }</code>; the server has two columns, <code>name_th</code> and <code>name_en</code>. A <strong>DTO</strong> names the server’s shape, and a <strong>mapper</strong> turns one into the other.</p>
+<p lang="th"><strong>DTO</strong> คือชื่อของรูปร่างข้อมูลตอนเดินทางไปหา server หรือกลับมาจาก server และ <strong>mapper</strong> คือฟังก์ชันที่เปลี่ยน model เป็น DTO หรือเปลี่ยนกลับ เทียบกับโรงแรม: เราจดชื่อแขกในสมุดแบบของเรา แต่สำนักงานใหญ่รับเฉพาะแบบฟอร์มของเขา ซึ่งมีช่อง “ชื่อไทย” กับ “ชื่ออังกฤษ” แยกกัน DTO คือแบบฟอร์มนั้น mapper คือพนักงานที่ลอกจากสมุดลงแบบฟอร์ม</p>
+<p lang="en">A <strong>DTO</strong> names the shape data has while it travels to the server or back. A <strong>mapper</strong> is the function that turns a model into a DTO, or the other way. In hotel terms: we note a guest in our own book, but head office takes only its own form, with one box for the Thai name and one for the English. The DTO is that form. The mapper is the clerk who copies the book onto it.</p>
+<p lang="th">DTO ย่อมาจาก data transfer object ในโค้ดเขียนตัวใหญ่ทั้งสามตัวเสมอ</p>
+<p lang="en">DTO is short for data transfer object. In code it is always written in three capitals.</p>
+<h3><span lang="th">ทำไมไม่ใช้รูปเดียวทั้งแอป</span><span lang="en">Why not one shape everywhere?</span></h3>
+<p lang="th">เราอยากเขียน <code>localized(guest.name)</code> แล้วได้ชื่อตามภาษาที่เปิดอยู่ จึงเก็บเป็น <code>name: { th, en }</code> แต่ server เก็บในตารางเป็นสอง column คือ <code>name_th</code> กับ <code>name_en</code> ถ้าปล่อยรูปของ server เข้ามาทั้งแอป ทุกหน้าต้องเลือก column เอง และวันที่ server เปลี่ยนชื่อ column ต้องแก้ทุกหน้า</p>
+<p lang="en">We want to write <code>localized(guest.name)</code> and get the name in the language on screen, so we keep <code>name: { th, en }</code>. The server has a table with two columns, <code>name_th</code> and <code>name_en</code>. Let its shape into the whole application, and every page has to choose a column by itself. And when the server renames one, every page changes.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// The server's columns, in every page</i>
+const name = locale === 'th'
+    ? guest.name_th
+    : guest.name_en ?? guest.name_th;</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// The model, in every page</i>
+const name = localized(guest.name);</code></pre></div>
+</div>
 <h3><span lang="th">แขกคนเดียว สี่รูปร่าง</span><span lang="en">One guest, four shapes</span></h3>
 <p lang="th">นี่คือสิ่งที่เกิดเมื่อกดบันทึกแขกใหม่ ตามลำดับ 1 ถึง 4</p>
 <p lang="en">This is what happens when a new guest is saved, in the order 1 to 4.</p>
@@ -1238,31 +1251,207 @@ const { status } = outcome.result;</code></pre></div>
 <tr><td>draft → DTO</td><td><span lang="th"><code>toGuestWriteDTO</code> ใน <span class="layer api">infrastructure/</span> เพราะเป็นเรื่องของ server</span><span lang="en"><code>toGuestWriteDTO</code> in <span class="layer api">infrastructure/</span>: it is about the server</span></td></tr>
 <tr><td><span lang="th">คำตอบ → <code>IGuest</code></span><span lang="en">answer → <code>IGuest</code></span></td><td><span lang="th">ไม่ต้องแปลง server ตอบตรงกับ model แค่ตรวจด้วย <code>isGuest</code></span><span lang="en">nobody: the answer has the shape of the model, and <code>isGuest</code> checks it</span></td></tr>
 </tbody></table></div>
-<h3><span lang="th">โค้ดจริง</span><span lang="en">The code</span></h3>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts"><figcaption><span lang="th">DTO ทำจาก model: เอา <code>id</code> กับ <code>name</code> ออก แล้วใส่ column ที่ server มี</span><span lang="en">the DTO is made from the model: without <code>id</code> and <code>name</code>, with the columns of the server</span><code class="file">modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts</code></figcaption><pre tabindex="0"><code><i>/** A guest as the server takes it: a column for each language. */</i>
+<h3><span lang="th">DTO ทีละบรรทัด</span><span lang="en">The DTO, line by line</span></h3>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts"><figcaption><span lang="th">รูปร่างที่ server รับเมื่อบันทึกแขก</span><span lang="en">what the server takes when a guest is saved</span><code class="file">modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts</code></figcaption><pre tabindex="0"><code><i>/** A guest as the server takes it: a column for each language. */</i>
 export interface IGuestWriteDTO extends Omit&lt;IGuest, 'id' | 'name'&gt; {
     name_th: string;
     name_en: string | null;
 }</code></pre></figure>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/guest.mapper.ts"><figcaption><span lang="th">mapper</span><span lang="en">the mapper</span><code class="file">modules/guest-bc/guests/infrastructure/guest.mapper.ts</code></figcaption><pre tabindex="0"><code>export const toGuestWriteDTO = ({ name, phone, email, address }: IGuestDraft): IGuestWriteDTO =&gt; ({
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ส่วน</span><span lang="en">Part</span></th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
+<tbody>
+<tr><td><code>IGuestWriteDTO</code></td><td><span lang="th">แขก (<code>Guest</code>) ตอนเขียน (<code>Write</code>) ในรูปที่เดินทาง (<code>DTO</code>)</span><span lang="en">a guest, when it is written, as it travels</span></td></tr>
+<tr><td><code>extends</code></td><td><span lang="th">เริ่มจาก type อื่น แล้วเติม</span><span lang="en">start from another type and add to it</span></td></tr>
+<tr><td><code>Omit&lt;IGuest, 'id' | 'name'&gt;</code></td><td><span lang="th"><code>IGuest</code> ที่<strong>เอาออก</strong>สอง field: <code>id</code> เพราะ server เป็นคนตั้ง และ <code>name</code> เพราะ server ไม่มี column นี้</span><span lang="en"><code>IGuest</code> <strong>without</strong> two fields: <code>id</code>, which the server gives, and <code>name</code>, a column the server does not have</span></td></tr>
+<tr><td><code>name_th: string</code></td><td><span lang="th">ต้องมีเสมอ</span><span lang="en">always there</span></td></tr>
+<tr><td><code>name_en: string | null</code></td><td><span lang="th">ไม่มีก็ได้ แต่ต้องบอกว่าไม่มี ด้วย <code>null</code></span><span lang="en">may be missing, and then <code>null</code> says so</span></td></tr>
+</tbody></table></div>
+<p lang="th"><code>phone</code>, <code>email</code> และ <code>address</code> ไม่ได้เขียนซ้ำ เพราะมาจาก <code>IGuest</code> แล้ว นี่คือเหตุผลที่ <strong>DTO ทำจาก model</strong>: วันที่ model มี field เพิ่ม DTO มีตามทันที</p>
+<p lang="en"><code>phone</code>, <code>email</code> and <code>address</code> are not written again: they come from <code>IGuest</code>. That is why <strong>a DTO is made from the model</strong>: when the model gains a field, so does the DTO.</p>
+<h3><span lang="th">Omit กับ Pick ต่างกันอย่างไร</span><span lang="en">Omit and Pick</span></h3>
+<p lang="th">ทั้งสองเป็นเครื่องมือของ TypeScript ที่ตัด type ใหม่จาก type เดิม มีผลแค่ตอนเขียนโค้ด ไม่ได้ลบอะไรออกจากข้อมูลตอนรัน</p>
+<p lang="en">Both cut a new type out of another. They work on types only: at run time they remove nothing from the data.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">เขียน</span><span lang="en">You write</span></th><th scope="col"><span lang="th">ได้</span><span lang="en">You get</span></th><th scope="col"><span lang="th">ใช้เมื่อ</span><span lang="en">Use it when</span></th></tr></thead>
+<tbody>
+<tr><td><code>Omit&lt;IGuest, 'id' | 'name'&gt;</code></td><td><span lang="th">ทุก field <strong>ยกเว้น</strong>ที่บอก</span><span lang="en">every field <strong>but</strong> those named</span></td><td><span lang="th">ส่งเกือบทั้ง record</span><span lang="en">nearly the whole record is sent</span></td></tr>
+<tr><td><code>Pick&lt;IRoom, 'status'&gt;</code></td><td><span lang="th"><strong>เฉพาะ</strong> field ที่บอก</span><span lang="en"><strong>only</strong> the fields named</span></td><td><span lang="th">ส่งแค่บางส่วน</span><span lang="en">only a part is sent</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">mapper ทีละบรรทัด</span><span lang="en">The mapper, line by line</span></h3>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/guest.mapper.ts"><figcaption><span lang="th">draft เข้า DTO ออก</span><span lang="en">a draft in, a DTO out</span><code class="file">modules/guest-bc/guests/infrastructure/guest.mapper.ts</code></figcaption><pre tabindex="0"><code>export const toGuestWriteDTO = ({ name, phone, email, address }: IGuestDraft): IGuestWriteDTO =&gt; ({
     name_th: name.th ?? '',
     name_en: name.en,
     phone,
     email,
     address,
 });</code></pre></figure>
+<ul>
+<li><span lang="th">รับ <code>IGuestDraft</code> คือแขกที่ยังไม่มี <code>id</code> และถูกทำให้สะอาดโดย <a href="#usecase">use case</a> มาแล้ว mapper จึงไม่ต้องตัดช่องว่างอีก</span><span lang="en">It takes an <code>IGuestDraft</code>, a guest without an <code>id</code>, which a <a href="#usecase">use case</a> has cleaned already. So the mapper trims nothing.</span></li>
+<li><span lang="th"><code>name.th ?? ''</code> แปลว่า ถ้าไม่มีชื่อไทยให้ส่งข้อความว่าง ไม่ได้แอบปล่อยผ่าน: server ปฏิเสธข้อความว่างด้วย 400 และฟอร์มจะชี้ที่ช่องนั้น</span><span lang="en"><code>name.th ?? ''</code> means: without a Thai name, send empty text. Nothing slips through: the server refuses empty text with 400, and the form points at the field.</span></li>
+<li><span lang="th"><code>name_en: name.en</code> ส่ง <code>null</code> ตามจริง <strong>ไม่เอาชื่อไทยไปใส่แทน</strong></span><span lang="en"><code>name_en: name.en</code> sends <code>null</code> as it is. <strong>The Thai name is never copied into it.</strong></span></li>
+<li><span lang="th"><code>: IGuestWriteDTO</code> ท้ายวงเล็บคือสิ่งที่ทำให้ลืม field ไม่ได้</span><span lang="en"><code>: IGuestWriteDTO</code> behind the brackets is what makes it impossible to forget a field.</span></li>
+</ul>
+<p lang="th">mapper ไม่มี <code>await</code> ไม่มี <code>if</code> เรื่องธุรกิจ และไม่ปฏิเสธใคร มันแค่ย้ายค่าจากช่องหนึ่งไปอีกช่อง</p>
+<p lang="en">A mapper has no <code>await</code>, no <code>if</code> about the business, and refuses nobody. It moves values from one box to another.</p>
+<h3><span lang="th">ใครเรียก mapper</span><span lang="en">Who calls the mapper</span></h3>
+<p lang="th"><span class="layer api">infrastructure/</span> เท่านั้น ในที่นี้คือ repository ก่อนส่ง คนที่เรียก <code>save</code> ส่ง draft เข้ามาและได้ <code>IGuest</code> กลับไป จึงไม่เคยเห็น DTO เลย</p>
+<p lang="en">Only <span class="layer api">infrastructure/</span>: here the repository, just before it sends. Whoever calls <code>save</code> gives a draft and gets an <code>IGuest</code> back, and never sees a DTO.</p>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">ขาไปแปลงด้วย mapper ขากลับตรวจด้วย guard</span><span lang="en">on the way out a mapper, on the way back a guard</span><code class="file">modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>save(draft: IGuestDraft, id?: string): Promise&lt;IGuest&gt; {
+    const dto = toGuestWriteDTO(draft);
+    return id === undefined
+        ? this.#api.create(GUESTS_PATH, isGuest, dto)
+        : this.#api.update(`${GUESTS_PATH}/${encodeURIComponent(id)}`, isGuest, dto);
+}</code></pre></figure>
+<p lang="th">ขากลับไม่มี mapper เพราะ server ตอบเป็น <code>name: { th, en }</code> ตรงกับ <code>IGuest</code> อยู่แล้ว แค่ตรวจด้วย <a href="#model"><code>isGuest</code></a> ก็พอ</p>
+<p lang="en">There is no mapper on the way back. The server answers with <code>name: { th, en }</code>, the shape of <code>IGuest</code>, so <a href="#model"><code>isGuest</code></a> checks it and that is all.</p>
+<h3><span lang="th">ส่งแค่ที่เปลี่ยน</span><span lang="en">Send only what changes</span></h3>
+<p lang="th">แม่บ้านกด “พร้อมใช้งาน” เปลี่ยนแค่สถานะของห้อง DTO จึงมี field เดียว</p>
+<p lang="en">When a room is marked as ready, only its status changes. So the DTO has one field.</p>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/property-bc/rooms/infrastructure/dto/room-status.dto.ts"><figcaption><span lang="th">ทั้งไฟล์มีแค่นี้</span><span lang="en">the whole shape</span><code class="file">modules/property-bc/rooms/infrastructure/dto/room-status.dto.ts</code></figcaption><pre tabindex="0"><code>export interface IRoomStatusDTO extends Pick&lt;IRoom, 'status'&gt; {}</code></pre></figure>
+<p lang="th">จะส่งห้องทั้งห้องก็ได้ผลเหมือนกันไม่ใช่หรือ เราลองแล้ว ไม่เหมือน: โหลดห้องราคา 900 ไว้ มีคนอื่นแก้ราคาเป็น 1200 แล้วเราจึงบันทึกสถานะ</p>
+<p lang="en">Would the whole room not do as well? We tried, and it does not. We loaded a room at 900, somebody else changed the rate to 1200, and then we saved the status.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ส่ง</span><span lang="en">Sent</span></th><th scope="col"><span lang="th">สถานะ</span><span lang="en">Status</span></th><th scope="col"><span lang="th">ราคาหลังบันทึก</span><span lang="en">The rate afterwards</span></th></tr></thead>
+<tbody>
+<tr><td><code>{ ...room, status: 'READY' }</code></td><td><code>READY</code></td><td><span lang="th"><strong>900</strong>: เขียนทับราคาใหม่ด้วยราคาเก่าที่เราถืออยู่ ไม่มี error</span><span lang="en"><strong>900</strong>: the new rate was overwritten by the old one we held, without an error</span></td></tr>
+<tr><td><code>{ status: 'READY' }</code></td><td><code>READY</code></td><td>1200</td></tr>
+</tbody></table></div>
+<p lang="th">เรื่องสิทธิ์ก็เช่นกัน การย้ายห้องกับการเปลี่ยนสถานะใช้คนละสิทธิ์ <code>IStayPlaceDTO</code> จึงมีแค่ห้องกับวัน</p>
+<p lang="en">Permissions are a reason too. To move a stay and to change its status need different permissions, so <code>IStayPlaceDTO</code> holds the room and the days alone.</p>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/infrastructure/dto/stay-place.dto.ts"><figcaption><span lang="th">ย้ายการเข้าพักไปห้องอื่นหรือคืนอื่น</span><span lang="en">a stay moves to another room or other nights</span><code class="file">modules/appointment-bc/reservations/infrastructure/dto/stay-place.dto.ts</code></figcaption><pre tabindex="0"><code><i>/** Another room or other nights, and nothing else: the server asks another permission for a status. */</i>
+export interface IStayPlaceDTO extends Pick&lt;
+    IReservation,
+    'room_id' | 'arrival_date' | 'departure_date'
+&gt; {}</code></pre></figure>
+<h3><span lang="th">DTO ทั้งหมดในแอปนี้</span><span lang="en">Every DTO of this application</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col">DTO</th><th scope="col"><span lang="th">ทำจาก</span><span lang="en">Made from</span></th><th scope="col"><span lang="th">ส่งเมื่อ</span><span lang="en">Sent when</span></th></tr></thead>
+<tbody>
+<tr><td><code>IGuestWriteDTO</code></td><td><code>Omit&lt;IGuest, …&gt;</code> + 2 column</td><td><span lang="th">บันทึกแขก</span><span lang="en">a guest is saved</span></td></tr>
+<tr><td><code>IEventWriteDTO</code></td><td><code>Omit&lt;ICalendarEvent, …&gt;</code> + 2 column</td><td><span lang="th">บันทึกนัด</span><span lang="en">an event is saved</span></td></tr>
+<tr><td><code>ISeriesChangeDTO</code></td><td><span lang="th"><code>Omit&lt;ISeriesChange, …&gt;</code> ที่มี <code>IEventWriteDTO</code> อยู่ข้างใน</span><span lang="en"><code>Omit&lt;ISeriesChange, …&gt;</code> with an <code>IEventWriteDTO</code> inside</span></td><td><span lang="th">แก้นัดที่เกิดซ้ำ</span><span lang="en">a repeating event changes</span></td></tr>
+<tr><td><code>IRoomStatusDTO</code></td><td><code>Pick&lt;IRoom, 'status'&gt;</code></td><td><span lang="th">เปลี่ยนสถานะห้อง</span><span lang="en">the status of a room changes</span></td></tr>
+<tr><td><code>IReservationStatusDTO</code></td><td><code>Pick&lt;IReservation, 'status'&gt;</code></td><td><span lang="th">ยกเลิกการจอง</span><span lang="en">a booking is cancelled</span></td></tr>
+<tr><td><code>IStayPlaceDTO</code></td><td><code>Pick&lt;IReservation, …&gt;</code></td><td><span lang="th">ย้ายห้องหรือวัน</span><span lang="en">a stay moves</span></td></tr>
+<tr><td><code>ICalendarVisibilityDTO</code></td><td><code>Pick&lt;ICalendarInfo, 'is_visible'&gt;</code></td><td><span lang="th">ซ่อนหรือแสดงปฏิทิน</span><span lang="en">a calendar is hidden or shown</span></td></tr>
+<tr><td><code>IContractFileOwnerDTO</code></td><td><code>Pick&lt;IContractFile, 'contract_id'&gt;</code></td><td><span lang="th">แนบไฟล์กับสัญญา</span><span lang="en">a file is attached to a contract</span></td></tr>
+</tbody></table></div>
+<p lang="th">มีแค่สามตัวแรกที่ต้องมี mapper เพราะรูปต่างจาก model ตัวที่ทำด้วย <code>Pick</code> ชื่อ field ตรงกันอยู่แล้ว สร้างตรงนั้นได้เลย เช่น <code>const dto: IRoomStatusDTO = { status };</code></p>
+<p lang="en">Only the first three need a mapper, because their shape differs from the model. Where a DTO is a <code>Pick</code>, the names are the same, and it is made on the spot: <code>const dto: IRoomStatusDTO = { status };</code>.</p>
+<h3><span lang="th">ถ้า server ตอบมาคนละรูป</span><span lang="en">When the answer has another shape</span></h3>
+<p lang="th">ยังไม่มีในแอปนี้ แต่ต่อ server จริงแล้วมักเจอ สมมติ server เรียกเบอร์โทรว่า <code>phone_number</code> คำตอบจะไม่ผ่าน <code>isGuest</code> ให้เพิ่ม DTO ขาอ่าน guard ของมัน และ mapper ขากลับ แล้ว <code>IGuest</code> <strong>ไม่ต้องแก้</strong> โค้ดนี้เราลองใส่ในแอปแล้ว ผ่าน <code>pnpm check</code></p>
+<p lang="en">This application has none yet, but a real server often brings one. Say it calls the phone <code>phone_number</code>: its answer does not pass <code>isGuest</code>. Add a DTO for reading, its guard and a mapper back, and <code>IGuest</code> <strong>stays as it is</strong>. We put this code into the application, and it passed <code>pnpm check</code>.</p>
+<figure class="code api"><figcaption><span lang="th">1. รูปร่างที่ server ตอบ (ตัวอย่างสมมติ)</span><span lang="en">1. what the server answers (imagined)</span><code class="file">infrastructure/dto/guest-read.dto.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestReadDTO extends Omit&lt;IGuest, 'phone'&gt; {
+    phone_number: string;
+}</code></pre></figure>
+<figure class="code api"><figcaption><span lang="th">2. guard ตรวจรูปของ server แล้ว mapper แปลงเป็นของเรา</span><span lang="en">2. a guard for their shape, a mapper into ours</span><code class="file">infrastructure/guest.mapper.ts</code></figcaption><pre tabindex="0"><code>export const isGuestReadDTO: Guard&lt;IGuestReadDTO&gt; = guardOf&lt;IGuestReadDTO&gt;({
+    id: isText,
+    name: isLocalizedText,
+    phone_number: isText,
+    email: nullOr(isText),
+    address: nullOr(isText),
+});
+
+export const toGuest = ({ phone_number, ...rest }: IGuestReadDTO): IGuest =&gt; ({
+    ...rest,
+    phone: phone_number,
+});</code></pre></figure>
+<figure class="code api"><figcaption><span lang="th">3. repository ตรวจก่อน แล้วค่อยแปลง</span><span lang="en">3. the repository checks first, then maps</span><code class="file">infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>async findAll(): Promise&lt;IGuest[]&gt; {
+    const rows = await this.#api.findAll(GUESTS_PATH, isGuestReadDTO);
+    return rows.map(toGuest);
+}</code></pre></figure>
+<p lang="th">ลำดับสำคัญ: <strong>ตรวจก่อนแปลงเสมอ</strong> mapper เชื่อ type ของสิ่งที่ได้รับ ถ้าแปลงก่อนตรวจ ค่าที่หายไปจะกลายเป็น <code>undefined</code> แล้วเดินต่อไปเงียบๆ</p>
+<p lang="en">The order matters: <strong>check first, then map</strong>. A mapper believes the type of what it gets. Map first, and a missing value becomes <code>undefined</code> and walks on in silence.</p>
+<h3><span lang="th">ตั้งชื่ออย่างไร</span><span lang="en">What to call it</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">สิ่งที่เขียน</span><span lang="en">What you write</span></th><th scope="col"><span lang="th">ชื่อ</span><span lang="en">Name</span></th><th scope="col"><span lang="th">ไฟล์</span><span lang="en">File</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">DTO ขาเขียน</span><span lang="en">a DTO for writing</span></td><td><code>IGuestWriteDTO</code></td><td><code>dto/guest-write.dto.ts</code></td></tr>
+<tr><td><span lang="th">DTO ของส่วนเดียว</span><span lang="en">a DTO for a part</span></td><td><code>IRoomStatusDTO</code></td><td><code>dto/room-status.dto.ts</code></td></tr>
+<tr><td><span lang="th">mapper ขาไป</span><span lang="en">a mapper out</span></td><td><code>toGuestWriteDTO</code></td><td><code>guest.mapper.ts</code></td></tr>
+<tr><td><span lang="th">mapper ขากลับ</span><span lang="en">a mapper back</span></td><td><code>toGuest</code></td><td><code>guest.mapper.ts</code></td></tr>
+<tr><td><span lang="th">guard ของ DTO</span><span lang="en">the guard of a DTO</span></td><td><code>isEventWriteDTO</code></td><td><code>event.mapper.ts</code></td></tr>
+</tbody></table></div>
+<p lang="th">หนึ่งไฟล์ใน <code>dto/</code> มีหนึ่ง interface ชื่อตรงกับไฟล์ และไม่มีอย่างอื่น guard กับ mapper อยู่ใน <code>*.mapper.ts</code></p>
+<p lang="en">A file in <code>dto/</code> holds one interface, named like the file, and nothing else. Guards and mappers stand in <code>*.mapper.ts</code>.</p>
 <h3><span lang="th">ต้องมี DTO ไหม</span><span lang="en">Do I need a DTO?</span></h3>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">กรณี</span><span lang="en">When</span></th><th scope="col"><span lang="th">ทำ</span><span lang="en">Do</span></th></tr></thead>
 <tbody>
-<tr><td><span lang="th">server ใช้รูปเดียวกับ model</span><span lang="en">the server uses the shape of the model</span></td><td><span lang="th"><strong>ไม่ต้องมี</strong> ใช้ model และ guard ของมันเลย</span><span lang="en"><strong>No DTO.</strong> Use the model and its guard</span></td></tr>
-<tr><td><span lang="th">ต่างกันบาง field</span><span lang="en">some fields differ</span></td><td><code>extends Omit&lt;IGuest, …&gt;</code></td></tr>
-<tr><td><span lang="th">ส่งแค่บางส่วน เช่นแก้เฉพาะสถานะ</span><span lang="en">only a part is sent, such as the status</span></td><td><code>extends Pick&lt;IRoom, 'status'&gt;</code></td></tr>
-<tr><td><span lang="th">server รวมหลาย record มาให้หน้าเดียว</span><span lang="en">the server puts several records together for one page</span></td><td><span lang="th">DTO ของตัวเอง ไม่มี model</span><span lang="en">a DTO of its own, with no model</span></td></tr>
+<tr><td><span lang="th">server ตอบหรือรับรูปเดียวกับ model</span><span lang="en">the server uses the shape of the model</span></td><td><span lang="th"><strong>ไม่ต้องมี</strong> ใช้ model และ guard ของมันเลย DTO ที่เหมือน model ทุก field คือไฟล์ที่ต้องแก้ตามโดยไม่ได้อะไร</span><span lang="en"><strong>No DTO.</strong> Use the model and its guard. A DTO that repeats every field is one more file to keep up, for nothing</span></td></tr>
+<tr><td><span lang="th">ต่างกันบาง field</span><span lang="en">some fields differ</span></td><td><span lang="th"><code>extends Omit&lt;IGuest, …&gt;</code> แล้วเติม column ของ server พร้อม mapper</span><span lang="en"><code>extends Omit&lt;IGuest, …&gt;</code> with the columns of the server, and a mapper</span></td></tr>
+<tr><td><span lang="th">ส่งแค่บางส่วน</span><span lang="en">only a part is sent</span></td><td><code>extends Pick&lt;IRoom, 'status'&gt;</code></td></tr>
+<tr><td><span lang="th">server รวมหลาย record มาให้หน้าเดียว</span><span lang="en">the server puts several records together for one page</span></td><td><span lang="th">DTO ของตัวเอง ไม่มี model ให้ทำจาก ยังไม่มีในแอปนี้</span><span lang="en">a DTO of its own, as there is no model to make it from; this application has none yet</span></td></tr>
+<tr><td><span lang="th">ส่ง draft ไปตรงๆ ได้ เพราะชื่อ field ตรงกับ column หมด</span><span lang="en">a draft is sent as it is: its fields are the columns</span></td><td><span lang="th">ไม่ต้องมี เช่นการจอง</span><span lang="en">No DTO. A booking is one</span></td></tr>
 </tbody></table></div>
+<h3><span lang="th">ใครจะบอกเราเมื่อเขียนผิด</span><span lang="en">Who tells you when it is wrong</span></h3>
+<p lang="th">ลองทำผิดจริงทีละข้อแล้วดูว่าอะไรเตือน</p>
+<p lang="en">We made each mistake once, to see what notices it.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ทำผิดแบบนี้</span><span lang="en">The mistake</span></th><th scope="col"><span lang="th">อะไรเตือน</span><span lang="en">What notices</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ลืม field ใน mapper</span><span lang="en">a field is missing in the mapper</span></td><td><span lang="th">ไม่ compile: <code>Property 'address' is missing</code></span><span lang="en">does not compile: <code>Property 'address' is missing</code></span></td></tr>
+<tr><td><span lang="th">สะกดผิดใน object ที่มี type ของ DTO</span><span lang="en">a misspelt key, where the object has the type of its DTO</span></td><td><span lang="th">ไม่ compile: <code>'emial' does not exist in type 'IGuestWriteDTO'. Did you mean to write 'email'?</code></span><span lang="en">does not compile: <code>'emial' does not exist in type 'IGuestWriteDTO'. Did you mean to write 'email'?</code></span></td></tr>
+<tr><td><span lang="th">เพิ่ม field ใน model แล้วลืม mapper</span><span lang="en">the model gains a field, the mapper does not</span></td><td><span lang="th">ไม่ compile ที่ mapper นี้ เพราะเขียนทีละ field</span><span lang="en">this mapper does not compile, as it names each field</span></td></tr>
+<tr><td><span lang="th"><span class="layer domain">domain/</span> หรือ <span class="layer view">view/</span> import DTO</span><span lang="en"><span class="layer domain">domain/</span> or <span class="layer view">view/</span> imports a DTO</span></td><td><code>pnpm test</code>: <code>may not import from infrastructure/</code></td></tr>
+<tr><td><span lang="th">วางฟังก์ชันในไฟล์ <code>*.dto.ts</code></span><span lang="en">a function in a <code>*.dto.ts</code></span></td><td><code>pnpm check</code>: <code>holds a shape alone</code></td></tr>
+<tr><td><span lang="th">เขียน <code>Dto</code></span><span lang="en"><code>Dto</code> in a name</span></td><td><code>pnpm check</code>: <code>Write DTO in capitals</code></td></tr>
+<tr><td><span lang="th">สลับชื่อไทยกับอังกฤษ</span><span lang="en">the two names are swapped</span></td><td><span lang="th"><strong>compile ผ่าน</strong> มีแค่ test ที่เห็น</span><span lang="en"><strong>compiles</strong>; only a test sees it</span></td></tr>
+<tr><td><span lang="th">ใช้ <code>...draft</code> ใน mapper แล้ว <code>name</code> ติดไปด้วย</span><span lang="en"><code>...draft</code> in the mapper takes <code>name</code> along</span></td><td><span lang="th"><strong>compile ผ่าน</strong> เพราะ <code>Omit</code> ไม่ได้ลบอะไรตอนรัน มีแค่ test ที่เห็น</span><span lang="en"><strong>compiles</strong>, as <code>Omit</code> removes nothing at run time; only a test sees it</span></td></tr>
+<tr><td><span lang="th">สะกดผิดใน object ที่<strong>ไม่มี</strong> type ของ DTO</span><span lang="en">a misspelt key, where the object has <strong>no</strong> type</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> server จำลองตอบ 200 และไม่เปลี่ยนอะไรเลย</span><span lang="en"><strong>nothing</strong>: the pretend server answers 200 and changes nothing</span></td></tr>
+<tr><td><span lang="th">ส่ง draft ไปโดยลืม mapper</span><span lang="en">the draft is sent, the mapper forgotten</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> และ server จำลองก็รับ เพราะมันรับชื่อได้ทั้งสองรูป server จริงอาจไม่รับ</span><span lang="en"><strong>nothing</strong>, and the pretend server takes it, because it reads a name in either form. A real one may not</span></td></tr>
+</tbody></table></div>
+<p lang="th">สองแถวสุดท้ายมาจากเรื่องเดียวกัน: <code>ApiClient</code> รับ object อะไรก็ได้ จึงเป็นเราที่ต้องบอก type</p>
+<p lang="en">The last two have one cause: <code>ApiClient</code> takes any object, so the type has to come from us.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// Compiles. Answers 200. Changes nothing.</i>
+return this.#api.update(path, isRoom, {
+    stauts: status,
+});</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// A wrong key does not compile.</i>
+const dto: IRoomStatusDTO = { status };
+return this.#api.update(path, isRoom, dto);</code></pre></div>
+</div>
+<h3><span lang="th">ทดสอบ mapper</span><span lang="en">Test the mapper</span></h3>
+<p lang="th">mapper เป็นฟังก์ชันธรรมดา ทดสอบได้ในบรรทัดเดียว ใช้ค่าไทยกับอังกฤษที่<strong>ต่างกัน</strong> ไม่อย่างนั้นการสลับชื่อจะไม่มีใครเห็น ส่วนนี้ของเรายังลองแปลงไปแล้วกลับด้วย ว่าได้ของเดิม</p>
+<p lang="en">A mapper is a plain function, so one line tests it. Use a Thai and an English value that <strong>differ</strong>, or nobody sees them swapped. Ours also goes there and back, and expects what it started with.</p>
+<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/tests/guests.test.ts"><figcaption><span lang="th">ตอนสลับชื่อสองภาษา test นี้แดง</span><span lang="en">with the two names swapped, this test was red</span><code class="file">modules/guest-bc/tests/guests.test.ts</code></figcaption><pre tabindex="0"><code>test('a guest is sent with a column for each language, and the form shows it as it was typed', () =&gt; {
+    const typed = { name_th: 'ก', name_en: 'A', phone: '1', email: null, address: 'x' };
+    const draft = toGuestDraft(typed);
+    assert.deepEqual(toGuestWriteDTO(draft), typed);
+    assert.deepEqual(toGuestForm({ id: 'g1', ...draft }), typed);
+});</code></pre></figure>
+<h3><span lang="th">ข้อดี ข้อเสีย และจุดอ่อน</span><span lang="en">For, against, and where it is weak</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ด้าน</span><span lang="en">Side</span></th><th scope="col"><span lang="th">เรื่อง</span><span lang="en">What</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">server เปลี่ยนรูป แก้ที่ DTO กับ mapper กติกาใน <span class="layer domain">domain/</span> และ test ของมันไม่ต้องแตะ</span><span lang="en">the server changes its shape, and the DTO and the mapper follow; the rules in <span class="layer domain">domain/</span> and their tests are left alone</span></td></tr>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">เปิด <code>dto/</code> ก็รู้ว่าส่งอะไรให้ server บ้าง</span><span lang="en"><code>dto/</code> shows what is sent to the server</span></td></tr>
+<tr><td><span lang="th">เสีย</span><span lang="en">against</span></td><td><span lang="th">มีไฟล์เพิ่ม และเพิ่มหนึ่ง field ต้องแก้หลายที่ ดู <a href="#add-field">ฝึก 1</a></span><span lang="en">more files, and a new field is written in several places: see <a href="#add-field">exercise 1</a></span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ชื่อ column ยังหลุดออกนอก <span class="layer api">infrastructure/</span> อยู่: ตารางใน <span class="layer view">view/</span> บอก server ว่าจะเรียงตามอะไร เช่น <code>fields: ['email']</code> ถ้า server เปลี่ยนชื่อ column ต้องแก้ตรงนี้ด้วย และไม่มีอะไรเตือน</span><span lang="en">names of columns still leave <span class="layer api">infrastructure/</span>: a table in a <span class="layer view">view/</span> tells the server what to sort by, such as <code>fields: ['email']</code>. When the server renames a column, this changes too, and nothing says so</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">คำค้นและตัวกรองใน repository เป็นข้อความ เช่น <code>phone||$digits||…</code> ไม่มี type ของ DTO คุม</span><span lang="en">a search or filter in a repository is text, such as <code>phone||$digits||…</code>: no DTO type watches over it</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">อะไรไม่ควรอยู่ใน DTO และ mapper</span><span lang="en">What does not belong here</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ถ้ากำลังเขียน</span><span lang="en">You are writing</span></th><th scope="col"><span lang="th">ไปที่</span><span lang="en">It goes to</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ตัดช่องว่าง หรือเปลี่ยนช่องว่างเปล่าเป็น <code>null</code></span><span lang="en">trimming, or turning an empty field into <code>null</code></span></td><td><span lang="th"><a href="#usecase">use case</a> เช่น <code>toGuestDraft</code></span><span lang="en">a <a href="#usecase">use case</a>, such as <code>toGuestDraft</code></span></td></tr>
+<tr><td><span lang="th">“ถ้าไม่มีเบอร์โทรห้ามบันทึก”</span><span lang="en">“no phone, no saving”</span></td><td><span lang="th">use case หรือ server</span><span lang="en">a use case, or the server</span></td></tr>
+<tr><td><span lang="th">จัดวันที่ให้สวย หรือเลือกภาษา</span><span lang="en">a date made pretty, or a language chosen</span></td><td><span lang="th"><span class="layer presenter">presenter/</span> หรือ <span class="layer view">view/</span> DTO ส่งวันที่แบบ <code>2027-03-10</code> เสมอ</span><span lang="en"><span class="layer presenter">presenter/</span> or <span class="layer view">view/</span>; a DTO always sends a date such as <code>2027-03-10</code></span></td></tr>
+<tr><td><span lang="th">ขอข้อมูลเพิ่มจาก server</span><span lang="en">asking the server for more</span></td><td><a href="#repository">repository</a></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เมื่อต้องเขียนใหม่</span><span lang="en">When you write one</span></h3>
+<ol>
+<li><span lang="th"><code>pnpm gen page</code> สร้าง DTO และ mapper ขาเขียนให้แล้ว เริ่มจากตรงนั้น</span><span lang="en"><code>pnpm gen page</code> has made the DTO and the mapper for writing. Start from those.</span></li>
+<li><span lang="th">ถามว่า server ใช้รูปต่างจาก model จริงไหม ถ้าไม่ หยุดตรงนี้</span><span lang="en">Does the server really use another shape than the model? If not, stop here.</span></li>
+<li><span lang="th">ทำ DTO จาก model ด้วย <code>Omit</code> หรือ <code>Pick</code> ไม่พิมพ์ field ซ้ำ</span><span lang="en">Make the DTO from the model, with <code>Omit</code> or <code>Pick</code>. Type no field twice.</span></li>
+<li><span lang="th">ถ้ารูปต่าง เขียน mapper และบอก type ที่คืนเสมอ</span><span lang="en">If the shape differs, write a mapper, and always state what it returns.</span></li>
+<li><span lang="th">ถ้าเป็นขาอ่าน เขียน guard ด้วย และตรวจก่อนแปลง</span><span lang="en">For reading, write its guard too, and check before you map.</span></li>
+<li><span lang="th">เขียน test ด้วยค่าที่ต่างกันทุกช่อง</span><span lang="en">Write a test in which every field has a value of its own.</span></li>
+</ol>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
-<p lang="th">ลูกศรมีทางเดียว: <strong>DTO ทำจาก model ได้ แต่ model ห้ามทำจาก DTO</strong> และ <span class="layer domain">domain/</span> กับ <span class="layer view">view/</span> ไม่ import DTO เลย เมื่อ server เปลี่ยน จึงแก้แค่ใน <span class="layer api">infrastructure/</span></p>
-<p lang="en">The arrow goes one way: <strong>a DTO is made from a model, never a model from a DTO</strong>, and <span class="layer domain">domain/</span> and <span class="layer view">view/</span> import no DTO. So when the server changes, only <span class="layer api">infrastructure/</span> does.</p>
+<p lang="th">ลูกศรมีทางเดียว: <strong>DTO ทำจาก model ได้ แต่ model ห้ามทำจาก DTO</strong> และ <span class="layer domain">domain/</span> กับ <span class="layer view">view/</span> ไม่ import DTO เลย เมื่อ server เปลี่ยนรูป งานส่วนใหญ่จึงจบใน <span class="layer api">infrastructure/</span></p>
+<p lang="en">The arrow goes one way: <strong>a DTO is made from a model, never a model from a DTO</strong>, and <span class="layer domain">domain/</span> and <span class="layer view">view/</span> import none. So when the server changes its shape, nearly all of the work stays in <span class="layer api">infrastructure/</span>.</p>
 </aside>
 </section>
 <section class="topic" aria-labelledby="repository">
@@ -1698,8 +1887,8 @@ ctx.toast(
 <p lang="en">A browser keeps the rows it has loaded. When the old rows no longer fit the code, such as after a field the guard requires, raise this number by one and everybody gets new rows.</p>
 <figure class="code" data-source="apps/demo-hotel/src/constants/mock.constants.ts"><figcaption><span lang="th">เลขรุ่นของข้อมูล</span><span lang="en">the version of the data</span><code class="file">constants/mock.constants.ts</code></figcaption><pre tabindex="0"><code>export const MOCK_DATA_VERSION = 1;</code></pre></figure>
 <h3><span lang="th">ต่อ server จริง</span><span lang="en">A real server</span></h3>
-<p lang="th">แก้ที่เดียวคือ <code>apps/demo-hotel/src/main.entry.ts</code> แล้ว repository ทุกตัวใช้ต่อได้โดยไม่ต้องแก้ ถ้า server ตอบรูปแบบเดียวกัน (JSON:API) ถ้า server ใช้ชื่อ field ต่างไป ก็แก้เฉพาะ DTO กับ mapper</p>
-<p lang="en">Change one place, <code>apps/demo-hotel/src/main.entry.ts</code>, and every repository goes on working, if the server answers in the same format (JSON:API). Where its fields differ, only DTOs and mappers change.</p>
+<p lang="th">แก้ที่เดียวคือ <code>apps/demo-hotel/src/main.entry.ts</code> แล้ว repository ทุกตัวใช้ต่อได้โดยไม่ต้องแก้ ถ้า server ตอบรูปแบบเดียวกัน (JSON:API) ถ้า server ใช้ชื่อ field ต่างไป ก็แก้ที่ DTO กับ mapper และชื่อ column ที่ตารางใช้เรียงกับที่ repository ใช้ค้น ดู<a href="#dto">หัวข้อ DTO</a></p>
+<p lang="en">Change one place, <code>apps/demo-hotel/src/main.entry.ts</code>, and every repository goes on working, if the server answers in the same format (JSON:API). Where its fields differ, DTOs and mappers change, and the names of columns that a table sorts by or a repository searches: see <a href="#dto">DTO and mapper</a>.</p>
 <figure class="code"><figcaption><span lang="th">แทน createMockFetch ด้วย fetch จริง</span><span lang="en">a real fetch in place of createMockFetch</span></figcaption><pre tabindex="0"><code>const api = new ApiClient({
     baseUrl: 'https://api.example.com',
     fetch: (url, init) =&gt; window.fetch(url, init),
