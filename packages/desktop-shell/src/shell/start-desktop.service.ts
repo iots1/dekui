@@ -36,6 +36,7 @@ import { openHelp } from './help.component.ts';
 import type { IDesktopOptions } from './interfaces/desktop-options.interface.ts';
 import { buildServices } from './services.util.ts';
 import { createShell } from './shell.view.ts';
+import { unhandledMessageOf } from './unhandled.util.ts';
 
 export async function startDesktop({
     root,
@@ -316,6 +317,11 @@ export async function startDesktop({
             if (!event.defaultPrevented) event.preventDefault();
         });
     }
+    // Not prevented: the browser still writes it to the console, where a developer looks.
+    window.addEventListener('unhandledrejection', (event) => {
+        const message = unhandledMessageOf(event.reason);
+        if (message !== null) toast(message, 'error');
+    });
     window.addEventListener('beforeunload', (event) => {
         if (workspace.hasDirty()) event.preventDefault();
     });

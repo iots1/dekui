@@ -42,6 +42,8 @@ const THAI = {
     'Cannot reach the server': 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',
     'The server took too long to answer': 'เซิร์ฟเวอร์ใช้เวลาตอบนานเกินไป',
     'The request was given up': 'ยกเลิกคำขอแล้ว',
+    'Something went wrong. Check your last step before you go on.':
+        'เกิดข้อผิดพลาด โปรดตรวจสอบขั้นตอนล่าสุดก่อนทำต่อ',
     'The answer of the server could not be read (HTTP {status})':
         'อ่านคำตอบจากเซิร์ฟเวอร์ไม่ได้ (HTTP {status})',
     ' Search or run a command': ' ค้นหาหรือสั่งงาน',

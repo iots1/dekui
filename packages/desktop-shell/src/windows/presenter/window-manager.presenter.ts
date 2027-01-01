@@ -248,9 +248,9 @@ export function createWindowManager({
                     focusPage(win);
                 },
                 (error: unknown) => {
+                    // The window says that it failed: thrown on, it would be told a second time.
                     loading.fail();
-                    // Still reaches the console, as it did when a page was made at once.
-                    throw error;
+                    console.error(error);
                 },
             );
         } else {

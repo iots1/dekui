@@ -59,6 +59,10 @@ place: stop there what would go on without the page, such as a timer.
 `isAllowed`.
 Each page opens in its own window; do not rely on global ids.
 
+A promise that fails and that no page caught is still told: the desktop shows a toast, with the
+words of an `ApiError` or else one sentence for any error of the code, which itself stays in the
+console. It is a net, not a way to report: a page catches what it can say more about.
+
 ## A form that saves
 
 `openFormDialog` asks for the fields of a schema. Give it `save`, and the dialog stays open until the
