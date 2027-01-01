@@ -201,9 +201,9 @@ export interface I${pascal(module)}Services {
 
 export const formRules = ({ record, Record }: IPageNames): string =>
     `/** Between what the dialog asks and what is written. */
-import type { I${Record}Draft } from './interfaces/${record}-draft.interface.ts';
-import type { I${Record}Form } from './interfaces/${record}-form.interface.ts';
-import type { I${Record} } from './models/${record}.model.ts';
+import type { I${Record}Draft } from '../interfaces/${record}-draft.interface.ts';
+import type { I${Record}Form } from '../interfaces/${record}-form.interface.ts';
+import type { I${Record} } from '../models/${record}.model.ts';
 
 export function to${Record}Draft(values: Partial<I${Record}Form>): I${Record}Draft {
     const english = (values.name_en ?? '').trim();
@@ -375,7 +375,7 @@ import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { ${permissions} } from '../domain/constants/permissions.constants.ts';
 import type { I${Record} } from '../domain/models/${record}.model.ts';
-import { to${Record}Draft, to${Record}Form } from '../domain/${record}-form.usecase.ts';
+import { to${Record}Draft, to${Record}Form } from '../domain/usecases/${record}-form.usecase.ts';
 import { t } from '../${module}.text.ts';
 import { create${Page}View } from '../view/${viewName}.view.ts';
 import { edit${Record} } from '../view/components/${record}-dialog.component.ts';
@@ -561,7 +561,7 @@ export const test = (
     const imports = `import assert from 'node:assert/strict';
 import { test } from 'node:test';
 `;
-    const rules = `import { to${Record}Draft } from '../${module}/domain/${record}-form.usecase.ts';
+    const rules = `import { to${Record}Draft } from '../${module}/domain/usecases/${record}-form.usecase.ts';
 import { is${Record} } from '../${module}/domain/models/${record}.model.ts';
 
 test('${page}: what the server answers is taken only as a whole record', () => {

@@ -5,9 +5,13 @@ import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
-import { longestOf, missingSeriesIds, onceEach } from '../calendar/domain/range.usecase.ts';
-import { occurrencesOf } from '../calendar/domain/recurrence.usecase.ts';
-import { seriesIdOf, shownOf } from '../calendar/domain/series.usecase.ts';
+import {
+    longestOf,
+    missingSeriesIds,
+    onceEach,
+} from '../calendar/domain/usecases/range.usecase.ts';
+import { occurrencesOf } from '../calendar/domain/usecases/recurrence.usecase.ts';
+import { seriesIdOf, shownOf } from '../calendar/domain/usecases/series.usecase.ts';
 import { EventRepository } from '../calendar/infrastructure/repositories/event.repository.ts';
 import { mockResources } from '../mock/index.ts';
 

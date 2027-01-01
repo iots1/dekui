@@ -17,8 +17,8 @@ import type { IGuestName } from '../../../guest-bc/guests/domain/models/guest-na
 import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
 import type { IBookingRequest } from '../domain/interfaces/booking-request.interface.ts';
 import type { IReservation } from '../domain/models/reservation.model.ts';
-import { isBookingRequest, isRoomFree } from '../domain/occupancy.usecase.ts';
-import { book, cancel, checkIn, checkOut } from '../domain/stay.usecase.ts';
+import { isBookingRequest, isRoomFree } from '../domain/usecases/occupancy.usecase.ts';
+import { book, cancel, checkIn, checkOut } from '../domain/usecases/stay.usecase.ts';
 import { t } from '../reservations.text.ts';
 import { askBooking } from '../view/components/reservation-dialog.component.ts';
 import { readBookingChoices } from './booking-choices.util.ts';

@@ -1,9 +1,9 @@
 /** Which reminders are due: from so long before an occurrence starts until it starts. */
 import { addDays, addMinutes, dayOf } from '@dekui/desktop-shell';
 
-import { MAX_REMINDER_DAYS } from './constants/reminders.constants.ts';
-import type { IDueReminder } from './interfaces/due-reminder.interface.ts';
-import type { ICalendarEvent } from './models/calendar-event.model.ts';
+import { MAX_REMINDER_DAYS } from '../constants/reminders.constants.ts';
+import type { IDueReminder } from '../interfaces/due-reminder.interface.ts';
+import type { ICalendarEvent } from '../models/calendar-event.model.ts';
 import { occurrencesOf } from './recurrence.usecase.ts';
 
 export function dueReminders(events: ICalendarEvent[], now: string): IDueReminder[] {

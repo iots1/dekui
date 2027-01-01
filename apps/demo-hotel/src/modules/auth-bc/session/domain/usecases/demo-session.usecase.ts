@@ -1,7 +1,7 @@
 import { localized, type IUser } from '@dekui/desktop-shell';
 
-import { DEMO_DEFAULT_USERNAME } from './constants/demo-session.constants.ts';
-import type { ISession } from './models/session.model.ts';
+import { DEMO_DEFAULT_USERNAME } from '../constants/demo-session.constants.ts';
+import type { ISession } from '../models/session.model.ts';
 
 /** The demo user that was chosen; the front desk when none was, or the choice is gone. */
 export const demoSessionOf = (

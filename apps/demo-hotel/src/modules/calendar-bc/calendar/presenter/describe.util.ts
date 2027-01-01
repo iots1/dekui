@@ -2,8 +2,8 @@
 import { formatDateLong } from '@dekui/desktop-shell';
 
 import { t, weekdayName } from '../calendar.text.ts';
-import { isUnreadRule, reminderLeadOf, rulePartsOf } from '../domain/describe.usecase.ts';
 import type { Frequency } from '../domain/types/frequency.type.ts';
+import { isUnreadRule, reminderLeadOf, rulePartsOf } from '../domain/usecases/describe.usecase.ts';
 
 function everyOf(freq: Frequency, count: number): string {
     switch (freq) {

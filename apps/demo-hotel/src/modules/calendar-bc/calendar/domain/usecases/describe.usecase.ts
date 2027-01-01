@@ -1,9 +1,9 @@
 /** What a rule and a reminder are told by. The page picks the words. */
 import { DAY_MINUTES, HOUR_MINUTES } from '@dekui/desktop-shell';
 
-import type { IRule } from './interfaces/rule.interface.ts';
+import type { IRule } from '../interfaces/rule.interface.ts';
+import type { ReminderLead } from '../types/reminder-lead.type.ts';
 import { parseRule } from './recurrence.usecase.ts';
-import type { ReminderLead } from './types/reminder-lead.type.ts';
 
 /**
  * Null for an event that happens once, and for a rule that cannot be read. Only a weekly rule is

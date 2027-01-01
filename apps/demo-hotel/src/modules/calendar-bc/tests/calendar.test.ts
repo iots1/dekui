@@ -3,33 +3,37 @@ import { test } from 'node:test';
 import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
 
 import { MAX_RULE_INTERVAL } from '../calendar/domain/constants/recurrence.constants.ts';
-import { isUnreadRule, reminderLeadOf, rulePartsOf } from '../calendar/domain/describe.usecase.ts';
-import { draftOf } from '../calendar/domain/event-draft.usecase.ts';
-import {
-    checkForm,
-    draftFromForm,
-    formOf,
-    ruleAfterEdit,
-} from '../calendar/domain/event-form.usecase.ts';
 import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';
 import type { IEventForm } from '../calendar/domain/interfaces/event-form.interface.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { IRule } from '../calendar/domain/interfaces/rule.interface.ts';
 import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
 import {
+    isUnreadRule,
+    reminderLeadOf,
+    rulePartsOf,
+} from '../calendar/domain/usecases/describe.usecase.ts';
+import { draftOf } from '../calendar/domain/usecases/event-draft.usecase.ts';
+import {
+    checkForm,
+    draftFromForm,
+    formOf,
+    ruleAfterEdit,
+} from '../calendar/domain/usecases/event-form.usecase.ts';
+import {
     formatRule,
     occurrencesOf,
     parseRule,
     startsOf,
-} from '../calendar/domain/recurrence.usecase.ts';
-import { dueReminders } from '../calendar/domain/reminder.usecase.ts';
-import { findEvents } from '../calendar/domain/search.usecase.ts';
+} from '../calendar/domain/usecases/recurrence.usecase.ts';
+import { dueReminders } from '../calendar/domain/usecases/reminder.usecase.ts';
+import { findEvents } from '../calendar/domain/usecases/search.usecase.ts';
 import {
     changeOccurrence,
     removeOccurrence,
     seriesIdOf,
     shownOf,
-} from '../calendar/domain/series.usecase.ts';
+} from '../calendar/domain/usecases/series.usecase.ts';
 import { EventRepository } from '../calendar/infrastructure/repositories/event.repository.ts';
 import { describeRule } from '../calendar/presenter/describe.util.ts';
 import { mockResources } from '../mock/index.ts';

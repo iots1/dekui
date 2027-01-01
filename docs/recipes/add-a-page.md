@@ -17,7 +17,7 @@ You get, in `src/modules/housekeeping-bc/housekeepers/`:
 | File | Holds |
 |---|---|
 | `domain/models/housekeeper.model.ts` | the fields and the check of what the server answers |
-| `domain/housekeeper-form.usecase.ts` | between what the dialog asks and what is written |
+| `domain/usecases/housekeeper-form.usecase.ts` | between what the dialog asks and what is written |
 | `infrastructure/dto/`, `infrastructure/housekeeper.mapper.ts` | what the server takes, and how a record becomes that |
 | `infrastructure/repositories/housekeeper.repository.ts` | requests to `/housekeepers`, the list one page at a time |
 | `domain/interfaces/`, `view/interfaces/` | the draft and the form, and the shapes of the view |

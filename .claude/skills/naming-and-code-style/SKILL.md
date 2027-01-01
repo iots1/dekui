@@ -182,7 +182,7 @@ and is reported itself (`noInlineConfig`); `@ts-ignore`, `@ts-expect-error`, `an
 the layers use (`rooms/interfaces/rooms-services.interface.ts`).
 
 The record in a `models/*.model.ts` and the shape in a `dto/*.dto.ts` stand in that file instead, the record with its guard
-(AGENTS.md, "Models, DTOs and repositories").
+(AGENTS.md, "Models, use cases, DTOs and repositories").
 
 This holds for a small shape that one file uses and does not export, too: the second user looks in
 `interfaces/`, and what they do not find there they declare again.
@@ -225,7 +225,7 @@ stay where they are used:
 The words of a module, `THAI` in `<module>.text.ts`, already have a file of their own.
 
 ```ts
-const NOTICE_DAYS = 30;                        // ✗ at the top of domain/ending.usecase.ts
+const NOTICE_DAYS = 30;                        // ✗ at the top of domain/usecases/ending.usecase.ts
 export const NOTICE_DAYS = 30;                 // ✓ domain/constants/ending.constants.ts
 const root = join(process.cwd(), 'src');       // ✓ not a constant: it depends on where it runs
 ```

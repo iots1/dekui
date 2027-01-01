@@ -57,16 +57,17 @@ writes it, so the page is fetched when it is first opened: a manifest imports no
 
 | Layer | Holds | May import |
 |---|---|---|
-| `domain/` | the records in `models/`, rules and use cases; no DOM, no storage | `domain` |
+| `domain/` | the records in `models/`, rules and use cases in `usecases/`; no DOM, no storage | `domain` |
 | `infrastructure/` | the only code that asks the server or storage: `repositories/`, `dto/`, mappers | `infrastructure`, `domain` |
 | `view/` | builds DOM from what it is given, reports by callback | `view`, types from `domain` |
 | `presenter/` | the page: asks `infrastructure` and `domain`, hands results to a view | all of the above |
 
-### Models, DTOs and repositories
+### Models, use cases, DTOs and repositories
 
 | File | Holds |
 |---|---|
-| `domain/models/guest.model.ts` | the record, `IGuest`, and the guard that checks it, `isGuest`. Nothing else: a rule is a `*.usecase.ts` |
+| `domain/models/guest.model.ts` | the record, `IGuest`, and the guard that checks it, `isGuest`. Nothing else |
+| `domain/usecases/guest-form.usecase.ts` | rules and use cases, pure functions; a small helper of theirs is a `*.util.ts` in `domain/` |
 | `infrastructure/dto/guest-write.dto.ts` | one shape as it travels, `IGuestWriteDto` |
 | `infrastructure/guest.mapper.ts` | a DTO into a model, or back; the guard of a DTO that is read |
 | `infrastructure/repositories/guest.repository.ts` | `GuestRepository`: asks the server, checks the answer, hands on a model |

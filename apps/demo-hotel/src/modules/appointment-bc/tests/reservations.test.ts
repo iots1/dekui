@@ -3,14 +3,18 @@ import { test } from 'node:test';
 
 import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import type { IReservation } from '../reservations/domain/models/reservation.model.ts';
-import { isBookingRequest, isRoomFree, staysOf } from '../reservations/domain/occupancy.usecase.ts';
+import {
+    isBookingRequest,
+    isRoomFree,
+    staysOf,
+} from '../reservations/domain/usecases/occupancy.usecase.ts';
 import {
     book,
     cancel,
     checkIn,
     checkOut,
     reschedule,
-} from '../reservations/domain/stay.usecase.ts';
+} from '../reservations/domain/usecases/stay.usecase.ts';
 
 const TODAY = '2027-03-10';
 const room: IRoom = {

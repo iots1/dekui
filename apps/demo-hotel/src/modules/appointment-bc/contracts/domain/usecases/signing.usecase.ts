@@ -1,19 +1,19 @@
 /** Marking a contract as signed on paper: it freezes, and the room is booked for its months. */
 import { guardOf, isNumber, isText, keyOf, type Guard } from '@dekui/desktop-shell';
 
-import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import type { IGuest } from '../../../guest-bc/guests/domain/models/guest.model.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
-import type { IReservation } from '../../reservations/domain/models/reservation.model.ts';
-import { isRoomFree } from '../../reservations/domain/occupancy.usecase.ts';
-import { LESSOR } from './constants/lessor.constants.ts';
-import { SIGNING_REFUSAL_NAMES_ROOM } from './constants/refusals.constants.ts';
-import type { IContractPaper } from './interfaces/contract-paper.interface.ts';
-import type { IParties } from './interfaces/parties.interface.ts';
-import type { ISigning } from './interfaces/signing.interface.ts';
-import type { IContract } from './models/contract.model.ts';
+import type { Outcome } from '../../../../../shared/domain/types/outcome.type.ts';
+import type { IGuest } from '../../../../guest-bc/guests/domain/models/guest.model.ts';
+import type { IRoom } from '../../../../property-bc/rooms/domain/models/room.model.ts';
+import type { IReservation } from '../../../reservations/domain/models/reservation.model.ts';
+import { isRoomFree } from '../../../reservations/domain/usecases/occupancy.usecase.ts';
+import { LESSOR } from '../constants/lessor.constants.ts';
+import { SIGNING_REFUSAL_NAMES_ROOM } from '../constants/refusals.constants.ts';
+import type { IContractPaper } from '../interfaces/contract-paper.interface.ts';
+import type { IParties } from '../interfaces/parties.interface.ts';
+import type { ISigning } from '../interfaces/signing.interface.ts';
+import type { IContract } from '../models/contract.model.ts';
+import type { SigningRefusal } from '../types/signing-refusal.type.ts';
 import { checkTerms, departureOf, termsOf } from './terms.usecase.ts';
-import type { SigningRefusal } from './types/signing-refusal.type.ts';
 
 /** The parties as the paper shows them: frozen once signed, current until then. */
 export function partiesOf(contract: IContract, guest: IGuest | undefined): IParties {

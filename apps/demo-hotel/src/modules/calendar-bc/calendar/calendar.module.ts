@@ -12,7 +12,7 @@ import { t } from './calendar.text.ts';
 import { MAX_SEARCH_RESULTS } from './constants/search.constants.ts';
 import { CALENDAR_PERMISSIONS } from './domain/constants/permissions.constants.ts';
 import { CALENDAR_ROUTES } from './domain/constants/routes.constants.ts';
-import { findEvents } from './domain/search.usecase.ts';
+import { findEvents } from './domain/usecases/search.usecase.ts';
 import { CalendarListRepository } from './infrastructure/repositories/calendar-list.repository.ts';
 import { EventRepository } from './infrastructure/repositories/event.repository.ts';
 import type { ICalendarServices } from './interfaces/calendar-services.interface.ts';

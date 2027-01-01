@@ -7,7 +7,7 @@ import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts'
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
 import type { IEndingInput } from '../contracts/domain/interfaces/ending-input.interface.ts';
 import type { IContract } from '../contracts/domain/models/contract.model.ts';
-import { paperOf } from '../contracts/domain/signing.usecase.ts';
+import { paperOf } from '../contracts/domain/usecases/signing.usecase.ts';
 import { ContractRepository } from '../contracts/infrastructure/repositories/contract.repository.ts';
 import { signingFailureTextOf } from '../contracts/presenter/refusal-text.util.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiError } from '@dekui/desktop-shell';
 
-import { formOf } from '../calendar/domain/event-form.usecase.ts';
 import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { ISeriesChange } from '../calendar/domain/interfaces/series-change.interface.ts';
 import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
-import { occurrencesOf } from '../calendar/domain/recurrence.usecase.ts';
 import type { Scope } from '../calendar/domain/types/scope.type.ts';
+import { formOf } from '../calendar/domain/usecases/event-form.usecase.ts';
+import { occurrencesOf } from '../calendar/domain/usecases/recurrence.usecase.ts';
 import { createEventEditSave } from '../calendar/presenter/event-save.util.ts';
 
 const repeating: IEventDraft = {

@@ -1,4 +1,4 @@
-import type { IRoom } from './models/room.model.ts';
+import type { IRoom } from '../models/room.model.ts';
 
 /** Floors from the ground up, rooms in number order. */
 export function byFloor(rooms: IRoom[]): { floor: number; rooms: IRoom[] }[] {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
-import { canHoldScan } from '../contracts/domain/scan.usecase.ts';
+import { canHoldScan } from '../contracts/domain/usecases/scan.usecase.ts';
 import { ContractFileRepository } from '../contracts/infrastructure/repositories/contract-file.repository.ts';
 import { mockResources } from '../mock/index.ts';
 

@@ -4,9 +4,9 @@
  */
 import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
 import type { IReservation } from '../domain/models/reservation.model.ts';
-import { reschedule } from '../domain/stay.usecase.ts';
 import type { RescheduleRefusal } from '../domain/types/reschedule-refusal.type.ts';
 import type { StayPlace } from '../domain/types/stay-place.type.ts';
+import { reschedule } from '../domain/usecases/stay.usecase.ts';
 import type { IMoveContext } from './interfaces/move-context.interface.ts';
 
 /** -> undefined when there is no such stay any more. */

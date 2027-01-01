@@ -5,7 +5,7 @@ To give a housekeeper a `phone`:
 1. `domain/models/housekeeper.model.ts`: add `phone: string` to `IHousekeeper`, and `phone: isText` to
    `isHousekeeper`, which checks what the server answers; it does not compile without. The draft and the DTO are made
    from the model, so they have it already. Add it to `IHousekeeperForm` (`domain/interfaces/housekeeper-form.interface.ts`),
-   and set it in `toHousekeeperDraft` and `toHousekeeperForm` (`domain/housekeeper-form.usecase.ts`). If people will
+   and set it in `toHousekeeperDraft` and `toHousekeeperForm` (`domain/usecases/housekeeper-form.usecase.ts`). If people will
    search it, add `'phone'` to `infrastructure/constants/housekeepers-searched-columns.constants.ts`.
 2. `view/index.view.ts`: add a column.
    `{ title: t('Phone'), render: (row): string => row.phone }`

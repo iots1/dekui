@@ -1,18 +1,18 @@
 /** What can happen to a reservation, and what that does to its room. */
 import { addDays } from '@dekui/desktop-shell';
 
-import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
-import type { IBookingRequest } from './interfaces/booking-request.interface.ts';
-import type { IReservationDraft } from './interfaces/reservation-draft.interface.ts';
-import type { IReservation } from './models/reservation.model.ts';
+import type { Outcome } from '../../../../../shared/domain/types/outcome.type.ts';
+import type { IRoom } from '../../../../property-bc/rooms/domain/models/room.model.ts';
+import type { IBookingRequest } from '../interfaces/booking-request.interface.ts';
+import type { IReservationDraft } from '../interfaces/reservation-draft.interface.ts';
+import type { IReservation } from '../models/reservation.model.ts';
+import type { BookingRefusal } from '../types/booking-refusal.type.ts';
+import type { CancelRefusal } from '../types/cancel-refusal.type.ts';
+import type { CheckInRefusal } from '../types/check-in-refusal.type.ts';
+import type { CheckOutRefusal } from '../types/check-out-refusal.type.ts';
+import type { RescheduleRefusal } from '../types/reschedule-refusal.type.ts';
+import type { StayPlace } from '../types/stay-place.type.ts';
 import { isRoomFree } from './occupancy.usecase.ts';
-import type { BookingRefusal } from './types/booking-refusal.type.ts';
-import type { CancelRefusal } from './types/cancel-refusal.type.ts';
-import type { CheckInRefusal } from './types/check-in-refusal.type.ts';
-import type { CheckOutRefusal } from './types/check-out-refusal.type.ts';
-import type { RescheduleRefusal } from './types/reschedule-refusal.type.ts';
-import type { StayPlace } from './types/stay-place.type.ts';
 
 export function checkIn(
     stay: IReservation,

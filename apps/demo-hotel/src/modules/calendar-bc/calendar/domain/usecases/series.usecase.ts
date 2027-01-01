@@ -1,13 +1,15 @@
 /** What changing or deleting one occurrence means for the rows of a series. */
 import { addDays, addMinutes, dayOf, minutesBetween } from '@dekui/desktop-shell';
 
-import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
+import type { Outcome } from '../../../../../shared/domain/types/outcome.type.ts';
+import type { IChanges } from '../interfaces/changes.interface.ts';
+import type { IEventDraft } from '../interfaces/event-draft.interface.ts';
+import type { IOccurrence } from '../interfaces/occurrence.interface.ts';
+import type { IShownOccurrence } from '../interfaces/shown-occurrence.interface.ts';
+import type { ICalendarEvent } from '../models/calendar-event.model.ts';
+import type { Scope } from '../types/scope.type.ts';
+import type { SeriesRefusal } from '../types/series-refusal.type.ts';
 import { dayShift, draftOf } from './event-draft.usecase.ts';
-import type { IChanges } from './interfaces/changes.interface.ts';
-import type { IEventDraft } from './interfaces/event-draft.interface.ts';
-import type { IOccurrence } from './interfaces/occurrence.interface.ts';
-import type { IShownOccurrence } from './interfaces/shown-occurrence.interface.ts';
-import type { ICalendarEvent } from './models/calendar-event.model.ts';
 import {
     countBefore,
     formatRule,
@@ -15,8 +17,6 @@ import {
     parseRule,
     turnedDays,
 } from './recurrence.usecase.ts';
-import type { Scope } from './types/scope.type.ts';
-import type { SeriesRefusal } from './types/series-refusal.type.ts';
 
 const none = (): IChanges => ({ create: [], update: [], remove: [] });
 

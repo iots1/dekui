@@ -403,7 +403,7 @@ async function planTable(plan: Plan, folder: string, names: IPageNames): Promise
         `${base}/infrastructure/repositories/${record}.repository.ts`,
         templates.repository(names),
     );
-    plan.create(`${base}/domain/${record}-form.usecase.ts`, templates.formRules(names));
+    plan.create(`${base}/domain/usecases/${record}-form.usecase.ts`, templates.formRules(names));
     plan.create(`${base}/view/${viewName}.view.ts`, templates.view(names));
     plan.create(`${base}/view/components/${record}-dialog.component.ts`, templates.dialog(names));
     plan.create(`${base}/presenter/${page}.presenter.ts`, templates.presenter(names));

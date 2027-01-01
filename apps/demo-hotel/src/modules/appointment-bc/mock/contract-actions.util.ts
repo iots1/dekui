@@ -8,9 +8,13 @@ import {
 
 import { isGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
 import { isRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
-import { endContract, freedStayOf, isEndingInput } from '../contracts/domain/ending.usecase.ts';
 import { isContract } from '../contracts/domain/models/contract.model.ts';
-import { isContractPaper, sign } from '../contracts/domain/signing.usecase.ts';
+import {
+    endContract,
+    freedStayOf,
+    isEndingInput,
+} from '../contracts/domain/usecases/ending.usecase.ts';
+import { isContractPaper, sign } from '../contracts/domain/usecases/signing.usecase.ts';
 import { isReservation } from '../reservations/domain/models/reservation.model.ts';
 
 /** Books the room and freezes the contract, which then names that stay. */

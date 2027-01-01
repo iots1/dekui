@@ -21,7 +21,7 @@ makes the context a workspace: run `pnpm install` after it.
 A new interface, type alias or constant is a file in `interfaces/`, `types/` or `constants/` (AGENTS.md,
 "Interfaces, types and constants").
 
-Written by hand, in `shared/` or inside a module that exists: more `domain/` files (`*.usecase.ts`, `models/*.model.ts`), a repository
+Written by hand, in `shared/` or inside a module that exists: more `domain/` files (`usecases/*.usecase.ts`, `models/*.model.ts`), a repository
 for another resource, a DTO and its mapper, a presenter that pages share, and a facade in `src/operations/`. Kit widgets in `packages/` have no generator either.
 
 ## A module stands in its bounded context

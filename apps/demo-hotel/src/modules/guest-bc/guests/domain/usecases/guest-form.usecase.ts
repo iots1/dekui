@@ -1,7 +1,7 @@
 /** Between what the dialog asks and what a guest is. */
-import type { IGuestDraft } from './interfaces/guest-draft.interface.ts';
-import type { IGuestForm } from './interfaces/guest-form.interface.ts';
-import type { IGuest } from './models/guest.model.ts';
+import type { IGuestDraft } from '../interfaces/guest-draft.interface.ts';
+import type { IGuestForm } from '../interfaces/guest-form.interface.ts';
+import type { IGuest } from '../models/guest.model.ts';
 
 const orNull = (text: string | null | undefined): string | null => {
     const trimmed = (text ?? '').trim();

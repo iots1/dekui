@@ -11,8 +11,8 @@ import { CONTRACTS_PERMISSIONS } from '../src/modules/appointment-bc/contracts/d
 import { CONTRACTS_ROUTES } from '../src/modules/appointment-bc/contracts/domain/constants/routes.constants.ts';
 import { offeredStayActions } from '../src/modules/appointment-bc/reservations/presenter/offered-stay-actions.util.ts';
 import { mockResources as authBc } from '../src/modules/auth-bc/mock/index.ts';
-import { userOf } from '../src/modules/auth-bc/session/domain/demo-session.usecase.ts';
 import type { ISession } from '../src/modules/auth-bc/session/domain/models/session.model.ts';
+import { userOf } from '../src/modules/auth-bc/session/domain/usecases/demo-session.usecase.ts';
 import { SessionRepository } from '../src/modules/auth-bc/session/infrastructure/repositories/session.repository.ts';
 import { CALENDAR_ROUTES } from '../src/modules/calendar-bc/calendar/domain/constants/routes.constants.ts';
 import { ROOMS_ROUTES } from '../src/modules/property-bc/rooms/domain/constants/routes.constants.ts';

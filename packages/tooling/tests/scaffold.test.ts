@@ -28,7 +28,7 @@ test('a page, a component, a module and an application come from the generator',
 
 test('what the generator does not make is written by hand', () => {
     for (const path of [
-        'apps/hotel/src/modules/property-bc/rooms/domain/pricing.usecase.ts',
+        'apps/hotel/src/modules/property-bc/rooms/domain/usecases/pricing.usecase.ts',
         'apps/hotel/src/modules/property-bc/rooms/presenter/room-actions.presenter.ts',
         'apps/hotel/tests/pricing.test.ts',
         'apps/hotel/src/modules/property-bc/mock/seed.util.ts',
@@ -45,6 +45,7 @@ test('a file of a module stands in the layer its name says', () => {
         'rooms.module.ts',
         'rooms.text.ts',
         'domain/models/room.model.ts',
+        'domain/usecases/floor-plan.usecase.ts',
         'infrastructure/repositories/room.repository.ts',
         'infrastructure/dto/room-status.dto.ts',
         'view/index.view.ts',

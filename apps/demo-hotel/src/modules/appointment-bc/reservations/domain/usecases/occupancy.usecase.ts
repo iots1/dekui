@@ -1,9 +1,9 @@
 import { daysBetween } from '@dekui/desktop-shell';
 
-import { HOLDING_STATUSES } from './constants/status.constants.ts';
-import type { IBookingRequest } from './interfaces/booking-request.interface.ts';
-import type { IReservation } from './models/reservation.model.ts';
-import type { StayView } from './types/stay-view.type.ts';
+import { HOLDING_STATUSES } from '../constants/status.constants.ts';
+import type { IBookingRequest } from '../interfaces/booking-request.interface.ts';
+import type { IReservation } from '../models/reservation.model.ts';
+import type { StayView } from '../types/stay-view.type.ts';
 
 export const nightsOf = (stay: Pick<IReservation, 'arrival_date' | 'departure_date'>): number =>
     daysBetween(stay.arrival_date, stay.departure_date);

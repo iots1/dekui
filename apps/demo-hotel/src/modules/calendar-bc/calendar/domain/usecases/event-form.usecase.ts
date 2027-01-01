@@ -1,14 +1,14 @@
 /** Between what the dialog asks and what an event is. */
 import { addDays, atOf, dayOf, daysOf, timeOf, weekdayIndex } from '@dekui/desktop-shell';
 
-import { WEEKDAYS } from '../constants/weekdays.constants.ts';
-import { MAX_RULE_INTERVAL } from './constants/recurrence.constants.ts';
-import { REMINDERS } from './constants/reminders.constants.ts';
+import { WEEKDAYS } from '../../constants/weekdays.constants.ts';
+import { MAX_RULE_INTERVAL } from '../constants/recurrence.constants.ts';
+import { REMINDERS } from '../constants/reminders.constants.ts';
+import type { IEventDraft } from '../interfaces/event-draft.interface.ts';
+import type { IEventFormProblem } from '../interfaces/event-form-problem.interface.ts';
+import type { IEventForm } from '../interfaces/event-form.interface.ts';
+import type { IAttendee } from '../models/attendee.model.ts';
 import { attendeesOf } from './event-draft.usecase.ts';
-import type { IEventDraft } from './interfaces/event-draft.interface.ts';
-import type { IEventFormProblem } from './interfaces/event-form-problem.interface.ts';
-import type { IEventForm } from './interfaces/event-form.interface.ts';
-import type { IAttendee } from './models/attendee.model.ts';
 import { formatRule, parseRule } from './recurrence.usecase.ts';
 
 export function formOf(draft: IEventDraft): Partial<IEventForm> {

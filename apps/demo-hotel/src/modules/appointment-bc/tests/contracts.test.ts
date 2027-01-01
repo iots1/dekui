@@ -5,15 +5,15 @@ import { addDays, addMonths, ApiClient, createMockFetch, todayIso } from '@dekui
 import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
 import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { bahtText, formatAmount } from '../contracts/domain/baht.util.ts';
-import { nextNumber } from '../contracts/domain/contract-number.usecase.ts';
 import type { IContract } from '../contracts/domain/models/contract.model.ts';
-import { paperOf, partiesOf, sign } from '../contracts/domain/signing.usecase.ts';
+import { nextNumber } from '../contracts/domain/usecases/contract-number.usecase.ts';
+import { paperOf, partiesOf, sign } from '../contracts/domain/usecases/signing.usecase.ts';
 import {
     checkTerms,
     endDateOf,
     isContractTerms,
     termsOf,
-} from '../contracts/domain/terms.usecase.ts';
+} from '../contracts/domain/usecases/terms.usecase.ts';
 import { ContractRepository } from '../contracts/infrastructure/repositories/contract.repository.ts';
 import { buildLease } from '../contracts/lease.text.ts';
 import { readContractPage } from '../contracts/presenter/contract-page.util.ts';

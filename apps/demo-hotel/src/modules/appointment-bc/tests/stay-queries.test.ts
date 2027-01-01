@@ -6,7 +6,11 @@ import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
 import { mockResources } from '../mock/index.ts';
 import type { IStayListQuery } from '../reservations/domain/interfaces/stay-list-query.interface.ts';
 import type { IReservation } from '../reservations/domain/models/reservation.model.ts';
-import { holdsRoom, isRoomFree, staysOf } from '../reservations/domain/occupancy.usecase.ts';
+import {
+    holdsRoom,
+    isRoomFree,
+    staysOf,
+} from '../reservations/domain/usecases/occupancy.usecase.ts';
 import { ReservationRepository } from '../reservations/infrastructure/repositories/reservation.repository.ts';
 
 const TODAY = '2027-03-10';

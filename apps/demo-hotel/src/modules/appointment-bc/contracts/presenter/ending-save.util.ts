@@ -1,9 +1,9 @@
 /** The `save` of the form that ends a contract: ask again, then end it in one request. */
 import { refusalIn, type FormSave } from '@dekui/desktop-shell';
 
-import { endContract, isContractEndRefusal, isEndedBy } from '../domain/ending.usecase.ts';
 import type { IEndingInput } from '../domain/interfaces/ending-input.interface.ts';
 import type { IContract } from '../domain/models/contract.model.ts';
+import { endContract, isContractEndRefusal, isEndedBy } from '../domain/usecases/ending.usecase.ts';
 import type { IEndingSaveDeps } from './interfaces/ending-save-deps.interface.ts';
 import { endingTextOf } from './refusal-text.util.ts';
 

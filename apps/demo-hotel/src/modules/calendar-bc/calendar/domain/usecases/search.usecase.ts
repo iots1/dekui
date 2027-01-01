@@ -1,7 +1,7 @@
 /** Finding an event by what was written in it, and where it next stands. */
 
-import type { IFound } from './interfaces/found.interface.ts';
-import type { ICalendarEvent } from './models/calendar-event.model.ts';
+import type { IFound } from '../interfaces/found.interface.ts';
+import type { ICalendarEvent } from '../models/calendar-event.model.ts';
 import { nextStartOf } from './recurrence.usecase.ts';
 
 /** Events that happen once, and series: not the single changes of a series. Soonest first. */

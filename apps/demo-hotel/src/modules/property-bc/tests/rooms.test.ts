@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
 
 import { mockResources } from '../mock/index.ts';
-import { byFloor } from '../rooms/domain/floor-plan.usecase.ts';
 import type { IRoom } from '../rooms/domain/models/room.model.ts';
+import { byFloor } from '../rooms/domain/usecases/floor-plan.usecase.ts';
 import { RoomRepository } from '../rooms/infrastructure/repositories/room.repository.ts';
 
 const room = (number: string, floor: number): IRoom => ({

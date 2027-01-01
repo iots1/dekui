@@ -6,7 +6,7 @@ import type { IEventDraft } from '../../domain/interfaces/event-draft.interface.
 import type { ISeriesChange } from '../../domain/interfaces/series-change.interface.ts';
 import type { ISeriesRemoval } from '../../domain/interfaces/series-removal.interface.ts';
 import { isCalendarEvent, type ICalendarEvent } from '../../domain/models/calendar-event.model.ts';
-import { longestOf, missingSeriesIds, onceEach } from '../../domain/range.usecase.ts';
+import { longestOf, missingSeriesIds, onceEach } from '../../domain/usecases/range.usecase.ts';
 import { EVENTS_PATH } from '../constants/events-path.constants.ts';
 import { SEARCHED_COLUMNS } from '../constants/searched-columns.constants.ts';
 import { toEventWriteDto, toSeriesChangeDto } from '../event.mapper.ts';

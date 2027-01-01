@@ -4,7 +4,7 @@ import type { IMockRow, IMockWrite, MockNeed, MockRowsOf } from '@dekui/desktop-
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';
 import { isReservation } from '../reservations/domain/models/reservation.model.ts';
-import { holdsRoom } from '../reservations/domain/occupancy.usecase.ts';
+import { holdsRoom } from '../reservations/domain/usecases/occupancy.usecase.ts';
 import { STAY_STATUS_PERMISSIONS } from './constants/status-permissions.constants.ts';
 
 export const stayCreateNeedOf = ({ values }: IMockWrite): MockNeed =>

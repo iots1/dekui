@@ -11,7 +11,7 @@ import {
     changeOccurrence,
     occurrenceShown,
     removeOccurrence,
-} from '../calendar/domain/series.usecase.ts';
+} from '../calendar/domain/usecases/series.usecase.ts';
 import {
     fromSeriesChangeDto,
     isSeriesChangeDto,

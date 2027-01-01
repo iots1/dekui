@@ -3,7 +3,7 @@ import type { IMockActionRequest, IMockRefusal, IMockTables } from '@dekui/deskt
 
 import { isRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { isReservation } from '../reservations/domain/models/reservation.model.ts';
-import { checkOut } from '../reservations/domain/stay.usecase.ts';
+import { checkOut } from '../reservations/domain/usecases/stay.usecase.ts';
 
 export async function checkOutStay(
     { id }: IMockActionRequest,

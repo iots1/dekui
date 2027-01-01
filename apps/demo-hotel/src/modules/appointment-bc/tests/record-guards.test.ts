@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Guard } from '@dekui/desktop-shell';
 
-import { isContractEndRefusal, isEndingInput } from '../contracts/domain/ending.usecase.ts';
 import { isContractFile } from '../contracts/domain/models/contract-file.model.ts';
 import { isContract } from '../contracts/domain/models/contract.model.ts';
-import { isContractPaper, isSigningRefusal } from '../contracts/domain/signing.usecase.ts';
+import {
+    isContractEndRefusal,
+    isEndingInput,
+} from '../contracts/domain/usecases/ending.usecase.ts';
+import { isContractPaper, isSigningRefusal } from '../contracts/domain/usecases/signing.usecase.ts';
 import { isCheckOutRefusal } from '../reservations/domain/check-out-refusal-guard.util.ts';
 import { isReservation } from '../reservations/domain/models/reservation.model.ts';
 

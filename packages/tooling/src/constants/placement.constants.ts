@@ -15,7 +15,7 @@ export const DECLARATION_FOLDERS: Readonly<Record<string, string>> = {
 };
 
 export const LAYER_TYPES: Readonly<Record<Layer, readonly string[]>> = {
-    domain: ['usecase'],
+    domain: [],
     infrastructure: ['service', 'mapper', 'store'],
     view: ['view', 'component'],
     presenter: ['presenter'],
@@ -23,7 +23,7 @@ export const LAYER_TYPES: Readonly<Record<Layer, readonly string[]>> = {
 
 /** Folders of a layer that hold one type of file, which stands nowhere else. */
 export const LAYER_FOLDERS: Readonly<Partial<Record<Layer, Readonly<Record<string, string>>>>> = {
-    domain: { models: 'model' },
+    domain: { models: 'model', usecases: 'usecase' },
     infrastructure: { dto: 'dto', repositories: 'repository' },
 };
 

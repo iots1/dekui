@@ -12,7 +12,10 @@ import {
 import { hotelTables } from '../mock/index.ts';
 import { APP_ID } from './constants/app.constants.ts';
 import { MOCK_DATA_VERSION } from './constants/mock.constants.ts';
-import { demoSessionOf, userOf } from './modules/auth-bc/session/domain/demo-session.usecase.ts';
+import {
+    demoSessionOf,
+    userOf,
+} from './modules/auth-bc/session/domain/usecases/demo-session.usecase.ts';
 import { SessionRepository } from './modules/auth-bc/session/infrastructure/repositories/session.repository.ts';
 import { createSessionChoiceStore } from './modules/auth-bc/session/infrastructure/session-choice.store.ts';
 import { t } from './modules/auth-bc/session/session.text.ts';

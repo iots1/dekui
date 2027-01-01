@@ -143,7 +143,7 @@ A module of an application has four layers (MVP with a passive view) and one man
 
 ```text
 modules/<context>-bc/<module>/
-├── domain/              records in models/, rules and use cases; no DOM, no storage
+├── domain/              records in models/, rules in usecases/; no DOM, no storage
 ├── infrastructure/      the only code that asks the server: repositories/, dto/, mappers
 ├── view/                builds DOM from what it is given: index.view.ts, other pages, components/
 ├── presenter/           the page: asks infrastructure and domain, hands results to a view

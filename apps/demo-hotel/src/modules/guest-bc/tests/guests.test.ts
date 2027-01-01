@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
-import { toGuestDraft, toGuestForm } from '../guests/domain/guest-form.usecase.ts';
+import { toGuestDraft, toGuestForm } from '../guests/domain/usecases/guest-form.usecase.ts';
 import { toGuestWriteDto } from '../guests/infrastructure/guest.mapper.ts';
 import { GuestRepository } from '../guests/infrastructure/repositories/guest.repository.ts';
 import { mockResources } from '../mock/index.ts';

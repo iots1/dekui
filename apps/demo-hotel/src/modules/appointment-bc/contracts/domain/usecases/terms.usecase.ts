@@ -1,10 +1,10 @@
 /** What is agreed in a contract, and the rules of the standard residential lease. */
 import { addDays, addMonths } from '@dekui/desktop-shell';
 
-import { MAX_MONEY_UP_FRONT, MAX_MONTHS, PAYMENT_DUE_DAYS } from './constants/terms.constants.ts';
-import type { IContractProblem } from './interfaces/contract-problem.interface.ts';
-import type { IContractTerms } from './interfaces/contract-terms.interface.ts';
-import type { TermsCode } from './types/terms-code.type.ts';
+import { MAX_MONEY_UP_FRONT, MAX_MONTHS, PAYMENT_DUE_DAYS } from '../constants/terms.constants.ts';
+import type { IContractProblem } from '../interfaces/contract-problem.interface.ts';
+import type { IContractTerms } from '../interfaces/contract-terms.interface.ts';
+import type { TermsCode } from '../types/terms-code.type.ts';
 
 export const termsOf = (contract: IContractTerms): IContractTerms => ({
     guest_id: contract.guest_id,

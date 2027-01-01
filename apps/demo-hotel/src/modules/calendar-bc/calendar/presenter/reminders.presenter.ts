@@ -2,7 +2,7 @@
 import { dayOf, localized, messageOf, timeOf, todayIso, type IApp } from '@dekui/desktop-shell';
 
 import { t } from '../calendar.text.ts';
-import { dueReminders } from '../domain/reminder.usecase.ts';
+import { dueReminders } from '../domain/usecases/reminder.usecase.ts';
 import { FIRST_REMINDER_CHECK_MS, REMINDER_CHECK_MS } from './constants/reminders.constants.ts';
 
 const pad = (timePart: number): string => String(timePart).padStart(2, '0');

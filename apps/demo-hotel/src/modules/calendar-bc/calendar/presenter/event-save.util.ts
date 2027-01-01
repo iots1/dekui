@@ -1,11 +1,11 @@
 /** The `save` of the form of an event, a new one or one that is there. */
 import { refusalIn, type FormSave } from '@dekui/desktop-shell';
 
-import { draftFromForm, ruleAfterEdit } from '../domain/event-form.usecase.ts';
 import type { IEventForm } from '../domain/interfaces/event-form.interface.ts';
 import type { ICalendarEvent } from '../domain/models/calendar-event.model.ts';
 import { isSeriesRefusal } from '../domain/series-guard.util.ts';
-import { seriesIdOf, shownOf } from '../domain/series.usecase.ts';
+import { draftFromForm, ruleAfterEdit } from '../domain/usecases/event-form.usecase.ts';
+import { seriesIdOf, shownOf } from '../domain/usecases/series.usecase.ts';
 import { SERIES_REFUSAL_TEXTS } from './constants/series-refusals.constants.ts';
 import type { IEventEditSaveDeps } from './interfaces/event-edit-save-deps.interface.ts';
 import type { IEventWriter } from './interfaces/event-writer.interface.ts';

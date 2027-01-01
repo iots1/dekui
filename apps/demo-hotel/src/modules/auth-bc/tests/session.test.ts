@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { demoSessionOf, userOf } from '../session/domain/demo-session.usecase.ts';
 import { isSession, type ISession } from '../session/domain/models/session.model.ts';
+import { demoSessionOf, userOf } from '../session/domain/usecases/demo-session.usecase.ts';
 
 const session: ISession = {
     id: 's1',

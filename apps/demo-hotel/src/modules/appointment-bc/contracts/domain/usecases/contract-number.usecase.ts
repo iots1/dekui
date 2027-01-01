@@ -1,4 +1,4 @@
-import type { IContract } from './models/contract.model.ts';
+import type { IContract } from '../models/contract.model.ts';
 
 /** What every contract number of a year starts with. */
 export const numberPrefixOf = (year: string): string => `L-${year}-`;

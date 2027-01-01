@@ -5,7 +5,7 @@ it is one request: an action of the mock ([how actions work](../guide.md#actions
 The check-out of `demo-hotel` is the example.
 
 1. `domain/`: the use case is a pure function that answers what is to be written, or a code (`checkOut` in
-   `reservations/domain/stay.usecase.ts`). Add the action's name to `domain/constants/actions.constants.ts`, and
+   `reservations/domain/usecases/stay.usecase.ts`). Add the action's name to `domain/constants/actions.constants.ts`, and
    a guard of the refusal (`isCheckOutRefusal`).
 2. `mock/` of the context that owns the use case: the handler reads the rows through `tables`, asks that function,
    and writes (`mock/stay-actions.util.ts`). Declare it in `actions` of the table in `mock/index.ts`, with its

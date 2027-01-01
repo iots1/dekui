@@ -17,7 +17,7 @@ import { RESERVATIONS_PERMISSIONS } from './domain/constants/permissions.constan
 import { RESERVATIONS_ROUTES } from './domain/constants/routes.constants.ts';
 import { STATUS_LABELS } from './domain/constants/status.constants.ts';
 import type { IReservation } from './domain/models/reservation.model.ts';
-import { staysOf } from './domain/occupancy.usecase.ts';
+import { staysOf } from './domain/usecases/occupancy.usecase.ts';
 import { ReservationRepository } from './infrastructure/repositories/reservation.repository.ts';
 import type { IReservationsNeeds } from './interfaces/reservations-needs.interface.ts';
 import type { IReservationsServices } from './interfaces/reservations-services.interface.ts';

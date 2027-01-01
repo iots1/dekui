@@ -224,6 +224,7 @@ test('each shape the generator writes stands in the folder of its kind, the serv
         'domain/models/housekeeper.model.ts',
         'domain/interfaces/housekeeper-draft.interface.ts',
         'domain/interfaces/housekeeper-form.interface.ts',
+        'domain/usecases/housekeeper-form.usecase.ts',
         'infrastructure/dto/housekeeper-write.dto.ts',
         'view/interfaces/housekeepers-view.interface.ts',
         'view/interfaces/round-card.interface.ts',

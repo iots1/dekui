@@ -13,18 +13,18 @@ import {
 
 import { confirmDelete, readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
-import { byFloor } from '../../../property-bc/rooms/domain/floor-plan.usecase.ts';
+import { byFloor } from '../../../property-bc/rooms/domain/usecases/floor-plan.usecase.ts';
 import { t } from '../calendar.text.ts';
 import { CALENDAR_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
-import { draftOf } from '../domain/event-draft.usecase.ts';
-import { checkForm, formOf } from '../domain/event-form.usecase.ts';
 import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts';
 import type { IEventForm } from '../domain/interfaces/event-form.interface.ts';
 import type { IOccurrence } from '../domain/interfaces/occurrence.interface.ts';
 import type { ICalendarEvent } from '../domain/models/calendar-event.model.ts';
-import { seriesIdOf, shownOf } from '../domain/series.usecase.ts';
 import type { Answer } from '../domain/types/answer.type.ts';
 import type { Scope } from '../domain/types/scope.type.ts';
+import { draftOf } from '../domain/usecases/event-draft.usecase.ts';
+import { checkForm, formOf } from '../domain/usecases/event-form.usecase.ts';
+import { seriesIdOf, shownOf } from '../domain/usecases/series.usecase.ts';
 import { detailBody } from '../view/components/event-detail.component.ts';
 import { askEvent } from '../view/components/event-dialog.component.ts';
 import type { IEventDialogOptions } from '../view/interfaces/event-dialog-options.interface.ts';

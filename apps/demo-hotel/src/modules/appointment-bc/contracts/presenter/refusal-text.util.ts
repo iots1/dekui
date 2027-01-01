@@ -2,10 +2,10 @@
 import { messageOf, refusalIn } from '@dekui/desktop-shell';
 
 import { t } from '../contracts.text.ts';
-import { isSigningRefusal } from '../domain/signing.usecase.ts';
 import type { Breach } from '../domain/types/breach.type.ts';
 import type { ContractEndRefusal } from '../domain/types/contract-end-refusal.type.ts';
 import type { SigningRefusal } from '../domain/types/signing-refusal.type.ts';
+import { isSigningRefusal } from '../domain/usecases/signing.usecase.ts';
 import { ENDING_TEXTS, TERMS_TEXTS } from './constants/refusal-texts.constants.ts';
 
 export function signingTextOf(refusal: SigningRefusal): string {

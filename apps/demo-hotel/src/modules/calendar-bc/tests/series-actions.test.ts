@@ -12,11 +12,11 @@ import {
 } from '@dekui/desktop-shell';
 
 import { CALENDAR_PERMISSIONS } from '../calendar/domain/constants/permissions.constants.ts';
-import { draftOf } from '../calendar/domain/event-draft.usecase.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';
-import { occurrencesOf } from '../calendar/domain/recurrence.usecase.ts';
-import { seriesIdOf, shownOf } from '../calendar/domain/series.usecase.ts';
+import { draftOf } from '../calendar/domain/usecases/event-draft.usecase.ts';
+import { occurrencesOf } from '../calendar/domain/usecases/recurrence.usecase.ts';
+import { seriesIdOf, shownOf } from '../calendar/domain/usecases/series.usecase.ts';
 import { EventRepository } from '../calendar/infrastructure/repositories/event.repository.ts';
 import { eventFailureTextOf } from '../calendar/presenter/series-refusal.util.ts';
 import { mockResources } from '../mock/index.ts';

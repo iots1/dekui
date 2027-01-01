@@ -26,8 +26,8 @@ import { ReservationRepository } from '../src/modules/appointment-bc/reservation
 import { readStayWindow } from '../src/modules/appointment-bc/reservations/presenter/stay-window.util.ts';
 import { SessionRepository } from '../src/modules/auth-bc/session/infrastructure/repositories/session.repository.ts';
 import { CALENDAR_PERMISSIONS as CALENDAR } from '../src/modules/calendar-bc/calendar/domain/constants/permissions.constants.ts';
-import { draftOf } from '../src/modules/calendar-bc/calendar/domain/event-draft.usecase.ts';
 import type { IEventDraft } from '../src/modules/calendar-bc/calendar/domain/interfaces/event-draft.interface.ts';
+import { draftOf } from '../src/modules/calendar-bc/calendar/domain/usecases/event-draft.usecase.ts';
 import { EventRepository } from '../src/modules/calendar-bc/calendar/infrastructure/repositories/event.repository.ts';
 import { readCalendarData } from '../src/modules/calendar-bc/calendar/presenter/calendar-read.util.ts';
 import { GUESTS_PERMISSIONS as GUESTS } from '../src/modules/guest-bc/guests/domain/constants/permissions.constants.ts';

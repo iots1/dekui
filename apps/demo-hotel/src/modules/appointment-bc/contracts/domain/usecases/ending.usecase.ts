@@ -12,30 +12,30 @@ import {
     type Guard,
 } from '@dekui/desktop-shell';
 
-import type { Outcome } from '../../../../shared/domain/types/outcome.type.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
-import type { IReservation } from '../../reservations/domain/models/reservation.model.ts';
-import { holdsRoom } from '../../reservations/domain/occupancy.usecase.ts';
-import { cancel, reschedule } from '../../reservations/domain/stay.usecase.ts';
-import type { CancelRefusal } from '../../reservations/domain/types/cancel-refusal.type.ts';
-import type { RescheduleRefusal } from '../../reservations/domain/types/reschedule-refusal.type.ts';
+import type { Outcome } from '../../../../../shared/domain/types/outcome.type.ts';
+import type { IRoom } from '../../../../property-bc/rooms/domain/models/room.model.ts';
+import type { IReservation } from '../../../reservations/domain/models/reservation.model.ts';
+import type { CancelRefusal } from '../../../reservations/domain/types/cancel-refusal.type.ts';
+import type { RescheduleRefusal } from '../../../reservations/domain/types/reschedule-refusal.type.ts';
+import { holdsRoom } from '../../../reservations/domain/usecases/occupancy.usecase.ts';
+import { cancel, reschedule } from '../../../reservations/domain/usecases/stay.usecase.ts';
 import {
     DEPOSIT_RETURN_DAYS,
     NOTICE_DAYS,
     PREPAID_REFUND_DAYS,
-} from './constants/ending.constants.ts';
-import { CONTRACT_END_REFUSAL_NAMES_ROOM } from './constants/refusals.constants.ts';
-import type { IEndingInput } from './interfaces/ending-input.interface.ts';
-import type { IEndingProblem } from './interfaces/ending-problem.interface.ts';
-import type { IEnding } from './interfaces/ending.interface.ts';
-import type { ISettlement } from './interfaces/settlement.interface.ts';
-import type { IContract } from './models/contract.model.ts';
+} from '../constants/ending.constants.ts';
+import { CONTRACT_END_REFUSAL_NAMES_ROOM } from '../constants/refusals.constants.ts';
+import type { IEndingInput } from '../interfaces/ending-input.interface.ts';
+import type { IEndingProblem } from '../interfaces/ending-problem.interface.ts';
+import type { IEnding } from '../interfaces/ending.interface.ts';
+import type { ISettlement } from '../interfaces/settlement.interface.ts';
+import type { IContract } from '../models/contract.model.ts';
+import type { Breach } from '../types/breach.type.ts';
+import type { ContractEndRefusal } from '../types/contract-end-refusal.type.ts';
+import type { EndedBy } from '../types/ended-by.type.ts';
+import type { EndingCode } from '../types/ending-code.type.ts';
+import type { EndingRefusal } from '../types/ending-refusal.type.ts';
 import { departureOf } from './terms.usecase.ts';
-import type { Breach } from './types/breach.type.ts';
-import type { ContractEndRefusal } from './types/contract-end-refusal.type.ts';
-import type { EndedBy } from './types/ended-by.type.ts';
-import type { EndingCode } from './types/ending-code.type.ts';
-import type { EndingRefusal } from './types/ending-refusal.type.ts';
 
 export const isEndedBy = (value: unknown): value is EndedBy =>
     value === 'TENANT' || value === 'LESSOR' || value === 'TERM';

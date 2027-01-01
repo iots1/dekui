@@ -1,8 +1,8 @@
 import { dayOf, daysBetween } from '@dekui/desktop-shell';
 
-import type { IEventDraft } from './interfaces/event-draft.interface.ts';
-import type { IAttendee } from './models/attendee.model.ts';
-import type { ICalendarEvent } from './models/calendar-event.model.ts';
+import type { IEventDraft } from '../interfaces/event-draft.interface.ts';
+import type { IAttendee } from '../models/attendee.model.ts';
+import type { ICalendarEvent } from '../models/calendar-event.model.ts';
 
 /** The event to write again. One that has no Thai title takes the English one. */
 export const draftOf = (event: ICalendarEvent): IEventDraft => ({

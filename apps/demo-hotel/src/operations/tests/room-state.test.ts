@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import type { IReservation } from '../../modules/appointment-bc/reservations/domain/models/reservation.model.ts';
 import type { IRoom } from '../../modules/property-bc/rooms/domain/models/room.model.ts';
-import { roomState } from '../room-desk/domain/room-state.usecase.ts';
+import { roomState } from '../room-desk/domain/usecases/room-state.usecase.ts';
 
 const TODAY = '2027-03-10';
 const room: IRoom = {

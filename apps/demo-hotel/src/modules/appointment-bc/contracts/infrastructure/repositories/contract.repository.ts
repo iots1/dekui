@@ -2,12 +2,12 @@
 import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 
 import { CONTRACT_ACTIONS } from '../../domain/constants/actions.constants.ts';
-import { numberPrefixOf } from '../../domain/contract-number.usecase.ts';
 import type { IContractListQuery } from '../../domain/interfaces/contract-list-query.interface.ts';
 import type { IContractPaper } from '../../domain/interfaces/contract-paper.interface.ts';
 import type { IEndingInput } from '../../domain/interfaces/ending-input.interface.ts';
 import { isContract, type IContract } from '../../domain/models/contract.model.ts';
 import type { ContractDraft } from '../../domain/types/contract-draft.type.ts';
+import { numberPrefixOf } from '../../domain/usecases/contract-number.usecase.ts';
 import { CONTRACTS_PATH } from '../constants/paths.constants.ts';
 
 /** A filter that holds for one of these ids, or none at all for no id. */

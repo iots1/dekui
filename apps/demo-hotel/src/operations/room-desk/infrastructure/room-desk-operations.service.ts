@@ -5,7 +5,7 @@ import type { IReservation } from '../../../modules/appointment-bc/reservations/
 import {
     checkIn,
     checkOut,
-} from '../../../modules/appointment-bc/reservations/domain/stay.usecase.ts';
+} from '../../../modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts';
 import type { ReservationRepository } from '../../../modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts';
 import type { GuestRepository } from '../../../modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts';
 import type { IRoomToday } from '../../../modules/property-bc/rooms/domain/interfaces/room-today.interface.ts';
@@ -16,7 +16,7 @@ import type { IRoomDeskPermissions } from '../../../modules/property-bc/rooms/in
 import type { IRoomDesk } from '../../../modules/property-bc/rooms/interfaces/room-desk.interface.ts';
 import type { IPageLink } from '../../../shared/domain/interfaces/page-link.interface.ts';
 import type { Outcome } from '../../../shared/domain/types/outcome.type.ts';
-import { roomState } from '../domain/room-state.usecase.ts';
+import { roomState } from '../domain/usecases/room-state.usecase.ts';
 
 export class RoomDeskOperationsService implements IRoomDesk {
     readonly permissions: IRoomDeskPermissions = {

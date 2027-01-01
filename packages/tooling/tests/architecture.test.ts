@@ -20,7 +20,10 @@ async function write(path: string, code: string): Promise<void> {
 
 test('a layer that reaches where it may not is named', async () => {
     const base = 'src/modules/x-bc/a';
-    await write(`${base}/domain/bad.usecase.ts`, "import { h } from '@dekui/desktop-shell';\n");
+    await write(
+        `${base}/domain/usecases/bad.usecase.ts`,
+        "import { h } from '@dekui/desktop-shell';\n",
+    );
     await write(`${base}/view/bad.view.ts`, "import { rule } from '../domain/a.model.ts';\n");
     await write(
         `${base}/infrastructure/bad.service.ts`,
@@ -100,7 +103,7 @@ test('an interface or a type alias stands in a file of its own, named for it', a
     assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
 
     await write(
-        `${module}/domain/room.usecase.ts`,
+        `${module}/domain/usecases/room.usecase.ts`,
         'export interface Room {}\ntype Code = string;\n',
     );
     await write(`${module}/domain/interfaces/two.interface.ts`, 'export interface Two {}\n');
@@ -145,6 +148,7 @@ test('models/ holds a record and its guard, dto/ a shape alone, and each stands 
     );
     await write(`${module}/domain/models/named.model.ts`, 'export interface IOther {}\n');
     await write(`${module}/domain/loose.model.ts`, '');
+    await write(`${module}/domain/rootless.usecase.ts`, '');
     await write(
         `${module}/infrastructure/dto/checked.dto.ts`,
         'export interface ICheckedDto {}\nexport const isChecked = true;\n',
@@ -161,6 +165,7 @@ test('models/ holds a record and its guard, dto/ a shape alone, and each stands 
         /rule\.model\.ts holds its record and the guard of it: .*usecase/,
         /named\.model\.ts holds one record, named INamed/,
         /loose\.model\.ts: \*\.model\.ts belongs in domain\/models\//,
+        /rootless\.usecase\.ts: \*\.usecase\.ts belongs in domain\/usecases\//,
         /checked\.dto\.ts holds a shape alone: .*mapper/,
         /plain\.dto\.ts holds one record, named IPlainDto/,
         /stray\.repository\.ts: \*\.repository\.ts belongs in infrastructure\/repositories\//,
@@ -169,7 +174,7 @@ test('models/ holds a record and its guard, dto/ a shape alone, and each stands 
     ]) {
         assert.match(problems, expected);
     }
-    assert.equal(layerViolations(app).length, before + 8, problems);
+    assert.equal(layerViolations(app).length, before + 9, problems);
 });
 
 test('constants/ stands in a layer, or beside the layers for all of them', async () => {
@@ -238,8 +243,8 @@ test('operations/ may use both sides, and no context knows it', async () => {
         "import { AService } from '../../../modules/p-bc/a/infrastructure/a.service.ts';\n",
     );
     await write(
-        `${facade}/domain/reaches.usecase.ts`,
-        "import type { AService } from '../../../modules/p-bc/a/infrastructure/a.service.ts';\n",
+        `${facade}/domain/usecases/reaches.usecase.ts`,
+        "import type { AService } from '../../../../modules/p-bc/a/infrastructure/a.service.ts';\n",
     );
     await write(`${facade}/loose.util.ts`, '');
     await write(
@@ -269,10 +274,16 @@ test('domain/ reads no words, except for a table of labels', async () => {
     );
     assert.equal(layerViolations(app).length, before, layerViolations(app).join('\n'));
 
-    await write(`${module}/domain/says.usecase.ts`, "import { t } from '../words.text.ts';\n");
+    await write(
+        `${module}/domain/usecases/says.usecase.ts`,
+        "import { t } from '../../words.text.ts';\n",
+    );
     await write('src/shared/domain/says.util.ts', "import { t } from '../shared.text.ts';\n");
     const problems = layerViolations(app).join('\n');
-    assert.match(problems, /words\/domain\/says\.usecase\.ts imports .*domain\/ returns no words/);
+    assert.match(
+        problems,
+        /words\/domain\/usecases\/says\.usecase\.ts imports .*domain\/ returns no words/,
+    );
     assert.match(problems, /shared\/domain\/says\.util\.ts imports .*domain\/ returns no words/);
     assert.equal(layerViolations(app).length, before + 2, problems);
 });
@@ -417,7 +428,7 @@ test('what is no manifest builds no service, under any name', async () => {
         [`${module}/presenter/other-name.presenter.ts`]: `import { BService as B } ${own}\nnew B();`,
         [`${module}/presenter/all.presenter.ts`]: `import * as api ${own}\nnew api.BService();`,
         [`${module}/view/b.view.ts`]: 'const make = () => new BService();',
-        [`${module}/domain/b.usecase.ts`]: 'const make = () => new BService();',
+        [`${module}/domain/usecases/b.usecase.ts`]: 'const make = () => new BService();',
         [`${module}/infrastructure/c.service.ts`]:
             "import { BService } from './b.service.ts';\nnew BService();",
         'src/shared/presenter/builds.util.ts': 'const make = () => new BService();',
@@ -496,7 +507,7 @@ test('an import() whose path is worked out is one the check cannot follow', asyn
 
     const files = {
         [`${module}/view/a.view.ts`]: 'const load = (name) => import(`./${name}.view.ts`);',
-        [`${module}/domain/a.usecase.ts`]: "const load = (name) => import('./' + name);",
+        [`${module}/domain/usecases/a.usecase.ts`]: "const load = (name) => import('./' + name);",
         [`${module}/presenter/a.presenter.ts`]: 'const load = (path) => import(path);',
         [`${module}/computed.module.ts`]: 'const load = (name) => import(`./view/${name}.ts`);',
         'src/shared/presenter/loads.util.ts': 'const load = (path) => import(path);',

@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkEnding, endContract, settlementOf } from '../contracts/domain/ending.usecase.ts';
 import type { IEndingInput } from '../contracts/domain/interfaces/ending-input.interface.ts';
 import type { IContract } from '../contracts/domain/models/contract.model.ts';
+import {
+    checkEnding,
+    endContract,
+    settlementOf,
+} from '../contracts/domain/usecases/ending.usecase.ts';
 
 const contract: IContract = {
     id: 'c1',
