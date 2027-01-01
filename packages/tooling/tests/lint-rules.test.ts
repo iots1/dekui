@@ -42,6 +42,31 @@ const ALLOWED = [
     "el.setAttribute('title', text);",
 ];
 
+const LAYER_FILES = [
+    'presenter/latest.util.ts',
+    'view/search-box.util.ts',
+    'domain/constants/views.constants.ts',
+] as const;
+const REQUEST_RULES = ['no-restricted-globals', 'no-restricted-properties'];
+const REQUESTS = [
+    "void fetch('/guests');",
+    "void window.fetch('/guests');",
+    "void globalThis.fetch('/guests');",
+    "void self['fetch']('/guests');",
+    'const { fetch: ask } = window;',
+    'const send = fetch;',
+    'new XMLHttpRequest();',
+    "new window.EventSource('/events');",
+    "new WebSocket('wss://localhost');",
+    "navigator.sendBeacon('/guests');",
+];
+const NO_REQUESTS = [
+    'void guests.findAll();',
+    'void guests.fetch();',
+    "const words = 'fetch';",
+    'const load = (fetch: () => void): void => { fetch(); };',
+];
+
 const eslint = new ESLint({ cwd: repository });
 
 /** The lines of `code` that one of the rules above reports, when it stands in `filePath`. */
@@ -78,6 +103,25 @@ test('what ships may not cast to what nothing checked; a test may, for its stand
     assert.deepEqual(await reported([head, ...code], TEST, [UNSAFE_CAST]), []);
 });
 
+test('a page and a rule may not ask the server themselves: a repository does', async () => {
+    const code = [...REQUESTS, ...NO_REQUESTS];
+    // Files of shared/, which turbo.json names as what this test reads.
+    const application = `${repository}apps/demo-hotel/src`;
+    for (const path of LAYER_FILES) {
+        const found = await reported(code, `${application}/shared/${path}`, REQUEST_RULES);
+        assert.deepEqual(found, REQUESTS, path);
+    }
+    const rulesAt = async (path: string): Promise<unknown[]> =>
+        rulesOf(await eslint.calculateConfigForFile(`${application}/${path}`), REQUEST_RULES);
+    const inLayer = await rulesAt(`shared/${LAYER_FILES[0]}`);
+    const guests = 'modules/guest-bc/guests';
+    assert.deepEqual(await rulesAt(`${guests}/guests.module.ts`), inLayer);
+    assert.deepEqual(await rulesAt(`${guests}/view/components/guest.component.ts`), inLayer);
+    assert.deepEqual(await rulesAt('operations/room-desk/domain/usecases/a.usecase.ts'), inLayer);
+    // The entry point hands the browser's `fetch` to ApiClient when there is a real server.
+    assert.deepEqual(await rulesAt('main.entry.ts'), []);
+});
+
 test('an application is held to what a package is, and its tests to what a test is', async () => {
     const rulesAt = async (path: string): Promise<unknown[]> =>
         rulesOf(await eslint.calculateConfigForFile(path));
@@ -88,9 +132,9 @@ test('an application is held to what a package is, and its tests to what a test 
     assert.deepEqual(await rulesAt(contextTest), await rulesAt(TEST));
 });
 
-function rulesOf(config: unknown): unknown[] {
+function rulesOf(config: unknown, names: readonly string[] = RULES): unknown[] {
     assert.ok(typeof config === 'object' && config !== null && 'rules' in config);
     const { rules } = config;
     assert.ok(typeof rules === 'object' && rules !== null);
-    return Object.entries(rules).filter(([name]) => RULES.includes(name));
+    return Object.entries(rules).filter(([name]) => names.includes(name));
 }

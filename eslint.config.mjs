@@ -67,6 +67,11 @@ const ANSWER_CAST = {
         '`as` checks nothing, and an answer may hold anything: read it through ApiClient, or take it as `unknown`, then a guard.',
 };
 
+// What asks a server past ApiClient, and so past the guard of the record.
+const REQUEST_MESSAGE = 'Ask through a repository in infrastructure/, which asks through ApiClient.';
+const REQUEST_GLOBALS = ['fetch', 'XMLHttpRequest', 'EventSource', 'WebSocket'];
+const GLOBAL_OBJECTS = ['window', 'globalThis', 'self'];
+
 // A cast that nothing checks, where the compiler cannot be told: each stays for the reason beside it.
 // A new one in these files is still reported, by the `type-guard` hook.
 const CASTING_FILES = [
@@ -201,6 +206,28 @@ export default tseslint.config(
         files: ['apps/*/src/**/*.ts', 'packages/*/src/**/*.ts'],
         ignores: ['**/tests/**'],
         rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ANSWER_CAST] },
+    },
+    {
+        // The entry point is none of these: it may hand the browser's `fetch` to ApiClient.
+        files: ['apps/*/src/**/{domain,view,presenter}/**/*.ts', 'apps/*/src/**/*.module.ts'],
+        rules: {
+            'no-restricted-globals': [
+                'error',
+                ...REQUEST_GLOBALS.map((name) => ({ name, message: REQUEST_MESSAGE })),
+            ],
+            'no-restricted-properties': [
+                'error',
+                // By the object, which a destructuring names too.
+                ...GLOBAL_OBJECTS.flatMap((object) =>
+                    REQUEST_GLOBALS.map((property) => ({
+                        object,
+                        property,
+                        message: REQUEST_MESSAGE,
+                    })),
+                ),
+                { property: 'sendBeacon', message: REQUEST_MESSAGE },
+            ],
+        },
     },
     {
         // A test may cast the stand-ins that it makes itself.
