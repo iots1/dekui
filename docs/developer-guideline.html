@@ -2025,10 +2025,320 @@ sort: { value: (row): string =&gt; row.email ?? '', fields: ['email'] },</code><
 </section>
 <section class="topic" aria-labelledby="presenter">
 <h2 id="presenter" tabindex="-1"><span lang="th">Presenter: คนประสานงาน</span><span lang="en">Presenter: runs the page</span></h2>
-<p lang="th">presenter คือหนึ่งหน้า มันถือทุกอย่างที่หน้าต้องใช้ แล้วเรียงลำดับว่าอะไรเกิดก่อนหลัง อ่าน presenter ไฟล์เดียวก็รู้ว่าหน้านั้นทำอะไรได้บ้าง</p>
-<p lang="en">A presenter is one page. It holds what the page needs and puts the steps in order. Read the presenter, and you know what the page can do.</p>
-<h3><span lang="th">ตัวอย่าง: บันทึกแขก</span><span lang="en">Example: saving a guest</span></h3>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">ถามฟอร์ม → แปลงเป็น draft → บันทึก → แจ้ง → อ่านรายการใหม่</span><span lang="en">ask the form → make a draft → save → say so → read the list again</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>async function edit(row?: IGuest): Promise&lt;void&gt; {
+<p lang="th"><strong>presenter</strong> คือคนคุมงานของหนึ่งหน้า เทียบกับโรงแรมคือพนักงานที่ยืนหน้าเคาน์เตอร์ แขกมาขออะไร เขารับเรื่อง เปิดสมุดกติกาดูว่าทำได้ไหม โทรถามคลังเอกสาร แล้วเปลี่ยนป้าย เขาไม่ได้เขียนกติกาเอง ไม่ได้ทำป้ายเอง และไม่ได้เก็บเอกสารเอง เขารู้ว่าต้องเรียกใคร และเรียกตอนไหน</p>
+<p lang="en">A <strong>presenter</strong> runs one page. In hotel terms it is the clerk at the front desk. A guest asks for something. The clerk takes it, looks in the rule book, calls the archive and changes the sign. The clerk does not write the rules, paint the signs or keep the files. The clerk knows whom to call, and when.</p>
+<p lang="th">สี่ layer ทั้งภาพอยู่ใน <a href="#layers">ภาพรวม</a> และเส้นทางของปุ่มหนึ่งปุ่มอยู่ใน <a href="#press">กดปุ่มเดียว</a> หน้านี้ดูคนตรงกลางอย่างเดียว</p>
+<p lang="en">The four layers together are in the <a href="#layers">overview</a>, and one key press from end to end is in <a href="#press">what one key press goes through</a>. This page looks only at the one in the middle.</p>
+<h3><span lang="th">หนึ่งหน้า หนึ่งฟังก์ชัน</span><span lang="en">One page, one function</span></h3>
+<p lang="th">presenter ของหน้าคือฟังก์ชันชื่อ <code>create&lt;Page&gt;Presenter(ctx)</code> อยู่ในโฟลเดอร์ <code>presenter/</code> <a href="#module">manifest</a> บอกว่าที่อยู่ไหนเรียกตัวไหน และให้ดาวน์โหลดโค้ดตอนเปิดครั้งแรก</p>
+<p lang="en">The presenter of a page is a function, <code>create&lt;Page&gt;Presenter(ctx)</code>, in <code>presenter/</code>. The <a href="#module">manifest</a> says which address calls which, and fetches the code when the page is first opened.</p>
+<figure class="code" data-source="apps/demo-hotel/src/modules/property-bc/rooms/rooms.module.ts"><figcaption><span lang="th">manifest ชี้มาที่ฟังก์ชันนี้</span><span lang="en">the manifest points at the function</span><code class="file">modules/property-bc/rooms/rooms.module.ts</code></figcaption><pre tabindex="0"><code>create: async (ctx) =&gt;
+    (await import('./presenter/rooms.presenter.ts')).createRoomsPresenter(ctx),</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">บรรทัดแรกของหน้าผังห้อง</span><span lang="en">the first lines of the room plan</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>export function createRoomsPresenter(ctx: IPageContext): IPage {
+    const { rooms, roomDesk } = ctx.services;
+    let plan: IRoomToday[] | null = null;
+
+    const view = createRoomsView({ onOpen: (id) =&gt; openActions(id) });</code></pre></figure>
+<p lang="th">ฟังก์ชันถูกเรียก<strong>ตอนเปิดหน้า</strong> ตัวแปรที่ประกาศข้างใน เช่น <code>plan</code> อยู่ไปกับหน้านั้น เราลองใส่ <code>console.log</code> แล้วเปิดดู</p>
+<p lang="en">The function is called <strong>when the page is opened</strong>. A variable declared inside, such as <code>plan</code>, lives with that page. We put a <code>console.log</code> in it to see.</p>
+<ul>
+<li><span lang="th">เปิดครั้งแรก เรียกหนึ่งครั้ง</span><span lang="en">Opened for the first time: called once.</span></li>
+<li><span lang="th">หน้าต่างเปิดอยู่แล้ว สั่งเปิดซ้ำ ไม่เรียกใหม่</span><span lang="en">Opened again while its window is there: not called.</span></li>
+<li><span lang="th">ปิดแล้วเปิดใหม่ เรียกอีกครั้ง ได้ตัวแปรชุดใหม่</span><span lang="en">Closed and opened again: called again, with new variables.</span></li>
+<li><span lang="th">คนละที่อยู่ เช่น รายการจองทั้งหมด กับรายการจองของห้องหนึ่ง เป็นสองหน้าต่าง เรียกสองครั้ง</span><span lang="en">Two addresses, such as all reservations and those of one room, are two windows and two calls.</span></li>
+</ul>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// Outside: one for all windows.</i>
+let data: IStayData | null = null;
+
+export function createReservationsPresenter(
+    ctx: IPageContext,
+): IPage {</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// Inside: one for each window.</i>
+export function createReservationsPresenter(
+    ctx: IPageContext,
+): IPage {
+    let data: IStayData | null = null;</code></pre></div>
+</div>
+<p lang="th">แบบซ้าย compile ผ่าน lint ผ่าน ไม่มีอะไรเตือน เราลองด้วยตัวนับ หน้าต่างที่สองนับต่อจากหน้าต่างแรก แปลว่าใช้ตัวแปรตัวเดียวกัน</p>
+<p lang="en">The left one compiles and passes lint, and nothing warns. We tried it with a counter: the second window went on where the first had stopped, so both used one variable.</p>
+<h3><span lang="th">ข้างในมีห้าส่วน</span><span lang="en">Five parts inside</span></h3>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">โครงของหน้ารายชื่อแขก</span><span lang="en">the frame of the guests page</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>export function createGuestsPresenter(ctx: IPageContext): IPage {
+    const { guests, guestStays } = ctx.services;
+
+    const canAdd = ctx.isAllowed(GUESTS_PERMISSIONS.create);
+    <i>// …</i>
+    const view = createGuestsView({
+        canAdd,
+        <i>// …</i>
+    });
+    const list = createPagedList({
+        <i>// …</i>
+    });
+
+    async function edit(row?: IGuest): Promise&lt;void&gt; {
+        <i>// …</i>
+    }
+
+    async function remove(): Promise&lt;void&gt; {
+        <i>// …</i>
+    }
+
+    return {
+        el: view.el,
+        <i>// …</i>
+    };
+}</code></pre></figure>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ลำดับ</span><span lang="en">Order</span></th><th scope="col"><span lang="th">ส่วน</span><span lang="en">Part</span></th><th scope="col"><span lang="th">ทำอะไร</span><span lang="en">What it does</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span lang="th">หยิบของ</span><span lang="en">Take</span></td><td><span lang="th">service จาก <code>ctx.services</code> และถามสิทธิ์</span><span lang="en">services from <code>ctx.services</code>, and the permissions</span></td></tr>
+<tr><td>2</td><td><span lang="th">สร้างจอ</span><span lang="en">Make the view</span></td><td><span lang="th">ส่งฟังก์ชันให้ <a href="#view">view</a> เรียกกลับ</span><span lang="en">hand the <a href="#view">view</a> the functions to call back</span></td></tr>
+<tr><td>3</td><td><span lang="th">โหลด</span><span lang="en">Load</span></td><td><span lang="th">อ่านข้อมูลแล้วส่งให้ view</span><span lang="en">read, and hand it to the view</span></td></tr>
+<tr><td>4</td><td><span lang="th">งานต่างๆ</span><span lang="en">Actions</span></td><td><span lang="th">หนึ่งงานหนึ่งฟังก์ชัน เช่น <code>edit</code>, <code>remove</code></span><span lang="en">one function each, such as <code>edit</code> and <code>remove</code></span></td></tr>
+<tr><td>5</td><td><span lang="th">คืนหน้า</span><span lang="en">Return the page</span></td><td><span lang="th">element, ปุ่มลัด และจังหวะที่แอปจะเรียก</span><span lang="en">the element, the keys, and what the application calls when</span></td></tr>
+</tbody></table></div>
+<p lang="th">ในข้อ 2 callback เรียก <code>list</code> กับ <code>edit</code> ที่ประกาศบรรทัดถัดๆ ไป ไม่ผิด เพราะ callback ทำงานทีหลัง ตอนผู้ใช้กด เวลาอ่านหน้าที่ไม่คุ้น ให้เริ่มจาก <code>keymap</code> ข้างล่างสุด จะรู้ก่อนว่าหน้านี้ทำอะไรได้ แล้วค่อยตามชื่อฟังก์ชันขึ้นไป</p>
+<p lang="en">The callbacks of part 2 call <code>list</code> and <code>edit</code>, which are declared further down. That is fine: a callback runs later, when the user presses something. To read a page you do not know, begin with the <code>keymap</code> at the bottom: it says what the page can do. Then follow the names up.</p>
+<h3><span lang="th">ctx: ของที่แอปยื่นให้</span><span lang="en">ctx: what the application hands over</span></h3>
+<figure class="code" data-source="packages/desktop-shell/src/core/interfaces/page-context.interface.ts"><figcaption><span lang="th">ของเฉพาะหน้าต่างนี้ บวกของทั้งแอป (IApp)</span><span lang="en">what belongs to this window, on top of the application (IApp)</span><code class="file">packages/desktop-shell/src/core/interfaces/page-context.interface.ts</code></figcaption><pre tabindex="0"><code><i>/** The application, as one page in its window sees it. */</i>
+export interface IPageContext extends IApp {
+    params: Params;
+    win: IAppWindow;
+    isActive: () =&gt; boolean;
+    setTitle: (title: string) =&gt; void;
+    <i>/** Call when dirty state or available shortcuts change. */</i>
+    refresh: () =&gt; void;
+}</code></pre></figure>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ชื่อ</span><span lang="en">Name</span></th><th scope="col"><span lang="th">ใช้ทำอะไร</span><span lang="en">What for</span></th></tr></thead>
+<tbody>
+<tr><td><code>services</code></td><td><span lang="th">repository และ facade ที่สร้างไว้แล้ว ไม่สร้างเอง</span><span lang="en">the repositories and facades, already built: you build none</span></td></tr>
+<tr><td><code>isAllowed(…)</code></td><td><span lang="th">ถามว่าผู้ใช้มีสิทธิ์นี้ไหม</span><span lang="en">asks whether the user holds a permission</span></td></tr>
+<tr><td><code>toast(…)</code></td><td><span lang="th">ข้อความแจ้งที่มุมจอ</span><span lang="en">a short message in the corner</span></td></tr>
+<tr><td><code>dialog(…)</code></td><td><span lang="th">กล่องถาม ตอบเป็นค่าของปุ่มที่เลือก หรือ <code>null</code></span><span lang="en">a question; it answers the value of the action chosen, or <code>null</code></span></td></tr>
+<tr><td><code>workspace</code></td><td><span lang="th">เปิด แทนที่ หรือปิดหน้าต่าง</span><span lang="en">opens, replaces or closes windows</span></td></tr>
+<tr><td><code>params</code></td><td><span lang="th">ส่วนที่เปลี่ยนได้ในที่อยู่ เช่น <code>guest</code></span><span lang="en">the parts of the address that vary, such as <code>guest</code></span></td></tr>
+<tr><td><code>win</code></td><td><span lang="th">หน้าต่างของหน้านี้ ใช้ตอนปิดหรือแทนที่ตัวเอง</span><span lang="en">the window of this page, to close or replace it</span></td></tr>
+<tr><td><code>setTitle(…)</code></td><td><span lang="th">เปลี่ยนชื่อหน้าต่าง</span><span lang="en">changes the title of the window</span></td></tr>
+</tbody></table></div>
+<p lang="th">ที่เหลือ เช่น <code>user</code>, <code>isActive</code>, <code>refresh</code> และ <code>search</code> ยังไม่มี presenter ไหนในแอปนี้เรียกผ่าน <code>ctx</code> คำอธิบายใน interface บอกว่าให้เรียก <code>refresh</code> เมื่อสถานะ “ยังไม่บันทึก” หรือปุ่มลัดเปลี่ยน</p>
+<p lang="en">No presenter of this application calls the rest through <code>ctx</code>, such as <code>user</code>, <code>isActive</code>, <code>refresh</code> and <code>search</code>. The comment in the interface says to call <code>refresh</code> when the unsaved state or the shortcuts change.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/reservations.presenter.ts"><figcaption><span lang="th">รายการจองเปิดมาจากแขกหรือห้องก็ได้</span><span lang="en">the list of reservations may be opened for a guest or a room</span><code class="file">modules/appointment-bc/reservations/presenter/reservations.presenter.ts</code></figcaption><pre tabindex="0"><code><i>// Opened for one guest or one room, the list starts with everything about them.</i>
+const { guest: guestId, room: roomId } = ctx.params;
+const isNarrowed = guestId !== undefined || roomId !== undefined;
+const start: StayView = isNarrowed ? 'all' : 'arrivals';</code></pre></figure>
+<p lang="th"><code>params</code> มาจากที่อยู่บนเบราว์เซอร์ ใครพิมพ์อะไรมาก็ได้ id ที่หาไม่พบจึงต้องบอกบนหน้า หน้านี้ใช้ <code>narrowingOf</code> ตั้งชื่อหน้าต่างว่า “ไม่พบห้อง” หรือ “ไม่พบผู้เข้าพัก”</p>
+<p lang="en"><code>params</code> come from the address, and anybody can type one. So an id that is not found is said on the page: here <code>narrowingOf</code> titles the window “Room not found” or “Guest not found”.</p>
+<h3><span lang="th">สิ่งที่คืน: IPage</span><span lang="en">What it gives back: IPage</span></h3>
+<figure class="code" data-source="packages/desktop-shell/src/core/interfaces/page.interface.ts"><figcaption><span lang="th">หน้าหนึ่งหน้าคือ object รูปนี้</span><span lang="en">a page is an object of this shape</span><code class="file">packages/desktop-shell/src/core/interfaces/page.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IPage {
+    el: HTMLElement;
+    keymap?: IBinding[];
+    focusDefault?: () =&gt; void;
+    <i>/** The window got the keyboard; pages load their data here. */</i>
+    onActivate?: () =&gt; unknown;
+    isDirty?: () =&gt; boolean;
+    canClose?: () =&gt; boolean | Promise&lt;boolean&gt;;
+    <i>// …</i>
+    onClose?: () =&gt; void;
+}</code></pre></figure>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">field</span><span lang="en">Field</span></th><th scope="col"><span lang="th">แอปใช้อย่างไร</span><span lang="en">What the application does with it</span></th><th scope="col"><span lang="th">ใครใช้ในแอปโรงแรม</span><span lang="en">Who uses it in the hotel</span></th></tr></thead>
+<tbody>
+<tr><td><code>el</code></td><td><span lang="th">ใส่ในหน้าต่าง</span><span lang="en">puts it in the window</span></td><td><span lang="th">ทุกหน้า</span><span lang="en">every page</span></td></tr>
+<tr><td><code>keymap</code></td><td><span lang="th"><a href="#keyboard">ปุ่มลัด</a> แถบล่าง และ <kbd>F1</kbd></span><span lang="en">the <a href="#keyboard">shortcuts</a>, the status bar and <kbd>F1</kbd></span></td><td><span lang="th">ทุกหน้า</span><span lang="en">every page</span></td></tr>
+<tr><td><code>focusDefault</code></td><td><span lang="th">ให้คีย์บอร์ดเริ่มตรงไหน</span><span lang="en">where the keyboard starts</span></td><td><span lang="th">ทุกหน้า</span><span lang="en">every page</span></td></tr>
+<tr><td><code>onActivate</code></td><td><span lang="th">เรียกตอนเปิด และทุกครั้งที่หน้าต่างได้คีย์บอร์ดกลับมาจากที่อื่น</span><span lang="en">called on opening, and each time the window gets the keyboard back</span></td><td><span lang="th">ทุกหน้า ใช้โหลดข้อมูล</span><span lang="en">every page, to load</span></td></tr>
+<tr><td><code>isDirty</code></td><td><span lang="th">มีจุดบนชื่อหน้าต่าง และเบราว์เซอร์ถามก่อนออกจากแอป</span><span lang="en">a dot by the title, and the browser asks before leaving</span></td><td><span lang="th">ยังไม่มีหน้าไหน</span><span lang="en">no page yet</span></td></tr>
+<tr><td><code>canClose</code></td><td><span lang="th">ถามก่อนปิดหน้าต่าง ตอบ <code>false</code> คือไม่ปิด</span><span lang="en">asked before the window closes; <code>false</code> keeps it</span></td><td><span lang="th">ยังไม่มีหน้าไหน</span><span lang="en">no page yet</span></td></tr>
+<tr><td><code>onClose</code></td><td><span lang="th">บอกว่าหน้านี้ไม่อยู่แล้ว</span><span lang="en">says that the page is gone</span></td><td><span lang="th">ยังไม่มีหน้าไหน</span><span lang="en">no page yet</span></td></tr>
+</tbody></table></div>
+<p lang="th"><code>onActivate</code> สำคัญสุดสำหรับมือใหม่ เราลองลบออกจากผังห้อง: compile ผ่าน lint ผ่าน แต่หน้าต่าง<strong>ว่างเปล่า</strong> เราลองเปิดเมนูแล้วปิด ไม่มีการโหลดใหม่ แต่สลับไปเดสก์ท็อปแล้วกลับมา โหลดใหม่หนึ่งครั้ง</p>
+<p lang="en">For a beginner <code>onActivate</code> matters most. We took it off the room plan: it compiled, it passed lint, and the window was <strong>empty</strong>. Opening a menu and closing it did not load again; going to the desktop and back did, once.</p>
+<p lang="th">สามตัวล่างยังไม่มีใครใช้ เราจึงลองเติมเอง <code>isDirty</code> อย่างเดียวปิดหน้าต่างได้ทันทีโดยไม่ถาม ต้องมี <code>canClose</code> จึงกันได้ และ <code>canClose</code> <strong>ไม่ถูกถาม</strong> เมื่อหน้าอื่นเข้ามาแทนในหน้าต่างเดิม เช่น ปฏิทินสลับไปมุมมองห้อง ตอนนั้นมีแค่ <code>onClose</code></p>
+<p lang="en">Nobody uses the last three, so we added them to try. With <code>isDirty</code> alone the window closed at once, without a question: it takes <code>canClose</code> to keep it. And <code>canClose</code> is <strong>not asked</strong> when another page takes the window’s place, as when the calendar changes to the rooms view. Then there is only <code>onClose</code>.</p>
+<p lang="th">ฟอร์มในกล่องถามไม่ต้องพึ่งสามตัวนี้ กล่องถาม “ทิ้งข้อมูลที่พิมพ์ไว้?” เองอยู่แล้ว</p>
+<p lang="en">A form in a dialog needs none of the three: it asks “Discard what you typed?” by itself.</p>
+<h3><span lang="th">โหลด: อ่าน แปลง แล้วส่งให้ view</span><span lang="en">Loading: read, turn, show</span></h3>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">การโหลดของผังห้อง</span><span lang="en">how the room plan loads</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>async function load(): Promise&lt;void&gt; {
+    try {
+        plan = await roomDesk.findPlan(todayIso());
+        render(plan);
+        <i>// The window held the keyboard while there were no rooms to give it to.</i>
+        if (document.activeElement === view.el.closest('.window')) view.focus();
+    } catch (error) {
+        ctx.toast(messageOf(error), 'error');
+    }
+}</code></pre></figure>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">บรรทัด</span><span lang="en">Line</span></th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
+<tbody>
+<tr><td><code>roomDesk.findPlan(todayIso())</code></td><td><span lang="th">อ่าน และส่งวันที่ของวันนี้เข้าไป</span><span lang="en">read, handing in today’s date</span></td></tr>
+<tr><td><code>render(plan)</code></td><td><span lang="th">แปลงเป็นช่องพร้อมวาด แล้วเรียก <code>view.show(…)</code></span><span lang="en">turn it into tiles ready to draw, and call <code>view.show(…)</code></span></td></tr>
+<tr><td><code>view.focus()</code></td><td><span lang="th">ตอนยังไม่มีห้อง คีย์บอร์ดรออยู่ที่หน้าต่าง มีแล้วจึงย้ายเข้าไป</span><span lang="en">until there are rooms the window holds the keyboard; then it moves in</span></td></tr>
+<tr><td><code>ctx.toast(…)</code></td><td><span lang="th">อ่านไม่ได้ก็บอก ไม่ปล่อยเงียบ</span><span lang="en">when the read fails, say so</span></td></tr>
+</tbody></table></div>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">“แปลง” คือทำให้ view ไม่ต้องคิดอะไร</span><span lang="en">“turning” means that the view has nothing to work out</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>return [
+    {
+        id: room.id,
+        number: room.number,
+        type: localized(room.type),
+        state: entry.state,
+        label: ROOM_STATE_LABELS[entry.state],
+        guest: localized(entry.guest),
+    },
+];</code></pre></figure>
+<p lang="th">ชื่อสองภาษากลายเป็นภาษาที่เปิดอยู่ สถานะกลายเป็นคำ วาดอย่างไรเป็นเรื่องของ <a href="#view">view</a></p>
+<p lang="en">A name in two languages becomes the one on screen, and a state becomes a word. How it is drawn is the <a href="#view">view</a>’s business.</p>
+<p lang="th">หน้ารายการที่ค้นและแบ่งหน้าได้ ไม่ต้องเขียน <code>try</code> เอง <code>shared/presenter/</code> มี <code>createPagedList</code> ให้ เราบอกแค่ว่าอ่านด้วยอะไร และแสดงอย่างไร</p>
+<p lang="en">A list that searches and has pages needs no <code>try</code> of its own. <code>shared/presenter/</code> has <code>createPagedList</code>: you say how to read and how to show.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าแขก: อ่าน และทำอะไรเมื่ออ่านไม่ได้</span><span lang="en">the guests page: what to read, and what on failure</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>const list = createPagedList({
+    grid: view.grid,
+    keyword: () =&gt; view.keyword,
+    read: (query) =&gt; guests.findListPage(query),
+    <i>// …</i>
+    onError: (error) =&gt; showLoadError(ctx, view.grid, error, list.reload),
+    <i>// …</i>
+});</code></pre></figure>
+<p lang="th">เราลองให้อ่านครั้งแรกล้มเหลว ตารางขึ้น “โหลดข้อมูลไม่สำเร็จ” พร้อมปุ่ม “ลองใหม่” ที่กด <kbd>Enter</kbd> ได้ ให้ล้มตอนมีแถวอยู่แล้ว แถวเดิมยังอยู่ ข้อความขึ้นที่มุมจอแทน</p>
+<p lang="en">We made the first read fail: the grid said “Could not load”, with a “Try again” that <kbd>Enter</kbd> presses. We made a later one fail: the rows stayed, and the message came up in the corner.</p>
+<h3><span lang="th">หลายส่วนพร้อมกัน</span><span lang="en">Several reads at once</span></h3>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/contracts/presenter/lease.presenter.ts"><figcaption><span lang="th">กระดาษสัญญา: อ่านสัญญาก่อน แล้วแขกกับห้องพร้อมกัน</span><span lang="en">the paper of a contract: the contract first, then guest and rooms together</span><code class="file">modules/appointment-bc/contracts/presenter/lease.presenter.ts</code></figcaption><pre tabindex="0"><code>const contract = await contracts.findOne(id);
+const [[guest], allRooms] = await Promise.all([
+    guests.findByIds([contract.guest_id]),
+    rooms.findAll(),
+]);
+const room = allRooms.find(({ id }) =&gt; id === contract.room_id);</code></pre></figure>
+<p lang="th">ต้องอ่านสัญญาก่อน เพราะต้องรู้ id ของแขก ส่วนแขกกับห้องไม่ต้องรอกัน จึงใช้ <code>Promise.all</code> และใช้ได้เพราะกระดาษสัญญาต้องมีครบทั้งสองอย่าง</p>
+<p lang="en">The contract comes first, because the guest’s id is in it. Guest and rooms need not wait for each other, so <code>Promise.all</code>. It fits because the paper needs both.</p>
+<p lang="th"><code>Promise.all</code> ล้มทั้งก้อนเมื่อตัวใดตัวหนึ่งล้ม ถ้าส่วนต่างๆ แสดงข้างกันได้ เช่น ตัวเลขบนเดสก์ท็อปจากหลาย module ต้องใช้ <code>Promise.allSettled</code> แอปทำให้แล้วสำหรับ dashboard และการค้นหารวม</p>
+<p lang="en"><code>Promise.all</code> fails as a whole when one of them fails. Parts that stand side by side, such as the numbers of several modules on the desktop, take <code>Promise.allSettled</code>. The application does that for dashboards and the search across modules.</p>
+<figure class="code" data-source="packages/desktop-shell/src/shell/answers.util.ts"><figcaption><span lang="th">ตัวที่ล้มถูกแจ้งและข้ามไป ตัวอื่นยังอยู่</span><span lang="en">what failed is told and left out; the others stay</span><code class="file">packages/desktop-shell/src/shell/answers.util.ts</code></figcaption><pre tabindex="0"><code>export async function answersOf&lt;Answer&gt;(
+    asked: Promise&lt;Answer&gt;[],
+    onError: (error: unknown) =&gt; void,
+): Promise&lt;Answer[]&gt; {
+    const settled = await Promise.allSettled(asked);
+    return settled.flatMap((outcome) =&gt; {
+        if (outcome.status === 'fulfilled') return [outcome.value];
+        onError(outcome.reason);
+        return [];
+    });
+}</code></pre></figure>
+<p lang="th">ใน presenter ให้ถามตัวเองว่า ถ้าส่วนนี้อ่านไม่ได้ ส่วนที่เหลือยังมีประโยชน์ไหม ถ้ามี อย่าให้มันพาส่วนอื่นล้มไปด้วย</p>
+<p lang="en">In a presenter ask: if this part cannot be read, is the rest still of use? If it is, do not let one take the others with it.</p>
+<h3><span lang="th">คำตอบที่มาช้า</span><span lang="en">A late answer</span></h3>
+<p lang="th">คำตอบไม่ได้กลับมาตามลำดับที่ถามเสมอ พิมพ์ <code>a</code> แล้วต่อเป็น <code>ab</code> คำตอบของ <code>a</code> อาจมาทีหลังแล้วทับของใหม่</p>
+<p lang="en">Answers do not always come back in the order of the questions. Type <code>a</code>, then <code>ab</code>: the answer for <code>a</code> may arrive last, and cover the newer one.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/latest.util.ts"><figcaption><span lang="th">นับคำถาม แล้วรับเฉพาะคำตอบของคำถามล่าสุด</span><span lang="en">count the questions, and take the answer of the latest only</span><code class="file">shared/presenter/latest.util.ts</code></figcaption><pre tabindex="0"><code>export function createLatest(): ILatest {
+    let asked = 0;
+    return {
+        ask(): () =&gt; boolean {
+            asked += 1;
+            const question = asked;
+            return () =&gt; question === asked;
+        },
+        drop(): void {
+            asked += 1;
+        },
+    };
+}</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/room-calendar.presenter.ts"><figcaption><span lang="th">ปฏิทินห้องใช้ตัวนี้</span><span lang="en">the room calendar uses it</span><code class="file">modules/appointment-bc/reservations/presenter/room-calendar.presenter.ts</code></figcaption><pre tabindex="0"><code><i>/** Reads the days on screen. An answer that a newer question has overtaken is dropped. */</i>
+async function load(): Promise&lt;void&gt; {
+    const isLatest = questions.ask();
+    try {
+        const next = await readStayWindow(timeline.from, timeline.to, ctx.services);
+        if (!isLatest()) return;
+        data = next;
+        render(data);
+        <i>// The window held the keyboard while there was nothing to give it to.</i>
+        if (document.activeElement === view.el.closest('.window')) timeline.focus();
+    } catch (error) {
+        if (isLatest()) ctx.toast(messageOf(error), 'error');
+    }
+}</code></pre></figure>
+<p lang="th">หน้ารายการได้สิ่งนี้มากับ <code>createPagedList</code> แล้ว เราลองตัดบรรทัดตรวจคำตอบเก่าออก แล้วให้คำตอบของ <code>ab</code> มาก่อนของ <code>a</code> ตารางปลอมใน Node ได้ <code>ab</code> แล้วถูก <code>a</code> ทับ และ <code>pnpm test</code> แดงสองข้อ</p>
+<p lang="en">A list page has this inside <code>createPagedList</code>. We cut the check for an old answer out of it, and let the answer for <code>ab</code> come before the one for <code>a</code>. A pretend grid in Node showed <code>ab</code>, then <code>a</code> over it, and two tests of <code>pnpm test</code> went red.</p>
+<p lang="th"><strong>ผังห้องยังไม่มีตัวกันนี้</strong> เราลองหน่วงคำตอบของการโหลดครั้งหนึ่ง แล้วกดให้ห้อง 105 เป็น “พร้อมใช้งาน” ระหว่างรอ ห้องขึ้นว่า “พร้อม” แล้วคำตอบเก่ามาถึง ห้องกลับเป็น “รอทำความสะอาด” ทั้งที่บันทึกไปแล้ว</p>
+<p lang="en"><strong>The room plan has no such check.</strong> We held one of its answers back, and marked room 105 ready while it was on its way. The room said “Ready”. Then the old answer came, and the room was “Cleaning” again, though the write had been done.</p>
+<p lang="th">หน้าต่างปิดไปแล้ว โค้ดก็ยังทำต่อจนจบ เราลองปิดผังห้องระหว่างโหลด คำตอบมาทีหลัง <code>view.show</code> วาด 18 ห้องลงใน element ที่ไม่อยู่บนจอแล้ว ไม่มี error แต่ถ้าการอ่านล้มเหลว ข้อความ error ยังเด้งขึ้นมา ทั้งที่หน้าปิดแล้ว</p>
+<p lang="en">Closing the window does not stop the code. We closed the room plan while it was loading: the answer came later, and <code>view.show</code> drew 18 rooms into an element that was no longer on screen, without an error. When the read failed instead, its message still came up, though the page was gone.</p>
+<figure class="code presenter"><figcaption><span lang="th">ตัวอย่าง: ของที่ทำซ้ำไปเรื่อยๆ ต้องหยุดเองใน onClose</span><span lang="en">an example: what goes on by itself is stopped in onClose</span></figcaption><pre tabindex="0"><code>const clock = setInterval(() =&gt; void load(), REFRESH_MS);
+
+return {
+    el: view.el,
+    onClose: () =&gt; {
+        clearInterval(clock);
+    },
+};</code></pre></figure>
+<p lang="th">ส่วนการอ่านยกเลิกได้: <code>findAll</code>, <code>findPage</code> และ <code>findOne</code> ของ <code>ApiClient</code> รับ <code>{ signal }</code> เป็นตัวสุดท้าย การอ่านที่ยกเลิกจบด้วย <code>ApiError</code> ที่ <code>isAborted</code> เป็น <code>true</code> แต่ยังไม่มี repository หรือหน้าไหนในแอปนี้ส่ง signal เลย</p>
+<p lang="en">A read can be given up: <code>findAll</code>, <code>findPage</code> and <code>findOne</code> of <code>ApiClient</code> take <code>{ signal }</code> as their last argument, and a read given up ends in an <code>ApiError</code> whose <code>isAborted</code> is <code>true</code>. No repository and no page of this application passes a signal yet.</p>
+<h3><span lang="th">จากกดปุ่มถึงข้อความแจ้ง</span><span lang="en">From key press to message</span></h3>
+<ol>
+<li><span lang="th">ปุ่มใน <code>keymap</code> เรียกฟังก์ชันของงาน</span><span lang="en">A key of the <code>keymap</code> calls the function of the action.</span></li>
+<li><span lang="th">หาของที่ผู้ใช้เลือกไว้ ไม่มีก็จบ</span><span lang="en">Find what the user has chosen; with nothing, stop.</span></li>
+<li><span lang="th">ถามกติกาใน <a href="#usecase">domain</a></span><span lang="en">Ask the rule of the <a href="#usecase">domain</a>.</span></li>
+<li><span lang="th">ไม่ได้: บอกเหตุผล และไม่ส่งอะไรให้ server</span><span lang="en">Refused: say why, and send the server nothing.</span></li>
+<li><span lang="th">ได้: เขียนผ่าน service แล้วบอกว่าสำเร็จ</span><span lang="en">Allowed: write through a service, and say it was done.</span></li>
+<li><span lang="th">อ่านใหม่</span><span lang="en">Read again.</span></li>
+</ol>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts"><figcaption><span lang="th">เช็กอินจากรายการจองและปฏิทินห้อง: ข้อ 2 ถึง 5</span><span lang="en">check-in from the list and the room calendar: steps 2 to 5</span><code class="file">modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts</code></figcaption><pre tabindex="0"><code>async checkIn(id): Promise&lt;void&gt; {
+    const found = find(id);
+    if (found === null) return;
+    const { stay, room } = found;
+    const outcome = checkIn(stay, room, todayIso());
+    if (outcome.error !== undefined) {
+        ctx.toast(stayRefusalTextOf(outcome.error), 'error');
+        return;
+    }
+    await change(() =&gt; reservations.checkIn(stay.id), t('Checked in'));
+},</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts"><figcaption><span lang="th">เขียน บอกผล แล้วอ่านใหม่</span><span lang="en">write, say what came of it, read again</span><code class="file">modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts</code></figcaption><pre tabindex="0"><code><i>/** Writes, then reads again. */</i>
+async function change(write: () =&gt; Promise&lt;unknown&gt;, done: string): Promise&lt;void&gt; {
+    try {
+        await write();
+        ctx.toast(done, 'success');
+    } catch (error) {
+        ctx.toast(stayFailureTextOf(error), 'error');
+    }
+    <i>// After a refusal too: the screen must show what is really there.</i>
+    await reload();
+}</code></pre></figure>
+<p lang="th">ข้อ 3 ทำให้ตอบได้เร็ว ไม่ใช่การรับประกัน ระหว่างที่จอค้างอยู่ คนอื่นอาจเปลี่ยนข้อมูลไปแล้ว server จึงถามกติกาซ้ำอีกรอบ</p>
+<p lang="en">Step 3 is for a quick answer, not a guarantee: somebody else may have changed the data since the screen was read. So the server asks the rule again.</p>
+<p lang="th"><code>keymap</code> ไม่รอผลของ <code>run</code> ถ้างานแบบ <code>async</code> ล้มโดยไม่มีใครจับ แอปมีตาข่ายรับไว้ เราลอง <code>throw</code> ธรรมดา ได้ข้อความ “เกิดข้อผิดพลาด โปรดตรวจสอบขั้นตอนล่าสุดก่อนทำต่อ” ส่วน error จาก server ขึ้นคำของมันเอง เช่น “ไม่พบข้อมูล” ตาข่ายมีไว้กันหลุด ไม่ใช่วิธีรายงาน หน้าที่รู้ว่าควรพูดอะไรต้องจับเอง</p>
+<p lang="en">The <code>keymap</code> does not wait for <code>run</code>. When an <code>async</code> action fails and nobody catches it, the application has a net. A plain <code>throw</code> gave “Something went wrong. Check your last step before you go on.” An error of the server gave its own words, such as “Record not found”. The net is there for what slipped: a page catches what it can say more about.</p>
+<h3><span lang="th">บันทึกไม่ได้ ก็อ่านใหม่</span><span lang="en">Refused? Read again all the same</span></h3>
+<p lang="th">การถูกปฏิเสธอาจแปลว่าจอเก่าแล้ว เช่น มีคนเช็กอินห้องนั้นไปก่อน จึงอ่านใหม่ทั้งตอนสำเร็จและตอนไม่สำเร็จ งานแบบนี้มีตัวช่วยสองตัวใน <code>shared/presenter/</code></p>
+<p lang="en">A refusal may mean that the screen is old: somebody else checked that room in first. So a page reads again whether the write was done or not. <code>shared/presenter/</code> has two helpers for it.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/page-data.util.ts"><figcaption><span lang="th">ตัวที่ 1: งานที่กดแล้วจบ</span><span lang="en">the first: an action that is done at once</span><code class="file">shared/presenter/page-data.util.ts</code></figcaption><pre tabindex="0"><code>export async function writeThenReload(
+    ctx: Pick&lt;IPageContext, 'toast'&gt;,
+    write: () =&gt; Promise&lt;unknown&gt;,
+    done: string,
+    reload: () =&gt; Promise&lt;void&gt;,
+): Promise&lt;void&gt; {
+    try {
+        await write();
+        ctx.toast(done, 'success');
+    } catch (error) {
+        ctx.toast(messageOf(error), 'error');
+    }
+    <i>// After a refusal too: the screen must show what is really there.</i>
+    await reload();
+}</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/page-data.util.ts"><figcaption><span lang="th">ตัวที่ 2: ปุ่มบันทึกของฟอร์ม</span><span lang="en">the second: the save of a form</span><code class="file">shared/presenter/page-data.util.ts</code></figcaption><pre tabindex="0"><code>export function readAgainOnRefusal&lt;Values, Saved&gt;(
+    save: (values: Values) =&gt; Promise&lt;Saved&gt;,
+    reload: () =&gt; Promise&lt;void&gt;,
+): (values: Values) =&gt; Promise&lt;Saved&gt; {
+    return async (values) =&gt; {
+        try {
+            return await save(values);
+        } catch (error) {
+            void reload();
+            throw error;
+        }
+    };
+}</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">บันทึกแขก: ใช้ตัวที่ 2</span><span lang="en">saving a guest uses the second</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>async function edit(row?: IGuest): Promise&lt;void&gt; {
     const saved = await editGuest(
         row === undefined ? undefined : toGuestForm(row),
         readAgainOnRefusal((values) =&gt; guests.save(toGuestDraft(values), row?.id), list.reload),
@@ -2037,46 +2347,268 @@ sort: { value: (row): string =&gt; row.email ?? '', fields: ['email'] },</code><
     ctx.toast(t('Guest saved'), 'success');
     await list.reload();
 }</code></pre></figure>
-<p lang="th">สังเกตว่าแทบทุกบรรทัดคือการ<strong>เรียกคนอื่น</strong>: <code>editGuest</code> เป็นของ <span class="layer view">view/</span>, <code>toGuestDraft</code> เป็นของ <span class="layer domain">domain/</span>, <code>guests.save</code> เป็นของ <span class="layer api">infrastructure/</span> presenter แค่เรียงให้ถูกลำดับ</p>
-<p lang="en">Nearly every line <strong>calls someone else</strong>: <code>editGuest</code> is <span class="layer view">view/</span>, <code>toGuestDraft</code> is <span class="layer domain">domain/</span>, <code>guests.save</code> is <span class="layer api">infrastructure/</span>. The presenter puts them in order.</p>
-<h3><span lang="th">สิ่งที่ presenter คืนให้แอป</span><span lang="en">What it gives back</span></h3>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าหนึ่งหน้าคือ object นี้</span><span lang="en">a page is this object</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>return {
-    el: view.el,
-    keymap: [
-        {
-            keys: [KEYS.add, 'Enter'],
-            label: t('New guest'),
-            permission: GUESTS_PERMISSIONS.create,
-            run: () =&gt; edit(),
-        },
-        <i>// …</i>
-    ],
-    focusDefault: view.focus,
-    onActivate: list.reload,
-};</code></pre></figure>
+<p lang="th">ตัวที่ 2 โยน error ต่อ ฟอร์มจึงยังเปิดอยู่พร้อมสิ่งที่พิมพ์ไว้ ส่วนรายการข้างหลังอ่านใหม่ทันที บันทึกสำเร็จ หรือกดยกเลิก จึงมาถึงบรรทัด <code>if (saved === null) return;</code></p>
+<p lang="en">The second one throws the error on, so the form stays open with what was typed, while the list behind it is read again. Only a save that was done, or a cancel, reaches <code>if (saved === null) return;</code>.</p>
+<h3><span lang="th">ก่อนลบ ถามก่อน</span><span lang="en">Ask before you delete</span></h3>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">ลบแขกหนึ่งคน</span><span lang="en">deleting a guest</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>async function remove(): Promise&lt;void&gt; {
+    const row = view.grid.current;
+    if (row === null) return;
+    const hasStays = async (id: string): Promise&lt;boolean | undefined&gt; =&gt; {
+        const stays = await reading(() =&gt; guestStays.hasAny(id));
+        return stays?.value;
+    };
+    if (!(await mayDelete(row, { hasStays, toast: ctx.toast }))) return;
+    const isConfirmed = await confirmDelete(ctx, t('Delete this guest?'), localized(row.name));
+    if (isConfirmed)
+        await writeThenReload(
+            ctx,
+            () =&gt; guests.remove(row.id),
+            t('Guest deleted'),
+            list.reload,
+        );
+}</code></pre></figure>
 <div class="scroll" tabindex="0"><table>
-<thead><tr><th scope="col"><span lang="th">ชื่อ</span><span lang="en">Name</span></th><th scope="col"><span lang="th">คือ</span><span lang="en">Is</span></th></tr></thead>
+<thead><tr><th scope="col"><span lang="th">ลำดับ</span><span lang="en">Order</span></th><th scope="col"><span lang="th">ใคร</span><span lang="en">Who</span></th><th scope="col"><span lang="th">ทำอะไร</span><span lang="en">Does what</span></th></tr></thead>
 <tbody>
-<tr><td><code>el</code></td><td><span lang="th">element ที่จะแสดงในหน้าต่าง</span><span lang="en">the element shown in the window</span></td></tr>
-<tr><td><code>keymap</code></td><td><span lang="th">ปุ่มลัดของหน้านี้ แถบล่างและ <kbd>F1</kbd> สร้างจากรายการนี้</span><span lang="en">the shortcuts of the page; the status bar and <kbd>F1</kbd> are made from it</span></td></tr>
-<tr><td><code>focusDefault</code></td><td><span lang="th">เปิดหน้ามาแล้ว คีย์บอร์ดอยู่ที่ไหน</span><span lang="en">where the keyboard starts</span></td></tr>
-<tr><td><code>onActivate</code></td><td><span lang="th">หน้าต่างนี้ถูกเลือก: อ่านข้อมูล</span><span lang="en">the window was chosen: read the data</span></td></tr>
+<tr><td>1</td><td><code>view.grid.current</code></td><td><span lang="th">แถวที่เลือกอยู่</span><span lang="en">the row that is chosen</span></td></tr>
+<tr><td>2</td><td><code>mayDelete</code></td><td><span lang="th">ลบได้ไหม ถาม server ผ่าน <code>reading(…)</code> ซึ่งกันคีย์บอร์ดไว้ระหว่างรอ ถ้าลบไม่ได้ก็บอก</span><span lang="en">may it be deleted? It asks the server through <code>reading(…)</code>, which holds the keyboard meanwhile, and says why not</span></td></tr>
+<tr><td>3</td><td><code>confirmDelete</code></td><td><span lang="th">ถามคนกด</span><span lang="en">asks the user</span></td></tr>
+<tr><td>4</td><td><code>writeThenReload</code></td><td><span lang="th">ลบ บอกผล อ่านใหม่</span><span lang="en">deletes, tells, reads again</span></td></tr>
+</tbody></table></div>
+<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/page-data.util.ts"><figcaption><span lang="th">Cancel เป็นคำตอบของ Enter</span><span lang="en">Cancel is what Enter answers</span><code class="file">shared/presenter/page-data.util.ts</code></figcaption><pre tabindex="0"><code>export async function confirmDelete(
+    ctx: IPageContext,
+    title: string,
+    body: string,
+): Promise&lt;boolean&gt; {
+    const isConfirmed = await ctx.dialog({
+        title,
+        body,
+        actions: [
+            { label: t('Delete'), value: true, key: KEYS.yes },
+            { label: t('Cancel'), value: null, key: KEYS.back, isPrimary: true },
+        ],
+    });
+    return isConfirmed === true;
+}</code></pre></figure>
+<p lang="th">เราลองหน่วงการอ่านใน <code>reading(…)</code> ไว้ห้าวินาที จอขึ้น “กำลังโหลด…” และ “กด Esc เพื่อเลิกรอ” กด <kbd>Alt+A</kbd> ระหว่างนั้นไม่เปิดฟอร์ม</p>
+<p lang="en">We held the read inside <code>reading(…)</code> back for five seconds: the screen said “Loading…” and “Esc stops waiting”, and <kbd>Alt+A</kbd> opened no form meanwhile.</p>
+<p lang="th">ปุ่มที่ทำกับแถวของหน้ารายการเรียกผ่าน <code>list.whenShown(…)</code> พิมพ์ค้นหาแล้วกดลบทันที จะรอแถวของคำค้นใหม่ก่อน ไม่ทำกับแถวเก่าที่ยังค้างบนจอ</p>
+<p lang="en">A key that acts on a row of a list goes through <code>list.whenShown(…)</code>. Type a search and press delete at once: it waits for the rows of the new search, and does not act on the old row still on screen.</p>
+<h3><span lang="th">รหัสเป็นคำ</span><span lang="en">Codes into words</span></h3>
+<p lang="th"><a href="#usecase">use case</a> ตอบเป็นรหัส presenter เป็นคนหาคำ ด้วย <code>switch</code> ที่ครอบคลุมทุกรหัส และไม่มี <code>default</code></p>
+<p lang="en">A <a href="#usecase">use case</a> answers in codes. The presenter finds the words, with a <code>switch</code> over every code and no <code>default</code>.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/desk-refusal.util.ts"><figcaption><span lang="th">ทำไมเคาน์เตอร์ถึงปฏิเสธ</span><span lang="en">why the desk refused</span><code class="file">modules/property-bc/rooms/presenter/desk-refusal.util.ts</code></figcaption><pre tabindex="0"><code>export function deskRefusalTextOf(refusal: DeskRefusal): string {
+    switch (refusal.code) {
+        case 'CHECK_IN_NOT_BOOKED':
+            return t('Only a booked stay can be checked in');
+        case 'NOT_DUE':
+            return t('The guest is not due yet');
+        case 'STAY_ENDED':
+            return t('This stay has already ended');
+        case 'ROOM_NOT_READY':
+            return t('Room {room} is not ready', { room: refusal.room });
+        case 'NOT_CHECKED_IN':
+            return t('The guest is not checked in');
+    }
+}</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/desk-refusal.util.ts"><figcaption><span lang="th">คำปฏิเสธจาก server ก็มาเป็นรหัส จึงได้ประโยคเดียวกัน</span><span lang="en">a refusal of the server is a code too, so it gets the same sentence</span><code class="file">modules/property-bc/rooms/presenter/desk-refusal.util.ts</code></figcaption><pre tabindex="0"><code>export function deskFailureTextOf(error: unknown): string {
+    const refusal = refusalIn(error, isDeskRefusal);
+    return refusal === null ? messageOf(error) : deskRefusalTextOf(refusal);
+}</code></pre></figure>
+<p lang="th">เราลองลบ <code>case</code> ของ <code>NOT_CHECKED_IN</code> ออก ได้สองข้อความ จาก TypeScript <code>Function lacks ending return statement …</code> และจาก lint <code>Switch is not exhaustive. Cases not matched: "NOT_CHECKED_IN"</code> แล้วลองเติม <code>default</code> เข้าไป TypeScript เงียบ เหลือ lint ตัวเดียวที่ยังเตือน จึงอย่าใส่</p>
+<p lang="en">We removed the <code>case</code> of <code>NOT_CHECKED_IN</code>. TypeScript said <code>Function lacks ending return statement …</code> and lint said <code>Switch is not exhaustive. Cases not matched: "NOT_CHECKED_IN"</code>. Then we added a <code>default</code>: TypeScript fell silent and only lint still complained. So add none.</p>
+<p lang="th">ตารางแบบ <code>Record&lt;RoomState, string&gt;</code> ก็กันให้เหมือนกัน ลบ <code>cleaning</code> ออกได้ <code>Property 'cleaning' is missing in type …</code> แต่ <code>Partial&lt;Record&lt;…&gt;&gt;</code> บอกว่าขาดได้</p>
+<p lang="en">A <code>Record&lt;RoomState, string&gt;</code> guards the same way: without <code>cleaning</code> it says <code>Property 'cleaning' is missing in type …</code>. A <code>Partial&lt;Record&lt;…&gt;&gt;</code> says that some may be missing.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/reservations.presenter.ts"><figcaption><span lang="th">เมนูของรายการจอง: บางงานไม่ทำจากหน้านี้</span><span lang="en">the menu of the reservations list: some actions are not done from here</span><code class="file">modules/appointment-bc/reservations/presenter/reservations.presenter.ts</code></figcaption><pre tabindex="0"><code><i>// Nights and rooms are changed on the room calendar, not from this list.</i>
+const itemsByAction: Partial&lt;Record&lt;StayAction, IMenuItem&gt;&gt; = {
+    'check-in': { title: t('Check in'), run: () =&gt; actions.checkIn(row.id) },
+    'check-out': { title: t('Check out'), run: () =&gt; actions.checkOut(row.id) },
+    cancel: { title: t('Cancel reservation'), run: () =&gt; actions.cancel(row.id) },
+};</code></pre></figure>
+<p lang="th">เราลองลบบรรทัด <code>cancel</code> ออก ไม่มีอะไรเตือน เมนูของการจองที่ยังไม่เข้าพักเหลือแค่ “เช็กอิน”</p>
+<p lang="en">We removed the <code>cancel</code> line: nothing noticed, and the menu of a booked stay had “Check in” alone.</p>
+<h3><span lang="th">สิทธิ์</span><span lang="en">Permissions</span></h3>
+<p lang="th">หลักการทั้งหมดอยู่ใน <a href="#permissions">สิทธิ์</a> ใน presenter มีสามแบบ</p>
+<p lang="en">The idea is in <a href="#permissions">permissions</a>. In a presenter it takes three forms.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">1. ถามครั้งเดียว แล้วบอก view เป็น boolean</span><span lang="en">1. ask once, and tell the view with a boolean</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>const canAdd = ctx.isAllowed(GUESTS_PERMISSIONS.create);
+const canUpdate = ctx.isAllowed(GUESTS_PERMISSIONS.update);</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">2. ปุ่มลัดบอก permission แอปซ่อนและปิดปุ่มให้</span><span lang="en">2. a key names its permission; the application hides and disables it</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>{
+    keys: [KEYS.remove],
+    label: t('Delete'),
+    permission: GUESTS_PERMISSIONS.delete,
+    run: (): void =&gt; {
+        list.whenShown(() =&gt; void remove());
+    },
+},</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">3. รายการในเมนู กรองด้วยฟังก์ชันที่รับ isAllowed</span><span lang="en">3. the items of a menu, filtered by a function that takes isAllowed</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>const items = offeredRoomActions(found, roomDesk.permissions, ctx.isAllowed).map(
+    (action) =&gt; itemsByAction[action],
+);</code></pre></figure>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// Decides by a role.</i>
+const canAdd =
+    ctx.user.roles?.includes('MANAGER')
+    === true;</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// Asks for the permission.</i>
+const canAdd = ctx.isAllowed(
+    GUESTS_PERMISSIONS.create,
+);</code></pre></div>
+</div>
+<p lang="th">เราลองแบบซ้าย ตอนเข้าใช้เป็นพนักงานต้อนรับ ไม่มีอะไรเตือน ปุ่ม “เพิ่มผู้เข้าพัก” หายไป ทั้งที่มีสิทธิ์ <code>guest:create</code> และแถบล่างยังบอก <kbd>Alt+A</kbd> อยู่</p>
+<p lang="en">We tried the left one, signed in as the front desk. Nothing warned. The “New guest” button was gone, though the front desk holds <code>guest:create</code>, and the status bar still offered <kbd>Alt+A</kbd>.</p>
+<p lang="th">แล้วลองลบ <code>permission</code> ของปุ่มลบออก พนักงานต้อนรับเห็นปุ่ม กดแล้วถูกถาม “ลบผู้เข้าพักคนนี้?” ตอบว่าลบ server จึงปฏิเสธ “คุณไม่มีสิทธิ์ทำรายการนี้” ข้อมูลไม่หาย แต่ผู้ใช้เสียเวลาเปล่า</p>
+<p lang="en">Then we took <code>permission</code> off the delete key. The front desk saw it, was asked “Delete this guest?”, said yes, and only then the server refused: “You have no permission to do this”. Nothing was lost, but the user was led on.</p>
+<h3><span lang="th">สิ่งที่ตัดสินใจ แยกออกมาทดสอบ</span><span lang="en">What it decides stands beside it</span></h3>
+<p lang="th">test ของเรารันโดยไม่มีเบราว์เซอร์ แต่ presenter สร้าง view ซึ่งต้องมีจอ เราลองเรียก <code>createGuestsPresenter</code> ใน Node ได้ <code>ReferenceError: document is not defined</code> จึงทดสอบทั้งตัวไม่ได้ อะไรที่ต้องตัดสินใจ ให้เป็นฟังก์ชันข้างๆ ที่ไม่สร้าง view และรับแค่สิ่งที่ใช้ (ดู <a href="#testing">test</a>)</p>
+<p lang="en">Our tests run without a browser, and a presenter makes a view, which needs a screen. We called <code>createGuestsPresenter</code> in Node and got <code>ReferenceError: document is not defined</code>. So a whole presenter is not tested. What has to be decided goes into a function beside it, which makes no view and takes only what it uses (see <a href="#testing">testing</a>).</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/offered-room-actions.util.ts"><figcaption><span lang="th">เมนูของห้องมีอะไรบ้าง</span><span lang="en">what the menu of a room holds</span><code class="file">modules/property-bc/rooms/presenter/offered-room-actions.util.ts</code></figcaption><pre tabindex="0"><code><i>/** `isAllowed` is the one of the page: what it leaves out, the server would refuse. */</i>
+export function offeredRoomActions(
+    { room, stay }: Pick&lt;IRoomToday, 'room' | 'stay'&gt;,
+    desk: IRoomDeskPermissions,
+    isAllowed: (permission: string) =&gt; boolean,
+): RoomAction[] {
+    <i>// What the room allows now, and who may do it, in the order of the menu.</i>
+    const actions: [RoomAction, boolean, string][] = [
+        ['check-in', stay === 'DUE', desk.checkIn],
+        ['check-out', stay === 'IN_HOUSE', desk.checkOut],
+        ['mark-ready', room.status !== 'READY', ROOMS_PERMISSIONS.markReady],
+        ['mark-for-cleaning', room.status !== 'CLEANING', ROOMS_PERMISSIONS.markForCleaning],
+        [
+            'close-for-maintenance',
+            room.status !== 'MAINTENANCE' &amp;&amp; stay === null,
+            ROOMS_PERMISSIONS.closeForMaintenance,
+        ],
+        ['stays', true, desk.staysPage],
+    ];
+    return actions
+        .filter(([, isPossible, permission]) =&gt; isPossible &amp;&amp; isAllowed(permission))
+        .map(([action]) =&gt; action);
+}</code></pre></figure>
+<figure class="code" data-source="apps/demo-hotel/src/modules/property-bc/tests/offered-room-actions.test.ts"><figcaption><span lang="th">test ของมัน: ทำสิทธิ์ปลอมด้วยฟังก์ชันบรรทัดเดียว</span><span lang="en">its test: a pretend permission list is a one-line function</span><code class="file">modules/property-bc/tests/offered-room-actions.test.ts</code></figcaption><pre tabindex="0"><code>test('who only looks after rooms is offered their status, and nothing of the stays', () =&gt; {
+    const own: string[] = [
+        ROOMS_PERMISSIONS.markReady,
+        ROOMS_PERMISSIONS.markForCleaning,
+        ROOMS_PERMISSIONS.closeForMaintenance,
+    ];
+    const isAllowed = (permission: string): boolean =&gt; own.includes(permission);
+    assert.deepEqual(offeredRoomActions(entry('CLEANING', 'IN_HOUSE'), desk, isAllowed), [
+        'mark-ready',
+    ]);
+    assert.deepEqual(offeredRoomActions(entry('READY', 'DUE'), desk, isAllowed), [
+        'mark-for-cleaning',
+    ]);
+});</code></pre></figure>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ฟังก์ชัน</span><span lang="en">Function</span></th><th scope="col"><span lang="th">ตอบคำถาม</span><span lang="en">Answers</span></th></tr></thead>
+<tbody>
+<tr><td><code>mayDelete</code></td><td><span lang="th">ควรถามว่า “ลบไหม” หรือเปล่า ถ้าไม่ก็บอกเหตุผล</span><span lang="en">may the question “delete?” be asked? If not, it says why</span></td></tr>
+<tr><td><code>offeredRoomActions</code>, <code>offeredStayActions</code></td><td><span lang="th">เมนูมีอะไรบ้าง</span><span lang="en">what a menu holds</span></td></tr>
+<tr><td><code>narrowingOf</code></td><td><span lang="th">เปิดมาจากแขกหรือห้องไหน หน้าต่างชื่ออะไร</span><span lang="en">which guest or room the list is for, and its title</span></td></tr>
+<tr><td><code>readStayPage</code></td><td><span lang="th">หนึ่งหน้าของรายการต้องอ่านอะไรบ้าง</span><span lang="en">what one page of the list has to read</span></td></tr>
+</tbody></table></div>
+<p lang="th"><code>mayDelete</code> รับ <code>hasStays</code> กับ <code>toast</code> ไม่รับ <code>ctx</code> ทั้งก้อน test จึงทำของปลอมได้ง่าย โดยไม่ต้องใช้ <code>as</code></p>
+<p lang="en"><code>mayDelete</code> takes <code>hasStays</code> and <code>toast</code>, not the whole <code>ctx</code>. A test can then make them with ease, and without <code>as</code>.</p>
+<h3><span lang="th">เมื่อ presenter ยาว</span><span lang="en">When it gets long</span></h3>
+<p lang="th">เกินราว 300 บรรทัด มักแปลว่าไฟล์กำลังทำสองงาน ย้ายออกตามชนิดของมัน</p>
+<p lang="en">Past about 300 lines a file is usually doing two jobs. Move out by kind.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ย้ายอะไร</span><span lang="en">What</span></th><th scope="col"><span lang="th">ไปที่</span><span lang="en">Where to</span></th><th scope="col"><span lang="th">ตัวอย่างในแอป</span><span lang="en">In the application</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">งานที่ทำกับ record ชนิดหนึ่ง</span><span lang="en">what is done to one kind of record</span></td><td><code>&lt;record&gt;-actions.presenter.ts</code></td><td><span lang="th"><code>stay-actions.presenter.ts</code> รายการและปฏิทินห้องใช้ร่วมกัน</span><span lang="en"><code>stay-actions.presenter.ts</code>, used by the list and the room calendar</span></td></tr>
+<tr><td><span lang="th">dialog ที่มีหลายขั้น</span><span lang="en">a dialog with several steps</span></td><td><span lang="th">presenter ของมันเอง</span><span lang="en">a presenter of its own</span></td><td><code>contract-ending.presenter.ts</code></td></tr>
+<tr><td><span lang="th">การอ่านที่มีหลายขั้น</span><span lang="en">a read of several steps</span></td><td><code>*-page.util.ts</code>, <code>*-read.util.ts</code></td><td><code>stay-page.util.ts</code>, <code>calendar-read.util.ts</code></td></tr>
+<tr><td><span lang="th">คำของรหัส</span><span lang="en">the words of codes</span></td><td><code>*-refusal.util.ts</code></td><td><code>desk-refusal.util.ts</code></td></tr>
+<tr><td><span lang="th">การตัดสินใจ</span><span lang="en">a decision</span></td><td><span lang="th"><code>*.util.ts</code> พร้อม test</span><span lang="en"><code>*.util.ts</code>, with a test</span></td><td><code>offered-room-actions.util.ts</code></td></tr>
+<tr><td><span lang="th">สิ่งที่มากกว่าสองที่ใช้</span><span lang="en">what more than two places use</span></td><td><code>shared/presenter/</code></td><td><code>paged-list.util.ts</code></td></tr>
+<tr><td><span lang="th">งานที่ต้องใช้สอง context</span><span lang="en">work that needs two contexts</span></td><td><span lang="th"><code>src/operations/</code> (<a href="#facade">facade</a>)</span><span lang="en"><code>src/operations/</code> (a <a href="#facade">facade</a>)</span></td><td><code>room-desk</code></td></tr>
+</tbody></table></div>
+<p lang="th">ไฟล์ใน <code>presenter/</code> ไม่ได้เป็นหน้าทุกไฟล์ หน้าคือตัวที่คืน <code>IPage</code> ส่วน <code>reminders.presenter.ts</code> เฝ้าเวลาเตือน และ <code>sign-in-as.presenter.ts</code> เปิดเมนูเปลี่ยนผู้ใช้</p>
+<p lang="en">Not every file in <code>presenter/</code> is a page. A page is what returns <code>IPage</code>. <code>reminders.presenter.ts</code> watches for reminders, and <code>sign-in-as.presenter.ts</code> opens the menu that changes the user.</p>
+<h3><span lang="th">ใครจะบอกเราเมื่อเขียนผิด</span><span lang="en">Who tells you when it is wrong</span></h3>
+<p lang="th">เราทำผิดจริงทีละข้อใน presenter แล้วรัน TypeScript, ESLint และ test สถาปัตยกรรม ช่องที่เขียนว่าไม่มีอะไรเตือน คือลองแล้วเงียบจริง</p>
+<p lang="en">We made each mistake once in a presenter, and ran TypeScript, ESLint and the architecture test. Where it says nothing, we tried and heard nothing.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ทำผิดแบบนี้</span><span lang="en">The mistake</span></th><th scope="col"><span lang="th">อะไรเตือน</span><span lang="en">What notices</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th"><code>h()</code> ใน presenter</span><span lang="en"><code>h()</code> in a presenter</span></td><td><code>pnpm test</code>: <code>presenter/ may not use h</code></td></tr>
+<tr><td><span lang="th">import จาก <code>presenter/</code> หรือ <code>infrastructure/</code> ของ module อื่น แม้แค่ type</span><span lang="en">an import from another module’s <code>presenter/</code> or <code>infrastructure/</code>, a type alone too</span></td><td><code>pnpm test</code>: <code>another module is used through its domain/ only</code></td></tr>
+<tr><td><code>fetch</code></td><td><code>pnpm check</code>: <code>Unexpected use of 'fetch'. Ask through a repository …</code></td></tr>
+<tr><td><code>new GuestRepository(…)</code></td><td><code>pnpm test</code>: <code>builds GuestRepository: a service is built once …</code></td></tr>
+<tr><td><span lang="th">ค่าคงที่ประกาศในไฟล์</span><span lang="en">a constant declared in the file</span></td><td><code>pnpm check</code>: <code>declares LIMIT: a constant goes in constants/</code></td></tr>
+<tr><td><span lang="th">ขอ service ที่ไม่มี</span><span lang="en">asking for a service that is not there</span></td><td><span lang="th">ไม่ compile: <code>Property 'invoices' does not exist on type 'Services'</code></span><span lang="en">does not compile: <code>Property 'invoices' does not exist on type 'Services'</code></span></td></tr>
+<tr><td><span lang="th"><code>t(…)</code> ที่ยังไม่มีคำไทย</span><span lang="en"><code>t(…)</code> of a word without Thai</span></td><td><span lang="th">ไม่ compile: <code>Argument of type '"Guest kept"' is not assignable …</code></span><span lang="en">does not compile: <code>Argument of type '"Guest kept"' is not assignable …</code></span></td></tr>
+<tr><td><span lang="th">รหัสที่ยังไม่มีคำ</span><span lang="en">a code without words</span></td><td><code>pnpm check</code>: <code>Switch is not exhaustive. Cases not matched: …</code></td></tr>
+<tr><td><span lang="th"><code>Record</code> ขาดหนึ่งช่อง</span><span lang="en">a <code>Record</code> without a member</span></td><td><span lang="th">ไม่ compile: <code>Property … is missing in type …</code></span><span lang="en">does not compile: <code>Property … is missing in type …</code></span></td></tr>
+<tr><td><span lang="th">ลืม <code>await</code> หรือ <code>void</code></span><span lang="en">no <code>await</code> and no <code>void</code></span></td><td><code>pnpm check</code>: <code>Promises must be awaited, …</code></td></tr>
+<tr><td><span lang="th"><code>Partial&lt;Record&gt;</code> ขาดหนึ่งช่อง</span><span lang="en">a <code>Partial&lt;Record&gt;</code> without a member</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> เมนูหายไปหนึ่งข้อ</span><span lang="en"><strong>nothing</strong>: the menu lacks an item</span></td></tr>
+<tr><td><span lang="th">ข้อความไม่ผ่าน <code>t()</code></span><span lang="en">words without <code>t()</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> จอไทยขึ้นภาษาอังกฤษ</span><span lang="en"><strong>nothing</strong>: English shows up on the Thai screen</span></td></tr>
+<tr><td><span lang="th">ลืมอ่านใหม่หลังบันทึก</span><span lang="en">no read after a write</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> ขึ้นว่าบันทึกแล้ว แต่รายการไม่เปลี่ยน</span><span lang="en"><strong>nothing</strong>: “saved”, and the list does not change</span></td></tr>
+<tr><td><span lang="th">ลบโดยไม่ถาม</span><span lang="en">a delete without a question</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong></span><span lang="en"><strong>nothing</strong></span></td></tr>
+<tr><td><span lang="th">ฟอร์มไม่ใช้ <code>readAgainOnRefusal</code></span><span lang="en">a form without <code>readAgainOnRefusal</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong></span><span lang="en"><strong>nothing</strong></span></td></tr>
+<tr><td><span lang="th">ตัดสินจาก role</span><span lang="en">deciding by a role</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong></span><span lang="en"><strong>nothing</strong></span></td></tr>
+<tr><td><span lang="th">ปุ่มไม่ใส่ <code>permission</code></span><span lang="en">a key without <code>permission</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong></span><span lang="en"><strong>nothing</strong></span></td></tr>
+<tr><td><span lang="th">กติกาเขียนใน presenter</span><span lang="en">a rule written in the presenter</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong></span><span lang="en"><strong>nothing</strong></span></td></tr>
+<tr><td><span lang="th"><code>document.createElement</code> แทน view</span><span lang="en"><code>document.createElement</code> in the place of a view</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong></span><span lang="en"><strong>nothing</strong></span></td></tr>
+<tr><td><span lang="th">ตัวแปรอยู่นอกฟังก์ชัน</span><span lang="en">a variable outside the function</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> ทุกหน้าต่างใช้ตัวเดียวกัน</span><span lang="en"><strong>nothing</strong>: every window shares it</span></td></tr>
+<tr><td><span lang="th">ไม่กันคำตอบเก่า</span><span lang="en">no check for an old answer</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> เจอเมื่อ server ตอบช้า</span><span lang="en"><strong>nothing</strong>: you meet it when the server is slow</span></td></tr>
+<tr><td><span lang="th">ลืม <code>onActivate</code></span><span lang="en">no <code>onActivate</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> หน้าว่าง</span><span lang="en"><strong>nothing</strong>: the page is empty</span></td></tr>
+<tr><td><span lang="th">ลืม <code>focusDefault</code></span><span lang="en">no <code>focusDefault</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> คีย์บอร์ดค้างที่หน้าต่าง พิมพ์แล้วไม่ไปไหน</span><span lang="en"><strong>nothing</strong>: the keyboard stays on the window, and typing goes nowhere</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ข้อดี ข้อเสีย และจุดอ่อน</span><span lang="en">For, against, and where it is weak</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ด้าน</span><span lang="en">Side</span></th><th scope="col"><span lang="th">เรื่อง</span><span lang="en">What</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">ไฟล์เดียวบอกว่าหน้านี้มีปุ่มอะไร ทำอะไร และเรียงลำดับอย่างไร</span><span lang="en">one file says which keys a page has, what they do, and in what order</span></td></tr>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">กติกา จอ และ server เปลี่ยนได้โดยแก้แค่ชั้นของมัน</span><span lang="en">a rule, the screen or the server changes in its own layer</span></td></tr>
+<tr><td><span lang="th">เสีย</span><span lang="en">against</span></td><td><span lang="th">ต้องเขียนลำดับ ถาม เขียน บอก อ่านใหม่ ซ้ำในหลายงาน</span><span lang="en">the order ask, write, tell, read again is written out for each action</span></td></tr>
+<tr><td><span lang="th">เสีย</span><span lang="en">against</span></td><td><span lang="th">หน้าที่มีงานเยอะ ไฟล์ยาวเร็ว</span><span lang="en">a page with many actions grows long quickly</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ทดสอบทั้งตัวไม่ได้ ลำดับการเรียกตรวจด้วยการลองในเบราว์เซอร์</span><span lang="en">it is not tested as a whole: the order of its calls is tried in the browser</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ความผิดหลายข้อข้างบนไม่มีเครื่องมือจับ</span><span lang="en">no tool catches many of the mistakes above</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ผังห้องยังรับคำตอบเก่าได้</span><span lang="en">the room plan can still take an old answer</span></td></tr>
 </tbody></table></div>
 <h3><span lang="th">อะไรไม่ควรอยู่ใน presenter</span><span lang="en">What does not belong here</span></h3>
 <div class="pair">
-<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// a rule, and DOM, inside the presenter</i>
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// A rule and DOM, in the presenter.</i>
 if (stay.arrival_date &gt; todayIso()) {
-    el.append(h('p', {}, t('Not due yet')));
+    el.append(
+        h('p', {}, t('Not due yet')),
+    );
 }</code></pre></div>
-<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// domain decides, this finds the words</i>
-const { error } = checkIn(stay, room, todayIso());
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// The domain decides;</i>
+<i>// this finds the words.</i>
+const { error } = checkIn(
+    stay, room, todayIso(),
+);
 if (error !== undefined) {
-    ctx.toast(stayRefusalTextOf(error), 'error');
+    ctx.toast(
+        stayRefusalTextOf(error),
+        'error',
+    );
 }</code></pre></div>
 </div>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ถ้ากำลังเขียน</span><span lang="en">You are writing</span></th><th scope="col"><span lang="th">ไปที่</span><span lang="en">It goes to</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">“เช็กอินได้ไหม”</span><span lang="en">“may this stay be checked in?”</span></td><td><a href="#usecase">use case</a></td></tr>
+<tr><td><span lang="th">ปุ่ม กล่อง หรือตาราง</span><span lang="en">a button, a box or a table</span></td><td><a href="#view">view</a></td></tr>
+<tr><td><span lang="th">ถามหรือส่งข้อมูลให้ server</span><span lang="en">asking or telling the server</span></td><td><a href="#repository">repository</a></td></tr>
+<tr><td><span lang="th">เปลี่ยนชื่อช่องให้ตรงกับ server</span><span lang="en">renaming a field for the server</span></td><td><a href="#dto">DTO + mapper</a></td></tr>
+<tr><td><span lang="th">รูปร่างของ record และตัวตรวจ</span><span lang="en">the shape of a record, and its guard</span></td><td><a href="#model">model</a></td></tr>
+<tr><td><span lang="th">คำไทยและอังกฤษ</span><span lang="en">the Thai and English words</span></td><td><span lang="th"><code>&lt;module&gt;.text.ts</code> (<a href="#languages">สองภาษา</a>)</span><span lang="en"><code>&lt;module&gt;.text.ts</code> (<a href="#languages">two languages</a>)</span></td></tr>
+<tr><td><span lang="th">interface, type หรือค่าคงที่</span><span lang="en">an interface, a type or a constant</span></td><td><code>interfaces/</code>, <code>types/</code>, <code>constants/</code></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เมื่อต้องเขียนใหม่</span><span lang="en">When you write one</span></h3>
+<ol>
+<li><span lang="th">สร้างด้วย <code>pnpm gen page</code> หน้าที่ไม่มีตารางของตัวเองใช้ <code>--blank</code></span><span lang="en">Generate it with <code>pnpm gen page</code>; <code>--blank</code> for a page without a table of its own.</span></li>
+<li><span lang="th">เขียนกติกาใน <code>domain/</code> และ method ของ repository ก่อน presenter จะได้มีของให้เรียก</span><span lang="en">Write the rule in <code>domain/</code> and the method of the repository first, so that there is something to call.</span></li>
+<li><span lang="th">เขียน <code>keymap</code>: หน้านี้ทำอะไรได้ กดอะไร ใช้สิทธิ์อะไร</span><span lang="en">Write the <code>keymap</code>: what can the page do, by which keys, with which permissions?</span></li>
+<li><span lang="th">เขียนการโหลด แล้วใส่ <code>onActivate</code> และ <code>focusDefault</code></span><span lang="en">Write the loading, then give <code>onActivate</code> and <code>focusDefault</code>.</span></li>
+<li><span lang="th">แต่ละงาน: ถามกติกา เขียน บอกผล อ่านใหม่</span><span lang="en">For each action: ask the rule, write, tell, read again.</span></li>
+<li><span lang="th">แยกสิ่งที่ตัดสินใจออกมา แล้วเขียน test</span><span lang="en">Take the decisions out, and test them.</span></li>
+<li><span lang="th">ลองด้วยคีย์บอร์ดทั้งสองภาษา สลับไปหน้าอื่นแล้วกลับ ปิดระหว่างโหลด และดูว่า console ว่าง</span><span lang="en">Try it by keyboard in both languages. Leave for another page and come back, close it while it loads, and check that the console is empty.</span></li>
+</ol>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
-<p lang="th">test ของเรารันโดยไม่มีเบราว์เซอร์ จึงทดสอบ presenter ทั้งตัวไม่ได้ ถ้ามันต้อง<strong>ตัดสินใจ</strong>อะไร ให้แยกเป็นฟังก์ชันของตัวเองข้างๆ เช่น <code>mayDelete</code> ใน <code>guest-delete.util.ts</code> แล้วทดสอบตัวนั้น</p>
-<p lang="en">Our tests run without a browser, so a whole presenter is not tested. When it has to <strong>decide</strong> something, take that out into a function beside it, as <code>mayDelete</code> in <code>guest-delete.util.ts</code>, and test that.</p>
+<p lang="th">presenter <strong>เรียก</strong> คนอื่น ไม่ทำแทน ถ้าบรรทัดไหนกำลังคิดกติกา วาดจอ หรือถาม server เอง บรรทัดนั้นอยู่ผิดที่</p>
+<p lang="en">A presenter <strong>calls</strong> others and does not do their work. A line that works out a rule, draws on the screen or asks the server by itself is in the wrong place.</p>
 </aside>
 </section>
 <section class="topic" aria-labelledby="module">
@@ -2582,7 +3114,7 @@ pnpm dev</code></pre></figure></li>
 <tbody>
 <tr><td><code>Property 'nickname' is missing in type …</code></td><td><span lang="th">เพิ่ม field ใน model แล้ว แต่ตรงนี้ยังไม่มี</span><span lang="en">the model has a field that this place lacks</span></td><td><span lang="th">เติม field ตรงบรรทัดที่บอก</span><span lang="en">add it on that line</span></td></tr>
 <tr><td><code>Argument of type '"Nickname"' is not assignable to parameter …</code></td><td><span lang="th">คำนี้ยังไม่มีคำไทย</span><span lang="en">the word has no Thai</span></td><td><span lang="th">เติมใน <code>*.text.ts</code></span><span lang="en">add it to <code>*.text.ts</code></span></td></tr>
-<tr><td><code>Switch is not exhaustive. Cases not matched: …</code></td><td><span lang="th">มีรหัสหรือสถานะใหม่ที่ <code>switch</code> นี้ยังไม่รู้จัก</span><span lang="en">a new code or status that this <code>switch</code> does not know</span></td><td><span lang="th">เพิ่ม <code>case</code> อย่าใช้ <code>default</code> เพราะจะกลบตัวที่ลืม</span><span lang="en">add the <code>case</code>; a <code>default</code> would hide the next one</span></td></tr>
+<tr><td><code>Switch is not exhaustive. Cases not matched: …</code></td><td><span lang="th">มีรหัสหรือสถานะใหม่ที่ <code>switch</code> นี้ยังไม่รู้จัก</span><span lang="en">a new code or status that this <code>switch</code> does not know</span></td><td><span lang="th">เพิ่ม <code>case</code> ใส่ <code>default</code> แล้วข้อความนี้ก็ยังอยู่ แต่ TypeScript จะเลิกเตือน</span><span lang="en">add the <code>case</code>. With a <code>default</code> this message stays, and TypeScript stops warning</span></td></tr>
 <tr><td><code>Unexpected nullable string value in conditional</code></td><td><span lang="th"><code>if (text)</code> ไม่ชัดว่าหมายถึง <code>null</code> หรือข้อความว่าง</span><span lang="en"><code>if (text)</code> does not say whether it means <code>null</code> or empty</span></td><td><code>if (text !== null &amp;&amp; text !== '')</code></td></tr>
 <tr><td><code>!!x is true for the string 'false'. Compare explicitly</code></td><td><span lang="th">แปลงเป็น boolean แบบเดา</span><span lang="en">a guess at a boolean</span></td><td><code>x === 'true'</code> · <code>x !== undefined</code></td></tr>
 <tr><td><code>Forbidden non-null assertion</code></td><td><span lang="th"><code>list[0]!</code> แปลว่า “เชื่อฉันเถอะว่ามี”</span><span lang="en"><code>list[0]!</code> says “trust me, it is there”</span></td><td><span lang="th">ตรวจก่อน: <code>if (first === undefined) return …</code></span><span lang="en">look first: <code>if (first === undefined) return …</code></span></td></tr>
