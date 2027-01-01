@@ -67,6 +67,42 @@ const NO_REQUESTS = [
     'const load = (fetch: () => void): void => { fetch(); };',
 ];
 
+const LISTENERS = [
+    "document.addEventListener('keydown', run);",
+    "document.body.addEventListener('click', run);",
+    "document.documentElement.addEventListener('click', run);",
+    "window.addEventListener('resize', run);",
+    "globalThis.addEventListener('resize', run);",
+    "self.addEventListener('resize', run);",
+    "window.document.addEventListener('click', run);",
+    "window.document.body.addEventListener('click', run);",
+    "addEventListener('resize', run);",
+    "document['addEventListener']('keydown', run);",
+    "window?.addEventListener('resize', run);",
+    'window.addEventListener(type, run);',
+    'const listen = document.addEventListener.bind(document);',
+    'document.onkeydown = run;',
+    'document.body.onclick = run;',
+    'window.onresize = run;',
+    "window['onresize'] = run;",
+    'onresize = run;',
+    // An assignment takes the place of the one another window of the page made.
+    'window.onafterprint = run;',
+];
+const NO_LISTENERS = [
+    "input.addEventListener('keydown', run);",
+    "calendar.el.addEventListener('keydown', run);",
+    "document.querySelector('input')?.addEventListener('input', run);",
+    'input.onchange = run;',
+    "h('button', { onclick: run });",
+    "window.addEventListener('beforeprint', run);",
+    "window.addEventListener('afterprint', run, { once: true });",
+    "addEventListener('afterprint', run);",
+    "window.removeEventListener('resize', run);",
+    "document.title = 'Rooms';",
+    'let only = 1; only = 2;',
+];
+
 const eslint = new ESLint({ cwd: repository });
 
 /** The lines of `code` that one of the rules above reports, when it stands in `filePath`. */
@@ -148,6 +184,24 @@ test('nothing of an application asks the server but through ApiClient', async ()
     assert.deepEqual(await rulesAt('main.entry.ts'), []);
 });
 
+test('a page of an application listens on its own elements, not on the document or window', async () => {
+    // What was refused before still is: the rule that refuses a listener refuses these too.
+    const refused = [...MARKUP, ...PARSE_CASTS, ...ANSWER_CASTS, ...LISTENERS];
+    const application = `${repository}apps/demo-hotel/src`;
+    for (const path of LAYER_FILES) {
+        const found = await reported(
+            [...refused, ...NO_LISTENERS],
+            `${application}/shared/${path}`,
+        );
+        assert.deepEqual(found, refused, path);
+    }
+    // A test makes its own stand-ins, and the kit needs these. The entry point is held to what a
+    // package is, which the next test asks.
+    for (const path of [TEST, SHIPPED]) {
+        assert.deepEqual(await reported(LISTENERS, path), [], path);
+    }
+});
+
 test('an application is held to what a package is, and its tests to what a test is', async () => {
     const rulesAt = async (path: string): Promise<unknown[]> =>
         rulesOf(await eslint.calculateConfigForFile(path));
@@ -156,7 +210,23 @@ test('an application is held to what a package is, and its tests to what a test 
     // The tests of a context stand in src/.
     const contextTest = `${application}/modules/guest-bc/tests/guests.test.ts`;
     assert.deepEqual(await rulesAt(contextTest), await rulesAt(TEST));
+    // A page refuses more than a package does, and nothing less.
+    const ofPackage = await refusalsAt(SHIPPED);
+    const ofPage = await refusalsAt(`${application}/modules/guest-bc/guests/guests.module.ts`);
+    assert.deepEqual(ofPage.slice(0, ofPackage.length), ofPackage);
 });
+
+/** What `no-restricted-syntax` refuses in the file at `path`. */
+async function refusalsAt(path: string): Promise<unknown[]> {
+    const config: unknown = await eslint.calculateConfigForFile(path);
+    const [entry] = rulesOf(config, ['no-restricted-syntax']);
+    assert.ok(Array.isArray(entry));
+    const options: unknown = entry[1];
+    assert.ok(Array.isArray(options));
+    const all: readonly unknown[] = options;
+    // The first is the severity.
+    return all.slice(1);
+}
 
 function rulesOf(config: unknown, names: readonly string[] = RULES): unknown[] {
     assert.ok(typeof config === 'object' && config !== null && 'rules' in config);

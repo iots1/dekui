@@ -252,7 +252,8 @@ Every word on screen is in Thai and English.
 ## Keyboard rules
 
 - A page's shortcuts are data: `keymap: [{ keys: ['Alt+D'], label: 'Delete', run }]`. The status
-  bar and F1 help are generated from it. Do not add `document` listeners.
+  bar and F1 help are generated from it. Do not add `document` or `window` listeners: lint refuses
+  them in an application, `beforeprint` and `afterprint` aside.
 - Letters and digits are matched by `event.code`, so any keyboard language works. Use
   `comboFromEvent`, never compare `event.key` for a letter.
 - A widget that consumes a key calls `preventDefault()`; the global keys then skip it.

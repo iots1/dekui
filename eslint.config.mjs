@@ -80,6 +80,32 @@ const REQUEST_MESSAGE = 'Ask through a repository in infrastructure/, which asks
 const REQUEST_GLOBALS = ['fetch', 'XMLHttpRequest', 'EventSource', 'WebSocket'];
 const GLOBAL_OBJECTS = ['window', 'globalThis', 'self'];
 
+// What the document and the window hear goes on after the window of a page is closed, and is heard
+// once for each window the page is open in.
+const LISTENER_MESSAGE =
+    'A listener on document or window outlives the page: keys go in its keymap, the rest on its own element.';
+const PAGE_ROOT = `/^(document|${GLOBAL_OBJECTS.join('|')})$/`;
+const OF_PAGE = anyOf(
+    `[object.name=${PAGE_ROOT}]`,
+    // document.body, window.document
+    `[object.object.name=${PAGE_ROOT}][object.property.name=/^(document|body|documentElement)$/]`,
+    // window.document.body
+    `[object.object.property.name='document'][object.property.name=/^(body|documentElement)$/]`,
+);
+// By its name, or by the same name as text: document['onkeydown'].
+const named = (name) => anyOf(`[property.name=${name}]`, `[computed=true][property.value=${name}]`);
+// The browser tells only the window that a print starts and ends.
+const PRINT_CALL = 'CallExpression[arguments.0.value=/^(before|after)print$/]';
+const ON_GLOBALS = Object.keys(globals.browser).filter((name) => name.startsWith('on'));
+const PAGE_LISTENERS = [
+    // Called or only taken, as by `.bind`.
+    `:not(${PRINT_CALL}) > MemberExpression${OF_PAGE}${named("'addEventListener'")}`,
+    `CallExpression[callee.name='addEventListener']:not(${PRINT_CALL})`,
+    `AssignmentExpression > MemberExpression.left${OF_PAGE}${named('/^on[a-z]+$/')}`,
+    // Listed, as a variable may start with "on" too: `only`.
+    `AssignmentExpression > Identifier.left[name=/^(${ON_GLOBALS.join('|')})$/]`,
+].map((selector) => ({ selector, message: LISTENER_MESSAGE }));
+
 // A cast that nothing checks, where the compiler cannot be told: each stays for the reason beside it.
 // A new one in these files is still reported, by the `type-guard` hook.
 const CASTING_FILES = [
@@ -216,10 +242,12 @@ export default tseslint.config(
         rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ANSWER_CAST] },
     },
     {
-        // Only the entry point may name the browser's `fetch`: it hands it to ApiClient.
+        // The entry point is no page: it alone may name the browser's `fetch`, to hand it to
+        // ApiClient, and no window closes over what it listens to.
         files: ['apps/*/src/**/*.ts'],
         ignores: ['apps/*/src/*.entry.ts', '**/tests/**'],
         rules: {
+            'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ANSWER_CAST, ...PAGE_LISTENERS],
             'no-restricted-globals': [
                 'error',
                 ...REQUEST_GLOBALS.map((name) => ({ name, message: REQUEST_MESSAGE })),
