@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { ApiClient } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { mockResources } from '../mock/index.ts';
 import type { IRoom } from '../rooms/domain/models/room.model.ts';

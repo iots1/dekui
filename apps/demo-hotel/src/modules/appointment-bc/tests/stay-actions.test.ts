@@ -1,7 +1,8 @@
 /** What the server does to a stay in one request, asking the rule of the rows as they are now. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, ApiError, todayIso, type MockSession } from '@dekui/desktop-shell';
+import { addDays, ApiError, todayIso } from '@dekui/desktop-shell';
+import type { MockSession } from '@dekui/desktop-shell/mock';
 
 import { RoomRepository } from '../../property-bc/rooms/infrastructure/repositories/room.repository.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';

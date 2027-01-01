@@ -2995,6 +2995,10 @@ ctx.toast(
     baseUrl: 'https://api.example.com',
     fetch: (url, init) =&gt; window.fetch(url, init),
 });</code></pre></figure>
+<p lang="th">mock เป็น entry แยกของ kit คือ <code>@dekui/desktop-shell/mock</code> ซึ่งมีบรรทัดของตัวเองใน import map ของ <code>index.html</code> ส่วน <code>@dekui/desktop-shell</code> ไม่โหลดไฟล์ของ mock เลย เมื่อต่อ server จริงแล้วจึงลบโฟลเดอร์ <code>mock/</code> ทุกอัน และลบบรรทัดนั้นออกจาก import map เบราว์เซอร์จะไม่โหลดอะไรของ mock อีก</p>
+<p lang="en">The mock is an entry of its own in the kit, <code>@dekui/desktop-shell/mock</code>, with a line of its own in the import map of <code>index.html</code>; <code>@dekui/desktop-shell</code> loads no file of the mock. So once the server is real, delete each <code>mock/</code> and that line of the import map: the browser then loads nothing of the mock.</p>
+<figure class="code" data-source="apps/demo-hotel/index.html"><figcaption><span lang="th">import map ของ demo</span><span lang="en">the import map of the demo</span><code class="file">apps/demo-hotel/index.html</code></figcaption><pre tabindex="0"><code>"@dekui/desktop-shell": "./packages/desktop-shell/dist/index.js",
+"@dekui/desktop-shell/mock": "./packages/desktop-shell/dist/mock/index.js",</code></pre></figure>
 <p lang="th">server จริงมี session ที่หมดอายุได้ ให้ <code>ApiClient</code> มี <code>renewSession</code> ซึ่งต่ออายุ session หรือ reject และให้ <code>startDesktop</code> มี <code>signIn</code> ซึ่งบอกว่าปุ่ม “เข้าสู่ระบบอีกครั้ง” พาไปไหน ไม่ใส่ <code>signIn</code> แอปจะโหลดใหม่</p>
 <p lang="en">A real server has sessions that end. Give <code>ApiClient</code> a <code>renewSession</code>, which gets the session going again or rejects, and <code>startDesktop</code> a <code>signIn</code>, which is where “Sign in again” leads. Without <code>signIn</code> the application is loaded again.</p>
 <figure class="code"><figcaption><span lang="th">ต่ออายุ session และบอกว่าเข้าสู่ระบบที่ไหน</span><span lang="en">renew the session, and say where to sign in</span></figcaption><pre tabindex="0"><code>const api = new ApiClient({

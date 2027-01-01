@@ -1,13 +1,5 @@
-import {
-    ApiClient,
-    createIdbFiles,
-    createMockFetch,
-    h,
-    locale,
-    messageOf,
-    startDesktop,
-    type IUser,
-} from '@dekui/desktop-shell';
+import { ApiClient, h, locale, messageOf, startDesktop, type IUser } from '@dekui/desktop-shell';
+import { createIdbFiles, createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { hotelTables } from '../mock/index.ts';
 import { APP_ID } from './constants/app.constants.ts';
@@ -28,7 +20,8 @@ if (root === null) throw new Error('index.html has no #app');
 const signedIn: { user?: IUser } = {};
 
 // For a real backend, give its address as `baseUrl` and
-// `fetch: (url, init) => window.fetch(url, init)`, then delete each mock/.
+// `fetch: (url, init) => window.fetch(url, init)`, then delete each mock/ and the line of
+// `@dekui/desktop-shell/mock` in index.html.
 const api = new ApiClient({
     baseUrl: '/api',
     fetch: createMockFetch({

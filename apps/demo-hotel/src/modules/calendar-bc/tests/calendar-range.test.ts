@@ -1,7 +1,8 @@
 /** The question for the events of some days answers what reading every event answered. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { addDays, ApiClient } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';
 import type { ICalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';

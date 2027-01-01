@@ -32,6 +32,7 @@ const page = (title: string): string => `<!DOCTYPE html>
             {
                 "imports": {
                     "@dekui/desktop-shell": "./packages/desktop-shell/dist/index.js",
+                    "@dekui/desktop-shell/mock": "./packages/desktop-shell/dist/mock/index.js",
                     "@dekui/ui-framework/theme": "./packages/ui-framework/dist/theme.service.js"
                 }
             }
@@ -87,7 +88,8 @@ const main = (
     app: string,
     title: string,
     titleTh: string,
-): string => `import { ApiClient, createMockFetch, locale, startDesktop } from '@dekui/desktop-shell';
+): string => `import { ApiClient, locale, startDesktop } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { mockResources } from '../mock/index.ts';
 import { MOCK_DATA_VERSION } from './constants/mock.constants.ts';
@@ -97,7 +99,8 @@ const root = document.getElementById('app');
 if (root === null) throw new Error('index.html has no #app');
 
 // For a real backend, give its address as \`baseUrl\` and
-// \`fetch: (url, init) => window.fetch(url, init)\`, then delete each mock/.
+// \`fetch: (url, init) => window.fetch(url, init)\`, then delete each mock/ and the line of
+// \`@dekui/desktop-shell/mock\` in index.html.
 const api = new ApiClient({
     baseUrl: '/api',
     fetch: createMockFetch({
@@ -120,7 +123,7 @@ await startDesktop({
 `;
 
 const mock = `/** The pretend backend of this application: the tables of every context, each in its own mock/. */
-import type { IMockResource } from '@dekui/desktop-shell';
+import type { IMockResource } from '@dekui/desktop-shell/mock';
 
 export const mockResources: IMockResource[] = [];
 `;

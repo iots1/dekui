@@ -2,7 +2,7 @@
  * What the pretend server does to a series in one request: it finds the occurrence in the rows as
  * they stand, and works out what the change means for them.
  */
-import type { IMockActionRequest, IMockRefusal, IMockTables } from '@dekui/desktop-shell';
+import type { IMockActionRequest, IMockRefusal, IMockTables } from '@dekui/desktop-shell/mock';
 
 import type { IChanges } from '../calendar/domain/interfaces/changes.interface.ts';
 import { isCalendarEvent } from '../calendar/domain/models/calendar-event.model.ts';

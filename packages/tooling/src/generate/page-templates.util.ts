@@ -517,7 +517,7 @@ export const seed = (): string =>
 
 /** The tables of a context, before the first one. */
 export const contextMock: string = `/** The tables of this context in the pretend backend, and what each one accepts. */
-import { seedFrom, type IMockResource } from '@dekui/desktop-shell';
+import { seedFrom, type IMockResource } from '@dekui/desktop-shell/mock';
 
 export const mockResources: IMockResource[] = [];
 `;
@@ -580,7 +580,8 @@ test('${page}: typed text is trimmed, and an empty optional field is null', () =
 });
 `;
     if (!hasMock) return `${imports}\n${rules}`;
-    return `${imports}import { ApiClient, ApiError, createMockFetch, type IUser } from '@dekui/desktop-shell';
+    return `${imports}import { ApiClient, ApiError, type IUser } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { mockResources } from '../mock/index.ts';
 import { ${Record}Repository } from '../${module}/infrastructure/repositories/${record}.repository.ts';

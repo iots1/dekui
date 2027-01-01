@@ -187,6 +187,10 @@ Every call that returns a record takes its guard, `findOne(path, isRoom)`, built
 }
 ```
 
+The mock is an entry of its own, `@dekui/desktop-shell/mock`, with its line in the import map of
+`index.html`: `createMockFetch`, `seedFrom`, `IMockResource` and the rest of it are imported from there,
+and the main entry loads no file of it.
+
 `createMockFetch` answers in that shape from `localStorage`, with soft delete,
 validation (`400001`), unique clashes (`409000`), unknown parameters (`400002`) and pagination.
 Tables are declared in `mock/index.ts` of the context that owns them, which `apps/<app>/mock/index.ts` lists. A seed file is read only while nothing is stored,
@@ -291,7 +295,8 @@ another desk may have checked the guest in, or the room may no longer be ready. 
 See [add a use case that writes more than once](recipes/add-a-use-case.md).
 
 For a real server, give `ApiClient` its `baseUrl`, the browser's `fetch` and a `headers` function,
-and delete each `mock/`. The server then has a route for each action.
+and delete each `mock/` and the line of `@dekui/desktop-shell/mock` in `index.html`: the browser then
+loads nothing of the mock. The server then has a route for each action.
 
 A server that no longer knows who asks answers 401. Give `ApiClient` a `renewSession` that gets the
 session going again or rejects: the request is then sent once more, which is sound only when the

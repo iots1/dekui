@@ -2,7 +2,7 @@
  * The pretend backend of this application: the tables of every context, each in its own mock/, and
  * what one context may do with the table of another.
  */
-import type { IMockResource } from '@dekui/desktop-shell';
+import type { IMockResource } from '@dekui/desktop-shell/mock';
 
 import { mockResources as appointmentBc } from '../src/modules/appointment-bc/mock/index.ts';
 import { mockResources as authBc } from '../src/modules/auth-bc/mock/index.ts';

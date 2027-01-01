@@ -1,15 +1,14 @@
 /** A change of a series is one request: the server works out its rows, and writes all or none. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ApiClient, ApiError } from '@dekui/desktop-shell';
 import {
-    ApiClient,
-    ApiError,
     createMockFetch,
     type IMockAction,
     type IMockRefusal,
     type IMockResource,
     type MockSession,
-} from '@dekui/desktop-shell';
+} from '@dekui/desktop-shell/mock';
 
 import { CALENDAR_PERMISSIONS } from '../calendar/domain/constants/permissions.constants.ts';
 import type { IOccurrence } from '../calendar/domain/interfaces/occurrence.interface.ts';

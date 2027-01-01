@@ -39,13 +39,7 @@ export const PURE_SHELL_NAMES: readonly string[] = [
 ];
 
 /** What fetches or stands in for the server. The entry point hands a client to the modules. */
-export const WIRING_SHELL_NAMES: readonly string[] = [
-    'ApiClient',
-    'buildServices',
-    'createMockFetch',
-    'seedFrom',
-    'startDesktop',
-];
+export const WIRING_SHELL_NAMES: readonly string[] = ['ApiClient', 'buildServices', 'startDesktop'];
 
 export const CONTEXT_TYPES: readonly string[] = ['IApp', 'IPageContext', 'Services'];
 

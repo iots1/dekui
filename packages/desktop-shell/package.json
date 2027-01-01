@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./mock": { "types": "./dist/mock/index.d.ts", "default": "./dist/mock/index.js" }
   },
   "files": ["dist"],
   "scripts": {

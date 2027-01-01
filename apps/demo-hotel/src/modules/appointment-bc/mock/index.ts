@@ -1,5 +1,6 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
-import { seedFrom, todayIso, type IMockResource } from '@dekui/desktop-shell';
+import { todayIso } from '@dekui/desktop-shell';
+import { seedFrom, type IMockResource } from '@dekui/desktop-shell/mock';
 
 import { CONTRACT_ACTIONS } from '../contracts/domain/constants/actions.constants.ts';
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';

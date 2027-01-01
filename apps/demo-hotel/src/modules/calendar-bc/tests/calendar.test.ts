@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-    addDays,
-    ApiClient,
-    ApiError,
-    createMemoryFiles,
-    createMockFetch,
-} from '@dekui/desktop-shell';
+import { addDays, ApiClient, ApiError } from '@dekui/desktop-shell';
+import { createMemoryFiles, createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { MAX_RULE_INTERVAL } from '../calendar/domain/constants/recurrence.constants.ts';
 import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';

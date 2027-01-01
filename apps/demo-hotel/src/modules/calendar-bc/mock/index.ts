@@ -1,5 +1,6 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
-import { seedFrom, todayIso, type IMockResource } from '@dekui/desktop-shell';
+import { todayIso } from '@dekui/desktop-shell';
+import { seedFrom, type IMockResource } from '@dekui/desktop-shell/mock';
 
 import { EVENT_ACTIONS } from '../calendar/domain/constants/actions.constants.ts';
 import { CALENDAR_PERMISSIONS } from '../calendar/domain/constants/permissions.constants.ts';

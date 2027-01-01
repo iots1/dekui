@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
+import { ApiClient, ApiError } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { toGuestDraft, toGuestForm } from '../guests/domain/usecases/guest-form.usecase.ts';
 import { toGuestWriteDTO } from '../guests/infrastructure/guest.mapper.ts';

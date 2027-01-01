@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, ApiClient, createMockFetch, todayIso, type Fetch } from '@dekui/desktop-shell';
+import { addDays, ApiClient, todayIso, type Fetch } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { mockResources as appointmentBc } from '../../modules/appointment-bc/mock/index.ts';
 import { RESERVATIONS_ROUTES } from '../../modules/appointment-bc/reservations/domain/constants/routes.constants.ts';

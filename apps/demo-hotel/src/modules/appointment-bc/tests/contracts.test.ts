@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, addMonths, ApiClient, createMockFetch, todayIso } from '@dekui/desktop-shell';
+import { addDays, addMonths, ApiClient, todayIso } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
 import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';

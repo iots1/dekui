@@ -1,7 +1,8 @@
 /** Each narrowed read answers what filtering every stay in memory answered. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { addDays, ApiClient } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { mockResources } from '../mock/index.ts';
 import type { IStayListQuery } from '../reservations/domain/interfaces/stay-list-query.interface.ts';

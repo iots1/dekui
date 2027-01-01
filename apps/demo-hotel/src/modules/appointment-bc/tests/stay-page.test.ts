@@ -1,7 +1,8 @@
 /** What the reservations list reads for what was typed, and the rows it makes of it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { ApiClient } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
 import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';

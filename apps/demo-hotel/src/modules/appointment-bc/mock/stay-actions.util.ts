@@ -1,10 +1,6 @@
 /** What the pretend server does to a stay in one request, deciding by the rows as they stand. */
-import {
-    todayIso,
-    type IMockActionRequest,
-    type IMockRefusal,
-    type IMockTables,
-} from '@dekui/desktop-shell';
+import { todayIso } from '@dekui/desktop-shell';
+import type { IMockActionRequest, IMockRefusal, IMockTables } from '@dekui/desktop-shell/mock';
 
 import { isRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { isReservation } from '../reservations/domain/models/reservation.model.ts';

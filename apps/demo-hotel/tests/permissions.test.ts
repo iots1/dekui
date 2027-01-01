@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { ApiClient, createMockFetch, isAllowed, type IUser } from '@dekui/desktop-shell';
+import { ApiClient, isAllowed, type IUser } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import { CONTRACTS_PERMISSIONS } from '../src/modules/appointment-bc/contracts/domain/constants/permissions.constants.ts';
 import { CONTRACTS_ROUTES } from '../src/modules/appointment-bc/contracts/domain/constants/routes.constants.ts';

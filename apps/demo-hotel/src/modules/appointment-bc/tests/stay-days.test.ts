@@ -1,7 +1,8 @@
 /** The room calendar reads the stays of the days on screen, and checks a move against the server. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, ApiClient, createMockFetch } from '@dekui/desktop-shell';
+import { addDays, ApiClient } from '@dekui/desktop-shell';
+import { createMockFetch } from '@dekui/desktop-shell/mock';
 
 import type { IRoom } from '../../property-bc/rooms/domain/models/room.model.ts';
 import { mockResources } from '../mock/index.ts';

@@ -1,7 +1,8 @@
 /** Signing and ending a contract are each one request: every row is written, or none. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, addMonths, ApiError, todayIso, type MockSession } from '@dekui/desktop-shell';
+import { addDays, addMonths, ApiError, todayIso } from '@dekui/desktop-shell';
+import type { MockSession } from '@dekui/desktop-shell/mock';
 
 import type { IGuest } from '../../guest-bc/guests/domain/models/guest.model.ts';
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';

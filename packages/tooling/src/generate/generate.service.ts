@@ -462,7 +462,7 @@ function addResource(code: string, names: IPageNames): string {
     const { module, permissions } = names;
     const seeded = code.includes('seedFrom')
         ? code
-        : addImport(code, "import { seedFrom } from '@dekui/desktop-shell';");
+        : addImport(code, "import { seedFrom } from '@dekui/desktop-shell/mock';");
     const from = `../${module}/domain/constants/permissions.constants.ts`;
     const named = seeded.includes(from)
         ? seeded

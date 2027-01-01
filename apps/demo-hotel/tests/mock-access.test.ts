@@ -8,15 +8,13 @@ import { test } from 'node:test';
 import {
     addDays,
     ApiClient,
-    createMemoryFiles,
-    createMockFetch,
     guardOf,
     isText,
     listOf,
     todayIso,
     type Fetch,
-    type MockSession,
 } from '@dekui/desktop-shell';
+import { createMemoryFiles, createMockFetch, type MockSession } from '@dekui/desktop-shell/mock';
 
 import { hotelTables } from '../mock/index.ts';
 import { LESSOR } from '../src/modules/appointment-bc/contracts/domain/constants/lessor.constants.ts';

@@ -1,5 +1,5 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
-import { MOCK_ANYONE, seedFrom, type IMockResource } from '@dekui/desktop-shell';
+import { MOCK_ANYONE, seedFrom, type IMockResource } from '@dekui/desktop-shell/mock';
 
 export const mockResources: IMockResource[] = [
     {

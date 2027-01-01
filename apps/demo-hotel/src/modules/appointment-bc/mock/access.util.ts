@@ -1,5 +1,5 @@
 /** What a request to a table of this context needs, when it depends on what is written. */
-import type { IMockRow, IMockWrite, MockNeed, MockRowsOf } from '@dekui/desktop-shell';
+import type { IMockRow, IMockWrite, MockNeed, MockRowsOf } from '@dekui/desktop-shell/mock';
 
 import { CONTRACTS_PERMISSIONS } from '../contracts/domain/constants/permissions.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../reservations/domain/constants/permissions.constants.ts';

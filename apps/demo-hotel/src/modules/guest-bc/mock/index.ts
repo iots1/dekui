@@ -1,5 +1,5 @@
 /** The tables of this context in the pretend backend, and what each one accepts. */
-import { seedFrom, type IMockResource } from '@dekui/desktop-shell';
+import { seedFrom, type IMockResource } from '@dekui/desktop-shell/mock';
 
 import { GUESTS_PERMISSIONS } from '../guests/domain/constants/permissions.constants.ts';
 

@@ -2,18 +2,14 @@
  * The pretend server as an action of this context meets it: its tables and those of the contexts an
  * action reads, on rows of a test's own.
  */
+import { ApiClient, guardOf, isText, type Fetch, type Guard } from '@dekui/desktop-shell';
 import {
-    ApiClient,
     createMockFetch,
-    guardOf,
-    isText,
-    type Fetch,
-    type Guard,
     type IMockAction,
     type IMockRefusal,
     type IMockResource,
     type MockSession,
-} from '@dekui/desktop-shell';
+} from '@dekui/desktop-shell/mock';
 
 import { mockResources as guestBc } from '../../guest-bc/mock/index.ts';
 import { mockResources as propertyBc } from '../../property-bc/mock/index.ts';

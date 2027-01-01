@@ -1,5 +1,5 @@
 /** What a table of one context lets the pages of another read. */
-import type { IMockResource, IMockWrite, MockNeed, MockRule } from '@dekui/desktop-shell';
+import type { IMockResource, IMockWrite, MockNeed, MockRule } from '@dekui/desktop-shell/mock';
 
 import { OTHER_CONTEXT_READERS } from './constants/other-readers.constants.ts';
 
