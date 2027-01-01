@@ -13,8 +13,6 @@ import {
 import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
-import type { IGuest } from '../../../guest-bc/guests/domain/models/guest.model.ts';
-import type { IRoom } from '../../../property-bc/rooms/domain/models/room.model.ts';
 import { t } from '../contracts.text.ts';
 import { bahtText, formatAmount } from '../domain/baht.util.ts';
 import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
@@ -26,6 +24,8 @@ import { createLeaseDocumentView } from '../view/lease-document.view.ts';
 import { endSigned } from './contract-ending.presenter.ts';
 import { createContractFiles } from './contract-files.presenter.ts';
 import { editTerms } from './contract-form.presenter.ts';
+import type { ILeaseRecords } from './interfaces/lease-records.interface.ts';
+import { createLeaseReader } from './lease-reader.util.ts';
 import { signingFailureTextOf, signingTextOf } from './refusal-text.util.ts';
 
 const money = (amount: number): string => `${formatAmount(amount)} บาท (${bahtText(amount)})`;
@@ -33,7 +33,7 @@ const money = (amount: number): string => `${formatAmount(amount)} บาท (${
 export function createLeasePresenter(ctx: IPageContext): IPage {
     const { contracts, guests, rooms, reservations } = ctx.services;
     const id = ctx.params['contract'] ?? '';
-    let shown: { contract: IContract; guest: IGuest; room: IRoom } | null = null;
+    let shown: ILeaseRecords | null = null;
     const reading = createHeldRead();
 
     const scans = createContractFiles(ctx, () => view);
@@ -64,7 +64,7 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         });
     }
 
-    function render({ contract, guest, room }: NonNullable<typeof shown>): void {
+    function render({ contract, guest, room }: ILeaseRecords): void {
         const parties = partiesOf(contract, guest);
         const blank = '................';
         view.show(
@@ -108,28 +108,32 @@ export function createLeasePresenter(ctx: IPageContext): IPage {
         );
     }
 
-    async function load(): Promise<void> {
-        try {
-            const contract = await contracts.findOne(id);
-            const [[guest], allRooms] = await Promise.all([
-                guests.findByIds([contract.guest_id]),
-                rooms.findAll(),
-            ]);
-            const room = allRooms.find(({ id }) => id === contract.room_id);
-            if (guest === undefined || room === undefined) {
-                ctx.toast(t('The tenant or the room of this contract is gone'), 'error');
-                return;
-            }
-            shown = { contract, guest, room };
+    async function read(): Promise<ILeaseRecords | null> {
+        const contract = await contracts.findOne(id);
+        const [[guest], allRooms] = await Promise.all([
+            guests.findByIds([contract.guest_id]),
+            rooms.findAll(),
+        ]);
+        const room = allRooms.find(({ id }) => id === contract.room_id);
+        return guest === undefined || room === undefined ? null : { contract, guest, room };
+    }
+
+    const load = createLeaseReader({
+        read,
+        show: (lease) => {
+            shown = lease;
+            const { contract, guest } = lease;
             ctx.setTitle(joinFacts([contract.contract_number, localized(guest.name)]));
-            render(shown);
-            if (canHoldScan(contract)) await scans.load(contract.id);
+            render(lease);
+        },
+        onGone: () => ctx.toast(t('The tenant or the room of this contract is gone'), 'error'),
+        readScans: scans.load,
+        focus: () => {
             // The window held the keyboard while there was nothing to give it to.
             if (document.activeElement === view.el.closest('.window')) view.focus();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-        }
-    }
+        },
+        onError: (error) => ctx.toast(messageOf(error), 'error'),
+    });
 
     async function markSigned(): Promise<void> {
         if (shown === null) return;

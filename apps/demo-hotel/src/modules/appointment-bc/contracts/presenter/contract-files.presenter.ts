@@ -6,6 +6,7 @@ import { t } from '../contracts.text.ts';
 import { CONTRACTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import type { IContractFilesView } from './interfaces/contract-files-view.interface.ts';
 import type { IContractFiles } from './interfaces/contract-files.interface.ts';
+import { createScanListReader } from './scan-list-reader.util.ts';
 
 export function createContractFiles(
     ctx: IPageContext,
@@ -14,9 +15,13 @@ export function createContractFiles(
     const { contractFiles } = ctx.services;
     let shownId = '';
 
-    const load = async (contractId: string): Promise<void> => {
+    const readList = createScanListReader(contractFiles, (files) => {
+        view().showFiles(files);
+    });
+
+    const load = (contractId: string): Promise<void> => {
         shownId = contractId;
-        view().showFiles(await contractFiles.findAll(contractId));
+        return readList(contractId);
     };
 
     async function guarded(work: () => Promise<void>): Promise<void> {
