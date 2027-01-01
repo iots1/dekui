@@ -1,10 +1,10 @@
 /** The published guideline holds the files it refers to. The page that is read here is the real one. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { FILES_SLOT } from '../src/site/constants/guideline.constants.ts';
-import { filesNamedIn, withFiles } from '../src/site/guideline.util.ts';
+import { filesNamedIn, fontsNamedIn, withFiles } from '../src/site/guideline.util.ts';
 
 const page = readFileSync(
     new URL('../../../docs/developer-guideline.html', import.meta.url),
@@ -46,4 +46,29 @@ test('a file that is not there is left out, and the page is published all the sa
 
 test('a page without a place for them is not published as if it had one', () => {
     assert.throws(() => withFiles('<p></p>', () => ''), /no <script/);
+});
+
+test('the fonts that the page is shown in are found, each once and by its path from the page', () => {
+    const fonts = fontsNamedIn(page);
+    assert.ok(fonts.length >= 4);
+    assert.equal(new Set(fonts).size, fonts.length);
+    for (const font of fonts) {
+        assert.match(font, /^\.\.\/packages\/ui-framework\/assets\/fonts\/[\w-]+\.woff2$/);
+        assert.ok(existsSync(new URL(`../../../docs/${font}`, import.meta.url)), font);
+    }
+});
+
+test('a file of the styles that is not a font of the kit stops the publishing', () => {
+    const font = 'url(../packages/ui-framework/assets/fonts/sarabun-thai-400-normal.woff2)';
+    assert.deepEqual(fontsNamedIn(`src: ${font}; src: ${font}; marker-end="url(#arrow)"`), [
+        '../packages/ui-framework/assets/fonts/sarabun-thai-400-normal.woff2',
+    ]);
+    for (const other of [
+        "url('../packages/ui-framework/assets/fonts/sarabun-thai-400-normal.woff2')",
+        'url(../packages/ui-framework/assets/icons.svg)',
+        'url(../../elsewhere/sarabun-thai-400-normal.woff2)',
+        'url(fonts/sarabun-thai-400-normal.woff2)',
+    ]) {
+        assert.throws(() => fontsNamedIn(`src: ${font}; src: ${other};`), /font of the kit/, other);
+    }
 });

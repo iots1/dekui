@@ -9,7 +9,11 @@ export function createLoadingView(): ILoadingView {
         el,
         fail(): void {
             el.setAttribute('role', 'alert');
-            el.textContent = t('This page could not be loaded. Close it and open it again.');
+            // A newer build may have taken the place of the one this tab runs: then only a reload
+            // finds the page.
+            el.textContent = t(
+                'This page could not be loaded. Close it and open it again; if that fails too, reload the application.',
+            );
         },
     };
 }

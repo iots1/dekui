@@ -322,10 +322,21 @@ same variables. See the [framework's README](../packages/ui-framework/README.md)
 ## Publishing
 
 `pnpm build` writes `apps/<app>/dist/site`: plain files with relative paths, so it also works under
-a sub-folder such as GitHub Pages. `.github/workflows/ci.yml` checks, tests and publishes it from
+a sub-folder such as GitHub Pages. The scripts, the styles and the kit's files stand in a folder named
+for what it holds, such as `dist/site/3687b17b145a5845/`, and `index.html` leads there. Change one of
+them and the folder has another name, so a browser never runs the files of two builds together, and a
+web server of your own may let the folder be kept for as long as it likes, while `index.html` is
+asked for anew. Beside the page stays what has an address of its own: `manifest.webmanifest`,
+`assets/` and the `data/` that the mock starts with.
+
+A tab that was open while a newer build took the place of its own still asks for the older folder.
+Once that is gone, a page the tab has not opened yet cannot be loaded, and its window says to reload
+the application. A server that keeps the folders of earlier builds for a while spares its users that.
+
+`.github/workflows/ci.yml` checks, tests and publishes it from
 `main`, with Storybook (`apps/storybook/dist`) under `storybook/` and
 [developer-guideline.html](developer-guideline.html) under `docs/`. The published guideline holds the files its
-texts refer to, and shows them in place; to see it so, run
+texts refer to, and shows them in place, and it comes with the fonts it is shown in; to see it so, run
 `node packages/tooling/src/site/guideline.command.ts <folder>` and open the page in that folder. In a fork, set **Settings → Pages → Source** to *GitHub Actions*.
 
 The pages carry a Content-Security-Policy. A web server of your own should also send the headers in

@@ -101,8 +101,8 @@ const THAI = {
     'Keyboard shortcuts': 'คีย์ลัด',
     'Loading…': 'กำลังโหลด…',
     'Esc stops waiting': 'กด Esc เพื่อเลิกรอ',
-    'This page could not be loaded. Close it and open it again.':
-        'โหลดหน้านี้ไม่สำเร็จ ปิดแล้วเปิดใหม่อีกครั้ง',
+    'This page could not be loaded. Close it and open it again; if that fails too, reload the application.':
+        'โหลดหน้านี้ไม่สำเร็จ ปิดแล้วเปิดใหม่อีกครั้ง ถ้ายังไม่ได้ ให้โหลดแอปใหม่',
     'Magnify icons on hover': 'ขยายไอคอนเมื่อชี้',
     'Manage panels': 'จัดการแผง',
     'Maximise or restore': 'ขยาย / คืนขนาด',
