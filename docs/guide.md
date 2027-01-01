@@ -8,6 +8,11 @@ Rules are in [AGENTS.md](../AGENTS.md). This page says how the parts fit.
 point at the built `dist/` of those packages. The application's own `.ts` files are compiled by the
 dev server as the browser asks for them, and by `tsc` for `pnpm build`.
 
+An editor reads the types of the packages from `dist/` too, and git does not carry it. So
+`.githooks/post-merge` builds the packages after each `git merge` and `git pull`. Git does not run it
+after a rebase: when the editor then misses an export that the source has, run
+`pnpm exec turbo run build --filter='./packages/*'`.
+
 The dev server and `pnpm preview` answer only requests addressed to `localhost`, `127.0.0.1` or
 `[::1]`, so one opened through a tunnel or another host name gets 403: without that check, another
 web page could read the files.

@@ -21,7 +21,7 @@ behind the structure, how to start a feature and how to scale up, in Thai and En
 Needs Node 22.18 or later and pnpm 12.
 
 ```sh
-pnpm install    # installs, and turns on the pre-commit hook
+pnpm install    # installs, and turns on the git hooks
 pnpm dev        # the demo on http://localhost:5180, Storybook on http://localhost:6006
 ```
 
@@ -132,7 +132,7 @@ dekui/
 │   └── tooling/                check, dev server, static build, generator
 ├── docs/                       developer guide, recipes, hotel schema
 ├── .github/workflows/ci.yml    circular dependencies, check, test, build, publish to GitHub Pages
-├── .githooks/pre-commit        refuses a commit that fails one of them
+├── .githooks/                  pre-commit refuses a commit that fails one of them; post-merge builds the packages
 ├── AGENTS.md                   the rules for AI coding tools
 ├── turbo.json                  what each task needs and produces
 ├── pnpm-workspace.yaml         the workspaces and shared versions

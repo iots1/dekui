@@ -1,0 +1,7 @@
+#!/bin/sh
+# An editor reads the types of the packages from their dist/, which git does not carry: after a merge
+# or a pull it would report what the new sources export as missing. What did not change is cached.
+if ! output=$(pnpm exec turbo run build --filter='./packages/*' --output-logs=errors-only 2>&1); then
+    printf '%s\n' "$output" >&2
+    echo 'post-merge: merged, but dist/ of the packages was not built. Run: pnpm install && pnpm build' >&2
+fi
