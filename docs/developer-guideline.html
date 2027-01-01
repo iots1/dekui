@@ -1632,10 +1632,14 @@ checkOut(id: string): Promise&lt;IReservation&gt; {
 <thead><tr><th scope="col"><span lang="th">เกิดอะไร</span><span lang="en">What happened</span></th><th scope="col"><code>status</code></th><th scope="col"><span lang="th">ข้อความบนจอภาษาอังกฤษ</span><span lang="en">Message</span></th></tr></thead>
 <tbody>
 <tr><td><span lang="th">ติดต่อ server ไม่ได้</span><span lang="en">the server cannot be reached</span></td><td><code>0</code></td><td><code>Cannot reach the server</code></td></tr>
+<tr><td><span lang="th">server ไม่ตอบภายใน 30 วินาที</span><span lang="en">the server does not answer within 30 seconds</span></td><td><code>0</code></td><td><code>The server took too long to answer</code></td></tr>
+<tr><td><span lang="th">server ไม่รู้แล้วว่าใครถาม</span><span lang="en">the server no longer knows who asks</span></td><td><code>401</code></td><td><code>Your session has ended. Sign in again</code></td></tr>
 <tr><td><span lang="th">ไม่มีสิทธิ์</span><span lang="en">no permission</span></td><td><code>403</code></td><td><code>You have no permission to do this</code></td></tr>
 <tr><td><span lang="th">ไม่มี record นี้ หรือ path ผิด</span><span lang="en">no such record, or a wrong path</span></td><td><code>404</code></td><td><code>Record not found</code></td></tr>
 <tr><td><span lang="th">ตอบสำเร็จ แต่ไม่ผ่าน guard</span><span lang="en">it says all is well, but the guard refuses</span></td><td><code>200</code></td><td><code>The answer of the server could not be read (HTTP 200)</code></td></tr>
 </tbody></table></div>
+<p lang="th">30 วินาทีคือค่าตั้งต้น เปลี่ยนได้ด้วย <code>timeoutMs</code> ของ <code>ApiClient</code> และไม่นับตัวไฟล์ตอนอัปโหลด การเขียนที่หมดเวลา<strong>อาจสำเร็จไปแล้ว</strong>ที่ server หน้าจึงต้องอ่านใหม่ ส่วน 401 หน้าไม่ต้องทำอะไรเป็นพิเศษ ดู “ความล้มเหลวที่หน้าไม่ต้องจัดการเอง” ของ <a href="#presenter">presenter</a></p>
+<p lang="en">The 30 seconds are the default: <code>timeoutMs</code> of <code>ApiClient</code> changes them, and the bytes of an upload are not counted. A write that ran out of time <strong>may have been done</strong> on the server, so the page reads again. For a 401 a page does nothing of its own: see “Failures that a page leaves to the desktop” under the <a href="#presenter">presenter</a>.</p>
 <div class="pair">
 <div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// The page shows an empty plan:</i>
 <i>// “no rooms”, when the server was down.</i>
@@ -2342,6 +2346,19 @@ onClose: list.close,</code></pre></figure>
 <p lang="en">A read made of several requests hands the <code>signal</code> to each. The reservations list asks for the rooms, the guests named so, the stays, and the names of the guests shown: four requests. One that is not handed the signal goes on to its end. <code>apps/demo-hotel/src/modules/appointment-bc/tests/given-up-reads.test.ts</code> checks that each is.</p>
 <p lang="th">หน้าที่ไม่ใช่รายการ เช่น ผังห้องและปฏิทิน ยังไม่ส่ง signal: ปิดระหว่างโหลด คำตอบก็ยังมาถึงตามที่เล่าไว้ข้างบน</p>
 <p lang="en">The pages that are not lists, such as the room plan and the calendars, hand on no signal yet: closed while loading, they still get their answer, as told above.</p>
+<h3><span lang="th">ความล้มเหลวที่หน้าไม่ต้องจัดการเอง</span><span lang="en">Failures that a page leaves to the desktop</span></h3>
+<p lang="th">สองอย่างนี้ desktop ทำให้ทุกหน้า หน้าไม่ต้องเขียนอะไรเพิ่ม</p>
+<p lang="en">The desktop does two things for every page, which a page writes nothing for.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">เกิดอะไร</span><span lang="en">What happened</span></th><th scope="col"><span lang="th">desktop ทำอะไร</span><span lang="en">What the desktop does</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">server ไม่รู้แล้วว่าใครถาม (401)</span><span lang="en">the server no longer knows who asks (401)</span></td><td><span lang="th"><code>ApiClient</code> ต่ออายุ session หนึ่งครั้งด้วย <code>renewSession</code> แล้วส่งคำขอเดิมอีกรอบ ถ้าไม่สำเร็จ หรือไม่มี <code>renewSession</code> จะมีกล่อง “เซสชันของคุณสิ้นสุดแล้ว” ทับทุกอย่าง มีปุ่มเดียวคือ “เข้าสู่ระบบอีกครั้ง”</span><span lang="en"><code>ApiClient</code> renews the session once with <code>renewSession</code>, and sends the request again. When that fails, or there is no <code>renewSession</code>, a dialog over everything says “Your session has ended”, with one button: “Sign in again”</span></td></tr>
+<tr><td><span lang="th">promise ล้มเหลวโดยไม่มีหน้าไหน <code>catch</code></span><span lang="en">a promise fails, and no page caught it</span></td><td><span lang="th">ขึ้นข้อความที่มุมจอ: คำของ <code>ApiError</code> หรือประโยคกลางๆ หนึ่งประโยคสำหรับ error ของโค้ด ส่วนตัว error อยู่ใน console</span><span lang="en">a message in the corner: the words of an <code>ApiError</code>, or one general sentence for an error of the code, which itself stays in the console</span></td></tr>
+</tbody></table></div>
+<p lang="th">เราลองให้ session หมด แล้วเปิดหน้าแขก: ตารางขึ้น “โหลดข้อมูลไม่สำเร็จ” พร้อมเหตุผล และกล่องของ desktop ขึ้นทับ <kbd>Esc</kbd> ปิดกล่องไม่ได้ และ <kbd>Enter</kbd> ที่กดทันทีไม่มีผล ปุ่มเริ่มทำงานหลังผ่านไปหนึ่งวินาที เพื่อไม่ให้ <kbd>Enter</kbd> ที่ตั้งใจกดในฟอร์มไปกดปุ่มนี้แทน เราลองบันทึกแขกใหม่หลัง session หมดด้วย: ฟอร์มยังเปิดอยู่พร้อมข้อความ และไม่มีอะไรถูกเขียน</p>
+<p lang="en">We let the session end, and opened the guests page: the grid said “Could not load” with the reason, and the desktop’s dialog came up over it. <kbd>Esc</kbd> did not close the dialog, and an <kbd>Enter</kbd> pressed at once did nothing: the button works after a second, so that an <kbd>Enter</kbd> meant for a form does not press it. We also saved a new guest after the end: the form stayed open with the message, and nothing was written.</p>
+<p lang="th">ข้อความที่มุมจอเป็นแค่ตาข่ายกันตก ไม่ใช่วิธีรายงาน หน้าที่รู้ว่าอะไรล้มเหลวต้อง <code>catch</code> เอง เพราะบอกได้มากกว่า เช่น ให้ลองใหม่ หรืออ่านใหม่หลังเขียนไม่สำเร็จ การอ่านที่ถูกยกเลิกและ 401 ไม่ขึ้นข้อความนี้</p>
+<p lang="en">The message in the corner is a net, not a way to report. A page that knows what failed catches it, because it can say more: try again, or read again after a write that failed. A read that was given up and a 401 are not told there.</p>
 <h3><span lang="th">จากกดปุ่มถึงข้อความแจ้ง</span><span lang="en">From key press to message</span></h3>
 <ol>
 <li><span lang="th">ปุ่มใน <code>keymap</code> เรียกฟังก์ชันของงาน</span><span lang="en">A key of the <code>keymap</code> calls the function of the action.</span></li>
@@ -2917,7 +2934,7 @@ ctx.toast(
 <ul><li><span lang="th">route, command, ปุ่มใน <code>keymap</code>, เมนูผู้ใช้ และผลค้นหา ใส่ <code>permission</code> ได้ launcher กับ Dock ตาม command ของมัน</span><span lang="en">A route, a command, a <code>keymap</code> binding, a user menu item and a search result take <code>permission</code>. The launcher and the Dock follow their command.</span></li>
 <li><span lang="th">เมื่อมีการจำกัดสิทธิ์ <strong>route ที่ไม่ระบุ <code>permission</code> จะเปิดไม่ได้</strong> generator จึงใส่ <code>page:view_&lt;page&gt;</code> ให้หน้าใหม่</span><span lang="en">Under access control <strong>a route that names no <code>permission</code> is closed</strong>, so the generator gives a new page <code>page:view_&lt;page&gt;</code>.</span></li>
 <li><span lang="th">ปุ่มและเมนูที่หน้าสร้างเอง ให้ถาม <code>ctx.isAllowed()</code> ก่อน</span><span lang="en">For the buttons and menus a page builds itself, ask <code>ctx.isAllowed()</code> first.</span></li>
-<li><span lang="th">ในเดโม mock ปฏิเสธเหมือน server (<code>403 FORBIDDEN</code> และไม่เขียนอะไร) ตารางระบุ <code>permissions</code> ของแต่ละ request เมื่อผู้ใช้มีรายการ <code>permissions</code> สิ่งที่ตารางไม่ระบุจะถูกปฏิเสธ</span><span lang="en">In the demo the mock refuses as a server does (<code>403 FORBIDDEN</code>, nothing written). A table names the <code>permissions</code> of each request; to a user with a <code>permissions</code> list, what it does not name is refused.</span></li>
+<li><span lang="th">ในเดโม mock ปฏิเสธเหมือน server (<code>403 FORBIDDEN</code> และไม่เขียนอะไร) ตารางระบุ <code>permissions</code> ของแต่ละ request เมื่อผู้ใช้มีรายการ <code>permissions</code> สิ่งที่ตารางไม่ระบุจะถูกปฏิเสธ ถ้ายังไม่มีใครเข้าสู่ระบบ คำตอบเป็น <code>401 UNAUTHORIZED</code> แทน</span><span lang="en">In the demo the mock refuses as a server does (<code>403 FORBIDDEN</code>, nothing written). A table names the <code>permissions</code> of each request; to a user with a <code>permissions</code> list, what it does not name is refused. While nobody is signed in, the answer is <code>401 UNAUTHORIZED</code> instead.</span></li>
 <li><span lang="th">use case ที่เขียนมากกว่าหนึ่งครั้ง หรือที่ server ต้องตรวจกติกาซ้ำ เช่น เช็กอิน เป็นคำขอเดียว ตารางของ mock ประกาศไว้ใน <code>actions</code> เช่น <code>POST /reservations/:id/check-out</code> ซึ่งระบุ <code>permission</code> ของตัวเอง เขียนได้ครบหรือไม่เขียนเลย และตัดสินกติกาจากแถวที่เก็บอยู่ตอนนั้น repository เรียกด้วย <code>ApiClient.act</code></span><span lang="en">A use case that writes more than once, or whose rule the server asks again, such as the check-in, is one request. A table of the mock declares it in <code>actions</code>, such as <code>POST /reservations/:id/check-out</code>, with a <code>permission</code> of its own. It writes all or nothing, and asks the rule of the rows as they are stored. A repository calls it with <code>ApiClient.act</code>.</span></li>
 <li><span lang="th">ตารางบอกได้ว่าคอลัมน์ไหนให้เฉพาะคนที่มีสิทธิ์ (<code>withheld</code>) คนอื่นยังอ่านแถวได้ แต่คำตอบไม่มีคอลัมน์นั้น และ filter หรือ sort ด้วยคอลัมน์นั้นจะถูกปฏิเสธ type และ guard ของการอ่านแบบแคบจึงมีเฉพาะสิ่งที่ได้เสมอ</span><span lang="en">A table can say which columns only some are given (<code>withheld</code>). Others still read the row, without them, and may not filter or sort by them. So a narrow read has a type and a guard of only what is always there.</span></li>
 </ul>
@@ -2960,6 +2977,26 @@ ctx.toast(
     baseUrl: 'https://api.example.com',
     fetch: (url, init) =&gt; window.fetch(url, init),
 });</code></pre></figure>
+<p lang="th">server จริงมี session ที่หมดอายุได้ ให้ <code>ApiClient</code> มี <code>renewSession</code> ซึ่งต่ออายุ session หรือ reject และให้ <code>startDesktop</code> มี <code>signIn</code> ซึ่งบอกว่าปุ่ม “เข้าสู่ระบบอีกครั้ง” พาไปไหน ไม่ใส่ <code>signIn</code> แอปจะโหลดใหม่</p>
+<p lang="en">A real server has sessions that end. Give <code>ApiClient</code> a <code>renewSession</code>, which gets the session going again or rejects, and <code>startDesktop</code> a <code>signIn</code>, which is where “Sign in again” leads. Without <code>signIn</code> the application is loaded again.</p>
+<figure class="code"><figcaption><span lang="th">ต่ออายุ session และบอกว่าเข้าสู่ระบบที่ไหน</span><span lang="en">renew the session, and say where to sign in</span></figcaption><pre tabindex="0"><code>const api = new ApiClient({
+    baseUrl: 'https://api.example.com',
+    fetch: (url, init) =&gt; window.fetch(url, init),
+    <i>// It asks the server by itself: through `api` it would wait for its own answer.</i>
+    renewSession: async () =&gt; {
+        const address = 'https://api.example.com/session/renew';
+        const answer = await window.fetch(address, { method: 'POST' });
+        if (!answer.ok) throw new Error('The session was not renewed');
+    },
+});
+
+await startDesktop({
+    <i>// …</i>
+    api,
+    signIn: () =&gt; window.location.assign('/sign-in'),
+});</code></pre></figure>
+<p lang="th">คำขอที่ถูกปฏิเสธพร้อมกันใช้การต่ออายุครั้งเดียวร่วมกัน และรอการต่ออายุไม่นานกว่ารอคำตอบหนึ่งครั้ง การส่งคำขอเขียนซ้ำหลังต่ออายุจะถูกต้องก็ต่อเมื่อ server ตอบ 401 <strong>ก่อน</strong>ลงมือทำอะไร ข้อนี้ต้องตรวจกับ server ของคุณเอง แอปนี้ยังไม่ได้ลองกับ server จริง</p>
+<p lang="en">Requests refused together share one renewal, and it is waited for no longer than an answer. To send a write again after the renewal is sound only when the server answers 401 <strong>before</strong> it does anything. Check that with your own server: this application has not been tried against a real one.</p>
 </section>
 <section class="topic" aria-labelledby="testing">
 <h2 id="testing" tabindex="-1"><span lang="th">เขียน test</span><span lang="en">Writing tests</span></h2>
