@@ -82,6 +82,15 @@ writes it, so the page is fetched when it is first opened: a manifest imports no
 - The body of a write has the type of its DTO, or of a draft that is sent as it is: `ApiClient` takes any object, so a
   wrong key is noticed by nothing else.
 
+What the names mean here:
+
+- **Repository**: asks the server about one kind of record and hands on models. Every request of an application goes
+  through one. It may also send an action of that record, such as `checkOut`. It decides no rule.
+- **Operations service**: a facade over what several contexts give, in `src/operations/`. It asks their repositories,
+  never the server itself.
+- **Store**: what the browser keeps, such as the session that was chosen. It asks no server.
+- **`ctx.services`**: what is built once and given to a page, a repository or a facade.
+
 Beside the layers, `<module>.text.ts` holds the module's words; any layer may read it. A use case returns a code
 all the same, and the presenter finds the words: [.claude/rules/domain-and-data.md](.claude/rules/domain-and-data.md),
 which also says when a list may be read whole.
