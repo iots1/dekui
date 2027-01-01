@@ -2,6 +2,7 @@ import { h } from '../core/dom.util.ts';
 import type { Child } from '../core/types/child.type.ts';
 import { t } from '../i18n/shell.text.ts';
 import { formatCombo } from '../keymap/keyboard.service.ts';
+import { createAsker } from '../utils/asker.util.ts';
 import { finishDialog, openDialog } from '../widgets/dialog.component.ts';
 import { createListbox } from '../widgets/listbox.component.ts';
 import type { IPaletteOptions } from './interfaces/palette-options.interface.ts';
@@ -19,7 +20,7 @@ export async function openCommandPalette({
     search,
     query: initialQuery = '',
 }: IPaletteOptions): Promise<void> {
-    let ticket = 0;
+    const records = createAsker(search);
     const pick = (item: Result): void => finishDialog(input, item);
     const list = createListbox<Result>({ renderItem: renderResult, onPick: pick });
     const input = h('input', {
@@ -32,18 +33,20 @@ export async function openCommandPalette({
 
     async function update(): Promise<void> {
         const query = input.value.trim().toLowerCase();
-        const current = ++ticket;
         const matched = commands.filter((command) =>
             `${command.title} ${command.detail ?? ''}`.toLowerCase().includes(query),
         );
         // The commands at once: Enter pressed while records are still on their way must not run
         // a command that what was typed has ruled out.
         list.setItems(matched);
-        if (query.length < 2) return;
-        const records = await search(query);
-        if (current !== ticket || records.length === 0) return;
+        if (query.length < 2) {
+            records.drop();
+            return;
+        }
+        const found = await records.ask(query);
+        if (found === undefined || found.length === 0) return;
         // The arrows may have moved while the records were read.
-        list.setItems([...matched, ...records], Math.max(0, list.index));
+        list.setItems([...matched, ...found], Math.max(0, list.index));
     }
 
     input.addEventListener('input', () => void update());
@@ -63,5 +66,6 @@ export async function openCommandPalette({
     void update();
 
     const chosen = await closed;
+    records.drop();
     chosen?.run();
 }

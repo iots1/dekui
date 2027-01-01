@@ -88,9 +88,9 @@ export class GuestRepository {
     }
 
     /** The first guests that the list page would find for the keyword. */
-    async search(keyword: string, limit: number): Promise<IGuest[]> {
+    async search(keyword: string, limit: number, options: IReadOptions = {}): Promise<IGuest[]> {
         const query = { page: 1, limit, sort: undefined, search: keyword };
-        return (await this.findListPage(query)).rows;
+        return (await this.findListPage(query, options)).rows;
     }
 
     save(draft: IGuestDraft, id?: string): Promise<IGuest> {

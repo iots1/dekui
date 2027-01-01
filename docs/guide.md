@@ -47,7 +47,9 @@ modules give a service the same name.
 
 `search` adds to the desktop search and the palette, `dashboard` adds numbers and lists to the
 desktop, `userMenu` and `init` are the rest; a search or dashboard that fails is reported and leaves
-the others in place. `IAppModule` in
+the others in place. A `search` is asked at each letter that is typed, and is handed a `signal` third:
+it hands that to the requests it makes, `guests.search(keyword, limit, { signal })`, so that the next
+letter, or the palette closing, gives them up. `IAppModule` in
 `packages/desktop-shell/src/core/interfaces/app-module.interface.ts` describes each.
 
 ## A page

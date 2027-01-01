@@ -22,8 +22,8 @@ export interface IApp {
     desktop: { pin: (shortcut: IShortcut) => void };
     toast: (message: string, tone?: ToastTone) => void;
     dialog: <Value>(options: IDialogOptions<Value>) => Promise<Value | null>;
-    /** Searches the records of every app. */
-    search: (keyword: string) => Promise<ISearchResult[]>;
+    /** Searches the records of every app. `signal` gives the search up: see `IAppModule.search`. */
+    search: (keyword: string, signal?: AbortSignal) => Promise<ISearchResult[]>;
     commands: () => ICommand[];
     /** Today's numbers and lists, one for each module that has any and could give them. */
     dashboards: () => Promise<IDashboard[]>;

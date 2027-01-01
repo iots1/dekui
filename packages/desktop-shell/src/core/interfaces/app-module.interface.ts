@@ -17,7 +17,11 @@ export interface IAppModule {
     routes?: IRoute[];
     commands?: (app: IApp) => ICommand[];
     launcher?: ILauncherEntry[];
-    search?: (keyword: string, app: IApp) => Promise<ISearchResult[]>;
+    /**
+     * Asked at each letter that is typed. `signal` gives the search up, when another letter follows
+     * or the box is gone: hand it to every request that the search makes.
+     */
+    search?: (keyword: string, app: IApp, signal: AbortSignal) => Promise<ISearchResult[]>;
     dashboard?: (app: IApp) => Promise<IDashboard>;
     userMenu?: (app: IApp) => IUserMenuItem[];
 }

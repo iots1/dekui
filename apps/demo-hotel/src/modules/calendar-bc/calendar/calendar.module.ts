@@ -68,9 +68,9 @@ const calendar: IAppModule = {
             command: 'calendar.open',
         },
     ],
-    search: async (keyword, app) => {
+    search: async (keyword, app, signal) => {
         if (!app.isAllowed(CALENDAR_PERMISSIONS.main)) return [];
-        const events = await app.services.calendar.findMatching(keyword);
+        const events = await app.services.calendar.findMatching(keyword, { signal });
         return findEvents(events, keyword, todayIso())
             .slice(0, MAX_SEARCH_RESULTS)
             .map(({ event, starts_at }) => ({

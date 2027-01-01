@@ -1,5 +1,11 @@
 /** /events */
-import { addMinutes, atOf, type ApiClient, type IServiceDeps } from '@dekui/desktop-shell';
+import {
+    addMinutes,
+    atOf,
+    type ApiClient,
+    type IReadOptions,
+    type IServiceDeps,
+} from '@dekui/desktop-shell';
 
 import { EVENT_ACTIONS } from '../../domain/constants/actions.constants.ts';
 import type { IEventDraft } from '../../domain/interfaces/event-draft.interface.ts';
@@ -75,14 +81,15 @@ export class EventRepository {
     }
 
     /** Single events and series that may hold the keyword: `findEvents` decides which do. */
-    findMatching(keyword: string): Promise<ICalendarEvent[]> {
+    findMatching(keyword: string, options: IReadOptions = {}): Promise<ICalendarEvent[]> {
         // `findEvents` reads the fields as one line of words, so whatever matches has the first
         // word of the keyword inside one field.
         const [word = ''] = keyword.trim().split(' ');
-        return this.#api.findAll(EVENTS_PATH, isCalendarEvent, {
+        const query = {
             filter: ['recurring_event_id||$isnull||'],
             or: SEARCHED_COLUMNS.map((column) => `${column}||$cont||${word}`),
-        });
+        };
+        return this.#api.findAll(EVENTS_PATH, isCalendarEvent, query, options);
     }
 
     create(draft: IEventDraft): Promise<ICalendarEvent> {

@@ -176,3 +176,12 @@ test('what a list reads of the guests is given up with the list', async () => {
     await assert.rejects(guests.findByName('hana', gone), isGivenUp);
     await assert.rejects(guests.findNamesByIds(['hana'], gone), isGivenUp);
 });
+
+test('what a search over every module reads of the guests is given up with the search', async () => {
+    const guests = service(PEOPLE);
+    const gone = { signal: AbortSignal.abort() };
+    await assert.rejects(
+        guests.search('hana', 8, gone),
+        (error) => error instanceof ApiError && error.isAborted,
+    );
+});

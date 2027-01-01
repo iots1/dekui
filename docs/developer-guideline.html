@@ -2231,14 +2231,17 @@ const room = allRooms.find(({ id }) =&gt; id === contract.room_id);</code></pre>
 <figure class="code" data-source="packages/desktop-shell/src/shell/answers.util.ts"><figcaption><span lang="th">ตัวที่ล้มถูกแจ้งและข้ามไป ตัวอื่นยังอยู่</span><span lang="en">what failed is told and left out; the others stay</span><code class="file">packages/desktop-shell/src/shell/answers.util.ts</code></figcaption><pre tabindex="0"><code>export async function answersOf&lt;Answer&gt;(
     asked: Promise&lt;Answer&gt;[],
     onError: (error: unknown) =&gt; void,
+    signal?: AbortSignal,
 ): Promise&lt;Answer[]&gt; {
     const settled = await Promise.allSettled(asked);
     return settled.flatMap((outcome) =&gt; {
         if (outcome.status === 'fulfilled') return [outcome.value];
-        onError(outcome.reason);
+        if (signal?.aborted !== true) onError(outcome.reason);
         return [];
     });
 }</code></pre></figure>
+<p lang="th"><code>signal</code> เป็นของการค้นหารวม: เมื่อการค้นถูกยกเลิกแล้ว ความล้มเหลวของมันไม่ต้องแจ้งใคร (ดู “คำตอบที่มาช้า” ข้างล่าง)</p>
+<p lang="en">The <code>signal</code> is that of the search across modules: once the search was given up, its failure is told to nobody (see “A late answer” below).</p>
 <p lang="th">ใน presenter ให้ถามตัวเองว่า ถ้าส่วนนี้อ่านไม่ได้ ส่วนที่เหลือยังมีประโยชน์ไหม ถ้ามี อย่าให้มันพาส่วนอื่นล้มไปด้วย</p>
 <p lang="en">In a presenter ask: if this part cannot be read, is the rest still of use? If it is, do not let one take the others with it.</p>
 <h3><span lang="th">คำตอบที่มาช้า</span><span lang="en">A late answer</span></h3>
@@ -2344,6 +2347,13 @@ close(): void {
 onClose: list.close,</code></pre></figure>
 <p lang="th">การอ่านที่มีหลายคำขอต้องส่ง <code>signal</code> ให้ครบทุกตัว รายการจองอ่านห้อง แขกที่ชื่อตรงกับคำค้น การจอง และชื่อแขกของแถวที่แสดง รวมสี่คำขอ ตัวที่ไม่ได้รับ signal จะวิ่งต่อจนจบ <code>apps/demo-hotel/src/modules/appointment-bc/tests/given-up-reads.test.ts</code> ตรวจว่าได้รับครบ</p>
 <p lang="en">A read made of several requests hands the <code>signal</code> to each. The reservations list asks for the rooms, the guests named so, the stays, and the names of the guests shown: four requests. One that is not handed the signal goes on to its end. <code>apps/demo-hotel/src/modules/appointment-bc/tests/given-up-reads.test.ts</code> checks that each is.</p>
+<p lang="th">ช่องค้นหาของ desktop และ palette ทำแบบเดียวกัน ทั้งสองถาม <code>search</code> ของทุก module ทุกครั้งที่พิมพ์หนึ่งตัวอักษร kit จึงส่ง <code>signal</code> ให้ <code>search</code> เป็นตัวที่สาม แล้วยกเลิกเมื่อมีตัวอักษรถัดไป เมื่อคำค้นสั้นกว่าสองตัวอักษร หรือเมื่อ palette ปิด module แค่ส่งต่อให้คำขอของมัน</p>
+<p lang="en">The search box of the desktop and the palette do the same. Both ask the <code>search</code> of every module at each letter that is typed, so the kit hands <code>search</code> a <code>signal</code> third, and gives the search up when the next letter follows, when fewer than two letters are left, or when the palette closes. A module only hands it on to its requests.</p>
+<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/guests/guests.module.ts"><figcaption><span lang="th">search ของ module แขก</span><span lang="en">the search of the guests</span><code class="file">modules/guest-bc/guests/guests.module.ts</code></figcaption><pre tabindex="0"><code>async function search(keyword: string, app: IApp, signal: AbortSignal): Promise&lt;ISearchResult[]&gt; {
+    if (!app.isAllowed(GUESTS_PERMISSIONS.list)) return [];
+    const found = await app.services.guests.search(keyword, GUEST_SEARCH_LIMIT, { signal });</code></pre></figure>
+<p lang="th">search ที่ล้มเหลวหลังถูกยกเลิกจะไม่ถูกรายงาน เพราะไม่มีใครรอคำตอบนั้นแล้ว ส่วนที่ล้มเหลวขณะยังรออยู่ขึ้น toast เหมือนเดิม และผลของ module อื่นยังแสดง</p>
+<p lang="en">A search that fails after it was given up is not reported: nobody waits for its answer. One that fails while it is still wanted shows a toast as before, and what the other modules found is still shown.</p>
 <p lang="th">หน้าที่ไม่ใช่รายการ เช่น ผังห้องและปฏิทิน ยังไม่ส่ง signal: ปิดระหว่างโหลด คำตอบก็ยังมาถึงตามที่เล่าไว้ข้างบน</p>
 <p lang="en">The pages that are not lists, such as the room plan and the calendars, hand on no signal yet: closed while loading, they still get their answer, as told above.</p>
 <h3><span lang="th">ความล้มเหลวที่หน้าไม่ต้องจัดการเอง</span><span lang="en">Failures that a page leaves to the desktop</span></h3>

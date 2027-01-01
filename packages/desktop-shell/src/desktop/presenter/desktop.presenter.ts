@@ -2,6 +2,7 @@ import type { IApp } from '../../core/interfaces/app.interface.ts';
 import type { IDashboard } from '../../core/interfaces/dashboard.interface.ts';
 import { localized } from '../../i18n/i18n.util.ts';
 import { t } from '../../i18n/shell.text.ts';
+import { createAsker } from '../../utils/asker.util.ts';
 import { messageOf } from '../../utils/error.util.ts';
 import { joinFacts } from '../../utils/text.util.ts';
 import type { IMenuItem } from '../../widgets/interfaces/menu-item.interface.ts';
@@ -75,7 +76,7 @@ export function createDesktop(
     }));
     let presets: IWallpaperPreset[] = [];
     let records: IDesktopShortcut[] = [];
-    let ticket = 0;
+    const finder = createAsker(app.search);
 
     const view = createDesktopView({
         more: () => openApps(),
@@ -407,9 +408,13 @@ export function createDesktop(
 
     async function search(): Promise<void> {
         const query = view.query();
-        const current = ++ticket;
-        const found = query.length >= 2 ? await app.search(query) : [];
-        if (current === ticket) view.showResults(found);
+        if (query.length < 2) {
+            finder.drop();
+            view.showResults([]);
+            return;
+        }
+        const found = await finder.ask(query);
+        if (found !== undefined) view.showResults(found);
     }
 
     async function refresh(): Promise<void> {

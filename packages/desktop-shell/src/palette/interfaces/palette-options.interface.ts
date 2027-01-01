@@ -3,7 +3,8 @@ import type { ISearchResult } from '../../core/interfaces/search-result.interfac
 
 export interface IPaletteOptions {
     commands: ICommand[];
-    search: (keyword: string) => Promise<ISearchResult[]>;
+    /** `signal` gives the search up, when another letter is typed or the palette closes. */
+    search: (keyword: string, signal: AbortSignal) => Promise<ISearchResult[]>;
     /** Typed in already when it opens. */
     query?: string | undefined;
 }

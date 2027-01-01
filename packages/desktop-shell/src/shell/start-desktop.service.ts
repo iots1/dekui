@@ -125,13 +125,16 @@ export async function startDesktop({
             return desktop;
         },
         /** Records found across modules, for the desktop's search box and the command palette. */
-        search: async (query) =>
+        search: async (query, signal = new AbortController().signal) =>
             offeredResults(
                 user,
                 (
                     await answersOf(
-                        modules.flatMap((appModule) => appModule.search?.(query, app) ?? []),
+                        modules.flatMap(
+                            (appModule) => appModule.search?.(query, app, signal) ?? [],
+                        ),
                         reportError,
+                        signal,
                     )
                 ).flat(),
                 routes,

@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, ApiClient, createMemoryFiles, createMockFetch } from '@dekui/desktop-shell';
+import {
+    addDays,
+    ApiClient,
+    ApiError,
+    createMemoryFiles,
+    createMockFetch,
+} from '@dekui/desktop-shell';
 
 import { MAX_RULE_INTERVAL } from '../calendar/domain/constants/recurrence.constants.ts';
 import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';
@@ -723,5 +729,13 @@ test('calendar: a search by the server finds what searching every event found', 
     assert.deepEqual(
         (await service.findMatching('lobby')).map(({ id }) => id),
         ['place'],
+    );
+});
+
+test('what a search reads of the events is given up with the search', async () => {
+    const service = seeded([]);
+    await assert.rejects(
+        service.findMatching('lobby', { signal: AbortSignal.abort() }),
+        (error) => error instanceof ApiError && error.isAborted,
     );
 });

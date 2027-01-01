@@ -13,9 +13,9 @@ declare module '@dekui/desktop-shell' {
     interface Services extends IGuestsServices, IGuestsNeeds {}
 }
 
-async function search(keyword: string, app: IApp): Promise<ISearchResult[]> {
+async function search(keyword: string, app: IApp, signal: AbortSignal): Promise<ISearchResult[]> {
     if (!app.isAllowed(GUESTS_PERMISSIONS.list)) return [];
-    const found = await app.services.guests.search(keyword, GUEST_SEARCH_LIMIT);
+    const found = await app.services.guests.search(keyword, GUEST_SEARCH_LIMIT, { signal });
     return found.map((guest) => ({
         title: localized(guest.name),
         detail: t('Guest · {phone}', { phone: guest.phone }),
