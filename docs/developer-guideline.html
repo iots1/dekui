@@ -1456,8 +1456,8 @@ return this.#api.update(path, isRoom, dto);</code></pre></div>
 </section>
 <section class="topic" aria-labelledby="repository">
 <h2 id="repository" tabindex="-1"><span lang="th">Repository: คุยกับ server</span><span lang="en">Repository: asks the server</span></h2>
-<p lang="th">repository คือ<strong>ที่เดียว</strong>ที่รู้จัก URL ของ record ชนิดหนึ่ง ทุกหน้าที่อยากได้ห้องต้องถามผ่านตัวนี้</p>
-<p lang="en">A repository is the <strong>only place</strong> that knows the URL of one kind of record. Every page that wants rooms asks here.</p>
+<p lang="th"><strong>repository</strong> คือ<strong>ที่เดียว</strong>ที่ถาม server เรื่อง record ชนิดหนึ่ง ทุกหน้าที่อยากได้ห้องต้องถามผ่าน <code>RoomRepository</code> ทุกหน้าที่อยากได้การจองถามผ่าน <code>ReservationRepository</code> เทียบกับโรงแรมคือพนักงานคนเดียวที่ถือเบอร์โทรของคลังเอกสาร คนอื่นบอกว่าอยากรู้อะไร เช่น “วันนี้ใครต้องเข้าพักบ้าง” คนนี้โทรถาม ตรวจว่าเอกสารที่ส่งมาครบ แล้วยื่นให้ ไม่มีใครต้องรู้เบอร์ และคนนี้ไม่ตัดสินใจแทนใคร</p>
+<p lang="en">A <strong>repository</strong> is the <strong>only place</strong> that asks the server about one kind of record. Every page that wants rooms asks <code>RoomRepository</code>; every page that wants reservations asks <code>ReservationRepository</code>. In hotel terms it is the one clerk who has the phone number of the archive. Others say what they want to know, such as “who is due today?” The clerk calls, checks that the papers are complete, and hands them over. Nobody else needs the number, and the clerk decides nothing for anybody.</p>
 <figure class="code api" data-source="apps/demo-hotel/src/modules/property-bc/rooms/infrastructure/repositories/room.repository.ts"><figcaption><span lang="th">repository ของห้องทั้งตัว</span><span lang="en">the whole repository of rooms</span><code class="file">modules/property-bc/rooms/infrastructure/repositories/room.repository.ts</code></figcaption><pre tabindex="0"><code>export class RoomRepository {
     readonly #api: ApiClient;
 
@@ -1476,36 +1476,260 @@ return this.#api.update(path, isRoom, dto);</code></pre></div>
     }
 }</code></pre></figure>
 <h3><span lang="th">อ่านทีละบรรทัด</span><span lang="en">Line by line</span></h3>
-<ul>
-<li><span lang="th"><code>#api</code> คือ <code>ApiClient</code> ที่แอปสร้างไว้ตัวเดียวแล้วส่งเข้ามา repository ไม่ต้องรู้ว่าปลายทางเป็น mock หรือ server จริง</span><span lang="en"><code>#api</code> is the one <code>ApiClient</code> of the application, passed in. The repository cannot tell the mock from a real server.</span></li>
-<li><span lang="th"><code>isRoom</code> ตรวจคำตอบทุกแถวก่อนส่งต่อ คนเรียกจึงได้ <code>IRoom</code> ที่ตรวจแล้วเสมอ</span><span lang="en"><code>isRoom</code> checks every row, so the caller always gets a checked <code>IRoom</code>.</span></li>
-<li><span lang="th"><code>encodeURIComponent(id)</code> กัน id แปลกๆ ไม่ให้เปลี่ยน path</span><span lang="en"><code>encodeURIComponent(id)</code> keeps an odd id from changing the path.</span></li>
-<li><span lang="th">ชื่อ type ของ <code>dto</code> ทำให้พิมพ์ key ผิดแล้วรู้ทันที เพราะ <code>ApiClient</code> รับ object อะไรก็ได้</span><span lang="en">The type of <code>dto</code> catches a misspelt key, which nothing else would: <code>ApiClient</code> takes any object.</span></li>
-</ul>
-<h3><span lang="th">หน้าเรียกใช้อย่างไร</span><span lang="en">How a page uses it</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">บรรทัด</span><span lang="en">Line</span></th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
+<tbody>
+<tr><td><code>readonly #api</code></td><td><span lang="th"><code>#</code> ทำให้คนข้างนอกแตะไม่ได้ ทุกคนต้องถามผ่าน method</span><span lang="en"><code>#</code> keeps others out: everybody has to ask through a method</span></td></tr>
+<tr><td><code>constructor({ api })</code></td><td><span lang="th">รับ <code>ApiClient</code> ที่แอปสร้างไว้ตัวเดียว ไม่สร้างเอง จึงไม่รู้ว่าปลายทางเป็น <a href="#mock">server จำลอง</a> หรือของจริง</span><span lang="en">it is given the one <code>ApiClient</code> of the application and makes none, so it cannot tell the <a href="#mock">pretend server</a> from a real one</span></td></tr>
+<tr><td><code>Promise&lt;IRoom[]&gt;</code></td><td><span lang="th">คำตอบมาทีหลัง คนเรียกต้อง <code>await</code> และได้เป็น <strong>model</strong> เสมอ</span><span lang="en">the answer comes later, so the caller has to <code>await</code> it; what comes is always the <strong>model</strong></span></td></tr>
+<tr><td><code>ROOMS_PATH</code></td><td><span lang="th"><code>/rooms</code> เขียนไว้ที่เดียวใน <code>constants/</code></span><span lang="en"><code>/rooms</code>, written once, in <code>constants/</code></span></td></tr>
+<tr><td><code>isRoom</code></td><td><span lang="th"><a href="#model">guard</a> ที่ตรวจทุกแถวก่อนส่งต่อ ไม่ใส่ก็ไม่ compile</span><span lang="en">the <a href="#model">guard</a> that checks every row; without it this does not compile</span></td></tr>
+<tr><td><code>{ sort: 'number:asc' }</code></td><td><span lang="th">ให้ server เรียงตามเลขห้อง</span><span lang="en">the server sorts by room number</span></td></tr>
+<tr><td><code>encodeURIComponent(id)</code></td><td><span lang="th">กัน id แปลกๆ ไม่ให้เปลี่ยนความหมายของ path (ดูข้างล่าง)</span><span lang="en">keeps an odd id from changing what the path means (see below)</span></td></tr>
+<tr><td><code>const dto: IRoomStatusDTO</code></td><td><span lang="th">บอก type ให้ <a href="#dto">DTO</a> เพื่อให้พิมพ์ key ผิดแล้วรู้ทันที</span><span lang="en">the type of the <a href="#dto">DTO</a> catches a misspelt key</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เกิดอะไรขึ้นระหว่างทาง</span><span lang="en">What happens on the way</span></h3>
+<p lang="th"><code>findAll()</code> บรรทัดเดียวคือการคุยผ่าน HTTP หนึ่งรอบ นี่คือสิ่งที่วิ่งจริง ตัดให้เหลือห้องเดียว</p>
+<p lang="en">The one line <code>findAll()</code> is one exchange over HTTP. This is what travels, cut down to one room.</p>
+<figure class="code api"><figcaption><span lang="th">1. ที่ส่งไป</span><span lang="en">1. what is sent</span></figcaption><pre data-plain tabindex="0"><code>GET /api/rooms?sort=number:asc&amp;ignore_limit=true</code></pre></figure>
+<figure class="code api"><figcaption><span lang="th">2. ที่ server ตอบ: แถวอยู่ในซองหลายชั้น</span><span lang="en">2. what the server answers: the row lies in an envelope</span></figcaption><pre data-plain tabindex="0"><code>{
+  "status": { "code": 200000, "message": "Request Succeeded" },
+  "data": [
+    {
+      "type": "rooms",
+      "id": "r1",
+      "attributes": { "number": "101", "status": "READY" }
+    }
+  ],
+  "meta": { "pagination": { "total": 1 } }
+}</code></pre></figure>
+<figure class="code api"><figcaption><span lang="th">3. ที่ repository ส่งต่อ: แกะซองแล้ว ตรวจแล้ว</span><span lang="en">3. what the repository hands on: unpacked and checked</span></figcaption><pre tabindex="0"><code>[{ id: 'r1', number: '101', status: 'READY' }]</code></pre></figure>
+<p lang="th">คนแกะซองคือ <code>ApiClient</code> ของ kit repository จึงเหลือแค่บอกสามอย่าง: ถามที่ไหน ถามอะไร และตรวจด้วย guard ตัวไหน (ตัวอย่างตัด field ออกให้สั้น ของจริงต้องครบตาม <code>IRoom</code> ไม่อย่างนั้น guard ไม่ผ่าน)</p>
+<p lang="en">The kit’s <code>ApiClient</code> opens the envelope. That leaves the repository three things to say: where to ask, what to ask, and which guard checks it. (Fields are left out here; a real row needs all of <code>IRoom</code>, or the guard refuses it.)</p>
+<h3><span lang="th">มันมาถึงหน้าได้อย่างไร</span><span lang="en">How it reaches a page</span></h3>
+<p lang="th">ไม่มีใครเขียน <code>new RoomRepository(…)</code> ในหน้า มันถูกสร้างครั้งเดียวใน <a href="#module">manifest</a> ตอนแอปเริ่ม แล้วทุกหน้าหยิบตัวเดียวกันจาก <code>ctx.services</code></p>
+<p lang="en">No page writes <code>new RoomRepository(…)</code>. It is built once, in the <a href="#module">manifest</a>, when the application starts, and every page takes that one from <code>ctx.services</code>.</p>
+<figure class="code" data-source="apps/demo-hotel/src/modules/property-bc/rooms/rooms.module.ts"><figcaption><span lang="th">1. manifest สร้าง</span><span lang="en">1. the manifest builds it</span><code class="file">modules/property-bc/rooms/rooms.module.ts</code></figcaption><pre tabindex="0"><code>services: (deps): IRoomsServices =&gt; ({ rooms: new RoomRepository(deps) }),</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">2. หน้าหยิบไปใช้</span><span lang="en">2. a page takes it</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>const { rooms, roomDesk } = ctx.services;</code></pre></figure>
 <div class="pair">
-<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// in a presenter: lint refuses this</i>
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// In a presenter: lint refuses this</i>
 const answer = await fetch('/api/rooms');
 const rooms = await answer.json();</code></pre></div>
-<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// in a presenter</i>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// In a presenter</i>
 const { rooms } = ctx.services;
 const all = await rooms.findAll();</code></pre></div>
 </div>
-<p lang="th">ตัวซ้ายไม่ใช่แค่ผิดธรรมเนียม lint จะไม่ผ่านและบอกว่า <code>Unexpected use of 'fetch'. Ask through a repository in infrastructure/, which asks through ApiClient</code></p>
-<p lang="en">The left one is not just bad manners. Lint refuses it: <code>Unexpected use of 'fetch'. Ask through a repository in infrastructure/, which asks through ApiClient</code></p>
+<p lang="th">ตัวซ้ายไม่ใช่แค่ผิดธรรมเนียม: ข้อมูลไม่ผ่าน guard เลย, URL กระจายไปทุกหน้า และ lint ไม่ให้ผ่านโดยบอกว่า <code>Unexpected use of 'fetch'. Ask through a repository in infrastructure/, which asks through ApiClient</code></p>
+<p lang="en">The left one is not just bad manners. No guard sees the data, the URL is spread over the pages, and lint refuses it: <code>Unexpected use of 'fetch'. Ask through a repository in infrastructure/, which asks through ApiClient</code></p>
 <h3><span lang="th">ตั้งชื่อ method ตามคำถาม</span><span lang="en">Name a method for its question</span></h3>
-<p lang="th">ห้องมีจำนวนจำกัด <code>findAll()</code> จึงไม่เป็นไร แต่แขกและการจองเพิ่มทุกวัน ถ้าโหลดทั้งหมดมากรองเองจะช้าลงเรื่อยๆ ให้ server กรอง แล้วตั้งชื่อ method ตามสิ่งที่หน้าอยากรู้</p>
-<p lang="en">There are only so many rooms, so <code>findAll()</code> is fine. Guests and bookings grow every day, and loading them all to filter here gets slower and slower. Let the server filter, and name the method for what the page wants to know.</p>
+<p lang="th">ชื่อ method คือสิ่งที่คนอยากรู้ ไม่ใช่วิธีถาม presenter จึงอ่านเหมือนภาษาคน: <code>reservations.findDue(today)</code> และรายละเอียดการกรองอยู่ในนี้ที่เดียว</p>
+<p lang="en">A method is named for what somebody wants to know, not for how it is asked. So a presenter reads like plain speech, <code>reservations.findDue(today)</code>, and how to filter is said here alone.</p>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts"><figcaption><span lang="th">ใครต้องเข้าพักคืนนี้</span><span lang="en">who is due tonight?</span><code class="file">modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts</code></figcaption><pre tabindex="0"><code><i>/** Booked for tonight and not in yet: not a guest whose last night has passed. */</i>
+findDue(today: string): Promise&lt;IReservation[]&gt; {
+    return this.#findWhere(
+        'status||$eq||BOOKED',
+        `arrival_date||$lte||${today}`,
+        `departure_date||$gt||${today}`,
+    );
+}</code></pre></figure>
+<p lang="th">ตัวกรองหนึ่งตัวคือข้อความสามส่วน คั่นด้วย <code>||</code> คือ <strong>column, วิธีเทียบ, ค่า</strong> ทุกตัวต้องจริงพร้อมกัน</p>
+<p lang="en">A filter is text in three parts, with <code>||</code> between: <strong>the column, how to compare, the value</strong>. All of them have to hold.</p>
 <div class="scroll" tabindex="0"><table>
-<thead><tr><th scope="col"><span lang="th">หน้าต้องการ</span><span lang="en">The page needs</span></th><th scope="col"><span lang="th">เรียก</span><span lang="en">It calls</span></th></tr></thead>
+<thead><tr><th scope="col"><span lang="th">เขียน</span><span lang="en">You write</span></th><th scope="col"><span lang="th">อ่านว่า</span><span lang="en">Read it as</span></th></tr></thead>
 <tbody>
-<tr><td><span lang="th">หนึ่งหน้าของรายชื่อแขก พร้อมคำค้น</span><span lang="en">one page of the guest list, with a search</span></td><td><code>guests.findListPage(query)</code></td></tr>
-<tr><td><span lang="th">ชื่อแขกของแถวที่แสดงอยู่</span><span lang="en">the names of the guests of the rows shown</span></td><td><code>guests.findNamesByIds(ids)</code></td></tr>
-<tr><td><span lang="th">การจองที่ถึงกำหนดวันนี้</span><span lang="en">the stays due today</span></td><td><code>reservations.findDue(today)</code></td></tr>
+<tr><td><code>status||$eq||BOOKED</code></td><td><span lang="th">สถานะเท่ากับ <code>BOOKED</code></span><span lang="en">the status is <code>BOOKED</code></span></td></tr>
+<tr><td><code>arrival_date||$lte||2027-03-10</code></td><td><span lang="th">วันเข้าไม่เกินวันที่ 10</span><span lang="en">arrives on the 10th or before</span></td></tr>
+<tr><td><code>departure_date||$gt||2027-03-10</code></td><td><span lang="th">วันออกหลังวันที่ 10 คือยังมีคืนนี้ให้พัก</span><span lang="en">leaves after the 10th, so tonight is a night of the stay</span></td></tr>
+<tr><td><code>id||$in||a,b,c</code></td><td><span lang="th">id เป็นตัวใดตัวหนึ่งในนี้</span><span lang="en">the id is one of these</span></td></tr>
+<tr><td><code>name_th||$cont||อมรา</code></td><td><span lang="th">มีคำนี้อยู่ข้างใน</span><span lang="en">has this word in it</span></td></tr>
 </tbody></table></div>
+<h3><span lang="th">ทำไมไม่โหลดทั้งหมดมากรองเอง</span><span lang="en">Why not load them all and filter here?</span></h3>
+<p lang="th">ห้องมีจำนวนจำกัด <code>findAll()</code> จึงไม่เป็นไร แต่การจองเพิ่มทุกวัน เราลองกับการจอง 3,000 รายการ</p>
+<p lang="en">There are only so many rooms, so <code>findAll()</code> is fine. Reservations grow every day. We tried it with 3,000 of them.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ถาม</span><span lang="en">Asked</span></th><th scope="col"><span lang="th">ได้กี่แถว</span><span lang="en">Rows</span></th><th scope="col"><span lang="th">ข้อมูลที่วิ่งมา</span><span lang="en">What travelled</span></th></tr></thead>
+<tbody>
+<tr><td><code>findAll()</code></td><td>3,000</td><td><span lang="th">ราว 736,000 ตัวอักษร</span><span lang="en">about 736,000 characters</span></td></tr>
+<tr><td><code>findDue(today)</code></td><td>60</td><td><span lang="th">ราว 15,000</span><span lang="en">about 15,000</span></td></tr>
+<tr><td><span lang="th">หนึ่งหน้าของรายการ 20 แถว</span><span lang="en">one page of the list, 20 rows</span></td><td>20</td><td><span lang="th">ราว 5,000 พร้อมจำนวนทั้งหมด</span><span lang="en">about 5,000, with how many there are</span></td></tr>
+</tbody></table></div>
+<p lang="th">ปีหน้ามี 6,000 รายการ แถวแรกโตเป็นสองเท่า แถวสุดท้ายเท่าเดิม</p>
+<p lang="en">Next year there are 6,000. The first row doubles; the last stays as it is.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ตารางนี้</span><span lang="en">The table</span></th><th scope="col"><span lang="th">เช่น</span><span lang="en">Such as</span></th><th scope="col"><span lang="th">ถามแบบ</span><span lang="en">Ask with</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">มีจำนวนจำกัด</span><span lang="en">is bounded by the house</span></td><td><span lang="th">ห้อง ปฏิทิน</span><span lang="en">rooms, calendars</span></td><td><code>findAll()</code></td></tr>
+<tr><td><span lang="th">โตขึ้นเรื่อยๆ</span><span lang="en">grows with time</span></td><td><span lang="th">การจอง แขก สัญญา นัด</span><span lang="en">reservations, guests, contracts, events</span></td><td><span lang="th">method ที่กรอง หรือทีละหน้า</span><span lang="en">a method that filters, or a page at a time</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ทีละหน้า</span><span lang="en">A page at a time</span></h3>
+<p lang="th">ตารางที่พลิกหน้าได้ใช้ <code>findPage</code> ของ <code>ApiClient</code> ซึ่งตอบแถวของหน้านั้นพร้อมจำนวนทั้งหมด การค้นหา การเรียง และการตัดหน้าต้องทำที่ server ทั้งหมด เพราะเบราว์เซอร์มีแค่ 20 แถว เรียง 20 แถวนั้นเองไม่ได้แปลว่าเรียงทั้งตาราง</p>
+<p lang="en">A grid with pages uses <code>findPage</code> of <code>ApiClient</code>, which answers the rows of that page and how many there are in all. Searching, sorting and cutting are then all the server’s work: the browser has 20 rows, and to sort those is not to sort the table.</p>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">หนึ่งหน้าของแขก ตามคำที่ค้น</span><span lang="en">one page of guests, for what was typed</span><code class="file">modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>findListPage({ page, limit, sort, search }: IListQuery): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
+    const needle = asValue(search);
+    const or = needle === '' ? [] : containing(SEARCHED_COLUMNS, needle);
+    if (isPhoneKeyword(needle)) or.push(`phone||$digits||${needle}`);
+    return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or });
+}</code></pre></figure>
+<p lang="th"><code>filter</code> ต้องจริง<strong>ทุกข้อ</strong> ส่วน <code>or</code> จริง<strong>ข้อเดียว</strong>ก็พอ ที่นี่คำที่พิมพ์จะอยู่ในชื่อไทย ชื่ออังกฤษ อีเมล หรือเบอร์โทรก็ได้</p>
+<p lang="en">Of <code>filter</code>, <strong>every</strong> part has to hold. Of <code>or</code>, <strong>one</strong> is enough: here the word may be in the Thai name, the English name, the e-mail or the phone number.</p>
+<aside class="warn"><strong><span lang="th">ระวัง</span><span lang="en">Watch out</span></strong>
+<p lang="th"><code>or</code> ที่ว่างเปล่าแปลว่า <strong>ไม่กรอง</strong> ไม่ใช่ “ไม่เจอ” เราลองแล้ว: ค้นชื่อที่ไม่มีใครชื่อ แล้วส่ง <code>or</code> ว่างไป ได้การจองกลับมาทั้ง 3,000 รายการ <code>ReservationRepository</code> จึงใส่ตัวกรอง <code>NO_ROW</code> ที่ไม่มีแถวไหนผ่าน เมื่อไม่มีใครตรงกับคำค้น</p>
+<p lang="en">An empty <code>or</code> means <strong>no filter</strong>, not “nothing found”. We tried it: search for a name nobody has, send an empty <code>or</code>, and all 3,000 reservations come back. So when nobody matches, <code>ReservationRepository</code> adds <code>NO_ROW</code>, a filter that no row passes.</p>
+</aside>
+<h3><span lang="th">อย่าถามทีละแถว</span><span lang="en">Do not ask once for each row</span></h3>
+<p lang="th">ตารางการจองมีแค่ <code>guest_id</code> แต่จอต้องแสดงชื่อ จะถามชื่อทีละคนก็ได้ผลเหมือนกัน แต่ลองนับดู: 20 แถวคือ 20 คำขอ ส่วนการส่ง id ทั้งหมดไปครั้งเดียวคือ 1 คำขอ</p>
+<p lang="en">A row of the reservations has a <code>guest_id</code>, and the screen wants a name. To ask for each name works too, but count: 20 rows are 20 requests. All the ids in one go are 1.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// 20 rows: 20 requests</i>
+for (const stay of stays) {
+    await guests.findNamesByIds([stay.guest_id]);
+}</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// 20 rows: 1 request</i>
+const ids = stays.map(({ guest_id }) =&gt; guest_id);
+const names = await guests.findNamesByIds(ids);</code></pre></div>
+</div>
+<h3><span lang="th">เขียนข้อมูล</span><span lang="en">Writing</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">อยาก</span><span lang="en">You want to</span></th><th scope="col"><code>ApiClient</code></th><th scope="col"><span lang="th">ตัวอย่าง</span><span lang="en">Example</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">เพิ่ม</span><span lang="en">add</span></td><td><code>create</code></td><td><code>reservations.create(draft)</code></td></tr>
+<tr><td><span lang="th">แก้บางส่วน</span><span lang="en">change a part</span></td><td><code>update</code></td><td><code>rooms.setStatus(id, status)</code></td></tr>
+<tr><td><span lang="th">ลบ</span><span lang="en">delete</span></td><td><code>remove</code></td><td><code>guests.remove(id)</code></td></tr>
+<tr><td><span lang="th">ทำงานที่ server ต้องตรวจกติกาซ้ำ หรือเขียนหลายที่พร้อมกัน</span><span lang="en">do what the server has to check again, or what writes in several places</span></td><td><code>act</code></td><td><code>reservations.checkOut(id)</code></td></tr>
+<tr><td><span lang="th">แนบไฟล์</span><span lang="en">attach a file</span></td><td><code>upload</code></td><td><code>contractFiles.attach(id, file)</code></td></tr>
+</tbody></table></div>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts"><figcaption><span lang="th">เช็กเอาต์เขียนทั้งการจองและห้อง แต่เป็นคำขอเดียว</span><span lang="en">a check-out writes the stay and the room, in one request</span><code class="file">modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts</code></figcaption><pre tabindex="0"><code><i>/** Checks the stay out and leaves its room for cleaning: one request. */</i>
+checkOut(id: string): Promise&lt;IReservation&gt; {
+    const stay = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
+    return this.#api.act(`${stay}/${STAY_ACTIONS.checkOut}`, isReservation);
+}</code></pre></figure>
+<p lang="th">ถ้าแยกเป็นสองคำขอ แล้วเน็ตหลุดตรงกลาง แขกจะออกไปแล้วแต่ห้องยังไม่ถูกส่งไปทำความสะอาด</p>
+<p lang="en">As two requests, with the connection lost between them, the guest would be gone and the room never sent for cleaning.</p>
+<h3><span lang="th">ทำไมต้อง encodeURIComponent</span><span lang="en">Why encodeURIComponent?</span></h3>
+<p lang="th">id บางตัวมาจากช่องที่อยู่ของเบราว์เซอร์ ซึ่งใครจะพิมพ์อะไรก็ได้ เราลองขอแก้ห้อง <code>r1?x</code> ซึ่งไม่มีอยู่จริง</p>
+<p lang="en">Some ids come from the address bar, where anybody can type anything. We asked to change room <code>r1?x</code>, which does not exist.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ใส่ id ใน path แบบ</span><span lang="en">The id goes into the path</span></th><th scope="col"><span lang="th">ที่ส่งจริง</span><span lang="en">What is sent</span></th><th scope="col"><span lang="th">ผล</span><span lang="en">Result</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ตรงๆ</span><span lang="en">as it is</span></td><td><code>/rooms/r1?x</code></td><td><span lang="th"><strong>ห้อง r1 ถูกแก้</strong> เพราะ <code>?</code> ตัดส่วนท้ายทิ้ง</span><span lang="en"><strong>room r1 was changed</strong>: everything from <code>?</code> on is not part of the path</span></td></tr>
+<tr><td><span lang="th">ผ่าน <code>encodeURIComponent</code></span><span lang="en">through <code>encodeURIComponent</code></span></td><td><code>/rooms/r1%3Fx</code></td><td><span lang="th">404 ไม่มีห้องนี้ ถูกต้องแล้ว</span><span lang="en">404, no such room, as it should be</span></td></tr>
+</tbody></table></div>
+<p lang="th">ในตัวกรองก็เหมือนกัน: id ที่มี <code>||</code> หรือ <code>,</code> จะกลายเป็นคำถามอื่น</p>
+<p lang="en">The same goes for a filter: an id with <code>||</code> or <code>,</code> in it would become another question.</p>
+<h3><span lang="th">ถ้าถามแล้วไม่ได้คำตอบ</span><span lang="en">When no answer comes</span></h3>
+<p lang="th">ทุกความล้มเหลวออกมาเป็น <code>ApiError</code> ชนิดเดียว repository <strong>ไม่ใช้</strong> <code>catch</code> เพราะไม่รู้ว่าหน้าอยากทำอะไรต่อ ปล่อยให้ผ่านขึ้นไปถึง <span class="layer presenter">presenter/</span> ซึ่งแสดงด้วย <code>messageOf(error)</code></p>
+<p lang="en">Every failure comes out as one kind, an <code>ApiError</code>. A repository does <strong>not</strong> <code>catch</code> it: it cannot know what the page wants to do. It passes up to the <span class="layer presenter">presenter/</span>, which shows <code>messageOf(error)</code>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">เกิดอะไร</span><span lang="en">What happened</span></th><th scope="col"><code>status</code></th><th scope="col"><span lang="th">ข้อความบนจอภาษาอังกฤษ</span><span lang="en">Message</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ติดต่อ server ไม่ได้</span><span lang="en">the server cannot be reached</span></td><td><code>0</code></td><td><code>Cannot reach the server</code></td></tr>
+<tr><td><span lang="th">ไม่มีสิทธิ์</span><span lang="en">no permission</span></td><td><code>403</code></td><td><code>You have no permission to do this</code></td></tr>
+<tr><td><span lang="th">ไม่มี record นี้ หรือ path ผิด</span><span lang="en">no such record, or a wrong path</span></td><td><code>404</code></td><td><code>Record not found</code></td></tr>
+<tr><td><span lang="th">ตอบสำเร็จ แต่ไม่ผ่าน guard</span><span lang="en">it says all is well, but the guard refuses</span></td><td><code>200</code></td><td><code>The answer of the server could not be read (HTTP 200)</code></td></tr>
+</tbody></table></div>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// The page shows an empty plan:</i>
+<i>// “no rooms”, when the server was down.</i>
+async findAll(): Promise&lt;IRoom[]&gt; {
+    try {
+        return await this.#api.findAll(…);
+    } catch {
+        return [];
+    }
+}</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// The page is told, and can say so.</i>
+findAll(): Promise&lt;IRoom[]&gt; {
+    return this.#api.findAll(…);
+}</code></pre></div>
+</div>
+<p lang="th">ถ้า “ไม่เจอ” เป็นคำตอบปกติ ให้บอกไว้ใน type เช่น <code>findById</code> ตอบ <code>IReservation | undefined</code> ส่วน <code>contracts.findOne</code> โยน 404 เพราะหน้าเอกสารเปิดไม่ได้ถ้าไม่มีสัญญา</p>
+<p lang="en">Where “not there” is an ordinary answer, the type says so: <code>findById</code> answers <code>IReservation | undefined</code>. <code>contracts.findOne</code> throws the 404, because the page of a contract is nothing without one.</p>
+<h3><span lang="th">มันไม่จำอะไรเลย</span><span lang="en">It remembers nothing</span></h3>
+<p lang="th">เรียก <code>findAll()</code> สองครั้งคือสองคำขอ นี่คือตั้งใจ: แผนกต้อนรับอีกคนอาจเพิ่งเช็กอินแขก ข้อมูลที่จำไว้จะผิดโดยไม่มีใครรู้ หลังบันทึกทุกครั้งหน้าจึงอ่านใหม่ ถ้าต้องใช้ผลเดิมหลายที่ในหน้าเดียว ให้ <span class="layer presenter">presenter/</span> เก็บไว้ในตัวแปร</p>
+<p lang="en">Call <code>findAll()</code> twice, and two requests go out. That is on purpose: a colleague may have checked a guest in just now, and what was remembered would be wrong without anybody knowing. So a page reads again after each write. When one page needs the same rows in several places, its <span class="layer presenter">presenter/</span> keeps them in a variable.</p>
+<h3><span lang="th">ทำไมไม่มี interface คู่กัน</span><span lang="en">Why has it no interface of its own?</span></h3>
+<p lang="th">บางตำราให้มี <code>IRoomRepository</code> คู่กับทุกตัว เผื่อวันหนึ่งสลับไปใช้ตัวอื่น ที่นี่จุดที่สลับได้อยู่ต่ำกว่านั้นหนึ่งชั้น คือ <code>fetch</code> ที่ส่งให้ <code>ApiClient</code> เปลี่ยนที่เดียวแล้ว repository ทุกตัวคุยกับ server จริง interface ที่มีคนทำตามอยู่คนเดียวจึงเป็นแค่ไฟล์ที่ต้องแก้ตาม</p>
+<p lang="en">Some books pair each one with an <code>IRoomRepository</code>, in case it is swapped one day. Here the place to swap is one step lower: the <code>fetch</code> that <code>ApiClient</code> is given. Change it there, and every repository talks to a real server. An interface that one class follows is only one more file to keep up.</p>
+<p lang="th">ฟังก์ชันที่อยากทดสอบง่าย ขอแค่ method ที่ใช้จริงก็พอ test จะได้ทำตัวปลอมได้ในบรรทัดเดียว</p>
+<p lang="en">A function that is to be tested asks for the methods it uses and no more. A test then makes a stand-in in one line.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/interfaces/stay-page-services.interface.ts"><figcaption><span lang="th">ขอสามคำถามจากทั้งหมด</span><span lang="en">three of its questions, not all</span><code class="file">modules/appointment-bc/reservations/presenter/interfaces/stay-page-services.interface.ts</code></figcaption><pre tabindex="0"><code>reservations: Pick&lt;
+    ReservationRepository,
+    'findListPage' | 'findListPageOfGuest' | 'findListPageOfRoom'
+&gt;;</code></pre></figure>
+<h3><span lang="th">repository, store หรือ operations service</span><span lang="en">Repository, store or operations service?</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ชื่อ</span><span lang="en">Name</span></th><th scope="col"><span lang="th">ทำอะไร</span><span lang="en">What it does</span></th><th scope="col"><span lang="th">ตัวอย่าง</span><span lang="en">Example</span></th></tr></thead>
+<tbody>
+<tr><td>Repository</td><td><span lang="th">ถาม server เรื่อง record ชนิดเดียว</span><span lang="en">asks the server about one kind of record</span></td><td><code>RoomRepository</code></td></tr>
+<tr><td>Store</td><td><span lang="th">จำของที่อยู่ในเบราว์เซอร์ ไม่ถาม server</span><span lang="en">what the browser keeps; asks no server</span></td><td><code>session-choice.store.ts</code></td></tr>
+<tr><td>Operations service</td><td><span lang="th">รวมงานของหลาย context โดยเรียก repository ของแต่ละฝั่ง ไม่ถาม server เอง ดู <a href="#facade">facade</a></span><span lang="en">joins several contexts by asking their repositories, never the server: see <a href="#facade">facade</a></span></td><td><code>RoomDeskOperationsService</code></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ทดสอบ repository</span><span lang="en">Test a repository</span></h3>
+<p lang="th">ไม่ต้องมี server จริง test ส่ง server จำลองให้ <code>ApiClient</code> แล้วใส่แถวที่เลือกเอง สิ่งที่ต้องทดสอบคือ <strong>ตัวกรองตอบตรงคำถามไหม</strong> โดยเฉพาะวันที่ขอบ เช่น ออกวันนี้นับไหม</p>
+<p lang="en">No real server is needed: a test hands <code>ApiClient</code> the pretend one, with rows of its own. What is worth testing is whether <strong>the filter answers the question</strong>, above all at the edges: does leaving today count?</p>
+<figure class="code" data-source="apps/demo-hotel/src/modules/appointment-bc/tests/stay-queries.test.ts"><figcaption><span lang="th">ถาม server แล้วเทียบกับการกรองเองจากทุกแถว</span><span lang="en">ask the server, and compare with filtering every row by hand</span><code class="file">modules/appointment-bc/tests/stay-queries.test.ts</code></figcaption><pre tabindex="0"><code>test('who is due tonight runs from the first night of a stay to its last', async () =&gt; {
+    const reservations = service();
+    const all = await reservations.findAll();
+    const due = await reservations.findDue(TODAY);
+    assert.deepEqual(
+        due,
+        all.filter(
+            (one) =&gt;
+                one.status === 'BOOKED' &amp;&amp; one.arrival_date &lt;= TODAY &amp;&amp; one.departure_date &gt; TODAY,
+        ),
+    );
+    assert.deepEqual(ids(due), ['arriving', 'last-night']);
+});</code></pre></figure>
+<p lang="th">เราลองเปลี่ยน <code>$lte</code> เป็น <code>$lt</code> ใน <code>findDue</code> คนที่เข้าพักวันนี้หายไปทั้งหมด และ test นี้แดงทันที</p>
+<p lang="en">We changed <code>$lte</code> to <code>$lt</code> in <code>findDue</code>. Everybody who arrives today was gone, and this test was red at once.</p>
+<h3><span lang="th">ใครจะบอกเราเมื่อเขียนผิด</span><span lang="en">Who tells you when it is wrong</span></h3>
+<p lang="th">ลองทำผิดจริงทีละข้อแล้วดูว่าอะไรเตือน</p>
+<p lang="en">We made each mistake once, to see what notices it.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ทำผิดแบบนี้</span><span lang="en">The mistake</span></th><th scope="col"><span lang="th">อะไรเตือน</span><span lang="en">What notices</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ลืมใส่ guard</span><span lang="en">the guard is left out</span></td><td><span lang="th">ไม่ compile: <code>Expected 2-3 arguments, but got 1</code></span><span lang="en">does not compile: <code>Expected 2-3 arguments, but got 1</code></span></td></tr>
+<tr><td><span lang="th">เรียกชื่อผิด เช่น <code>ctx.services.roomz</code></span><span lang="en">a wrong name, such as <code>ctx.services.roomz</code></span></td><td><span lang="th">ไม่ compile: <code>Did you mean 'rooms'?</code></span><span lang="en">does not compile: <code>Did you mean 'rooms'?</code></span></td></tr>
+<tr><td><span lang="th"><code>fetch</code> ใน <span class="layer presenter">presenter/</span></span><span lang="en"><code>fetch</code> in a <span class="layer presenter">presenter/</span></span></td><td><code>pnpm check</code>: <code>Ask through a repository</code></td></tr>
+<tr><td><span lang="th"><code>new RoomRepository(…)</code> นอก manifest</span><span lang="en"><code>new RoomRepository(…)</code> outside the manifest</span></td><td><code>pnpm test</code>: <code>a service is built once, in the manifest of its module</code></td></tr>
+<tr><td><span lang="th"><span class="layer domain">domain/</span> หรือ <span class="layer view">view/</span> import repository</span><span lang="en"><span class="layer domain">domain/</span> or <span class="layer view">view/</span> imports a repository</span></td><td><code>pnpm test</code>: <code>may not import from infrastructure/</code></td></tr>
+<tr><td><span lang="th">สะกดชื่อ column ในตัวกรองผิด</span><span lang="en">a misspelt column in a filter</span></td><td><span lang="th"><strong>compile ผ่าน</strong> แต่ server ตอบ 400 <code>Unknown field 'guestid'</code> ตอนเปิดหน้า</span><span lang="en"><strong>compiles</strong>; the server answers 400 <code>Unknown field 'guestid'</code> when the page is opened</span></td></tr>
+<tr><td><span lang="th">สะกดค่าในตัวกรองผิด เช่น <code>BOKED</code></span><span lang="en">a misspelt value in a filter, such as <code>BOKED</code></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> ได้ 0 แถว เหมือนไม่มีใครจอง มีแค่ test ที่เห็น</span><span lang="en"><strong>nothing</strong>: 0 rows come, as if nobody had booked. Only a test sees it</span></td></tr>
+<tr><td><span lang="th"><code>findAll()</code> กับตารางที่โตเรื่อยๆ</span><span lang="en"><code>findAll()</code> of a table that grows</span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> เดโมมีไม่กี่แถวจึงเร็วเสมอ</span><span lang="en"><strong>nothing</strong>: the demo has few rows, and is always fast</span></td></tr>
+<tr><td><span lang="th"><code>fetch</code> ตรงๆ ใน <span class="layer api">infrastructure/</span></span><span lang="en">a bare <code>fetch</code> in <span class="layer api">infrastructure/</span></span></td><td><span lang="th"><strong>ไม่มีอะไรเตือน</strong> lint ห้ามแค่ layer อื่น ข้อมูลจะไม่ผ่าน guard</span><span lang="en"><strong>nothing</strong>: lint refuses it in the other layers only, and no guard sees the data</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ข้อดี ข้อเสีย และจุดอ่อน</span><span lang="en">For, against, and where it is weak</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ด้าน</span><span lang="en">Side</span></th><th scope="col"><span lang="th">เรื่อง</span><span lang="en">What</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">URL ตัวกรอง และรูปร่างของ server อยู่ที่เดียว เปลี่ยน server จริงโดยไม่แตะหน้าเลยก็ได้ถ้ารูปแบบเหมือนกัน</span><span lang="en">URLs, filters and the server’s shape are in one place. Where the format is the same, a real server comes in without touching a page</span></td></tr>
+<tr><td><span lang="th">ดี</span><span lang="en">for</span></td><td><span lang="th">ทุกแถวที่ได้ผ่าน guard แล้ว</span><span lang="en">every row that comes out has passed a guard</span></td></tr>
+<tr><td><span lang="th">เสีย</span><span lang="en">against</span></td><td><span lang="th">คำถามใหม่ทุกข้อคือ method ใหม่ <code>ReservationRepository</code> จึงยาว</span><span lang="en">each new question is a new method, so <code>ReservationRepository</code> is long</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ตัวกรองเป็นข้อความ TypeScript ไม่ช่วยตรวจ</span><span lang="en">a filter is text, and TypeScript does not check it</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">กติกาบางข้ออยู่สองที่ เช่น “ใครรอเข้าพัก” อยู่ใน <code>staysOf</code> และในตัวกรองของ <code>ReservationRepository</code> แก้ที่เดียวแล้วสองหน้าจะตอบไม่ตรงกัน มี test เทียบให้ แต่ถ้าเพิ่มข้อใหม่ต้องเขียน test เอง</span><span lang="en">some rules stand twice: who is waited for is in <code>staysOf</code> and in a filter of <code>ReservationRepository</code>. Change one alone, and two pages disagree. A test compares them, but for a new one you write that test</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">บาง method ยังโตไม่มีเพดาน เช่น <code>findHolding</code> และ <code>findOfGuest</code> <strong>อย่าเอาไปเป็นแบบ</strong></span><span lang="en">some methods still have no limit, such as <code>findHolding</code> and <code>findOfGuest</code>. <strong>Do not copy them</strong></span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">อะไรไม่ควรอยู่ใน repository</span><span lang="en">What does not belong here</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ถ้ากำลังเขียน</span><span lang="en">You are writing</span></th><th scope="col"><span lang="th">ไปที่</span><span lang="en">It goes to</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">“ถ้าห้องไม่พร้อม ไม่ต้องส่ง”</span><span lang="en">“do not send when the room is not ready”</span></td><td><a href="#usecase">use case</a></td></tr>
+<tr><td><span lang="th">ข้อความที่คนอ่าน หรือ <code>ctx.toast</code></span><span lang="en">words for people, or <code>ctx.toast</code></span></td><td><a href="#presenter">presenter</a></td></tr>
+<tr><td><span lang="th">เปลี่ยน <code>name</code> เป็น <code>name_th</code> กับ <code>name_en</code></span><span lang="en">turning <code>name</code> into <code>name_th</code> and <code>name_en</code></span></td><td><a href="#dto">mapper</a></td></tr>
+<tr><td><span lang="th">ถามทั้งห้อง การจอง และแขกเพื่อรวมเป็นภาพเดียว</span><span lang="en">asking for rooms, stays and guests to make one picture</span></td><td><span lang="th"><a href="#presenter">presenter</a> หรือ <a href="#facade">facade</a> ถ้าต้องกลับทิศระหว่าง context</span><span lang="en">the <a href="#presenter">presenter</a>, or a <a href="#facade">facade</a> where contexts would need each other in a circle</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เมื่อต้องเขียนใหม่</span><span lang="en">When you write one</span></h3>
+<ol>
+<li><span lang="th">หน้าใหม่ที่มีตารางของตัวเอง: <code>pnpm gen page</code> สร้าง repository ให้แล้ว</span><span lang="en">A new page with a table of its own: <code>pnpm gen page</code> has made the repository.</span></li>
+<li><span lang="th">คำถามใหม่ของ record เดิม: เพิ่ม method ไม่ใช่เพิ่ม class</span><span lang="en">A new question about the same record is a new method, not a new class.</span></li>
+<li><span lang="th">ตั้งชื่อตามสิ่งที่อยากรู้ก่อน เช่น <code>findLeavingToday</code></span><span lang="en">First name it for what you want to know, such as <code>findLeavingToday</code>.</span></li>
+<li><span lang="th">ตารางนี้โตไหม ถ้าโต ต้องกรองหรือขอทีละหน้า</span><span lang="en">Does the table grow? Then filter, or ask for a page at a time.</span></li>
+<li><span lang="th">ใส่ guard และ <code>encodeURIComponent</code> ให้ทุก id</span><span lang="en">Give it its guard, and every id its <code>encodeURIComponent</code>.</span></li>
+<li><span lang="th">เขียน test ที่มีแถวตรงขอบวันทั้งสองข้าง</span><span lang="en">Write a test with a row on each side of every edge.</span></li>
+</ol>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
-<p lang="th">repository <strong>ไม่ตัดสินกติกา</strong> ถ้าเริ่มเขียน <code>if</code> เรื่องธุรกิจในนี้ เช่น “ถ้าห้องไม่พร้อมไม่ต้องส่ง” ให้ย้ายไป use case</p>
-<p lang="en">A repository <strong>decides no rule</strong>. An <code>if</code> about the business in here, such as “do not send when the room is not ready”, belongs in a use case.</p>
+<p lang="th"><strong>repository ถาม ตรวจ แล้วส่งต่อ ไม่ตัดสิน</strong> ถ้าเริ่มเขียน <code>if</code> เรื่องธุรกิจในนี้ ให้ย้ายไป <a href="#usecase">use case</a></p>
+<p lang="en"><strong>A repository asks, checks and hands on. It does not decide.</strong> An <code>if</code> about the business in here belongs in a <a href="#usecase">use case</a>.</p>
 </aside>
 </section>
 <section class="topic" aria-labelledby="view">
