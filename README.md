@@ -157,6 +157,7 @@ Applications use the packages; a package never imports from an application.
 
 - [Developer guideline](docs/developer-guideline.html): the concepts, for people; open it in a browser
 - [Developer guide](docs/guide.md): how the parts fit, data, themes and publishing
+- [Code of conduct](CODE_OF_CONDUCT.md): how to take part, and the rules and skills of the project
 - [Keyboard](docs/keyboard.md)
 - Recipes: [add a page](docs/recipes/add-a-page.md), [a field](docs/recipes/add-a-field.md),
   [a use case that writes more than once](docs/recipes/add-a-use-case.md),
