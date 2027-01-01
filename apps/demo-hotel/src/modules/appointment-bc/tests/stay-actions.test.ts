@@ -153,9 +153,12 @@ test('the server refuses a check-in by the rows as they are, whatever the page s
 test('a stay is checked in by its action only, and by who may', async () => {
     const status: ReservationStatus = 'CHECKED_IN';
     const clerk = due({}, { permissions: [RESERVATIONS_PERMISSIONS.checkIn] });
-    const before = await clerk.stored();
+    const ofClerk = await clerk.stored();
     await assert.rejects(clerk.reservations.setStatus('due', status), { status: 403 });
+    assert.equal(await clerk.stored(), ofClerk);
+
     const reader = due({}, { permissions: [RESERVATIONS_PERMISSIONS.list, 'page:view_rooms'] });
+    const ofReader = await reader.stored();
     await assert.rejects(reader.reservations.checkIn('due'), { status: 403 });
-    assert.deepEqual([await clerk.stored(), await reader.stored()], [before, before]);
+    assert.equal(await reader.stored(), ofReader);
 });
