@@ -22,6 +22,7 @@ import { createRoomsView } from '../view/index.view.ts';
 import { ROOM_STATE_LABELS } from './constants/room-state.constants.ts';
 import { deskFailureTextOf, deskRefusalTextOf } from './desk-refusal.util.ts';
 import { offeredRoomActions } from './offered-room-actions.util.ts';
+import { createPlanReader } from './plan-reader.util.ts';
 import type { RoomAction } from './types/room-action.type.ts';
 
 export function createRoomsPresenter(ctx: IPageContext): IPage {
@@ -53,16 +54,16 @@ export function createRoomsPresenter(ctx: IPageContext): IPage {
         );
     }
 
-    async function load(): Promise<void> {
-        try {
-            plan = await roomDesk.findPlan(todayIso());
-            render(plan);
+    const load = createPlanReader({
+        read: () => roomDesk.findPlan(todayIso()),
+        show: (next) => {
+            plan = next;
+            render(next);
             // The window held the keyboard while there were no rooms to give it to.
             if (document.activeElement === view.el.closest('.window')) view.focus();
-        } catch (error) {
-            ctx.toast(messageOf(error), 'error');
-        }
-    }
+        },
+        onError: (error) => ctx.toast(messageOf(error), 'error'),
+    });
 
     const find = (id: string | null): IRoomToday | null =>
         plan?.find(({ room }) => room.id === id) ?? null;

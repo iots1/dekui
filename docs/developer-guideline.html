@@ -2160,21 +2160,21 @@ const start: StayView = isNarrowed ? 'all' : 'arrivals';</code></pre></figure>
 <p lang="th">ฟอร์มในกล่องถามไม่ต้องพึ่งสามตัวนี้ กล่องถาม “ทิ้งข้อมูลที่พิมพ์ไว้?” เองอยู่แล้ว</p>
 <p lang="en">A form in a dialog needs none of the three: it asks “Discard what you typed?” by itself.</p>
 <h3><span lang="th">โหลด: อ่าน แปลง แล้วส่งให้ view</span><span lang="en">Loading: read, turn, show</span></h3>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">การโหลดของผังห้อง</span><span lang="en">how the room plan loads</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>async function load(): Promise&lt;void&gt; {
-    try {
-        plan = await roomDesk.findPlan(todayIso());
-        render(plan);
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">การโหลดของผังห้อง</span><span lang="en">how the room plan loads</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>const load = createPlanReader({
+    read: () =&gt; roomDesk.findPlan(todayIso()),
+    show: (next) =&gt; {
+        plan = next;
+        render(next);
         <i>// The window held the keyboard while there were no rooms to give it to.</i>
         if (document.activeElement === view.el.closest('.window')) view.focus();
-    } catch (error) {
-        ctx.toast(messageOf(error), 'error');
-    }
-}</code></pre></figure>
+    },
+    onError: (error) =&gt; ctx.toast(messageOf(error), 'error'),
+});</code></pre></figure>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">บรรทัด</span><span lang="en">Line</span></th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
 <tbody>
 <tr><td><code>roomDesk.findPlan(todayIso())</code></td><td><span lang="th">อ่าน และส่งวันที่ของวันนี้เข้าไป</span><span lang="en">read, handing in today’s date</span></td></tr>
-<tr><td><code>render(plan)</code></td><td><span lang="th">แปลงเป็นช่องพร้อมวาด แล้วเรียก <code>view.show(…)</code></span><span lang="en">turn it into tiles ready to draw, and call <code>view.show(…)</code></span></td></tr>
+<tr><td><code>render(next)</code></td><td><span lang="th">แปลงเป็นช่องพร้อมวาด แล้วเรียก <code>view.show(…)</code></span><span lang="en">turn it into tiles ready to draw, and call <code>view.show(…)</code></span></td></tr>
 <tr><td><code>view.focus()</code></td><td><span lang="th">ตอนยังไม่มีห้อง คีย์บอร์ดรออยู่ที่หน้าต่าง มีแล้วจึงย้ายเข้าไป</span><span lang="en">until there are rooms the window holds the keyboard; then it moves in</span></td></tr>
 <tr><td><code>ctx.toast(…)</code></td><td><span lang="th">อ่านไม่ได้ก็บอก ไม่ปล่อยเงียบ</span><span lang="en">when the read fails, say so</span></td></tr>
 </tbody></table></div>
@@ -2190,8 +2190,10 @@ const start: StayView = isNarrowed ? 'all' : 'arrivals';</code></pre></figure>
 ];</code></pre></figure>
 <p lang="th">ชื่อสองภาษากลายเป็นภาษาที่เปิดอยู่ สถานะกลายเป็นคำ วาดอย่างไรเป็นเรื่องของ <a href="#view">view</a></p>
 <p lang="en">A name in two languages becomes the one on screen, and a state becomes a word. How it is drawn is the <a href="#view">view</a>’s business.</p>
-<p lang="th">หน้ารายการที่ค้นและแบ่งหน้าได้ ไม่ต้องเขียน <code>try</code> เอง <code>shared/presenter/</code> มี <code>createPagedList</code> ให้ เราบอกแค่ว่าอ่านด้วยอะไร และแสดงอย่างไร</p>
-<p lang="en">A list that searches and has pages needs no <code>try</code> of its own. <code>shared/presenter/</code> has <code>createPagedList</code>: you say how to read and how to show.</p>
+<p lang="th"><code>createPlanReader</code> เป็นคนรอคำตอบและจับ error หน้านี้บอกแค่ว่าอ่านด้วยอะไร และทำอะไรกับคำตอบ ข้างในมีอะไร ดูใน “คำตอบที่มาช้า” ข้างล่าง</p>
+<p lang="en"><code>createPlanReader</code> waits for the answer and catches the error. The page says what to read, and what to do with the answer. What is inside comes under “A late answer” below.</p>
+<p lang="th">หน้ารายการที่ค้นและแบ่งหน้าได้ มี <code>createPagedList</code> ใน <code>shared/presenter/</code> ทำแบบเดียวกันให้</p>
+<p lang="en">For a list that searches and has pages, <code>createPagedList</code> in <code>shared/presenter/</code> does the same.</p>
 <figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าแขก: อ่าน และทำอะไรเมื่ออ่านไม่ได้</span><span lang="en">the guests page: what to read, and what on failure</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>const list = createPagedList({
     grid: view.grid,
     keyword: () =&gt; view.keyword,
@@ -2258,8 +2260,30 @@ async function load(): Promise&lt;void&gt; {
 }</code></pre></figure>
 <p lang="th">หน้ารายการได้สิ่งนี้มากับ <code>createPagedList</code> แล้ว เราลองตัดบรรทัดตรวจคำตอบเก่าออก แล้วให้คำตอบของ <code>ab</code> มาก่อนของ <code>a</code> ตารางปลอมใน Node ได้ <code>ab</code> แล้วถูก <code>a</code> ทับ และ <code>pnpm test</code> แดงสองข้อ</p>
 <p lang="en">A list page has this inside <code>createPagedList</code>. We cut the check for an old answer out of it, and let the answer for <code>ab</code> come before the one for <code>a</code>. A pretend grid in Node showed <code>ab</code>, then <code>a</code> over it, and two tests of <code>pnpm test</code> went red.</p>
-<p lang="th"><strong>ผังห้องยังไม่มีตัวกันนี้</strong> เราลองหน่วงคำตอบของการโหลดครั้งหนึ่ง แล้วกดให้ห้อง 105 เป็น “พร้อมใช้งาน” ระหว่างรอ ห้องขึ้นว่า “พร้อม” แล้วคำตอบเก่ามาถึง ห้องกลับเป็น “รอทำความสะอาด” ทั้งที่บันทึกไปแล้ว</p>
-<p lang="en"><strong>The room plan has no such check.</strong> We held one of its answers back, and marked room 105 ready while it was on its way. The room said “Ready”. Then the old answer came, and the room was “Cleaning” again, though the write had been done.</p>
+<p lang="th"><strong>ไม่มีตัวกันแล้วเป็นอย่างไร</strong> ผังห้องเคยไม่มี เราหน่วงคำตอบของการโหลดครั้งหนึ่ง แล้วกดให้ห้อง 105 เป็น “พร้อมใช้งาน” ระหว่างรอ ห้องขึ้นว่า “พร้อม” แล้วคำตอบเก่ามาถึง ห้องกลับเป็น “รอทำความสะอาด” ทั้งที่บันทึกไปแล้ว ตอนนี้ผังห้องอ่านผ่านฟังก์ชันนี้</p>
+<p lang="en"><strong>What happens without it.</strong> The room plan once had no such check. We held one of its answers back, and marked room 105 ready while it was on its way. The room said “Ready”. Then the old answer came, and the room was “Cleaning” again, though the write had been done. Now the plan is read through this function.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/plan-reader.util.ts"><figcaption><span lang="th">แยกจากหน้า จึงทดสอบได้โดยไม่ต้องมีจอ</span><span lang="en">apart from the page, so that a test needs no screen</span><code class="file">modules/property-bc/rooms/presenter/plan-reader.util.ts</code></figcaption><pre tabindex="0"><code>export function createPlanReader({ read, show, onError }: IPlanReaderOptions): () =&gt; Promise&lt;void&gt; {
+    const questions = createLatest();
+    return async () =&gt; {
+        const isLatest = questions.ask();
+        try {
+            const plan = await read();
+            if (isLatest()) show(plan);
+        } catch (error) {
+            if (isLatest()) onError(error);
+        }
+    };
+}</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/tests/plan-reader.test.ts"><figcaption><span lang="th">test ของมัน: ตอบคำถามที่สองก่อนคำถามแรก</span><span lang="en">its test: the second question is answered before the first</span><code class="file">modules/property-bc/tests/plan-reader.test.ts</code></figcaption><pre tabindex="0"><code>test('a plan asked for before a room was marked ready does not put it back', async () =&gt; {
+    const { load, questions, shown } = setUp();
+    const before = load();
+    const after = load();
+    questions[1]?.answer(planWith('READY'));
+    await after;
+    questions[0]?.answer(planWith('CLEANING'));
+    await before;
+    assert.deepEqual(shown, ['READY']);
+});</code></pre></figure>
 <p lang="th">หน้าต่างปิดไปแล้ว โค้ดก็ยังทำต่อจนจบ เราลองปิดผังห้องระหว่างโหลด คำตอบมาทีหลัง <code>view.show</code> วาด 18 ห้องลงใน element ที่ไม่อยู่บนจอแล้ว ไม่มี error แต่ถ้าการอ่านล้มเหลว ข้อความ error ยังเด้งขึ้นมา ทั้งที่หน้าปิดแล้ว</p>
 <p lang="en">Closing the window does not stop the code. We closed the room plan while it was loading: the answer came later, and <code>view.show</code> drew 18 rooms into an element that was no longer on screen, without an error. When the read failed instead, its message still came up, though the page was gone.</p>
 <figure class="code presenter"><figcaption><span lang="th">ตัวอย่าง: ของที่ทำซ้ำไปเรื่อยๆ ต้องหยุดเองใน onClose</span><span lang="en">an example: what goes on by itself is stopped in onClose</span></figcaption><pre tabindex="0"><code>const clock = setInterval(() =&gt; void load(), REFRESH_MS);
@@ -2563,7 +2587,7 @@ export function offeredRoomActions(
 <tr><td><span lang="th">เสีย</span><span lang="en">against</span></td><td><span lang="th">หน้าที่มีงานเยอะ ไฟล์ยาวเร็ว</span><span lang="en">a page with many actions grows long quickly</span></td></tr>
 <tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ทดสอบทั้งตัวไม่ได้ ลำดับการเรียกตรวจด้วยการลองในเบราว์เซอร์</span><span lang="en">it is not tested as a whole: the order of its calls is tried in the browser</span></td></tr>
 <tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ความผิดหลายข้อข้างบนไม่มีเครื่องมือจับ</span><span lang="en">no tool catches many of the mistakes above</span></td></tr>
-<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ผังห้องยังรับคำตอบเก่าได้</span><span lang="en">the room plan can still take an old answer</span></td></tr>
+<tr><td><span lang="th">อ่อน</span><span lang="en">weak</span></td><td><span lang="th">ไม่มีอะไรบังคับให้หน้ากันคำตอบเก่า หน้ากระดาษสัญญายังไม่มีตัวกัน</span><span lang="en">nothing makes a page drop an old answer, and the page of a contract does not yet</span></td></tr>
 </tbody></table></div>
 <h3><span lang="th">อะไรไม่ควรอยู่ใน presenter</span><span lang="en">What does not belong here</span></h3>
 <div class="pair">
