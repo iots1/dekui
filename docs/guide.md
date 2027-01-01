@@ -287,8 +287,8 @@ same variables. See the [framework's README](../packages/ui-framework/README.md)
 `pnpm build` writes `apps/<app>/dist/site`: plain files with relative paths, so it also works under
 a sub-folder such as GitHub Pages. `.github/workflows/ci.yml` checks, tests and publishes it from
 `main`, with Storybook (`apps/storybook/dist`) under `storybook/` and
-[developer-guideline.html](developer-guideline.html) under `docs/`. The published guideline holds the files it
-refers to, and shows them in place; to see it so, run
+[developer-guideline.html](developer-guideline.html) under `docs/`. The published guideline holds the files its
+texts refer to, and shows them in place; to see it so, run
 `node packages/tooling/src/site/guideline.command.ts <folder>` and open the page in that folder. In a fork, set **Settings → Pages → Source** to *GitHub Actions*.
 
 The pages carry a Content-Security-Policy. A web server of your own should also send the headers in

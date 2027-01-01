@@ -13,11 +13,12 @@ const page = readFileSync(
 const filesIn = (filled: string): unknown =>
     JSON.parse(/ id="files">(.*?)<\/script>/s.exec(filled)?.[1] ?? '');
 
-test('a file is found by its sample, its link and its name, and once', () => {
-    const text = `<figure data-source="apps/a.ts"><a href="https://github.com/iots1/dekui/blob/main/apps/a.ts">
+test('a file is found by its link and its name, and once; a sample needs no more of its file', () => {
+    const text = `<figure data-source="apps/a.ts"><code>apps/a.ts</code></figure>
+        <code>docs/b.md</code> <figure data-source="apps/c.ts"></figure>
         <a href="https://github.com/iots1/dekui/blob/main/AGENTS.md"> <code>docs/b.md</code>
         <code>packages/</code> <code>pnpm test</code>`;
-    assert.deepEqual(filesNamedIn(text), ['AGENTS.md', 'apps/a.ts', 'docs/b.md']);
+    assert.deepEqual(filesNamedIn(text), ['AGENTS.md', 'docs/b.md']);
 });
 
 test('the page has a place for the files, and is filled with each of them', () => {

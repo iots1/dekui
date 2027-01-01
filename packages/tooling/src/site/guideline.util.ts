@@ -1,9 +1,10 @@
 /** The developer guideline shows a file where it refers to it, as the file is on the day of publishing. */
-import { FILE_REFERENCES, FILES_SLOT } from './constants/guideline.constants.ts';
+import { FILE_REFERENCES, FILES_SLOT, SAMPLES } from './constants/guideline.constants.ts';
 
 export function filesNamedIn(page: string): string[] {
+    const texts = page.replaceAll(SAMPLES, '');
     const paths = FILE_REFERENCES.flatMap((reference) =>
-        [...page.matchAll(reference)].map(([, path = '']) => path),
+        [...texts.matchAll(reference)].map(([, path = '']) => path),
     );
     return [...new Set(paths)].sort();
 }

@@ -18,6 +18,7 @@
     color-scheme: light;
     --ink: #0b0914; --soft: #4a4560; --rule: #d9d4ea; --wash: #f6f4fd; --tint: #ebe7f9; --link: #4149a8; --line: #6f79d6;
     --presenter: #b4bdf7; --view: #ffc9db; --domain: #ffdf9e; --api: #aee0f0; --go: #8fdcae; --stop: #d9547a;
+    --code-keyword: #8a2a8f; --code-type: #0a6577; --code-call: #2f3fb0; --code-string: #8a4b08; --code-number: #a3293f; --code-comment: #625d7a;
     --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
@@ -114,11 +115,12 @@ pre > code, li pre > code { padding: 0; background: none; font-size: 0.875rem; o
 .file { display: block; width: fit-content; margin-top: 0.1rem; color: inherit; overflow-wrap: anywhere; }
 .open { padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .open::before { content: '▸ '; } .open[aria-expanded='true']::before { content: '▾ '; }
-.whole { margin: 0.75rem 0 1.5rem; border: 1px solid var(--line); } .code > .whole { margin: 0; }
+.whole { margin: 0.75rem 0 1.5rem; border: 1px solid var(--line); }
 .whole figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; background: var(--tint) !important; }
 .whole pre { max-height: 32rem; overflow: auto; } .whole .prose { white-space: pre-wrap; }
-.whole mark { display: inline-block; min-width: 100%; color: inherit; background: #fff3c4; }
-pre i { color: var(--soft); font-style: normal; }
+pre i { color: var(--code-comment); font-style: normal; }
+::highlight(keyword) { color: var(--code-keyword); } ::highlight(type) { color: var(--code-type); } ::highlight(call) { color: var(--code-call); }
+::highlight(string) { color: var(--code-string); } ::highlight(number) { color: var(--code-number); } ::highlight(comment) { color: var(--code-comment); }
 ins { display: inline-block; min-width: calc(100% + 1.15rem); margin-left: -1.15rem; padding-left: calc(1.15rem - 4px); border-left: 4px solid #2f9e5c; background: #e6f7ed; text-decoration: none; }
 aside { max-width: 44rem; margin: 1.75rem 0; padding: 0.9rem 1.15rem; border-left: 4px solid var(--line); background: var(--wash); }
 aside.warn { border-color: var(--stop); background: #fdeff3; } aside.try { border-color: #2f9e5c; background: #e6f7ed; }
@@ -268,11 +270,11 @@ footer a { margin-left: auto; }
 <li><h3><span lang="th">เตรียมเครื่อง</span><span lang="en">Get ready</span></h3>
 <p lang="th">ต้องมี Node 22.18 ขึ้นไป และ pnpm 12 ตรวจด้วยสองคำสั่งนี้</p>
 <p lang="en">You need Node 22.18 or later and pnpm 12. These two commands tell you.</p>
-<figure class="code"><figcaption><span lang="th">ดูเวอร์ชัน</span><span lang="en">see the versions</span></figcaption><pre tabindex="0"><code>node --version
+<figure class="code"><figcaption><span lang="th">ดูเวอร์ชัน</span><span lang="en">see the versions</span></figcaption><pre data-plain tabindex="0"><code>node --version
 pnpm --version</code></pre></figure>
 </li>
 <li><h3><span lang="th">ติดตั้ง แล้วเปิด</span><span lang="en">Install, then run</span></h3>
-<figure class="code"><figcaption><span lang="th">พิมพ์ใน terminal</span><span lang="en">in a terminal</span></figcaption><pre tabindex="0"><code>git clone https://github.com/iots1/dekui.git
+<figure class="code"><figcaption><span lang="th">พิมพ์ใน terminal</span><span lang="en">in a terminal</span></figcaption><pre data-plain tabindex="0"><code>git clone https://github.com/iots1/dekui.git
 cd dekui
 pnpm install
 pnpm dev</code></pre></figure>
@@ -290,7 +292,7 @@ pnpm dev</code></pre></figure>
 <li><h3><span lang="th">แก้คำหนึ่งคำ</span><span lang="en">Change one word</span></h3>
 <p lang="th">เปิด <code>apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts</code> หาบรรทัดนี้ แล้วเปลี่ยนคำไทยเป็นคำอื่น</p>
 <p lang="en">Open <code>apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts</code>, find this line, and change the Thai.</p>
-<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts"><figcaption><span lang="th">ซ้ายคือคำอังกฤษ ขวาคือคำไทย</span><span lang="en">English on the left, Thai on the right</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts"><code>modules/guest-bc/guests/guests.text.ts</code></a></figcaption><pre tabindex="0"><code>'New guest': 'เพิ่มผู้เข้าพัก',</code></pre></figure>
+<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts"><figcaption><span lang="th">ซ้ายคือคำอังกฤษ ขวาคือคำไทย</span><span lang="en">English on the left, Thai on the right</span><code class="file">modules/guest-bc/guests/guests.text.ts</code></figcaption><pre tabindex="0"><code>'New guest': 'เพิ่มผู้เข้าพัก',</code></pre></figure>
 <p lang="th">บันทึกไฟล์ เบราว์เซอร์จะโหลดใหม่เอง แล้วปุ่มในหน้ารายชื่อแขก (เมื่อแอปเป็นภาษาไทย) จะเปลี่ยนตาม เสร็จแล้วคืนไฟล์ด้วย <code>git restore .</code></p>
 <p lang="en">Save. The browser reloads by itself, and the button on the guests page shows your word when the application is in Thai. Put the file back with <code>git restore .</code></p>
 </li>
@@ -387,7 +389,7 @@ pnpm dev</code></pre></figure>
 <h2 id="html" tabindex="-1"><span lang="th">HTML อยู่ตรงไหน</span><span lang="en">Where is the HTML?</span></h2>
 <p lang="th"><strong>คำตอบสั้น: อยู่ใน <span class="layer view">view/</span> ของแต่ละ module</strong> แต่ไม่ได้เขียนเป็นไฟล์ <code>.html</code> เขียนเป็น TypeScript ด้วยฟังก์ชันชื่อ <code>h()</code> ทั้งแอปมีไฟล์ <code>.html</code> ไฟล์เดียว และข้างในเกือบว่าง</p>
 <p lang="en"><strong>In short: in the <span class="layer view">view/</span> of each module</strong>, written in TypeScript with a function called <code>h()</code> and not as <code>.html</code> files. The whole application has one <code>.html</code> file, and it is nearly empty.</p>
-<figure class="code" data-source="apps/demo-hotel/index.html"><figcaption><span lang="th">ทั้งหมดที่อยู่ใน body ของแอป</span><span lang="en">everything in the body of the application</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/index.html"><code>apps/demo-hotel/index.html</code></a></figcaption><pre tabindex="0"><code>&lt;body&gt;
+<figure class="code" data-source="apps/demo-hotel/index.html"><figcaption><span lang="th">ทั้งหมดที่อยู่ใน body ของแอป</span><span lang="en">everything in the body of the application</span><code class="file">apps/demo-hotel/index.html</code></figcaption><pre data-plain tabindex="0"><code>&lt;body&gt;
     &lt;div id="app" class="shell"&gt;&lt;/div&gt;
     &lt;noscript&gt;This application needs JavaScript.&lt;/noscript&gt;
 &lt;/body&gt;</code></pre></figure>
@@ -405,7 +407,7 @@ pnpm dev</code></pre></figure>
 <p lang="th">จำแค่รูปเดียว: <code>h(ชื่อ tag, { attribute }, ลูก, ลูก, …)</code></p>
 <p lang="en">There is one form to remember: <code>h(tag, { attributes }, child, child, …)</code></p>
 <div class="pair">
-<div class="same"><p><span lang="th">HTML ที่คุ้นเคย</span><span lang="en">The HTML you know</span></p><pre tabindex="0"><code>&lt;button type="button" class="room"&gt;
+<div class="same"><p><span lang="th">HTML ที่คุ้นเคย</span><span lang="en">The HTML you know</span></p><pre data-plain tabindex="0"><code>&lt;button type="button" class="room"&gt;
     &lt;strong&gt;101&lt;/strong&gt;
     &lt;small&gt;Single&lt;/small&gt;
     &lt;span class="room__state"&gt;Ready&lt;/span&gt;
@@ -428,7 +430,7 @@ pnpm dev</code></pre></figure>
 <tr><td><span lang="th">แสดงเมื่อมีเงื่อนไข</span><span lang="en">shown under a condition</span></td><td><code>canAdd ? h('button', …) : null</code></td></tr>
 <tr><td><span lang="th">หลายแถวจากข้อมูล</span><span lang="en">a row for each record</span></td><td><code>h('ul', {}, names.map((name) =&gt; h('li', {}, name)))</code></td></tr>
 </tbody></table></div>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">ของจริง: เนื้อในของช่องห้องหนึ่งช่องในผังห้อง</span><span lang="en">for real: what is inside one room of the room plan</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><code>modules/property-bc/rooms/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>h('strong', {}, room.number),
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">ของจริง: เนื้อในของช่องห้องหนึ่งช่องในผังห้อง</span><span lang="en">for real: what is inside one room of the room plan</span><code class="file">modules/property-bc/rooms/view/index.view.ts</code></figcaption><pre tabindex="0"><code>h('strong', {}, room.number),
 h('small', {}, room.type),
 h('span', { class: 'room__state' }, room.label),
 h('small', { class: 'room__guest' }, room.guest),</code></pre></figure>
@@ -482,7 +484,7 @@ h('b', {}, name);
 <tr><td><span lang="th">ไม่มี JavaScript ก็ไม่มีหน้า</span><span lang="en">Without JavaScript there is no page</span></td><td><span lang="th">สคริปต์โหลดไม่สำเร็จ หรือต้องการให้เครื่องมือค้นหาอ่านเนื้อหา</span><span lang="en">the script fails to load, or a search engine should read the content</span></td><td><span lang="th">อย่าใช้กับเว็บที่เน้นเนื้อหาสาธารณะ</span><span lang="en">do not use it for a public site of content</span></td></tr>
 <tr><td><span lang="th">สร้าง SVG ไม่ได้</span><span lang="en">It makes no SVG</span></td><td><span lang="th">อยากวาดกราฟหรือรูป</span><span lang="en">you want to draw a chart or a picture</span></td><td><span lang="th">ใช้ไฟล์รูป หรือ <code>document.createElementNS</code></span><span lang="en">use an image file, or <code>document.createElementNS</code></span></td></tr>
 </tbody></table></div>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">ผังห้องจำไว้ว่าคีย์บอร์ดอยู่ในนี้ไหม วาดใหม่ แล้วคืนให้</span><span lang="en">the room plan notes whether it has the keyboard, draws again, and gives it back</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><code>modules/property-bc/rooms/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>const hadFocus = el.contains(document.activeElement);
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">ผังห้องจำไว้ว่าคีย์บอร์ดอยู่ในนี้ไหม วาดใหม่ แล้วคืนให้</span><span lang="en">the room plan notes whether it has the keyboard, draws again, and gives it back</span><code class="file">modules/property-bc/rooms/view/index.view.ts</code></figcaption><pre tabindex="0"><code>const hadFocus = el.contains(document.activeElement);
 <i>// …</i>
 if (hadFocus) stop.focus();</code></pre></figure>
 <h3><span lang="th">แล้วการแยกสี่ layer ล่ะ</span><span lang="en">And the four layers?</span></h3>
@@ -556,8 +558,8 @@ if (hadFocus) stop.focus();</code></pre></figure>
 <h3><span lang="th">ตามคำค้นหนึ่งคำ ผ่านทั้งสี่ layer</span><span lang="en">Follow one search through all four</span></h3>
 <p lang="th">ผู้ใช้พิมพ์ <code>083</code> ในช่องค้นหาของหน้ารายชื่อแขก ดูว่าแต่ละ layer ทำอะไร โค้ดทั้งหมดเป็นของจริง</p>
 <p lang="en">A user types <code>083</code> in the search box of the guest list. See what each layer does. All of the code is real.</p>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">1. view รู้แค่ว่ามีคนพิมพ์ มันไม่ค้นเอง แค่เรียก onFilter ที่ได้รับมา</span><span lang="en">1. The view only knows that somebody typed. It does not search: it calls the onFilter it was given</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><code>modules/guest-bc/guests/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>connectSearch(input, grid, onFilter, onSearchKey);</code></pre></figure>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">2. presenter ต่อสาย: เมื่อ view แจ้ง ให้ค้นใหม่ ถามจาก repository แล้วส่งผลให้ view</span><span lang="en">2. The presenter connects the two: when the view reports, search; ask the repository; hand the result to the view</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><code>modules/guest-bc/guests/presenter/guests.presenter.ts</code></a></figcaption><pre tabindex="0"><code>    onFilter: () =&gt; list.search(),
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">1. view รู้แค่ว่ามีคนพิมพ์ มันไม่ค้นเอง แค่เรียก onFilter ที่ได้รับมา</span><span lang="en">1. The view only knows that somebody typed. It does not search: it calls the onFilter it was given</span><code class="file">modules/guest-bc/guests/view/index.view.ts</code></figcaption><pre tabindex="0"><code>connectSearch(input, grid, onFilter, onSearchKey);</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">2. presenter ต่อสาย: เมื่อ view แจ้ง ให้ค้นใหม่ ถามจาก repository แล้วส่งผลให้ view</span><span lang="en">2. The presenter connects the two: when the view reports, search; ask the repository; hand the result to the view</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>    onFilter: () =&gt; list.search(),
     <i>// …</i>
 const list = createPagedList({
     grid: view.grid,
@@ -571,14 +573,14 @@ const list = createPagedList({
         if (canAdd) void edit();
     },
 });</code></pre></figure>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">3. repository แปลงคำค้นเป็นคำถามที่ server เข้าใจ แล้วตรวจคำตอบด้วย isGuest</span><span lang="en">3. The repository turns the keyword into a question the server understands, and checks the answer with isGuest</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><code>modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></a></figcaption><pre tabindex="0"><code>findListPage({ page, limit, sort, search }: IListQuery): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">3. repository แปลงคำค้นเป็นคำถามที่ server เข้าใจ แล้วตรวจคำตอบด้วย isGuest</span><span lang="en">3. The repository turns the keyword into a question the server understands, and checks the answer with isGuest</span><code class="file">modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></figcaption><pre tabindex="0"><code>findListPage({ page, limit, sort, search }: IListQuery): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
     const needle = asValue(search);
     const or = needle === '' ? [] : containing(SEARCHED_COLUMNS, needle);
     if (isPhoneKeyword(needle)) or.push(`phone||$digits||${needle}`);
     return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or });
 }</code></pre></figure>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/phone-search.util.ts"><figcaption><span lang="th">4. domain ตอบคำถามเดียว: คำนี้เป็นเบอร์โทรไหม repository เป็นคนถาม</span><span lang="en">4. The domain answers one question for the repository: is this word a phone number?</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/phone-search.util.ts"><code>modules/guest-bc/guests/domain/phone-search.util.ts</code></a></figcaption><pre tabindex="0"><code>export const isPhoneKeyword = (keyword: string): boolean =&gt; PHONE_KEYWORD_PATTERN.test(keyword);</code></pre></figure>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">5. ผลกลับมาถึง view ซึ่งวาดแถวลงตาราง</span><span lang="en">5. The result is back at the view, which puts the rows in the table</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><code>modules/guest-bc/guests/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>show: (rows, shown) =&gt; grid.setRows(rows, shown),</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/phone-search.util.ts"><figcaption><span lang="th">4. domain ตอบคำถามเดียว: คำนี้เป็นเบอร์โทรไหม repository เป็นคนถาม</span><span lang="en">4. The domain answers one question for the repository: is this word a phone number?</span><code class="file">modules/guest-bc/guests/domain/phone-search.util.ts</code></figcaption><pre tabindex="0"><code>export const isPhoneKeyword = (keyword: string): boolean =&gt; PHONE_KEYWORD_PATTERN.test(keyword);</code></pre></figure>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">5. ผลกลับมาถึง view ซึ่งวาดแถวลงตาราง</span><span lang="en">5. The result is back at the view, which puts the rows in the table</span><code class="file">modules/guest-bc/guests/view/index.view.ts</code></figcaption><pre tabindex="0"><code>show: (rows, shown) =&gt; grid.setRows(rows, shown),</code></pre></figure>
 <p lang="th">สังเกตสองอย่าง: คำสั่งวิ่ง<strong>ลง</strong>จาก presenter เสมอ ส่วน view ส่งเรื่อง<strong>ขึ้น</strong>ด้วยฟังก์ชันที่ได้รับมา และไม่มี layer ไหนรู้ทั้งเรื่อง นอกจาก presenter</p>
 <p lang="en">Notice two things. Orders always go <strong>down</strong> from the presenter, and the view sends news <strong>up</strong> through the functions it was given. And no layer knows the whole story but the presenter.</p>
 <h3><span lang="th">ใครเรียกใครได้</span><span lang="en">Who may use whom</span></h3>
@@ -708,7 +710,7 @@ view.show(floors);</code></pre></div>
 <h2 id="model" tabindex="-1"><span lang="th">Model และ guard</span><span lang="en">Model and guard</span></h2>
 <p lang="th"><strong>model</strong> บอกว่า record หนึ่งตัวมีอะไรบ้าง ส่วน <strong>guard</strong> ตรวจว่าข้อมูลที่ได้มาเป็นแบบนั้นจริง เทียบกับโรงแรม model คือแบบฟอร์มลงทะเบียนเปล่า ส่วน guard คือคนที่ตรวจว่าใบที่ยื่นมากรอกครบทุกช่องก่อนรับเข้าแฟ้ม</p>
 <p lang="en">A <strong>model</strong> says what a record holds. Its <strong>guard</strong> checks that what arrived really is one. In hotel terms, the model is the blank registration form, and the guard is the person who checks that every box is filled in before the form is filed.</p>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest.model.ts"><figcaption><span lang="th">model ของแขก และ guard ของมัน</span><span lang="en">the model of a guest, and its guard</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest.model.ts"><code>modules/guest-bc/guests/domain/models/guest.model.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuest {
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest.model.ts"><figcaption><span lang="th">model ของแขก และ guard ของมัน</span><span lang="en">the model of a guest, and its guard</span><code class="file">modules/guest-bc/guests/domain/models/guest.model.ts</code></figcaption><pre tabindex="0"><code>export interface IGuest {
     id: string;
     name: ILocalizedText;
     phone: string;
@@ -760,7 +762,7 @@ const guests = await this.#api.findAll(
 <li><span lang="th">ผ่านทุกแถว: <span class="layer presenter">presenter/</span> ได้ <code>IGuest[]</code> ที่เชื่อได้</span><span lang="en">Every row passes: the <span class="layer presenter">presenter/</span> gets an <code>IGuest[]</code> it can trust.</span></li>
 <li><span lang="th">ไม่ผ่านแม้แถวเดียว: ได้ <code>ApiError</code> และไม่ได้ข้อมูลเลย</span><span lang="en">One row fails: it gets an <code>ApiError</code>, and no data at all.</span></li>
 </ol>
-<figure class="code api" data-source="packages/desktop-shell/src/api/api-client.service.ts"><figcaption><span lang="th">ข้อ 2 ถึง 5 ในโค้ดของ ApiClient</span><span lang="en">steps 2 to 5, in ApiClient</span><a class="file" href="https://github.com/iots1/dekui/blob/main/packages/desktop-shell/src/api/api-client.service.ts"><code>api/api-client.service.ts</code></a></figcaption><pre tabindex="0"><code>function itemOf&lt;Item&gt;(resource: IResource, isItem: Guard&lt;Item&gt;, { code }: IStatus): Item {
+<figure class="code api" data-source="packages/desktop-shell/src/api/api-client.service.ts"><figcaption><span lang="th">ข้อ 2 ถึง 5 ในโค้ดของ ApiClient</span><span lang="en">steps 2 to 5, in ApiClient</span><code class="file">packages/desktop-shell/src/api/api-client.service.ts</code></figcaption><pre tabindex="0"><code>function itemOf&lt;Item&gt;(resource: IResource, isItem: Guard&lt;Item&gt;, { code }: IStatus): Item {
     const record: unknown = { ...resource.attributes, id: resource.id };
     if (!isItem(record)) throw unreadable(Math.floor(code / CODE_SPAN));
     return record;
@@ -799,13 +801,13 @@ const guests = await this.#api.findAll(
 <h3><span lang="th">ชุดค่าที่กำหนดไว้</span><span lang="en">A fixed set of values</span></h3>
 <p lang="th">สถานะห้องมีได้แค่สามค่า จึงเขียนเป็น type แยก แล้วทำตารางของมันให้ guard ใช้ เพราะตอนโปรแกรมทำงาน type หายไปแล้ว แต่ตารางยังอยู่</p>
 <p lang="en">A room has one of three statuses. They are a type of their own, and a table of it for the guard: when the program runs the type is gone, and the table is still there.</p>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/types/room-status.type.ts"><figcaption><span lang="th">ชุดค่า</span><span lang="en">the set</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/domain/types/room-status.type.ts"><code>modules/property-bc/rooms/domain/types/room-status.type.ts</code></a></figcaption><pre tabindex="0"><code>export type RoomStatus = 'READY' | 'CLEANING' | 'MAINTENANCE';</code></pre></figure>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/constants/room-status.constants.ts"><figcaption><span lang="th">ตาราง: ลืมค่าไหน compile ไม่ผ่าน</span><span lang="en">the table: leave one out and it does not compile</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/domain/constants/room-status.constants.ts"><code>modules/property-bc/rooms/domain/constants/room-status.constants.ts</code></a></figcaption><pre tabindex="0"><code>export const ROOM_STATUSES: Readonly&lt;Record&lt;RoomStatus, true&gt;&gt; = {
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/types/room-status.type.ts"><figcaption><span lang="th">ชุดค่า</span><span lang="en">the set</span><code class="file">modules/property-bc/rooms/domain/types/room-status.type.ts</code></figcaption><pre tabindex="0"><code>export type RoomStatus = 'READY' | 'CLEANING' | 'MAINTENANCE';</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/constants/room-status.constants.ts"><figcaption><span lang="th">ตาราง: ลืมค่าไหน compile ไม่ผ่าน</span><span lang="en">the table: leave one out and it does not compile</span><code class="file">modules/property-bc/rooms/domain/constants/room-status.constants.ts</code></figcaption><pre tabindex="0"><code>export const ROOM_STATUSES: Readonly&lt;Record&lt;RoomStatus, true&gt;&gt; = {
     READY: true,
     CLEANING: true,
     MAINTENANCE: true,
 };</code></pre></figure>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/models/room.model.ts"><figcaption><span lang="th">guard ใช้ตารางนั้น</span><span lang="en">the guard uses it</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/domain/models/room.model.ts"><code>modules/property-bc/rooms/domain/models/room.model.ts</code></a></figcaption><pre tabindex="0"><code>export const isRoom: Guard&lt;IRoom&gt; = guardOf&lt;IRoom&gt;({
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/property-bc/rooms/domain/models/room.model.ts"><figcaption><span lang="th">guard ใช้ตารางนั้น</span><span lang="en">the guard uses it</span><code class="file">modules/property-bc/rooms/domain/models/room.model.ts</code></figcaption><pre tabindex="0"><code>export const isRoom: Guard&lt;IRoom&gt; = guardOf&lt;IRoom&gt;({
     id: isText,
     number: isText,
     floor: isNumber,
@@ -817,13 +819,13 @@ const guests = await this.#api.findAll(
 <h3><span lang="th">หลายรูปร่างจาก model เดียว</span><span lang="en">Several shapes from one model</span></h3>
 <p lang="th">บางที่ใช้ไม่ครบทุก field อย่าเขียน interface ใหม่ทั้งตัว ให้ตัดจาก model ด้วย <code>Pick</code> (เอาเฉพาะ) หรือ <code>Omit</code> (เอาออก) เมื่อ model เปลี่ยน รูปร่างเหล่านี้เปลี่ยนตามเอง</p>
 <p lang="en">Some places need only part of it. Do not write a new interface from nothing: cut it from the model, with <code>Pick</code> (only these) or <code>Omit</code> (all but these). When the model changes, they follow.</p>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest-name.model.ts"><figcaption><span lang="th">แค่ชื่อ: สิ่งที่หน้าอื่นใช้เมื่อพูดถึงแขก</span><span lang="en">the name only: what other pages show of a guest</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest-name.model.ts"><code>modules/guest-bc/guests/domain/models/guest-name.model.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuestName extends Pick&lt;IGuest, 'id' | 'name'&gt; {}
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/models/guest-name.model.ts"><figcaption><span lang="th">แค่ชื่อ: สิ่งที่หน้าอื่นใช้เมื่อพูดถึงแขก</span><span lang="en">the name only: what other pages show of a guest</span><code class="file">modules/guest-bc/guests/domain/models/guest-name.model.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestName extends Pick&lt;IGuest, 'id' | 'name'&gt; {}
 
 export const isGuestName: Guard&lt;IGuestName&gt; = guardOf&lt;IGuestName&gt;({
     id: isText,
     name: isLocalizedText,
 });</code></pre></figure>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts"><figcaption><span lang="th">แขกที่ยังไม่บันทึก จึงยังไม่มี id</span><span lang="en">a guest not saved yet, and so without an id</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts"><code>modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuestDraft extends Omit&lt;IGuest, 'id'&gt; {}</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts"><figcaption><span lang="th">แขกที่ยังไม่บันทึก จึงยังไม่มี id</span><span lang="en">a guest not saved yet, and so without an id</span><code class="file">modules/guest-bc/guests/domain/interfaces/guest-draft.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestDraft extends Omit&lt;IGuest, 'id'&gt; {}</code></pre></figure>
 <p lang="th"><code>IGuestName</code> มี guard เพราะ server ส่งมา ส่วน <code>IGuestDraft</code> ไม่มี เพราะโค้ดของเราสร้างเอง compiler ตรวจให้แล้ว ส่วนรูปร่างที่ server รับอยู่ในหน้า <a href="#dto">DTO และ mapper</a></p>
 <p lang="en"><code>IGuestName</code> has a guard, because the server sends it. <code>IGuestDraft</code> has none: our own code makes it, and the compiler has checked that. The shape the server takes is in <a href="#dto">DTO and mapper</a>.</p>
 <div class="pair">
@@ -857,7 +859,7 @@ interface IGuestName
 <h3><span lang="th">test ของ guard</span><span lang="en">Testing a guard</span></h3>
 <p lang="th">ลองสามอย่าง: แถวที่ดีต้องผ่าน ขาด field ไหนก็ต้องไม่ผ่าน และค่าผิดชนิดต้องไม่ผ่าน ใส่ <code>null</code> ในแถวที่ดีทุก field ที่เป็น <code>null</code> ได้ จะจับ guard ที่เข้มเกินไปได้</p>
 <p lang="en">Try three things: a good row passes, a row without any one field does not, and neither does a value of the wrong type. Put <code>null</code> in the good row wherever it is allowed: that catches a guard that is too strict.</p>
-<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/tests/record-guards.test.ts"><figcaption><span lang="th">แถวที่ดี และ test ของมัน</span><span lang="en">the good row, and its test</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/tests/record-guards.test.ts"><code>modules/guest-bc/tests/record-guards.test.ts</code></a></figcaption><pre tabindex="0"><code>const guest = {
+<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/tests/record-guards.test.ts"><figcaption><span lang="th">แถวที่ดี และ test ของมัน</span><span lang="en">the good row, and its test</span><code class="file">modules/guest-bc/tests/record-guards.test.ts</code></figcaption><pre tabindex="0"><code>const guest = {
     id: 'g1',
     name: { th: 'ฮานะ', en: 'Hana' },
     phone: '088',
@@ -878,7 +880,7 @@ test('a guest has every field, the name in two languages', () =&gt; {
 <h3><span lang="th">ข้อมูลอื่นที่มาจากข้างนอก</span><span lang="en">Other things that come from outside</span></h3>
 <p lang="th">กฎเดียวกันใช้กับทุกอย่างที่โค้ดเราไม่ได้สร้างเอง: <code>localStorage</code>, <code>JSON.parse</code>, การลากวาง และ URL รับมาเป็น <code>unknown</code> ตรวจ แล้วค่อยใช้ ถ้าไม่ผ่านให้ใช้ค่าเริ่มต้นหรือไม่ทำอะไร</p>
 <p lang="en">The same goes for all that our code did not make: <code>localStorage</code>, <code>JSON.parse</code>, drag and drop, the URL. Take it as <code>unknown</code>, check it, then use it. What fails gives the default, or nothing.</p>
-<figure class="code" data-source="packages/desktop-shell/src/desktop/domain/shortcuts.model.ts"><figcaption><span lang="th">ไอคอนที่ลากมาวางบนเดสก์ท็อป ซึ่งหน้าเว็บอื่นก็ลากมาได้</span><span lang="en">an icon dropped on the desktop, which any other web page can send</span><a class="file" href="https://github.com/iots1/dekui/blob/main/packages/desktop-shell/src/desktop/domain/shortcuts.model.ts"><code>desktop/domain/shortcuts.model.ts</code></a></figcaption><pre tabindex="0"><code>export function shortcutOf(text: string): IDesktopShortcut | null {
+<figure class="code" data-source="packages/desktop-shell/src/desktop/domain/shortcuts.model.ts"><figcaption><span lang="th">ไอคอนที่ลากมาวางบนเดสก์ท็อป ซึ่งหน้าเว็บอื่นก็ลากมาได้</span><span lang="en">an icon dropped on the desktop, which any other web page can send</span><code class="file">packages/desktop-shell/src/desktop/domain/shortcuts.model.ts</code></figcaption><pre tabindex="0"><code>export function shortcutOf(text: string): IDesktopShortcut | null {
     try {
         const value: unknown = JSON.parse(text);
         return isShortcut(value) ? value : null;
@@ -930,7 +932,7 @@ test('a guest has every field, the name in two languages', () =&gt; {
 <h2 id="usecase" tabindex="-1"><span lang="th">Use case: กติกา</span><span lang="en">Use case: the rules</span></h2>
 <p lang="th">use case คือกติกาหรืองานหนึ่งอย่างของธุรกิจ เขียนเป็น<strong>ฟังก์ชันธรรมดา</strong>: ใส่ข้อมูลเข้าไป ได้คำตอบออกมา ไม่แตะอะไรข้างนอก ตัวอย่างคือ “แขกคนนี้เช็กอินห้องนี้วันนี้ได้ไหม”</p>
 <p lang="en">A use case is one rule or task of the business, written as a <strong>plain function</strong>: data in, answer out, nothing else touched. Here is “may this guest check in to this room today?”</p>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><figcaption><span lang="th">กติกาการเช็กอินทั้งหมด</span><span lang="en">every rule of a check-in</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><code>modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts</code></a></figcaption><pre tabindex="0"><code>export function checkIn(
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><figcaption><span lang="th">กติกาการเช็กอินทั้งหมด</span><span lang="en">every rule of a check-in</span><code class="file">modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts</code></figcaption><pre tabindex="0"><code>export function checkIn(
     stay: IReservation,
     room: IRoom,
     today: string,
@@ -1034,12 +1036,12 @@ test('a guest has every field, the name in two languages', () =&gt; {
 <tr><td><span lang="th">คำตอบ → <code>IGuest</code></span><span lang="en">answer → <code>IGuest</code></span></td><td><span lang="th">ไม่ต้องแปลง server ตอบตรงกับ model แค่ตรวจด้วย <code>isGuest</code></span><span lang="en">nobody: the answer has the shape of the model, and <code>isGuest</code> checks it</span></td></tr>
 </tbody></table></div>
 <h3><span lang="th">โค้ดจริง</span><span lang="en">The code</span></h3>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts"><figcaption><span lang="th">DTO ทำจาก model: เอา <code>id</code> กับ <code>name</code> ออก แล้วใส่ column ที่ server มี</span><span lang="en">the DTO is made from the model: without <code>id</code> and <code>name</code>, with the columns of the server</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts"><code>modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts</code></a></figcaption><pre tabindex="0"><code><i>/** A guest as the server takes it: a column for each language. */</i>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts"><figcaption><span lang="th">DTO ทำจาก model: เอา <code>id</code> กับ <code>name</code> ออก แล้วใส่ column ที่ server มี</span><span lang="en">the DTO is made from the model: without <code>id</code> and <code>name</code>, with the columns of the server</span><code class="file">modules/guest-bc/guests/infrastructure/dto/guest-write.dto.ts</code></figcaption><pre tabindex="0"><code><i>/** A guest as the server takes it: a column for each language. */</i>
 export interface IGuestWriteDTO extends Omit&lt;IGuest, 'id' | 'name'&gt; {
     name_th: string;
     name_en: string | null;
 }</code></pre></figure>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/guest.mapper.ts"><figcaption><span lang="th">mapper</span><span lang="en">the mapper</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/guest.mapper.ts"><code>modules/guest-bc/guests/infrastructure/guest.mapper.ts</code></a></figcaption><pre tabindex="0"><code>export const toGuestWriteDTO = ({ name, phone, email, address }: IGuestDraft): IGuestWriteDTO =&gt; ({
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/guest.mapper.ts"><figcaption><span lang="th">mapper</span><span lang="en">the mapper</span><code class="file">modules/guest-bc/guests/infrastructure/guest.mapper.ts</code></figcaption><pre tabindex="0"><code>export const toGuestWriteDTO = ({ name, phone, email, address }: IGuestDraft): IGuestWriteDTO =&gt; ({
     name_th: name.th ?? '',
     name_en: name.en,
     phone,
@@ -1064,7 +1066,7 @@ export interface IGuestWriteDTO extends Omit&lt;IGuest, 'id' | 'name'&gt; {
 <h2 id="repository" tabindex="-1"><span lang="th">Repository: คุยกับ server</span><span lang="en">Repository: asks the server</span></h2>
 <p lang="th">repository คือ<strong>ที่เดียว</strong>ที่รู้จัก URL ของ record ชนิดหนึ่ง ทุกหน้าที่อยากได้ห้องต้องถามผ่านตัวนี้</p>
 <p lang="en">A repository is the <strong>only place</strong> that knows the URL of one kind of record. Every page that wants rooms asks here.</p>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/property-bc/rooms/infrastructure/repositories/room.repository.ts"><figcaption><span lang="th">repository ของห้องทั้งตัว</span><span lang="en">the whole repository of rooms</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/infrastructure/repositories/room.repository.ts"><code>modules/property-bc/rooms/infrastructure/repositories/room.repository.ts</code></a></figcaption><pre tabindex="0"><code>export class RoomRepository {
+<figure class="code api" data-source="apps/demo-hotel/src/modules/property-bc/rooms/infrastructure/repositories/room.repository.ts"><figcaption><span lang="th">repository ของห้องทั้งตัว</span><span lang="en">the whole repository of rooms</span><code class="file">modules/property-bc/rooms/infrastructure/repositories/room.repository.ts</code></figcaption><pre tabindex="0"><code>export class RoomRepository {
     readonly #api: ApiClient;
 
     constructor({ api }: IServiceDeps) {
@@ -1119,13 +1121,13 @@ const all = await rooms.findAll();</code></pre></div>
 <p lang="th">view รับข้อมูลมาแสดง และบอกกลับว่าผู้ใช้ทำอะไร มันไม่รู้ว่าข้อมูลมาจากไหน และไม่รู้ว่ากดแล้วจะเกิดอะไรขึ้น</p>
 <p lang="en">A view shows what it is given, and reports what the user did. It does not know where the data comes from, nor what a press leads to.</p>
 <h3><span lang="th">เข้าทางหนึ่ง ออกทางหนึ่ง</span><span lang="en">One way in, one way out</span></h3>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts"><figcaption><span lang="th">ออก: view เรียกฟังก์ชันพวกนี้เมื่อมีอะไรเกิดขึ้น</span><span lang="en">out: the view calls these when something happens</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts"><code>modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuestsViewOptions extends IPagedViewOptions {
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts"><figcaption><span lang="th">ออก: view เรียกฟังก์ชันพวกนี้เมื่อมีอะไรเกิดขึ้น</span><span lang="en">out: the view calls these when something happens</span><code class="file">modules/guest-bc/guests/view/interfaces/guests-view-options.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestsViewOptions extends IPagedViewOptions {
     <i>/** Whether to offer a button for a new guest. */</i>
     canAdd: boolean;
     onOpen: (row: IGuest) =&gt; void;
     onAdd: () =&gt; void;
 }</code></pre></figure>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view.interface.ts"><figcaption><span lang="th">เข้า: presenter สั่ง view ผ่านสิ่งเหล่านี้</span><span lang="en">in: the presenter drives the view through these</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view.interface.ts"><code>modules/guest-bc/guests/view/interfaces/guests-view.interface.ts</code></a></figcaption><pre tabindex="0"><code>export interface IGuestsView {
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/interfaces/guests-view.interface.ts"><figcaption><span lang="th">เข้า: presenter สั่ง view ผ่านสิ่งเหล่านี้</span><span lang="en">in: the presenter drives the view through these</span><code class="file">modules/guest-bc/guests/view/interfaces/guests-view.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IGuestsView {
     el: HTMLElement;
     grid: IDataGrid&lt;IGuest&gt;;
     readonly keyword: string;
@@ -1135,7 +1137,7 @@ const all = await rooms.findAll();</code></pre></div>
 <h3><span lang="th">สร้าง DOM ด้วย h()</span><span lang="en">Build DOM with h()</span></h3>
 <p lang="th"><code>h(tag, attributes, ...children)</code> สร้าง element หนึ่งตัว ข้อความที่ใส่เป็นข้อความเสมอ ต่อให้ชื่อแขกมี <code>&lt;script&gt;</code> อยู่ก็ไม่ถูกรัน ถ้าเพิ่งเคยเห็น อ่าน <a href="#html">HTML อยู่ตรงไหน</a> ก่อน</p>
 <p lang="en"><code>h(tag, attributes, ...children)</code> makes one element. Text stays text: a guest named <code>&lt;script&gt;</code> runs nothing. New to this? Read <a href="#html">where is the HTML?</a> first.</p>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">ปุ่ม “เพิ่มผู้เข้าพัก”: แสดงเมื่อ presenter บอกว่า canAdd</span><span lang="en">the “New guest” button, there when the presenter says canAdd</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><code>modules/guest-bc/guests/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>canAdd
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">ปุ่ม “เพิ่มผู้เข้าพัก”: แสดงเมื่อ presenter บอกว่า canAdd</span><span lang="en">the “New guest” button, there when the presenter says canAdd</span><code class="file">modules/guest-bc/guests/view/index.view.ts</code></figcaption><pre tabindex="0"><code>canAdd
     ? h(
           'button',
           { type: 'button', class: 'btn btn--primary', onclick: onAdd },
@@ -1169,7 +1171,7 @@ h(
 <p lang="th">presenter คือหนึ่งหน้า มันถือทุกอย่างที่หน้าต้องใช้ แล้วเรียงลำดับว่าอะไรเกิดก่อนหลัง อ่าน presenter ไฟล์เดียวก็รู้ว่าหน้านั้นทำอะไรได้บ้าง</p>
 <p lang="en">A presenter is one page. It holds what the page needs and puts the steps in order. Read the presenter, and you know what the page can do.</p>
 <h3><span lang="th">ตัวอย่าง: บันทึกแขก</span><span lang="en">Example: saving a guest</span></h3>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">ถามฟอร์ม → แปลงเป็น draft → บันทึก → แจ้ง → อ่านรายการใหม่</span><span lang="en">ask the form → make a draft → save → say so → read the list again</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><code>modules/guest-bc/guests/presenter/guests.presenter.ts</code></a></figcaption><pre tabindex="0"><code>async function edit(row?: IGuest): Promise&lt;void&gt; {
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">ถามฟอร์ม → แปลงเป็น draft → บันทึก → แจ้ง → อ่านรายการใหม่</span><span lang="en">ask the form → make a draft → save → say so → read the list again</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>async function edit(row?: IGuest): Promise&lt;void&gt; {
     const saved = await editGuest(
         row === undefined ? undefined : toGuestForm(row),
         readAgainOnRefusal((values) =&gt; guests.save(toGuestDraft(values), row?.id), list.reload),
@@ -1181,7 +1183,7 @@ h(
 <p lang="th">สังเกตว่าแทบทุกบรรทัดคือการ<strong>เรียกคนอื่น</strong>: <code>editGuest</code> เป็นของ <span class="layer view">view/</span>, <code>toGuestDraft</code> เป็นของ <span class="layer domain">domain/</span>, <code>guests.save</code> เป็นของ <span class="layer api">infrastructure/</span> presenter แค่เรียงให้ถูกลำดับ</p>
 <p lang="en">Nearly every line <strong>calls someone else</strong>: <code>editGuest</code> is <span class="layer view">view/</span>, <code>toGuestDraft</code> is <span class="layer domain">domain/</span>, <code>guests.save</code> is <span class="layer api">infrastructure/</span>. The presenter puts them in order.</p>
 <h3><span lang="th">สิ่งที่ presenter คืนให้แอป</span><span lang="en">What it gives back</span></h3>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าหนึ่งหน้าคือ object นี้</span><span lang="en">a page is this object</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><code>modules/guest-bc/guests/presenter/guests.presenter.ts</code></a></figcaption><pre tabindex="0"><code>return {
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าหนึ่งหน้าคือ object นี้</span><span lang="en">a page is this object</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>return {
     el: view.el,
     keymap: [
         {
@@ -1224,7 +1226,7 @@ if (error !== undefined) {
 <h2 id="module" tabindex="-1"><span lang="th">Manifest: แนะนำตัวกับแอป</span><span lang="en">Manifest: joins the application</span></h2>
 <p lang="th">มีครบทุกชิ้นแล้ว แต่แอปยังไม่รู้ว่ามีหน้านี้ <code>&lt;module&gt;.module.ts</code> คือใบแนะนำตัว: สร้าง repository ไว้ให้ใช้ มีหน้าอะไร และเปิดจากไหนได้</p>
 <p lang="en">All the parts are there, but the application does not know the page yet. <code>&lt;module&gt;.module.ts</code> introduces it: the repository it provides, its pages, and where they open from.</p>
-<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/guests/guests.module.ts"><figcaption><span lang="th">ใบแนะนำตัวของ module แขก (ตัดบางส่วน)</span><span lang="en">the manifest of the guests (shortened)</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/guests.module.ts"><code>modules/guest-bc/guests/guests.module.ts</code></a></figcaption><pre tabindex="0"><code>const guests: IAppModule = {
+<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/guests/guests.module.ts"><figcaption><span lang="th">ใบแนะนำตัวของ module แขก (ตัดบางส่วน)</span><span lang="en">the manifest of the guests (shortened)</span><code class="file">modules/guest-bc/guests/guests.module.ts</code></figcaption><pre tabindex="0"><code>const guests: IAppModule = {
     id: 'guests',
     services: (deps): IGuestsServices =&gt; ({ guests: new GuestRepository(deps) }),
     routes: [
@@ -1276,7 +1278,7 @@ if (error !== undefined) {
 <h2 id="press" tabindex="-1"><span lang="th">กดปุ่มเดียว ผ่านอะไรบ้าง</span><span lang="en">What one key press goes through</span></h2>
 <p lang="th">ตอนนี้ต่อทุกชิ้นเข้าด้วยกัน พนักงานเลือกห้องในผังแล้วกด <kbd>Alt+I</kbd> เพื่อเช็กอิน โค้ดทั้งหมดด้านล่างตัดมาจากแอปจริง เรียงตามลำดับที่ทำงาน</p>
 <p lang="en">Now put the parts together. A clerk picks a room on the plan and presses <kbd>Alt+I</kbd> to check in. All of this is cut from the application, in the order it runs.</p>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">1. presenter ผูกปุ่มกับงาน</span><span lang="en">1. The presenter binds the key to the task</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><code>modules/property-bc/rooms/presenter/rooms.presenter.ts</code></a></figcaption><pre tabindex="0"><code>const doCheckIn = (id: string | null): Promise&lt;void&gt; =&gt;
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">1. presenter ผูกปุ่มกับงาน</span><span lang="en">1. The presenter binds the key to the task</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>const doCheckIn = (id: string | null): Promise&lt;void&gt; =&gt;
     atDesk(id, (roomId) =&gt; roomDesk.checkIn(roomId, todayIso()), {
         done: () =&gt; t('Checked in'),
         nobody: t('Nobody is due in this room'),
@@ -1295,7 +1297,7 @@ keymap: [
 ],</code></pre></figure>
 <p lang="th"><code>roomDesk</code> คือตัวกลางที่รู้จักทั้งห้องและการจอง ผังห้องต้องใช้เพราะ <code>rooms</code> ไม่รู้จัก <code>reservations</code> (อ่านเหตุผลใน <a href="#facade">facade</a>) ถ้าเป็นเรื่องใน context เดียว presenter เรียก repository ตรงๆ ได้เลย</p>
 <p lang="en"><code>roomDesk</code> is a facade that knows both rooms and bookings. The room plan needs it because <code>rooms</code> does not know <code>reservations</code> (see <a href="#facade">facades</a>). Within one context, a presenter calls the repository directly.</p>
-<figure class="code" data-source="apps/demo-hotel/src/operations/room-desk/infrastructure/room-desk-operations.service.ts"><figcaption><span lang="th">2. facade อ่านข้อมูลทั้งสองฝั่ง ถามกติกา แล้วบันทึก</span><span lang="en">2. The facade reads both sides, asks the rule, and saves</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/operations/room-desk/infrastructure/room-desk-operations.service.ts"><code>operations/room-desk/infrastructure/room-desk-operations.service.ts</code></a></figcaption><pre tabindex="0"><code>async checkIn(roomId: string, today: string): Promise&lt;Outcome&lt;IRoom, DeskRefusal&gt; | null&gt; {
+<figure class="code" data-source="apps/demo-hotel/src/operations/room-desk/infrastructure/room-desk-operations.service.ts"><figcaption><span lang="th">2. facade อ่านข้อมูลทั้งสองฝั่ง ถามกติกา แล้วบันทึก</span><span lang="en">2. The facade reads both sides, asks the rule, and saves</span><code class="file">operations/room-desk/infrastructure/room-desk-operations.service.ts</code></figcaption><pre tabindex="0"><code>async checkIn(roomId: string, today: string): Promise&lt;Outcome&lt;IRoom, DeskRefusal&gt; | null&gt; {
     const found = await this.#find(roomId, today);
     if (found === null) return null;
     const { room, stay } = found;
@@ -1304,7 +1306,7 @@ keymap: [
     await this.#reservations.setStatus(stay.id, outcome.result.status);
     return { result: room };
 }</code></pre></figure>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><figcaption><span lang="th">3. domain ตัดสินว่าได้หรือไม่ได้</span><span lang="en">3. The domain decides</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><code>modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts</code></a></figcaption><pre tabindex="0"><code>export function checkIn(
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><figcaption><span lang="th">3. domain ตัดสินว่าได้หรือไม่ได้</span><span lang="en">3. The domain decides</span><code class="file">modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts</code></figcaption><pre tabindex="0"><code>export function checkIn(
     stay: IReservation,
     room: IRoom,
     today: string,
@@ -1315,12 +1317,12 @@ keymap: [
     if (room.status !== 'READY') return { error: { code: 'ROOM_NOT_READY', room: room.number } };
     return { result: { ...stay, status: 'CHECKED_IN' } };
 }</code></pre></figure>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts"><figcaption><span lang="th">4. repository ส่งให้ server และตรวจคำตอบ</span><span lang="en">4. The repository sends it, and checks the answer</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts"><code>modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts</code></a></figcaption><pre tabindex="0"><code>setStatus(id: string, status: ReservationStatus): Promise&lt;IReservation&gt; {
+<figure class="code api" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts"><figcaption><span lang="th">4. repository ส่งให้ server และตรวจคำตอบ</span><span lang="en">4. The repository sends it, and checks the answer</span><code class="file">modules/appointment-bc/reservations/infrastructure/repositories/reservation.repository.ts</code></figcaption><pre tabindex="0"><code>setStatus(id: string, status: ReservationStatus): Promise&lt;IReservation&gt; {
     const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
     const dto: IReservationStatusDTO = { status };
     return this.#api.update(path, isReservation, dto);
 }</code></pre></figure>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">5. presenter เลือกคำ แล้วอ่านผังใหม่ ไม่ว่าจะสำเร็จหรือถูกปฏิเสธ</span><span lang="en">5. The presenter finds the words, and reads the plan again, done or refused</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><code>modules/property-bc/rooms/presenter/rooms.presenter.ts</code></a></figcaption><pre tabindex="0"><code>const outcome = id === null ? null : await ask(id);
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/property-bc/rooms/presenter/rooms.presenter.ts"><figcaption><span lang="th">5. presenter เลือกคำ แล้วอ่านผังใหม่ ไม่ว่าจะสำเร็จหรือถูกปฏิเสธ</span><span lang="en">5. The presenter finds the words, and reads the plan again, done or refused</span><code class="file">modules/property-bc/rooms/presenter/rooms.presenter.ts</code></figcaption><pre tabindex="0"><code>const outcome = id === null ? null : await ask(id);
 if (outcome === null) {
     ctx.toast(nobody);
     return;
@@ -1329,7 +1331,7 @@ if (outcome.error !== undefined) ctx.toast(deskRefusalTextOf(outcome.error), 'er
 else ctx.toast(done(outcome.result), 'success');
 <i>// After a refusal too: the screen must show what is really there.</i>
 await load();</code></pre></figure>
-<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/interfaces/rooms-view.interface.ts"><figcaption><span lang="th">6. view ได้ข้อมูลพร้อมวาดผ่าน show() โดยไม่รู้ว่าเพิ่งเกิดอะไรขึ้น</span><span lang="en">6. The view gets data ready to draw through show(), and does not know what happened</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/view/interfaces/rooms-view.interface.ts"><code>modules/property-bc/rooms/view/interfaces/rooms-view.interface.ts</code></a></figcaption><pre tabindex="0"><code>export interface IRoomsView {
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/interfaces/rooms-view.interface.ts"><figcaption><span lang="th">6. view ได้ข้อมูลพร้อมวาดผ่าน show() โดยไม่รู้ว่าเพิ่งเกิดอะไรขึ้น</span><span lang="en">6. The view gets data ready to draw through show(), and does not know what happened</span><code class="file">modules/property-bc/rooms/view/interfaces/rooms-view.interface.ts</code></figcaption><pre tabindex="0"><code>export interface IRoomsView {
     el: HTMLElement;
     <i>/** The room that has, or last had, the keyboard. */</i>
     readonly current: string | null;
@@ -1348,7 +1350,7 @@ await load();</code></pre></figure>
 <h2 id="languages" tabindex="-1"><span lang="th">สองภาษา</span><span lang="en">Two languages</span></h2>
 <p lang="th">ทุกคำบนจอมีทั้งไทยและอังกฤษ วิธีเขียนคือ <code>t('New guest')</code> คำอังกฤษเป็นทั้งข้อความและกุญแจ ส่วนคำไทยอยู่ใน <code>&lt;module&gt;.text.ts</code></p>
 <p lang="en">Every word on screen is in Thai and English. Write <code>t('New guest')</code>: the English is both the text and the key, and its Thai is in <code>&lt;module&gt;.text.ts</code>.</p>
-<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts"><figcaption><span lang="th">ตารางคำของ module แขก (ตัดบางส่วน)</span><span lang="en">the words of the guests (shortened)</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts"><code>modules/guest-bc/guests/guests.text.ts</code></a></figcaption><pre tabindex="0"><code>const THAI = {
+<figure class="code" data-source="apps/demo-hotel/src/modules/guest-bc/guests/guests.text.ts"><figcaption><span lang="th">ตารางคำของ module แขก (ตัดบางส่วน)</span><span lang="en">the words of the guests (shortened)</span><code class="file">modules/guest-bc/guests/guests.text.ts</code></figcaption><pre tabindex="0"><code>const THAI = {
     Address: 'ที่อยู่',
     Guests: 'ผู้เข้าพัก',
     <i>// …</i>
@@ -1367,10 +1369,12 @@ export const t: Translate&lt;keyof typeof THAI | keyof typeof COMMON_THAI&gt; = 
 <div class="pair">
 <div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code>h('button', {}, 'เพิ่มผู้เข้าพัก');
 ctx.toast('Guest saved');
-ctx.toast('ปรับห้อง ' + number + ' แล้ว');</code></pre></div>
+ctx.toast('ปรับห้อง ' + room.number + ' แล้ว');</code></pre></div>
 <div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code>h('button', {}, t('New guest'));
 ctx.toast(t('Guest saved'));
-ctx.toast(t('Room {room} updated', { room: number }));</code></pre></div>
+ctx.toast(
+    t('Room {room} updated', { room: room.number }),
+);</code></pre></div>
 </div>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
 <p lang="th">ลืมคำไทยแล้ว <strong>compile ไม่ผ่าน</strong> จะเห็น <code>Argument of type '"Nickname"' is not assignable to parameter of type …</code> แปลว่าให้ไปเติมคำนั้นใน <code>*.text.ts</code></p>
@@ -1390,7 +1394,7 @@ ctx.toast(t('Room {room} updated', { room: number }));</code></pre></div>
 <h2 id="keyboard" tabindex="-1"><span lang="th">คีย์บอร์ดและปุ่มลัด</span><span lang="en">Keyboard and shortcuts</span></h2>
 <p lang="th">กติกาหลักของ dekui: <strong>อะไรที่เมาส์ทำได้ คีย์บอร์ดต้องทำได้</strong> ปุ่มลัดของหน้าไม่ได้เขียนด้วย <code>addEventListener</code> แต่เป็นรายการใน <code>keymap</code></p>
 <p lang="en">The main rule of dekui: <strong>whatever the mouse can do, the keyboard can do.</strong> A page’s shortcuts are not listeners; they are a list, <code>keymap</code>.</p>
-<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">ปุ่มลบในหน้าแขก</span><span lang="en">the delete key of the guests page</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><code>modules/guest-bc/guests/presenter/guests.presenter.ts</code></a></figcaption><pre tabindex="0"><code>keymap: [
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">ปุ่มลบในหน้าแขก</span><span lang="en">the delete key of the guests page</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>keymap: [
     <i>// …</i>
     {
         keys: [KEYS.remove],
@@ -1423,7 +1427,7 @@ ctx.toast(t('Room {room} updated', { room: number }));</code></pre></div>
 <p lang="en"><strong>The server decides, and the server refuses.</strong> The screen only leaves out what would be refused: a courtesy, not security.</p>
 <p lang="th">สิทธิ์เป็นข้อความแบบ <code>สิ่งของ:การกระทำ</code> ชื่อของมันอยู่ใน <code>domain/constants/</code> ของแต่ละ module</p>
 <p lang="en">A permission is a text, <code>resource:action</code>. Its name is in the <code>domain/constants/</code> of each module.</p>
-<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/constants/permissions.constants.ts"><figcaption><span lang="th">สิทธิ์ของ module แขก</span><span lang="en">the permissions of the guests</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/constants/permissions.constants.ts"><code>modules/guest-bc/guests/domain/constants/permissions.constants.ts</code></a></figcaption><pre tabindex="0"><code>export const GUESTS_PERMISSIONS = {
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/constants/permissions.constants.ts"><figcaption><span lang="th">สิทธิ์ของ module แขก</span><span lang="en">the permissions of the guests</span><code class="file">modules/guest-bc/guests/domain/constants/permissions.constants.ts</code></figcaption><pre tabindex="0"><code>export const GUESTS_PERMISSIONS = {
     list: 'page:view_guests',
     create: 'guest:create',
     update: 'guest:update',
@@ -1464,7 +1468,7 @@ ctx.toast(t('Room {room} updated', { room: number }));</code></pre></div>
 <h2 id="mock" tabindex="-1"><span lang="th">ข้อมูลจำลอง (mock)</span><span lang="en">Pretend data (the mock)</span></h2>
 <p lang="th">เดโมไม่มี server แต่มี mock ที่ทำตัวเหมือน: มีตาราง ตรวจช่องที่ต้องกรอก แบ่งหน้า และปฏิเสธคนที่ไม่มีสิทธิ์ repository จึงไม่รู้ว่าคุยกับของจำลอง</p>
 <p lang="en">The demo has no server, but a mock that behaves like one: it has tables, checks required fields, cuts pages, and refuses who may not. A repository cannot tell.</p>
-<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/mock/index.ts"><figcaption><span lang="th">ตารางแขก</span><span lang="en">the table of guests</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/mock/index.ts"><code>modules/guest-bc/mock/index.ts</code></a></figcaption><pre tabindex="0"><code>{
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/mock/index.ts"><figcaption><span lang="th">ตารางแขก</span><span lang="en">the table of guests</span><code class="file">modules/guest-bc/mock/index.ts</code></figcaption><pre tabindex="0"><code>{
     type: 'guests',
     columns: ['name_th', 'name_en', 'phone', 'email', 'address'],
     required: ['name_th', 'phone'],
@@ -1490,7 +1494,7 @@ ctx.toast(t('Room {room} updated', { room: number }));</code></pre></div>
 <h3><span lang="th">แก้ข้อมูลตัวอย่างแล้วไม่เห็นเปลี่ยน</span><span lang="en">I changed the sample data and see no change</span></h3>
 <p lang="th">เบราว์เซอร์เก็บแถวที่เคยโหลดไว้ ถ้าแถวเก่าใช้กับโค้ดใหม่ไม่ได้ เช่น เพิ่ม field ที่ guard ต้องการ ให้เพิ่มเลขนี้หนึ่ง แล้วทุกคนจะได้ข้อมูลชุดใหม่</p>
 <p lang="en">A browser keeps the rows it has loaded. When the old rows no longer fit the code, such as after a field the guard requires, raise this number by one and everybody gets new rows.</p>
-<figure class="code" data-source="apps/demo-hotel/src/constants/mock.constants.ts"><figcaption><span lang="th">เลขรุ่นของข้อมูล</span><span lang="en">the version of the data</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/constants/mock.constants.ts"><code>constants/mock.constants.ts</code></a></figcaption><pre tabindex="0"><code>export const MOCK_DATA_VERSION = 1;</code></pre></figure>
+<figure class="code" data-source="apps/demo-hotel/src/constants/mock.constants.ts"><figcaption><span lang="th">เลขรุ่นของข้อมูล</span><span lang="en">the version of the data</span><code class="file">constants/mock.constants.ts</code></figcaption><pre tabindex="0"><code>export const MOCK_DATA_VERSION = 1;</code></pre></figure>
 <h3><span lang="th">ต่อ server จริง</span><span lang="en">A real server</span></h3>
 <p lang="th">แก้ที่เดียวคือ <code>apps/demo-hotel/src/main.entry.ts</code> แล้ว repository ทุกตัวใช้ต่อได้โดยไม่ต้องแก้ ถ้า server ตอบรูปแบบเดียวกัน (JSON:API) ถ้า server ใช้ชื่อ field ต่างไป ก็แก้เฉพาะ DTO กับ mapper</p>
 <p lang="en">Change one place, <code>apps/demo-hotel/src/main.entry.ts</code>, and every repository goes on working, if the server answers in the same format (JSON:API). Where its fields differ, only DTOs and mappers change.</p>
@@ -1512,7 +1516,7 @@ ctx.toast(t('Room {room} updated', { room: number }));</code></pre></div>
         'ROOM_NOT_READY',
     );
 });</code></pre></figure>
-<figure class="code"><figcaption><span lang="th">รันเฉพาะไฟล์ที่ทำอยู่</span><span lang="en">run only the file you are working on</span></figcaption><pre tabindex="0"><code>cd apps/demo-hotel/src/modules/appointment-bc
+<figure class="code"><figcaption><span lang="th">รันเฉพาะไฟล์ที่ทำอยู่</span><span lang="en">run only the file you are working on</span></figcaption><pre data-plain tabindex="0"><code>cd apps/demo-hotel/src/modules/appointment-bc
 node --test tests/reservations.test.ts</code></pre></figure>
 <h3><span lang="th">ต้อง test อะไร</span><span lang="en">What needs a test</span></h3>
 <div class="scroll" tabindex="0"><table>
@@ -1556,7 +1560,7 @@ export const isGuest: Guard&lt;IGuest&gt; = guardOf&lt;IGuest&gt;({
 <p lang="en">It is <code>| null</code> because some guests have none. Add <code>nickname: string | null;</code> to <code>guests/domain/interfaces/guest-form.interface.ts</code> too.</p>
 </li>
 <li><h3><span lang="th">ให้ compiler บอกว่าเหลือที่ไหน</span><span lang="en">Let the compiler say what is left</span></h3>
-<figure class="code"><figcaption><span lang="th">ใน guest-bc</span><span lang="en">in guest-bc</span></figcaption><pre tabindex="0"><code>pnpm typecheck
+<figure class="code"><figcaption><span lang="th">ใน guest-bc</span><span lang="en">in guest-bc</span></figcaption><pre data-plain tabindex="0"><code>pnpm typecheck
 
 guest-form.usecase.ts(11,76): Property 'nickname' is missing in type …
 guest-form.usecase.ts(18,86): Property 'nickname' is missing in type …
@@ -1599,7 +1603,7 @@ withheld: {
 <p lang="en">This is not editing a test to make it pass: the shape of a guest really has changed.</p>
 </li>
 <li><h3><span lang="th">ตรวจ แล้วลองใช้</span><span lang="en">Check, then use it</span></h3>
-<figure class="code"><figcaption><span lang="th">จัดรูปแบบ ตรวจ และทดสอบ</span><span lang="en">format, check and test</span></figcaption><pre tabindex="0"><code>pnpm format
+<figure class="code"><figcaption><span lang="th">จัดรูปแบบ ตรวจ และทดสอบ</span><span lang="en">format, check and test</span></figcaption><pre data-plain tabindex="0"><code>pnpm format
 pnpm check
 pnpm test</code></pre></figure>
 <p lang="th">เปิดแอป กด <kbd>Alt+A</kbd> ในหน้าแขก กรอกชื่อเล่น บันทึก แล้วดูว่าขึ้นในตาราง ทั้งไทยและอังกฤษ</p>
@@ -1627,7 +1631,7 @@ test('a booking is for 30 nights at most', () =&gt; {
     assert.equal(book(request, [], '2027-03-10').error, undefined);
     assert.equal(book({ ...request, nights: 31 }, [], '2027-03-10').error?.code, 'TOO_MANY_NIGHTS');
 });</code></pre></figure>
-<figure class="code"><figcaption><span lang="th">รันแล้วแดง ถูกต้องแล้ว เพราะยังไม่มีกติกา</span><span lang="en">it fails, as it should: there is no rule yet</span></figcaption><pre tabindex="0"><code>node --test tests/stay-length.test.ts
+<figure class="code"><figcaption><span lang="th">รันแล้วแดง ถูกต้องแล้ว เพราะยังไม่มีกติกา</span><span lang="en">it fails, as it should: there is no rule yet</span></figcaption><pre data-plain tabindex="0"><code>node --test tests/stay-length.test.ts
 
 ✖ a booking is for 30 nights at most
   actual: undefined
@@ -1647,7 +1651,7 @@ test('a booking is for 30 nights at most', () =&gt; {
 <li><h3><span lang="th">หาคำให้รหัสใหม่</span><span lang="en">Find the words</span></h3>
 <p lang="th">กติกาเสร็จแล้ว แต่ <code>pnpm check</code> ยังแดง</p>
 <p lang="en">The rule is done, yet <code>pnpm check</code> fails.</p>
-<figure class="code"><figcaption><span lang="th">ระบบรู้ว่ารหัสใหม่ยังไม่มีคำพูด</span><span lang="en">it knows that the new code has no words</span></figcaption><pre tabindex="0"><code>stay-refusal.util.ts
+<figure class="code"><figcaption><span lang="th">ระบบรู้ว่ารหัสใหม่ยังไม่มีคำพูด</span><span lang="en">it knows that the new code has no words</span></figcaption><pre data-plain tabindex="0"><code>stay-refusal.util.ts
   9:13  error  Switch is not exhaustive. Cases not matched: "TOO_MANY_NIGHTS"</code></pre></figure>
 <figure class="code presenter"><figcaption><span lang="th">presenter แปลรหัสเป็นคำ</span><span lang="en">the presenter puts the code into words</span><code class="file">reservations/presenter/stay-refusal.util.ts</code></figcaption><pre tabindex="0"><code><ins>case 'TOO_MANY_NIGHTS':</ins>
 <ins>    return t('A stay is at most {nights} nights', { nights: String(MAX_NIGHTS) });</ins>
@@ -1656,7 +1660,7 @@ case 'ROOM_TAKEN':
 <figure class="code"><figcaption><span lang="th">และคำไทย</span><span lang="en">and the Thai</span><code class="file">reservations/reservations.text.ts</code></figcaption><pre tabindex="0"><code><ins>'A stay is at most {nights} nights': 'พักได้ไม่เกิน {nights} คืน',</ins></code></pre></figure>
 </li>
 <li><h3><span lang="th">ตรวจทั้งชุด</span><span lang="en">Check it all</span></h3>
-<figure class="code"><figcaption><span lang="th">เขียวทั้งหมด</span><span lang="en">all green</span></figcaption><pre tabindex="0"><code>pnpm format
+<figure class="code"><figcaption><span lang="th">เขียวทั้งหมด</span><span lang="en">all green</span></figcaption><pre data-plain tabindex="0"><code>pnpm format
 pnpm check
 pnpm test</code></pre></figure>
 </li>
@@ -1682,11 +1686,11 @@ pnpm test</code></pre></figure>
 <li><h3><span lang="th">เลือก context</span><span lang="en">Choose the context</span></h3><p lang="th">ใบแจ้งหนี้เป็นข้อมูลของการเงิน จึงเป็น <code>finance</code></p>
 <p lang="en">Invoices are finance’s data, so it is <code>finance</code>.</p></li>
 <li><h3><span lang="th">ดูแผน แล้วสร้าง</span><span lang="en">Look at the plan, then generate</span></h3>
-<figure class="code "><figcaption><span lang="th">ได้หน้ารายการที่ใช้งานได้ทันที: ค้น เรียง เพิ่ม แก้ ลบ สองภาษา พร้อม test</span><span lang="en">A list page that works at once: search, sort, add, edit and delete, in both languages, with a test</span></figcaption><pre tabindex="0"><code>pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" --dry-run
+<figure class="code "><figcaption><span lang="th">ได้หน้ารายการที่ใช้งานได้ทันที: ค้น เรียง เพิ่ม แก้ ลบ สองภาษา พร้อม test</span><span lang="en">A list page that works at once: search, sort, add, edit and delete, in both languages, with a test</span></figcaption><pre data-plain tabindex="0"><code>pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" --dry-run
 pnpm gen page finance-bc/finance/invoices --title "Invoices" --title-th "ใบแจ้งหนี้" </code></pre></figure></li>
 <li><h3><span lang="th">เขียนกติกาก่อนหน้าจอ</span><span lang="en">Write the rules before the screen</span></h3><p lang="th">แก้ field ใน <span class="layer domain">domain/</span> รวมทั้ง guard ของ record เพิ่มกติกาพร้อม test แล้วรันเฉพาะ test นั้นระหว่างทำ context ใหม่คือ workspace ใหม่ จึงต้อง <code>pnpm install</code> หลังรัน generator</p>
 <p lang="en">Change the fields in <span class="layer domain">domain/</span>, the guard of the record included, add the rules with their tests, and run just that test while you work. A new context is a new workspace, so run <code>pnpm install</code> after the generator.</p>
-<figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre tabindex="0"><code>pnpm install
+<figure class="code "><figcaption><span lang="th">test เดียว ไม่ถึงวินาที</span><span lang="en">one test, in under a second</span></figcaption><pre data-plain tabindex="0"><code>pnpm install
 cd apps/demo-hotel/src/modules/finance-bc
 node --test tests/invoices.test.ts</code></pre></figure></li>
 <li><h3><span lang="th">ต่อ infrastructure, view และ presenter</span><span lang="en">Then infrastructure, view and presenter</span></h3><p lang="th">แก้ตารางใน <code>mock/index.ts</code> ของ context ให้ตรงกับ field ใหม่ ปรับคอลัมน์กับฟอร์ม และเติมคำไทยใน <code>finance.text.ts</code></p>
@@ -1694,7 +1698,7 @@ node --test tests/invoices.test.ts</code></pre></figure></li>
 <li><h3><span lang="th">บอกว่าใครใช้ได้</span><span lang="en">Say who may use it</span></h3><p lang="th">แอปที่มี session อย่าง <code>demo-hotel</code> จะปิดหน้าใหม่ไว้จนกว่าจะให้สิทธิ์ เติม <code>page:view_invoices</code>, <code>invoice:create</code>, <code>invoice:update</code> และ <code>invoice:delete</code> ในแถวของ <code>data/sessions.json</code> ที่ใช้หน้านี้ได้ อย่างน้อย <code>ADMIN</code> แล้วระบุใน <code>tests/permissions.test.ts</code> กับ <code>tests/mock-access.test.ts</code> ของแอปว่าแต่ละ role เปิดและเขียนอะไรของหน้านี้ได้ ก่อนหน้านั้น <code>pnpm test</code> จะไม่ผ่าน</p>
 <p lang="en">An application with sessions, such as <code>demo-hotel</code>, keeps a new page closed until its permissions are given. Add <code>page:view_invoices</code>, <code>invoice:create</code>, <code>invoice:update</code> and <code>invoice:delete</code> to the rows of <code>data/sessions.json</code> that may use them, <code>ADMIN</code> at least. Then say in the application’s <code>tests/permissions.test.ts</code> and <code>tests/mock-access.test.ts</code> what each role opens and writes of the page. Until then <code>pnpm test</code> fails.</p></li>
 <li><h3><span lang="th">ตรวจ แล้วลองด้วยคีย์บอร์ด</span><span lang="en">Verify, then try it from the keyboard</span></h3>
-<figure class="code "><figcaption><span lang="th">กลับมารันที่ root ของ repo แล้วทำงานนั้นให้จบโดยไม่จับเมาส์ ทั้งสองภาษา</span><span lang="en">back at the root of the repository; then finish the task without the mouse, in both languages</span></figcaption><pre tabindex="0"><code>pnpm check &amp;&amp; pnpm test
+<figure class="code "><figcaption><span lang="th">กลับมารันที่ root ของ repo แล้วทำงานนั้นให้จบโดยไม่จับเมาส์ ทั้งสองภาษา</span><span lang="en">back at the root of the repository; then finish the task without the mouse, in both languages</span></figcaption><pre data-plain tabindex="0"><code>pnpm check &amp;&amp; pnpm test
 pnpm dev</code></pre></figure></li>
 </ol>
 <aside class="try"><strong><span lang="th">ลองเลย</span><span lang="en">Try it</span></strong>
@@ -1820,7 +1824,7 @@ pnpm dev</code></pre></figure></li>
 <li><span lang="th">เพิ่ม <code>../&lt;context&gt;-bc/*/*.module.ts</code> ใน <code>include</code> ของ <code>tsconfig.json</code> เพื่อให้เห็น service ของเขา</span><span lang="en">Add <code>../&lt;context&gt;-bc/*/*.module.ts</code> to <code>include</code> in <code>tsconfig.json</code>, so its services are seen.</span></li>
 <li><span lang="th">รัน <code>pnpm install</code></span><span lang="en">Run <code>pnpm install</code>.</span></li>
 </ol>
-<figure class="code" data-source="apps/demo-hotel/src/modules/property-bc/rooms/interfaces/room-desk.interface.ts"><figcaption><span lang="th">สิ่งที่ผังห้องบอกว่าต้องการ โดยไม่รู้ว่าใครเป็นคนให้</span><span lang="en">what the room plan says it needs, without knowing who gives it</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/interfaces/room-desk.interface.ts"><code>modules/property-bc/rooms/interfaces/room-desk.interface.ts</code></a></figcaption><pre tabindex="0"><code><i>/** What the room plan needs from the stays. This module does not know who gives it. */</i>
+<figure class="code" data-source="apps/demo-hotel/src/modules/property-bc/rooms/interfaces/room-desk.interface.ts"><figcaption><span lang="th">สิ่งที่ผังห้องบอกว่าต้องการ โดยไม่รู้ว่าใครเป็นคนให้</span><span lang="en">what the room plan says it needs, without knowing who gives it</span><code class="file">modules/property-bc/rooms/interfaces/room-desk.interface.ts</code></figcaption><pre tabindex="0"><code><i>/** What the room plan needs from the stays. This module does not know who gives it. */</i>
 export interface IRoomDesk {
     permissions: IRoomDeskPermissions;
     findPlan: (today: string) =&gt; Promise&lt;IRoomToday[]&gt;;
@@ -1842,7 +1846,7 @@ export interface IRoomDesk {
 </ol>
 <p lang="th">ถ้า facade เริ่มใช้ context ที่ <code>operations/</code> ยังไม่เคยใช้ ให้ใส่ชื่อใน <code>package.json</code> และ <code>include</code> ของ <code>operations/</code> ตามขั้นข้างบน</p>
 <p lang="en">When a facade uses a context that <code>operations/</code> did not use before, name it in the <code>package.json</code> and the <code>include</code> of <code>operations/</code>, as above.</p>
-<figure class="code" data-source="apps/demo-hotel/src/operations/room-desk/room-desk.module.ts"><figcaption><span lang="th">manifest ของ facade: รับ repository ที่สร้างไว้แล้ว ไม่สร้างใหม่</span><span lang="en">the manifest of the facade: it is given the repositories, and makes none</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/operations/room-desk/room-desk.module.ts"><code>operations/room-desk/room-desk.module.ts</code></a></figcaption><pre tabindex="0"><code>const roomDesk: IAppModule = {
+<figure class="code" data-source="apps/demo-hotel/src/operations/room-desk/room-desk.module.ts"><figcaption><span lang="th">manifest ของ facade: รับ repository ที่สร้างไว้แล้ว ไม่สร้างใหม่</span><span lang="en">the manifest of the facade: it is given the repositories, and makes none</span><code class="file">operations/room-desk/room-desk.module.ts</code></figcaption><pre tabindex="0"><code>const roomDesk: IAppModule = {
     id: 'room-desk',
     services: ({ services }): IRoomsNeeds =&gt; ({
         roomDesk: new RoomDeskOperationsService(
@@ -2191,8 +2195,120 @@ function clear() {
 }
 
 /**
- * Published, the page holds the files it refers to, and shows one where it is named. Opened from the
- * repository it holds none, and a name stays a link.
+ * The colours of TypeScript. They are painted over the text and add no element to it, so a sample is
+ * still found in its file, and copied as it is. A browser that cannot do this shows the code in one colour.
+ */
+const KEYWORDS = new Set(
+    ('abstract async await break case catch class const constructor continue default delete do else export extends false finally ' +
+        'for function if implements import in infer instanceof interface keyof let new null private readonly return satisfies ' +
+        'static super switch this throw true try typeof undefined void while yield').split(' '),
+);
+/** Keywords only in front of what they introduce: each is a good name for a variable too. */
+const SOFT_KEYWORDS = new Set(['as', 'asserts', 'declare', 'from', 'get', 'is', 'module', 'of', 'type']);
+const BASIC_TYPES = new Set(['bigint', 'boolean', 'never', 'number', 'object', 'string', 'symbol', 'unknown']);
+/** These stand before a colon and are no key: `isOpen ? null : row`. */
+const NEVER_KEYS = new Set(['default', 'false', 'null', 'this', 'true', 'undefined']);
+const TOKEN = /\/\/.*|\/\*[^]*?\*\/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\d[\w.]*|[\p{L}_$][\p{L}\p{M}\w$]*|\.{3}|=>|\S/gu;
+const TEMPLATE = /(?:\\[^]|\$(?!\{)|[^`\\$])*(?:`|\$\{|$)/y;
+const PATTERN = /\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/y;
+
+function kindOfWord(word, before, after) {
+    if (before === '.' || before === '#') return /^(?:<[^()]*>)?\(/.test(after) ? 'call' : null;
+    const isKey = /^\s*\??:/.test(after);
+    if (KEYWORDS.has(word) && (!isKey || NEVER_KEYS.has(word))) return 'keyword';
+    if (SOFT_KEYWORDS.has(word) && /^\s+[\p{L}_$'"{[*(]/u.test(after)) return 'keyword';
+    if (BASIC_TYPES.has(word)) return !isKey && /^(?:[:|&<,=[]|=>|as|is|extends|readonly)$/.test(before) ? 'type' : null;
+    if (/^(?:<[^()]*>)?\(/.test(after) && !/^[A-Z]/.test(word)) return 'call';
+    return !isKey && /^[A-Z](?:$|\w*[a-z])/.test(word) ? 'type' : null;
+}
+/** Each coloured part of the text: where it starts, where it ends, and what it is. */
+function partsOf(text) {
+    const parts = [];
+    // One number for each template that is open: the braces to close before its text goes on.
+    const braces = [];
+    let before = '';
+    const template = (start, from) => {
+        TEMPLATE.lastIndex = from;
+        TEMPLATE.exec(text);
+        const isOpen = text.startsWith('${', TEMPLATE.lastIndex - 2);
+        parts.push([start, TEMPLATE.lastIndex, 'string']);
+        if (isOpen) braces.push(0);
+        before = isOpen ? '{' : '`';
+        TOKEN.lastIndex = TEMPLATE.lastIndex;
+    };
+    TOKEN.lastIndex = 0;
+    for (let found = TOKEN.exec(text); found !== null; found = TOKEN.exec(text)) {
+        const [token] = found;
+        const start = found.index;
+        const end = TOKEN.lastIndex;
+        if (/^\/[/*]/.test(token)) {
+            parts.push([start, end, 'comment']);
+            continue;
+        }
+        if (token === '`') {
+            template(start, end);
+            continue;
+        }
+        if (token === '}' && braces.at(-1) === 0) {
+            braces.pop();
+            template(start, end);
+            continue;
+        }
+        if (braces.length > 0 && token === '{') braces[braces.length - 1] += 1;
+        if (braces.length > 0 && token === '}') braces[braces.length - 1] -= 1;
+        PATTERN.lastIndex = start;
+        if (token === '/' && /^(?:[(,=:[!&|?{};]|=>|return)?$/.test(before) && PATTERN.test(text)) {
+            parts.push([start, PATTERN.lastIndex, 'string']);
+            TOKEN.lastIndex = PATTERN.lastIndex;
+        } else if (/^['"]./.test(token)) parts.push([start, end, 'string']);
+        else if (/^\d/.test(token)) parts.push([start, end, 'number']);
+        else if (/^[\p{L}_$]/u.test(token)) {
+            const kind = kindOfWord(token, before, text.slice(end, end + 120));
+            if (kind !== null) parts.push([start, end, kind]);
+        }
+        before = token;
+    }
+    return parts;
+}
+function paint(code, parts) {
+    if (CSS.highlights === undefined) return;
+    const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    let offset = 0;
+    const placeAt = (at) => {
+        while (at > offset + node.length) {
+            offset += node.length;
+            node = walker.nextNode();
+        }
+        return [node, at - offset];
+    };
+    for (const [start, end, kind] of parts) {
+        const [startContainer, startOffset] = placeAt(start);
+        const [endContainer, endOffset] = placeAt(end);
+        if (!CSS.highlights.has(kind)) CSS.highlights.set(kind, new Highlight());
+        CSS.highlights.get(kind).add(new StaticRange({ startContainer, startOffset, endContainer, endOffset }));
+    }
+}
+/** A file that is closed again leaves its colours behind, unless they are taken out. */
+function dropPaint(block) {
+    for (const highlight of CSS.highlights?.values() ?? []) {
+        for (const range of [...highlight]) if (block.contains(range.startContainer)) highlight.delete(range);
+    }
+}
+/** The parts of a whole file: all of it, or the TypeScript that stands in a document. */
+function partsOfFile(path, text) {
+    if (/\.(?:ts|json)$/.test(path)) return partsOf(text);
+    if (!path.endsWith('.md')) return [];
+    return [...text.matchAll(/^( *```ts\n)([^]*?)^ *```$/gm)].flatMap(({ index, 1: fence, 2: sample }) => {
+        const from = index + fence.length;
+        return partsOf(sample).map(([start, end, kind]) => [from + start, from + end, kind]);
+    });
+}
+for (const code of document.querySelectorAll('pre:not([data-plain]) > code')) paint(code, partsOf(code.textContent));
+
+/**
+ * Published, the page holds the files that its texts refer to, and shows one where it is named. Opened from
+ * the repository it holds none, and a name stays a link. A sample is enough by itself, and opens nothing.
  */
 const files = JSON.parse(document.getElementById('files').textContent);
 const GITHUB = `${document.querySelector('footer a').href}/blob/main/`;
@@ -2206,27 +2322,11 @@ function bilingual(words) {
         return span;
     });
 }
-/** The lines of the file that the sample above it shows, found in their order. */
-function quotedIn(lines, sample) {
-    const quoted = new Set();
-    let from = 0;
-    for (const line of sample) {
-        const at = lines.findIndex((other, i) => i >= from && other.trim() === line);
-        if (line === '' || at === -1) continue;
-        quoted.add(at);
-        from = at + 1;
-    }
-    return quoted;
-}
-function wholeFile(path, sample, close) {
+function wholeFile(path, close) {
     const lines = files[path].trimEnd().split('\n');
-    const quoted = quotedIn(lines, sample);
     const code = document.createElement('code');
-    lines.forEach((line, i) => {
-        const mark = document.createElement('mark');
-        mark.textContent = line;
-        code.append(quoted.has(i) && line !== '' ? mark : line, '\n');
-    });
+    code.textContent = lines.join('\n');
+    paint(code, partsOfFile(path, code.textContent));
     const pre = document.createElement('pre');
     pre.tabIndex = 0;
     pre.setAttribute('aria-label', path);
@@ -2247,19 +2347,13 @@ function wholeFile(path, sample, close) {
     figure.append(caption, pre);
     return figure;
 }
-/** Where the file is shown: in its figure, or right after the row or the text that names it. */
+/** Where the file is shown: right after the row or the text that names it. */
 function placeOf(element) {
-    const place = element.closest('figure') ?? element.closest('tr, li, p');
+    const place = element.closest('tr, li, p');
     // Both languages open the same one.
     return place.matches('p[lang=th]') ? place.nextElementSibling : place;
 }
 function makeOpener(element, path) {
-    const figure = element.closest('figure');
-    const sample = figure?.querySelector('pre').textContent.split('\n').map((line) => line.trim()) ?? [];
-    if (figure !== null && figure.querySelector('pre').textContent.trim() === files[path].trim()) {
-        element.removeAttribute('href');
-        return;
-    }
     const place = placeOf(element);
     const key = `${path} ${places.indexOf(place) === -1 ? places.push(place) - 1 : places.indexOf(place)}`;
     const button = document.createElement('button');
@@ -2267,18 +2361,17 @@ function makeOpener(element, path) {
     button.className = `open ${element.className}`;
     button.setAttribute('aria-expanded', 'false');
     button.append(...(element.localName === 'a' ? element.childNodes : [element.cloneNode(true)]));
-    if (figure !== null) button.append(' ', ...bilingual({ th: 'ดูทั้งไฟล์', en: 'whole file' }));
     element.replaceWith(button);
     const entry = opened.get(key) ?? { buttons: [], block: null };
     entry.buttons.push(button);
     opened.set(key, entry);
     button.addEventListener('click', () => {
         if (entry.block === null) {
-            entry.block = wholeFile(path, sample, () => {
+            entry.block = wholeFile(path, () => {
                 button.click();
                 entry.buttons.find((other) => other.offsetParent !== null)?.focus();
             });
-            if (place.matches('figure, li')) place.append(entry.block);
+            if (place.matches('li')) place.append(entry.block);
             else if (place.matches('tr')) {
                 const cell = document.createElement('td');
                 cell.colSpan = place.cells.length;
@@ -2287,10 +2380,8 @@ function makeOpener(element, path) {
                 entry.block.append(cell);
                 place.after(entry.block);
             } else place.after(entry.block);
-            const first = entry.block.querySelector('mark');
-            const pre = entry.block.querySelector('pre');
-            if (first !== null) pre.scrollTop = first.offsetTop - pre.offsetTop - 60;
         } else {
+            dropPaint(entry.block);
             entry.block.remove();
             entry.block = null;
         }
@@ -2300,7 +2391,7 @@ function makeOpener(element, path) {
 const places = [];
 for (const name of document.querySelectorAll(`main a[href^="${GITHUB}"], main code`)) {
     const path = name.localName === 'a' ? name.getAttribute('href').slice(GITHUB.length) : name.textContent;
-    if (name.localName === 'code' && name.closest('a, pre, button, h3') !== null) continue;
+    if (name.localName === 'code' && name.closest('a, figure, button, h3') !== null) continue;
     if (Object.hasOwn(files, path)) makeOpener(name, path);
 }
 
