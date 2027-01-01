@@ -930,8 +930,8 @@ test('a guest has every field, the name in two languages', () =&gt; {
 </section>
 <section class="topic" aria-labelledby="usecase">
 <h2 id="usecase" tabindex="-1"><span lang="th">Use case: กติกา</span><span lang="en">Use case: the rules</span></h2>
-<p lang="th">use case คือกติกาหรืองานหนึ่งอย่างของธุรกิจ เขียนเป็น<strong>ฟังก์ชันธรรมดา</strong>: ใส่ข้อมูลเข้าไป ได้คำตอบออกมา ไม่แตะอะไรข้างนอก ตัวอย่างคือ “แขกคนนี้เช็กอินห้องนี้วันนี้ได้ไหม”</p>
-<p lang="en">A use case is one rule or task of the business, written as a <strong>plain function</strong>: data in, answer out, nothing else touched. Here is “may this guest check in to this room today?”</p>
+<p lang="th"><strong>use case</strong> คือกติกาหรืองานหนึ่งอย่างของธุรกิจ เขียนเป็น<strong>ฟังก์ชันธรรมดา</strong>: ใส่ข้อมูลเข้าไป ได้คำตอบออกมา ไม่แตะอะไรข้างนอก เทียบกับโรงแรมคือหนึ่งหน้าในสมุดกติกา พนักงานเปิดถามว่า “แขกคนนี้เช็กอินห้องนี้วันนี้ได้ไหม” สมุดตอบ แต่สมุดไม่ได้เดินไปเปิดห้องให้</p>
+<p lang="en">A <strong>use case</strong> is one rule or task of the business, written as a <strong>plain function</strong>: data in, answer out, nothing else touched. In hotel terms it is one page of the rule book. The front desk asks it “may this guest check in to this room today?” The book answers; it does not go and open the room.</p>
 <figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><figcaption><span lang="th">กติกาการเช็กอินทั้งหมด</span><span lang="en">every rule of a check-in</span><code class="file">modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts</code></figcaption><pre tabindex="0"><code>export function checkIn(
     stay: IReservation,
     room: IRoom,
@@ -943,19 +943,88 @@ test('a guest has every field, the name in two languages', () =&gt; {
     if (room.status !== 'READY') return { error: { code: 'ROOM_NOT_READY', room: room.number } };
     return { result: { ...stay, status: 'CHECKED_IN' } };
 }</code></pre></figure>
-<h3><span lang="th">ลองอ่านเป็นคำถาม</span><span lang="en">Read it as questions</span></h3>
+<h3><span lang="th">อ่านทีละบรรทัด</span><span lang="en">Line by line</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">บรรทัด</span><span lang="en">Line</span></th><th scope="col"><span lang="th">แปลว่า</span><span lang="en">Means</span></th></tr></thead>
+<tbody>
+<tr><td><code>stay</code>, <code>room</code>, <code>today</code></td><td><span lang="th">ทุกอย่างที่กติกาต้องรู้ คนเรียกเตรียมมาให้ครบ</span><span lang="en">all that the rule needs to know; the caller brings it</span></td></tr>
+<tr><td><code>Outcome&lt;IReservation, CheckInRefusal&gt;</code></td><td><span lang="th">ตอบได้สองแบบ: การจองที่เปลี่ยนแล้ว หรือเหตุผลที่ไม่ได้</span><span lang="en">one of two answers: the changed reservation, or why not</span></td></tr>
+<tr><td><code>stay.status !== 'BOOKED'</code></td><td><span lang="th">ต้องเป็นการจองที่ยังรออยู่ ไม่ใช่ที่ยกเลิกหรือเข้าพักไปแล้ว</span><span lang="en">it must be waiting, not cancelled and not in already</span></td></tr>
+<tr><td><code>arrival_date &gt; today</code></td><td><span lang="th">ยังไม่ถึงวันเข้า</span><span lang="en">the arrival day is still to come</span></td></tr>
+<tr><td><code>departure_date &lt;= today</code></td><td><span lang="th">ถึงวันออกแล้ว จึงไม่มีคืนเหลือให้พัก</span><span lang="en">the day of departure is here: no night is left</span></td></tr>
+<tr><td><code>room.status !== 'READY'</code></td><td><span lang="th">ห้องยังทำความสะอาดหรือปิดซ่อม แนบเลขห้องไปด้วย เพราะประโยคบนจอต้องใช้</span><span lang="en">the room is being cleaned or repaired; its number goes along, because the sentence on screen needs it</span></td></tr>
+<tr><td><code>{ ...stay, status: 'CHECKED_IN' }</code></td><td><span lang="th">ผ่านทุกข้อ: คืน<strong>สำเนา</strong>ที่เปลี่ยนสถานะแล้ว ตัวเดิมไม่ถูกแก้</span><span lang="en">all passed: a <strong>copy</strong> with the new status; the original is not touched</span></td></tr>
+</tbody></table></div>
+<p lang="th">เทียบวันที่ด้วย <code>&gt;</code> ได้เพราะวันที่ในข้อมูลเป็นข้อความแบบ <code>2027-03-10</code> เสมอ ซึ่งเรียงตามตัวอักษรแล้วตรงกับเรียงตามวัน เราลองส่ง <code>9/3/2027</code> เข้าไป มันไม่ error แต่ตอบผิดว่าการเข้าพักสิ้นสุดแล้ว จึงจัดรูปแบบวันที่เฉพาะตอนแสดงบนจอเท่านั้น</p>
+<p lang="en">Dates compare with <code>&gt;</code> because in data they are always text such as <code>2027-03-10</code>, where the order of the letters is the order of the days. We passed in <code>9/3/2027</code>: no error, only the wrong answer, that the stay has ended. So a date is formatted on screen and nowhere else.</p>
+<h3><span lang="th">ลองถามมัน</span><span lang="en">Ask it</span></h3>
 <p lang="th">สมมติแขกจองวันที่ 10 ถึง 12 มีนาคม และห้อง 101 พร้อม</p>
 <p lang="en">Say the booking is for 10 to 12 March, and room 101 is ready.</p>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th scope="col"><span lang="th">สถานการณ์</span><span lang="en">Situation</span></th><th scope="col"><span lang="th">คำตอบ</span><span lang="en">Answer</span></th></tr></thead>
 <tbody>
 <tr><td><span lang="th">มาวันที่ 10</span><span lang="en">arrives on the 10th</span></td><td><code>{ result: { …, status: 'CHECKED_IN' } }</code></td></tr>
-<tr><td><span lang="th">มาวันที่ 9 ก่อนกำหนด</span><span lang="en">arrives on the 9th, too early</span></td><td><code>{ error: { code: 'NOT_DUE' } }</code></td></tr>
-<tr><td><span lang="th">มาวันที่ 12 ซึ่งเป็นวันออก</span><span lang="en">arrives on the 12th, the day of departure</span></td><td><code>{ error: { code: 'STAY_ENDED' } }</code></td></tr>
-<tr><td><span lang="th">มาวันที่ 10 แต่ห้องยังทำความสะอาด</span><span lang="en">arrives on the 10th, but the room is being cleaned</span></td><td><code>{ error: { code: 'ROOM_NOT_READY', room: '101' } }</code></td></tr>
+<tr><td><span lang="th">มาช้าไปหนึ่งวัน คือวันที่ 11</span><span lang="en">a day late, on the 11th</span></td><td><span lang="th">เข้าได้ ยังเหลืออีกหนึ่งคืน</span><span lang="en">may check in: one night is left</span></td></tr>
+<tr><td><span lang="th">มาวันที่ 9 ก่อนกำหนด</span><span lang="en">on the 9th, too early</span></td><td><code>{ error: { code: 'NOT_DUE' } }</code></td></tr>
+<tr><td><span lang="th">มาวันที่ 12 ซึ่งเป็นวันออก</span><span lang="en">on the 12th, the day of departure</span></td><td><code>{ error: { code: 'STAY_ENDED' } }</code></td></tr>
+<tr><td><span lang="th">มาวันที่ 10 แต่ห้องยังทำความสะอาด</span><span lang="en">on the 10th, but the room is being cleaned</span></td><td><code>{ error: { code: 'ROOM_NOT_READY', room: '101' } }</code></td></tr>
 <tr><td><span lang="th">การจองถูกยกเลิกไปแล้ว</span><span lang="en">the booking was cancelled</span></td><td><code>{ error: { code: 'CHECK_IN_NOT_BOOKED' } }</code></td></tr>
+<tr><td><span lang="th">มาวันที่ 9 <strong>และ</strong>ห้องยังทำความสะอาด</span><span lang="en">on the 9th, <strong>and</strong> the room is being cleaned</span></td><td><span lang="th"><code>NOT_DUE</code> อย่างเดียว: ข้อแรกที่ไม่ผ่านคือคำตอบ</span><span lang="en"><code>NOT_DUE</code> only: the first that fails is the answer</span></td></tr>
 </tbody></table></div>
-<h3><span lang="th">สามข้อที่ทำให้ทดสอบง่าย</span><span lang="en">Three habits that make it easy to test</span></h3>
+<h3><span lang="th">คำตอบมีสองแบบเท่านั้น</span><span lang="en">There are only two kinds of answer</span></h3>
+<p lang="th">ทุก use case ที่ปฏิเสธได้ตอบเป็น <code>Outcome</code>: มี <code>result</code> หรือมี <code>error</code> อย่างใดอย่างหนึ่ง ไม่มีทางมีทั้งคู่</p>
+<p lang="en">Every use case that can refuse answers with an <code>Outcome</code>: a <code>result</code> or an <code>error</code>, never both.</p>
+<figure class="code domain" data-source="apps/demo-hotel/src/shared/domain/types/outcome.type.ts"><figcaption><span lang="th">ใช้ร่วมกันทั้งแอป</span><span lang="en">shared by the whole application</span><code class="file">shared/domain/types/outcome.type.ts</code></figcaption><pre tabindex="0"><code>export type Outcome&lt;Result, Refusal extends { code: string }&gt; =
+    { result: Result; error?: undefined } | { result?: undefined; error: Refusal };</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/types/check-in-refusal.type.ts"><figcaption><span lang="th">เหตุผลทั้งหมดที่เช็กอินไม่ได้: แต่ละรหัสบอกได้ว่าต้องมีข้อมูลอะไรติดมา</span><span lang="en">every reason to refuse a check-in; a code can say what comes with it</span><code class="file">modules/appointment-bc/reservations/domain/types/check-in-refusal.type.ts</code></figcaption><pre tabindex="0"><code>export type CheckInRefusal =
+    | { code: 'CHECK_IN_NOT_BOOKED' | 'NOT_DUE' | 'STAY_ENDED' }
+    | { code: 'ROOM_NOT_READY'; room: string };</code></pre></figure>
+<p lang="th">ที่ไม่ใช้ <code>throw</code> เพราะการถูกปฏิเสธเป็นเรื่องปกติของโรงแรม ไม่ใช่โปรแกรมพัง และ type ของ <code>throw</code> ไม่บอกใครว่าอาจเกิดอะไร ส่วน <code>Outcome</code> บังคับให้คนเรียกดู <code>error</code> ก่อน</p>
+<p lang="en">We do not <code>throw</code>: being refused is daily life in a hotel, not a broken program. And nothing in a type says what a function may throw, while an <code>Outcome</code> makes the caller look at <code>error</code> first.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// Does not compile:</i>
+<i>// Object is possibly 'undefined'.</i>
+const status =
+    checkIn(stay, room, today).result.status;</code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code>const outcome = checkIn(stay, room, today);
+if (outcome.error !== undefined) return;
+<i>// From here on, there is a result.</i>
+const { status } = outcome.result;</code></pre></div>
+</div>
+<h3><span lang="th">ใครเรียก และเกิดอะไรต่อ</span><span lang="en">Who calls it, and what happens next</span></h3>
+<p lang="th">use case ไม่เคยทำงานเอง มีคนเรียกเสมอ ส่วนมากคือ <span class="layer presenter">presenter/</span> นี่คือปุ่มเช็กอินในหน้ารายการจอง</p>
+<p lang="en">A use case never acts by itself. Somebody calls it, mostly a <span class="layer presenter">presenter/</span>. This is the check-in of the reservations page:</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts"><figcaption><span lang="th">เตรียมข้อมูล → ถามกติกา → แจ้งเหตุผล หรือบันทึก</span><span lang="en">bring the data → ask the rule → say why not, or write</span><code class="file">modules/appointment-bc/reservations/presenter/stay-actions.presenter.ts</code></figcaption><pre tabindex="0"><code>async checkIn(id): Promise&lt;void&gt; {
+    const found = find(id);
+    if (found === null) return;
+    const { stay, room } = found;
+    const outcome = checkIn(stay, room, todayIso());
+    if (outcome.error !== undefined) {
+        ctx.toast(stayRefusalTextOf(outcome.error), 'error');
+        return;
+    }
+    await change(
+        () =&gt; reservations.setStatus(stay.id, outcome.result.status),
+        t('Checked in'),
+    );
+},</code></pre></figure>
+<ol>
+<li><span lang="th">หาการจองและห้องจากข้อมูลที่โหลดไว้แล้ว และอ่านวันนี้ด้วย <code>todayIso()</code> <strong>ตรงนี้ ไม่ใช่ในกติกา</strong></span><span lang="en">It finds the stay and the room in what was loaded, and reads the day with <code>todayIso()</code> <strong>here, not in the rule</strong>.</span></li>
+<li><span lang="th">ถาม <code>checkIn</code></span><span lang="en">It asks <code>checkIn</code>.</span></li>
+<li><span lang="th">ได้ <code>error</code>: เปลี่ยนรหัสเป็นประโยค แล้วจบ ไม่มีอะไรถูกส่งให้ server</span><span lang="en">An <code>error</code>: the code becomes a sentence, and that is all. Nothing is sent to the server.</span></li>
+<li><span lang="th">ได้ <code>result</code>: ส่งสถานะใหม่ให้ <span class="layer api">infrastructure/</span> บันทึก กติกาแค่บอกว่าผลควรเป็นอะไร <strong>ยังไม่มีอะไรถูกบันทึก</strong>จนถึงบรรทัดนี้</span><span lang="en">A <code>result</code>: the new status goes to <span class="layer api">infrastructure/</span>. The rule only said what should come of it: <strong>nothing was saved</strong> before this line.</span></li>
+</ol>
+<p lang="th">ประโยคอยู่ใน <span class="layer presenter">presenter/</span> ที่เดียว ทุกหน้าของการจองจึงพูดเหมือนกันเมื่อได้รหัสเดียวกัน</p>
+<p lang="en">The sentences are in one place in the <span class="layer presenter">presenter/</span>, so every page of reservations says the same for the same code.</p>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/presenter/stay-refusal.util.ts"><figcaption><span lang="th">รหัสเข้า ประโยคออก</span><span lang="en">a code in, a sentence out</span><code class="file">modules/appointment-bc/reservations/presenter/stay-refusal.util.ts</code></figcaption><pre tabindex="0"><code>export function stayRefusalTextOf(refusal: StayRefusal): string {
+    switch (refusal.code) {
+        <i>// …</i>
+        case 'NOT_DUE':
+            return t('The guest is not due yet');
+            <i>// …</i>
+        case 'ROOM_NOT_READY':
+            return t('Room {room} is not ready', { room: refusal.room });</code></pre></figure>
+<h3><span lang="th">สี่ข้อที่ทำให้กติกาเชื่อถือได้</span><span lang="en">Four habits that make a rule reliable</span></h3>
 <div class="pair">
 <div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code>export async function checkIn(stay: IReservation) {
     const today = new Date();
@@ -963,6 +1032,7 @@ test('a guest has every field, the name in two languages', () =&gt; {
     if (room.status !== 'READY') {
         throw new Error('ห้องยังไม่พร้อม');
     }
+    stay.status = 'CHECKED_IN';
 }</code></pre></div>
 <div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code>export function checkIn(
     stay: IReservation,
@@ -973,17 +1043,152 @@ test('a guest has every field, the name in two languages', () =&gt; {
         const code = 'ROOM_NOT_READY';
         return { error: { code, room: room.number } };
     }
-    …
+    return {
+        result: { ...stay, status: 'CHECKED_IN' },
+    };
 }</code></pre></div>
 </div>
 <ol>
 <li><span lang="th"><strong>วันนี้ส่งเข้ามา</strong> ไม่อ่านนาฬิกาเอง จึงทดสอบได้ทุกวันโดยไม่ต้องรอ</span><span lang="en"><strong>Today is passed in</strong>, not read from the clock, so any day can be tested.</span></li>
-<li><span lang="th"><strong>ข้อมูลส่งเข้ามา</strong> ไม่ไปขอ server เอง คนเรียกเป็นคนเตรียม</span><span lang="en"><strong>Data is passed in</strong>; the caller fetches it.</span></li>
-<li><span lang="th"><strong>ตอบเป็นรหัส</strong> ไม่ใช่ประโยค เพราะแอปมีสองภาษา และ test ที่เทียบประโยคจะพังเมื่อมีคนเกลาคำ <span class="layer presenter">presenter/</span> เป็นคนเลือกคำ</span><span lang="en"><strong>It answers in a code</strong>, not a sentence: the application has two languages, and a test of a sentence breaks when the wording improves. The <span class="layer presenter">presenter/</span> finds the words.</span></li>
+<li><span lang="th"><strong>ข้อมูลส่งเข้ามา</strong> ไม่ไปขอ server เอง จึงไม่มี <code>async</code> และไม่มี <code>await</code></span><span lang="en"><strong>Data is passed in</strong>, not fetched. So there is no <code>async</code> and no <code>await</code>.</span></li>
+<li><span lang="th"><strong>ตอบเป็นรหัส</strong> ไม่ใช่ประโยค เพราะแอปมีสองภาษา และ test ที่เทียบประโยคจะพังเมื่อมีคนเกลาคำ</span><span lang="en"><strong>It answers in a code</strong>, not a sentence: there are two languages, and a test of a sentence breaks when the wording improves.</span></li>
+<li><span lang="th"><strong>ไม่แก้ของที่ได้รับ</strong> คืนสำเนาเสมอ ถ้าแก้ตัวเดิมแล้ว server ไม่รับ จอจะแสดงว่าเช็กอินแล้วทั้งที่ยังไม่ได้</span><span lang="en"><strong>It does not change what it was given</strong>, but answers with a copy. Change the original, let the server say no, and the screen shows a check-in that never happened.</span></li>
+</ol>
+<h3><span lang="th">ไม่ใช่ทุก use case ที่ปฏิเสธ</span><span lang="en">Not every use case refuses</span></h3>
+<p lang="th">ถ้าเป็นความรู้ของธุรกิจ และไม่ต้องรู้จักจอหรือ server มันคือ use case ตัวอย่างจากแอปนี้</p>
+<p lang="en">What the business knows, without knowing of a screen or a server, is a use case. These are all in this application:</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ชนิด</span><span lang="en">Kind</span></th><th scope="col"><span lang="th">ตัวอย่าง</span><span lang="en">Example</span></th><th scope="col"><span lang="th">ตอบ</span><span lang="en">Answers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ตัดสินว่าทำได้ไหม</span><span lang="en">may it be done?</span></td><td><code>checkIn</code>, <code>cancel</code>, <code>book</code></td><td><span lang="th"><code>Outcome</code></span><span lang="en">an <code>Outcome</code></span></td></tr>
+<tr><td><span lang="th">ตอบใช่หรือไม่</span><span lang="en">yes or no</span></td><td><code>isRoomFree</code></td><td><code>boolean</code></td></tr>
+<tr><td><span lang="th">คำนวณ</span><span lang="en">work it out</span></td><td><code>nightsOf</code></td><td><span lang="th">จำนวนคืน</span><span lang="en">a number of nights</span></td></tr>
+<tr><td><span lang="th">เลือก</span><span lang="en">choose</span></td><td><code>staysOf</code></td><td><span lang="th">การจองที่รอเข้าพักวันนี้ รวมคนที่มาช้า</span><span lang="en">the stays waited for today, late ones too</span></td></tr>
+<tr><td><span lang="th">จัดเรียง</span><span lang="en">arrange</span></td><td><code>byFloor</code></td><td><span lang="th">ห้องแยกตามชั้น เรียงตามเลขห้อง</span><span lang="en">the rooms by floor, in the order of their numbers</span></td></tr>
+<tr><td><span lang="th">ทำข้อมูลให้เรียบร้อย</span><span lang="en">tidy up</span></td><td><code>toGuestDraft</code></td><td><span lang="th">แขกที่ตัดช่องว่างแล้ว ช่องว่างเปล่าเป็น <code>null</code></span><span lang="en">a guest without stray spaces, <code>null</code> where nothing was typed</span></td></tr>
+<tr><td><span lang="th">ตรวจทั้งฟอร์ม</span><span lang="en">check a form</span></td><td><code>checkTerms</code></td><td><span lang="th"><strong>ทุก</strong>ข้อที่ผิด พร้อมชื่อช่อง</span><span lang="en"><strong>every</strong> mistake, each with its field</span></td></tr>
+</tbody></table></div>
+<p lang="th">สังเกต <code>checkTerms</code> ของสัญญาเช่า: มันไม่หยุดที่ข้อแรกเหมือน <code>checkIn</code> เพราะคนกรอกฟอร์มอยากเห็นทุกช่องที่ผิดพร้อมกัน ส่วนคนกดปุ่มเช็กอินต้องการเหตุผลเดียว</p>
+<p lang="en">Notice <code>checkTerms</code>, of a rental contract. It does not stop at the first, as <code>checkIn</code> does: who fills in a form wants to see every wrong field at once, who presses “check in” needs one reason.</p>
+<h3><span lang="th">ใช้กติกาซ้ำในกติกา</span><span lang="en">A rule uses a rule</span></h3>
+<p lang="th">use case เรียก use case อื่นได้ <code>book</code> ถาม <code>isRoomFree</code> ว่าห้องว่างไหม และฟอร์มจองก็ใช้ตัวเดียวกันเพื่อแสดงเฉพาะห้องที่ว่าง สองที่จึงไม่มีทางตอบไม่ตรงกัน</p>
+<p lang="en">A use case may call another. <code>book</code> asks <code>isRoomFree</code>, and the booking form asks the same one which rooms to offer, so the two cannot disagree.</p>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/occupancy.usecase.ts"><figcaption><span lang="th">ห้องว่างไหมในคืนเหล่านั้น</span><span lang="en">is the room free on those nights?</span><code class="file">modules/appointment-bc/reservations/domain/usecases/occupancy.usecase.ts</code></figcaption><pre tabindex="0"><code>export function isRoomFree(
+    stays: IReservation[],
+    roomId: string,
+    arrival: string,
+    departure: string,
+): boolean {
+    return !stays.some(
+        (stay) =&gt;
+            stay.room_id === roomId &amp;&amp;
+            holdsRoom(stay) &amp;&amp;
+            arrival &lt; stay.departure_date &amp;&amp;
+            departure &gt; stay.arrival_date,
+    );
+}</code></pre></figure>
+<p lang="th">สองการจองชนกันเมื่อแต่ละฝ่าย <strong>เข้าก่อนที่อีกฝ่ายจะออก</strong> ใช้ <code>&lt;</code> ไม่ใช่ <code>&lt;=</code> เพราะวันที่แขกคนหนึ่งออก อีกคนเข้าได้ นี่คือรายละเอียดที่ควรมีที่เดียว</p>
+<p lang="en">Two stays clash when each <strong>arrives before the other leaves</strong>. It is <code>&lt;</code> and not <code>&lt;=</code>, because one guest may arrive on the day another leaves. A detail like this should exist once.</p>
+<h3><span lang="th">งานที่เปลี่ยนสองอย่างพร้อมกัน</span><span lang="en">When two things change together</span></h3>
+<p lang="th">เช็กเอาต์เปลี่ยนทั้งการจองและห้อง use case ตอบมาทั้งคู่ในครั้งเดียว</p>
+<p lang="en">A check-out changes the stay and the room. The use case answers with both.</p>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts"><figcaption><span lang="th">แขกออก ห้องรอทำความสะอาด</span><span lang="en">the guest leaves, the room waits for cleaning</span><code class="file">modules/appointment-bc/reservations/domain/usecases/stay.usecase.ts</code></figcaption><pre tabindex="0"><code>export function checkOut(
+    stay: IReservation,
+    room: IRoom,
+): Outcome&lt;{ stay: IReservation; room: IRoom }, CheckOutRefusal&gt; {
+    if (stay.status !== 'CHECKED_IN') return { error: { code: 'NOT_CHECKED_IN' } };
+    return {
+        result: {
+            stay: { ...stay, status: 'CHECKED_OUT' },
+            room: { ...room, status: 'CLEANING' },
+        },
+    };
+}</code></pre></figure>
+<p lang="th">ตอนบันทึก ต้องบันทึกทั้งสองหรือไม่บันทึกเลย จึงส่งเป็นคำขอเดียว และ server จำลองเรียก <code>checkOut</code> <strong>ตัวเดียวกันนี้</strong> กับข้อมูลล่าสุดก่อนเขียน วิธีทำทั้งหมดอยู่ใน <code>docs/recipes/add-a-use-case.md</code></p>
+<p lang="en">Both must be saved, or neither, so it is one request. The pretend server calls <strong>this same</strong> <code>checkOut</code>, on the rows as they are now, before it writes. The whole recipe is in <code>docs/recipes/add-a-use-case.md</code>.</p>
+<h3><span lang="th">test ของกติกา</span><span lang="en">Testing a rule</span></h3>
+<p lang="th">ไม่ต้องเปิดเบราว์เซอร์ ไม่ต้องมี server ทั้งแปด test ของไฟล์นี้เสร็จในราวหนึ่งในสิบวินาที</p>
+<p lang="en">No browser and no server. All eight tests of this file take about a tenth of a second.</p>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/appointment-bc/tests/reservations.test.ts"><figcaption><span lang="th">หนึ่งบรรทัดต่อหนึ่งคำตอบที่เป็นไปได้</span><span lang="en">one line for each answer it can give</span><code class="file">modules/appointment-bc/tests/reservations.test.ts</code></figcaption><pre tabindex="0"><code>test('check-in needs a booked, due stay and a ready room', () =&gt; {
+    assert.equal(checkIn(stay, room, TODAY).result?.status, 'CHECKED_IN');
+    assert.equal(checkIn(stay, room, '2027-03-09').error?.code, 'NOT_DUE');
+    assert.equal(checkIn(stay, room, '2027-03-12').error?.code, 'STAY_ENDED');
+    assert.equal(
+        checkIn(stay, { ...room, status: 'CLEANING' }, TODAY).error?.code,
+        'ROOM_NOT_READY',
+    );
+    assert.equal(
+        checkIn({ ...stay, status: 'CANCELLED' }, room, TODAY).error?.code,
+        'CHECK_IN_NOT_BOOKED',
+    );
+});</code></pre></figure>
+<ol>
+<li><span lang="th">เริ่มจากข้อมูลดีหนึ่งชุด (<code>stay</code>, <code>room</code>, <code>TODAY</code>) แล้วเปลี่ยน<strong>ทีละอย่าง</strong></span><span lang="en">Start from one good set (<code>stay</code>, <code>room</code>, <code>TODAY</code>), and change <strong>one thing at a time</strong>.</span></li>
+<li><span lang="th">ทดสอบที่<strong>ขอบ</strong>: วันที่ 9 กับ 12 ไม่ใช่เดือนหน้า เพราะ <code>&lt;</code> กับ <code>&lt;=</code> ต่างกันแค่วันเดียว</span><span lang="en">Test at the <strong>edge</strong>: the 9th and the 12th, not next month. <code>&lt;</code> and <code>&lt;=</code> differ by one day only.</span></li>
+<li><span lang="th">ทดสอบทุกรหัส ถ้าไม่มีทางทำให้เกิดรหัสนั้นได้ แปลว่ามันไม่ควรมี</span><span lang="en">Test every code. One that you cannot bring about should not exist.</span></li>
+</ol>
+<h3><span lang="th">เครื่องมือจับอะไรได้ และอะไรไม่ได้</span><span lang="en">What the tools catch, and what they do not</span></h3>
+<p lang="th">เราลองเขียน use case ผิดแบบต่างๆ แล้วดูว่าใครเตือน</p>
+<p lang="en">We wrote use cases wrong in several ways, and looked who noticed.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">เขียนผิดแบบนี้</span><span lang="en">The mistake</span></th><th scope="col"><span lang="th">ใครเตือน</span><span lang="en">Who notices</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ตอบรหัสที่ไม่มีในชุด เช่น <code>'ROOM_DIRTY'</code></span><span lang="en">a code that is not in the set, <code>'ROOM_DIRTY'</code></span></td><td><span lang="th">compiler</span><span lang="en">the compiler</span></td></tr>
+<tr><td><span lang="th"><code>ROOM_NOT_READY</code> แต่ลืมเลขห้อง</span><span lang="en"><code>ROOM_NOT_READY</code> without the room</span></td><td><span lang="th">compiler: <code>Property 'room' is missing</code></span><span lang="en">the compiler: <code>Property 'room' is missing</code></span></td></tr>
+<tr><td><span lang="th">เพิ่มรหัสใหม่ แต่ไม่มีประโยคให้</span><span lang="en">a new code without words</span></td><td><span lang="th">compiler และ lint: <code>Switch is not exhaustive</code></span><span lang="en">the compiler, and lint: <code>Switch is not exhaustive</code></span></td></tr>
+<tr><td><span lang="th">เรียก <code>fetch</code></span><span lang="en">it calls <code>fetch</code></span></td><td>lint</td></tr>
+<tr><td><span lang="th">import repository</span><span lang="en">it imports a repository</span></td><td><code>pnpm test</code>: <code>domain/ may not import from infrastructure/</code></td></tr>
+<tr><td><span lang="th">อ่านนาฬิกาเองด้วย <code>new Date()</code></span><span lang="en">it reads the clock, <code>new Date()</code></span></td><td><span lang="th"><strong>ไม่มีใคร</strong></span><span lang="en"><strong>nobody</strong></span></td></tr>
+<tr><td><span lang="th">คืนประโยคเป็นข้อความธรรมดา</span><span lang="en">it returns a sentence as plain text</span></td><td><span lang="th"><strong>ไม่มีใคร</strong></span><span lang="en"><strong>nobody</strong></span></td></tr>
+<tr><td><span lang="th">แก้ของที่ได้รับ <code>stay.status = …</code></span><span lang="en">it changes what it was given, <code>stay.status = …</code></span></td><td><span lang="th"><strong>ไม่มีใคร</strong></span><span lang="en"><strong>nobody</strong></span></td></tr>
+<tr><td><span lang="th">สลับวันเข้ากับวันออกตอนเรียก <code>isRoomFree</code></span><span lang="en">arrival and departure swapped in a call of <code>isRoomFree</code></span></td><td><span lang="th"><strong>ไม่มีใคร</strong> และห้องที่ไม่ว่างกลายเป็น “ว่าง”</span><span lang="en"><strong>nobody</strong>, and a taken room is “free”</span></td></tr>
+</tbody></table></div>
+<aside class="warn"><strong><span lang="th">ระวัง</span><span lang="en">Watch out</span></strong>
+<p lang="th">สี่แถวสุดท้ายต้องใช้ตาคุณกับ test แถวที่อันตรายสุดคือแถวสุดท้าย: วันที่กับ id เป็น <code>string</code> เหมือนกันหมด compiler จึงแยกไม่ออก ถ้ารับหลายค่าที่ชนิดเดียวกัน ให้รับเป็น object ที่มีชื่อ เหมือน <code>book({ arrival_date, nights, … })</code></p>
+<p lang="en">The last four rows need your eyes, and a test. The last is the worst: dates and ids are all <code>string</code>, and the compiler cannot tell them apart. For several values of one type take an object with names, as in <code>book({ arrival_date, nights, … })</code>.</p>
+</aside>
+<h3><span lang="th">กติกานี้ไม่ใช่การรับประกัน</span><span lang="en">The rule is not a guarantee</span></h3>
+<p lang="th">use case ตอบจากข้อมูลที่<strong>ได้รับ</strong> ไม่ใช่จากความจริงตอนนี้ ถ้าโหลดหน้าไว้เมื่อสิบนาทีก่อน มันก็ตอบจากเมื่อสิบนาทีก่อน และคนที่เรียก API ตรงๆ ไม่ได้ผ่านโค้ดของเราเลย เราลองกับ server จำลอง:</p>
+<p lang="en">A use case answers from what it was <strong>given</strong>, not from what is true now. On a page loaded ten minutes ago, it answers for ten minutes ago. And whoever calls the API directly does not run our code at all. We tried, on the pretend server:</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ส่งอะไร</span><span lang="en">What we sent</span></th><th scope="col"><span lang="th">ผล</span><span lang="en">Result</span></th><th scope="col"><span lang="th">เพราะ</span><span lang="en">Because</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">เช็กเอาต์คนเดิมซ้ำครั้งที่สอง</span><span lang="en">the same check-out a second time</span></td><td><span lang="th">ไม่รับ: 409 <code>NOT_CHECKED_IN</code></span><span lang="en">refused: 409 <code>NOT_CHECKED_IN</code></span></td><td><span lang="th">server ถามกติกา <code>checkOut</code> เองอีกครั้ง</span><span lang="en">the server asks the rule <code>checkOut</code> again</span></td></tr>
+<tr><td><span lang="th">เช็กอินเข้าห้องที่ยังทำความสะอาด โดยไม่ผ่านหน้าจอ</span><span lang="en">a check-in to a room being cleaned, without the page</span></td><td><span lang="th"><strong>รับ</strong></span><span lang="en"><strong>accepted</strong></span></td><td><span lang="th">เป็นการเขียนสถานะครั้งเดียว server จำลองจึงรับตามที่ส่ง ดูแค่สิทธิ์</span><span lang="en">it is a single write of a status: the pretend server takes it as sent, and looks at the permission only</span></td></tr>
+<tr><td><span lang="th"><code>book</code> โดยส่งรายการจองว่างๆ เข้าไป</span><span lang="en"><code>book</code> with an empty list of stays</span></td><td><span lang="th">จองได้ แม้ห้องไม่ว่าง</span><span lang="en">booked, though the room is taken</span></td><td><span lang="th">กติกาเชื่อรายการที่ได้รับ คนเรียกต้องโหลดมาให้ครบ</span><span lang="en">the rule believes the list: the caller has to load all of it</span></td></tr>
+</tbody></table></div>
+<p lang="th">กติกาในเบราว์เซอร์มีไว้ให้<strong>ตอบเร็ว</strong> server จริงต้องตรวจซ้ำเสมอ</p>
+<p lang="en">The rule in the browser is there to <strong>answer fast</strong>. A real server has to check again, always.</p>
+<h3><span lang="th">ข้อดี ข้อเสีย และจุดอ่อน</span><span lang="en">Good, bad and weak</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ข้อดี</span><span lang="en">Good</span></th><th scope="col"><span lang="th">ข้อเสียและจุดอ่อน</span><span lang="en">Bad, and weak</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">อ่านกติกาทั้งหมดได้ในที่เดียว คนที่ไม่เขียนโค้ดก็พอไล่ตามได้</span><span lang="en">All the rules in one place, readable even to who does not write code</span></td><td><span lang="th">คนเรียกต้องเตรียมข้อมูลให้ครบและใหม่พอ กติกาไม่รู้ว่าขาดอะไร</span><span lang="en">The caller has to bring all the data, and fresh: the rule cannot tell what is missing</span></td></tr>
+<tr><td><span lang="th">ทดสอบเร็วและทดสอบได้ทุกวันในปฏิทิน</span><span lang="en">Tests are quick, and for any day of the calendar</span></td><td><span lang="th">รหัสใหม่หนึ่งตัวต้องแก้หลายไฟล์: type, กติกา, ประโยค และคำไทย</span><span lang="en">One new code touches several files: the type, the rule, the sentence and its Thai</span></td></tr>
+<tr><td><span lang="th">ใช้ซ้ำได้: หน้ารายการ ผังห้อง และ server จำลองใช้ตัวเดียวกัน</span><span lang="en">Used again as it is: by the list, the room plan and the pretend server</span></td><td><span lang="th">ตอบทีละเหตุผล แก้ข้อแรกแล้วอาจเจอข้อต่อไป</span><span lang="en">One reason at a time: mend the first, and the next may appear</span></td></tr>
+<tr><td><span lang="th">เปลี่ยนหน้าจอหรือ server แล้วไฟล์นี้ไม่ต้องแตะ</span><span lang="en">A new screen or a new server leaves the file as it is</span></td><td><span lang="th">server ภาษาอื่นต้องเขียนกติกาซ้ำ และสองชุดอาจไม่ตรงกัน</span><span lang="en">A server in another language needs the rules again, and the two may drift apart</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ควรเขียน use case เมื่อไหร่</span><span lang="en">When to write one</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">กรณี</span><span lang="en">Case</span></th><th scope="col"><span lang="th">ทำ</span><span lang="en">Do</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">มีเงื่อนไขที่ผู้จัดการโรงแรมจะเป็นคนบอก</span><span lang="en">a condition that the hotel’s manager would state</span></td><td><span lang="th">เขียนใน <code>domain/usecases/</code></span><span lang="en">write it in <code>domain/usecases/</code></span></td></tr>
+<tr><td><span lang="th">แค่โหลดรายชื่อมาแสดง</span><span lang="en">only loading a list to show</span></td><td><span lang="th">ไม่ต้อง presenter เรียก repository ตรงๆ อย่าเขียนฟังก์ชันที่แค่ส่งต่อ</span><span lang="en">none: the presenter calls the repository. No function that only passes things on</span></td></tr>
+<tr><td><span lang="th">ตัวช่วยเล็กๆ ของกติกา เช่น <code>isPhoneKeyword</code></span><span lang="en">a small helper of a rule, such as <code>isPhoneKeyword</code></span></td><td><span lang="th"><code>*.util.ts</code> ใน <code>domain/</code></span><span lang="en">a <code>*.util.ts</code> in <code>domain/</code></span></td></tr>
+<tr><td><span lang="th">ตัดสินจากสิทธิ์ว่าจะแสดงปุ่มไหน</span><span lang="en">which buttons to offer, by permission</span></td><td><span lang="th">ฟังก์ชันแยกใน <span class="layer presenter">presenter/</span> (<a href="#permissions">สิทธิ์</a>)</span><span lang="en">a function of its own in the <span class="layer presenter">presenter/</span> (<a href="#permissions">permissions</a>)</span></td></tr>
+<tr><td><span lang="th">ต้องใช้ข้อมูลของสอง context</span><span lang="en">it needs two contexts</span></td><td><span lang="th"><a href="#facade">facade</a> เตรียมข้อมูล แล้วถามกติกาเดิม</span><span lang="en">a <a href="#facade">facade</a> brings the data, and asks the same rule</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เขียนตัวใหม่ ทำตามนี้</span><span lang="en">Writing a new one</span></h3>
+<ol>
+<li><span lang="th">เขียนกติกาเป็นประโยคภาษาคนก่อน: “เช็กอินได้เมื่อ … ไม่ได้เมื่อ …”</span><span lang="en">Write the rule as a sentence first: “may check in when …, may not when …”.</span></li>
+<li><span lang="th">แต่ละ “ไม่ได้เมื่อ” คือหนึ่งรหัส ใส่ใน <code>domain/types/</code></span><span lang="en">Each “may not” is a code, in <code>domain/types/</code>.</span></li>
+<li><span lang="th">ดูว่าต้องรู้อะไรบ้างถึงจะตอบได้ นั่นคือ parameter รวมทั้ง <code>today</code> ถ้าเกี่ยวกับวัน</span><span lang="en">What do you have to know to answer? Those are the parameters, <code>today</code> among them.</span></li>
+<li><span lang="th">เขียน test หนึ่งบรรทัดต่อรหัส รันให้แดงก่อน</span><span lang="en">Write one line of test for each code, and see it fail.</span></li>
+<li><span lang="th">เขียนฟังก์ชันให้เขียว แล้วเติมประโยคใน <span class="layer presenter">presenter/</span> และคำไทยใน <code>*.text.ts</code></span><span lang="en">Write the function until they pass. Then add the sentence in the <span class="layer presenter">presenter/</span>, and its Thai in <code>*.text.ts</code>.</span></li>
 </ol>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
-<p lang="th">ไม่ใช่ทุก use case ต้องมีการปฏิเสธ <code>toGuestDraft</code> แค่ตัดช่องว่างและเปลี่ยนช่องที่ปล่อยว่างเป็น <code>null</code> ก็เป็น use case เพราะเป็นกติกาว่าข้อมูลแขกที่ดีหน้าตาอย่างไร</p>
-<p lang="en">A use case need not refuse anything. <code>toGuestDraft</code> only trims text and turns an empty field into <code>null</code>: that, too, is a rule about what a guest looks like.</p>
+<p lang="th"><strong>use case บอกว่าอะไรควรเกิด คนอื่นทำให้มันเกิด</strong> ลองเพิ่มกติกาจริงหนึ่งข้อตั้งแต่ต้นจนจบได้ใน <a href="#add-rule">ฝึก 2</a></p>
+<p lang="en"><strong>A use case says what should happen; others make it happen.</strong> Add a real rule from beginning to end in <a href="#add-rule">exercise 2</a>.</p>
 </aside>
 </section>
 <section class="topic" aria-labelledby="dto">
