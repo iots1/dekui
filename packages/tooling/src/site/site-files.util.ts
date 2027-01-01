@@ -9,7 +9,7 @@ import { importsOf } from '../imports.util.ts';
 import { ELSEWHERE, IMPORT_MAP, PAGE_LINK } from './constants/site-files.constants.ts';
 
 /** The names that the page gives to files: `@dekui/desktop-shell`. */
-function namedFiles(page: string): Map<string, string> {
+export function namedFiles(page: string): Map<string, string> {
     const [, source] = IMPORT_MAP.exec(page) ?? [];
     if (source === undefined) return new Map();
     const map: unknown = JSON.parse(source);

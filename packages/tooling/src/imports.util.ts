@@ -99,11 +99,16 @@ export function importsIn(file: string, code: string): IImported[] {
                       ...(clause?.name === undefined ? [] : [clause.name.text]),
                       ...whole,
                   ];
-            found.push({ from: node.moduleSpecifier.text, values, names });
+            found.push({ from: node.moduleSpecifier.text, values, names, isOnDemand: false });
         } else if (isImportCall(node)) {
             const [argument] = node.arguments;
             if (argument !== undefined && ts.isStringLiteralLike(argument)) {
-                found.push({ from: argument.text, values: [WHOLE_MODULE], names: [WHOLE_MODULE] });
+                found.push({
+                    from: argument.text,
+                    values: [WHOLE_MODULE],
+                    names: [WHOLE_MODULE],
+                    isOnDemand: true,
+                });
             }
         }
         ts.forEachChild(node, visit);

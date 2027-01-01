@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { UNNAMED_FOLDER } from './constants/content-folder.constants.ts';
 import { folderNameOf, withFolder } from './content-folder.util.ts';
+import { loadedWith, withPreloads } from './preloads.util.ts';
 import { withPolicy } from './security.util.ts';
 import { missingFiles } from './site-files.util.ts';
 
@@ -51,7 +52,9 @@ const page = await readFile(join(app, 'index.html'), 'utf8');
 const built = withFolder(page.replace('src/main.entry.ts', 'src/main.entry.js'), folder, (file) =>
     existsSync(join(site, folder, file)),
 );
-await writeFile(join(site, 'index.html'), withPolicy(built));
+// Named in the page, so that a browser asks for all of them at once.
+const preloaded = withPreloads(built, loadedWith(site, built));
+await writeFile(join(site, 'index.html'), withPolicy(preloaded));
 
 const missing = missingFiles(site);
 if (missing.length > 0) {

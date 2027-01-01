@@ -329,6 +329,12 @@ web server of your own may let the folder be kept for as long as it likes, while
 asked for anew. Beside the page stays what has an address of its own: `manifest.webmanifest`,
 `assets/` and the `data/` that the mock starts with.
 
+A browser learns what a script imports only when the script has arrived, so it would ask for the
+scripts of the page one level of imports after the other. The built page therefore names, each in a
+`<link rel="modulepreload">`, every script that it loads before it runs, and the browser asks for
+all of them at once. A page that a route takes with `import()` is not among them: it is fetched
+when it is opened.
+
 A tab that was open while a newer build took the place of its own still asks for the older folder.
 Once that is gone, a page the tab has not opened yet cannot be loaded, and its window says to reload
 the application. A server that keeps the folders of earlier builds for a while spares its users that.

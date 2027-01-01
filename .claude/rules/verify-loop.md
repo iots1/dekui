@@ -39,7 +39,7 @@ What the hooks cannot see is yours to do:
   the tests among them for an unsafe `as` yourself: lint lets a test have one.
 - **The browser.** Green tests do not replace the keyboard-only flow that AGENTS.md asks for.
 - **The built site.** It is put together otherwise than what `pnpm dev` serves: its scripts and styles stand in a folder
-  named for what it holds, and `index.html` is changed to lead there. `pnpm build` fails when a file that it
+  named for what it holds, and `index.html` is changed to lead there and to name the scripts it starts with. `pnpm build` fails when a file that it
   imports is not in it, and sees nothing else. After a change to `packages/`, to `index.html` or to how a file is
   loaded, open it: `pnpm build`, `pnpm preview`, and look at the page and its console.
 
