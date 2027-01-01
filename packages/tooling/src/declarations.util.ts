@@ -138,7 +138,7 @@ export function declarationProblems(file: string): string[] {
     if (record !== null) {
         const [, model, dto = ''] = record;
         return model === undefined
-            ? recordProblems(source, 'dto', `${pascal(dto)}Dto`)
+            ? recordProblems(source, 'dto', `${pascal(dto)}DTO`)
             : recordProblems(source, 'model', pascal(model));
     }
     const [, stem = '', kind] = SHAPE_FILE.exec(basename(file)) ?? [];

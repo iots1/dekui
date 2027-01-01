@@ -365,7 +365,7 @@ keymap: [
 }</code></pre></figure>
 <figure class="code api"><figcaption><span lang="th">4. infrastructure รู้จัก URL อยู่ที่เดียว และส่ง guard <code>isReservation</code> ให้ตรวจคำตอบ นี่คือ <code>ReservationRepository</code> ที่ facade เรียกตอนบันทึก</span><span lang="en">4. Only infrastructure knows the URL, and it hands over the guard <code>isReservation</code> to check the answer. This is <code>ReservationRepository</code>, which the facade saves with.</span></figcaption><pre tabindex="0"><code>setStatus(id: string, status: ReservationStatus): Promise&lt;IReservation&gt; {
     const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
-    const dto: IReservationStatusDto = { status };
+    const dto: IReservationStatusDTO = { status };
     return this.#api.update(path, isReservation, dto);
 }</code></pre></figure>
 <figure class="code presenter"><figcaption><span lang="th">5. presenter เลือกคำให้ code แล้วแจ้งเหตุผลถ้าไม่ได้ ถ้าได้ก็แจ้งว่าสำเร็จแล้วอ่านผังใหม่</span><span lang="en">5. The presenter puts the code into words if refused; otherwise it says so and reads the plan again.</span></figcaption><pre tabindex="0"><code>const outcome = id === null ? null : await ask(id);

@@ -2,7 +2,7 @@
 import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import { isCalendarInfo, type ICalendarInfo } from '../../domain/models/calendar-info.model.ts';
-import type { ICalendarVisibilityDto } from '../dto/calendar-visibility.dto.ts';
+import type { ICalendarVisibilityDTO } from '../dto/calendar-visibility.dto.ts';
 
 export class CalendarListRepository {
     readonly #api: ApiClient;
@@ -17,7 +17,7 @@ export class CalendarListRepository {
 
     setVisible(id: string, is_visible: boolean): Promise<ICalendarInfo> {
         const path = `/calendars/${encodeURIComponent(id)}`;
-        const dto: ICalendarVisibilityDto = { is_visible };
+        const dto: ICalendarVisibilityDTO = { is_visible };
         return this.#api.update(path, isCalendarInfo, dto);
     }
 }

@@ -9,7 +9,7 @@ import { isCalendarEvent, type ICalendarEvent } from '../../domain/models/calend
 import { longestOf, missingSeriesIds, onceEach } from '../../domain/usecases/range.usecase.ts';
 import { EVENTS_PATH } from '../constants/events-path.constants.ts';
 import { SEARCHED_COLUMNS } from '../constants/searched-columns.constants.ts';
-import { toEventWriteDto, toSeriesChangeDto } from '../event.mapper.ts';
+import { toEventWriteDTO, toSeriesChangeDTO } from '../event.mapper.ts';
 
 const pathOf = (id: string): string => `${EVENTS_PATH}/${encodeURIComponent(id)}`;
 
@@ -86,7 +86,7 @@ export class EventRepository {
     }
 
     create(draft: IEventDraft): Promise<ICalendarEvent> {
-        return this.#api.create(EVENTS_PATH, isCalendarEvent, toEventWriteDto(draft));
+        return this.#api.create(EVENTS_PATH, isCalendarEvent, toEventWriteDTO(draft));
     }
 
     /**
@@ -95,7 +95,7 @@ export class EventRepository {
      */
     changeOccurrence(seriesId: string, change: ISeriesChange): Promise<ICalendarEvent> {
         const path = `${pathOf(seriesId)}/${EVENT_ACTIONS.change}`;
-        return this.#api.act(path, isCalendarEvent, toSeriesChangeDto(change));
+        return this.#api.act(path, isCalendarEvent, toSeriesChangeDTO(change));
     }
 
     /** Deletes an occurrence, those after it or the whole series: one request. */

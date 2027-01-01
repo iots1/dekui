@@ -94,6 +94,25 @@ test('a test may cast the answer of its mock, and nothing else of the above', as
     assert.deepEqual(await reported([...refused, ...ANSWER_CASTS], TEST), refused);
 });
 
+test('a name says DTO in capitals, in what ships and in a test', async () => {
+    const refused = [
+        'interface IGuestWriteDto { id: string }',
+        'class GuestDto {}',
+        'const toGuestDto = (): string => "";',
+        'const guestDtoList: string[] = [];',
+        'class Sender { readonly #guestDto = 1; }',
+    ];
+    const allowed = [
+        'interface IGuestWriteDTO { id: string }',
+        'const toGuestDTO = (): string => "";',
+        'const dto = 1;',
+        "import type { IPlain } from './plain.dto.ts';",
+    ];
+    for (const path of [SHIPPED, TEST]) {
+        assert.deepEqual(await reported([...refused, ...allowed], path), refused);
+    }
+});
+
 test('what ships may not cast to what nothing checked; a test may, for its stand-ins', async () => {
     const refused = ['const id = value as Row;', 'const name = (value as { name: string }).name;'];
     const allowed = ['const units = [1, 2] as const;', 'const wider = 1 as number | null;'];

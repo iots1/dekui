@@ -56,9 +56,10 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | Use case | the verb the front desk would say | `checkIn`, `endContract` | `you` |
 | What a view reports | `on` and what happened | `onOpen`, `onAddFile` | `you` |
 | Interface | `I` + PascalCase | `IReservation`, `IGuestsView` | `check` |
-| DTO | `I` + the name of its file + `Dto`; without the `I` when it is a union | `IGuestWriteDto` | `check` |
-| Guard of a record or a DTO | `is` + its name without the `I` | `isGuest`, `isEventWriteDto` | `is`, in `models/`: `check`; the rest: `you` |
-| Mapper | `to` + what it makes, `from` + what it reads | `toGuestWriteDto`, `fromSeriesChangeDto` | `you` |
+| DTO | `I` + the name of its file + `DTO`; without the `I` when it is a union | `IGuestWriteDTO` | `check` |
+| DTO inside any name: type, class, function, variable | `DTO`, never `Dto`. The word alone is `dto`, and a file stays in kebab-case: `guest-write.dto.ts` | `writeDTO`, `isEventWriteDTO` | `lint` |
+| Guard of a record or a DTO | `is` + its name without the `I` | `isGuest`, `isEventWriteDTO` | `is`, in `models/`: `check`; the rest: `you` |
+| Mapper | `to` + what it makes, `from` + what it reads | `toGuestWriteDTO`, `fromSeriesChangeDTO` | `you` |
 | Type alias | PascalCase, no prefix | `RoomStatus`, `StayPlace` | `check` |
 | Constant (§5) | UPPER_SNAKE_CASE; a unit goes in the name | `MAX_MONTHS`, `NOTICE_DAYS` | place: `check`; name: `you` |
 

@@ -13,9 +13,9 @@ import {
     removeOccurrence,
 } from '../calendar/domain/usecases/series.usecase.ts';
 import {
-    fromSeriesChangeDto,
-    isSeriesChangeDto,
-    toEventWriteDto,
+    fromSeriesChangeDTO,
+    isSeriesChangeDTO,
+    toEventWriteDTO,
 } from '../calendar/infrastructure/event.mapper.ts';
 
 /** What is new comes first, then what changes and what goes. */
@@ -23,8 +23,8 @@ async function writeChanges(
     tables: IMockTables,
     { create, update, remove }: IChanges,
 ): Promise<void> {
-    for (const draft of create) await tables.create('events', toEventWriteDto(draft));
-    for (const { id, draft } of update) await tables.update('events', id, toEventWriteDto(draft));
+    for (const draft of create) await tables.create('events', toEventWriteDTO(draft));
+    for (const { id, draft } of update) await tables.update('events', id, toEventWriteDTO(draft));
     for (const id of remove) await tables.remove('events', id);
 }
 
@@ -32,7 +32,7 @@ export async function changeSeries(
     { id, bodyAs }: IMockActionRequest,
     tables: IMockTables,
 ): Promise<IMockRefusal | null> {
-    const { scope, shown, draft } = fromSeriesChangeDto(bodyAs(isSeriesChangeDto));
+    const { scope, shown, draft } = fromSeriesChangeDTO(bodyAs(isSeriesChangeDTO));
     const events = await tables.findAll('events', isCalendarEvent);
     const { result, error } = occurrenceShown(events, id, shown);
     if (error !== undefined) return error;

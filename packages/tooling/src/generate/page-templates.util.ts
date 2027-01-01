@@ -50,7 +50,7 @@ import type { ApiClient, IPagedRows, IServiceDeps } from '@dekui/desktop-shell';
 import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
 import { is${Record}, type I${Record} } from '../../domain/models/${record}.model.ts';
-import { to${Record}WriteDto } from '../${record}.mapper.ts';
+import { to${Record}WriteDTO } from '../${record}.mapper.ts';
 import { ${screaming(page)}_PATH } from '../constants/${page}-path.constants.ts';
 import { ${screaming(page)}_SEARCHED_COLUMNS } from '../constants/${page}-searched-columns.constants.ts';
 
@@ -75,7 +75,7 @@ export class ${Record}Repository {
     }
 
     save(draft: I${Record}Draft, id?: string): Promise<I${Record}> {
-        const dto = to${Record}WriteDto(draft);
+        const dto = to${Record}WriteDTO(draft);
         return id === undefined
             ? this.#api.create(${screaming(page)}_PATH, is${Record}, dto)
             : this.#api.update(\`\${${screaming(page)}_PATH}/\${encodeURIComponent(id)}\`, is${Record}, dto);
@@ -128,11 +128,11 @@ export interface I${Record}Form {
 `;
 
 /** What the server takes: made from the record, less what it does not take as it is. */
-export const writeDto = ({ record, Record }: IPageNames): string =>
+export const writeDTO = ({ record, Record }: IPageNames): string =>
     `import type { I${Record} } from '../../domain/models/${record}.model.ts';
 
 /** What the server takes: a column for each language. */
-export interface I${Record}WriteDto extends Omit<I${Record}, 'id' | 'name'> {
+export interface I${Record}WriteDTO extends Omit<I${Record}, 'id' | 'name'> {
     name_th: string;
     name_en: string | null;
 }
@@ -141,9 +141,9 @@ export interface I${Record}WriteDto extends Omit<I${Record}, 'id' | 'name'> {
 export const mapper = ({ record, Record }: IPageNames): string =>
     `/** Between the record and what the server takes. */
 import type { I${Record}Draft } from '../domain/interfaces/${record}-draft.interface.ts';
-import type { I${Record}WriteDto } from './dto/${record}-write.dto.ts';
+import type { I${Record}WriteDTO } from './dto/${record}-write.dto.ts';
 
-export const to${Record}WriteDto = ({ name, ...columns }: I${Record}Draft): I${Record}WriteDto => ({
+export const to${Record}WriteDTO = ({ name, ...columns }: I${Record}Draft): I${Record}WriteDTO => ({
     ...columns,
     name_th: name.th ?? '',
     name_en: name.en,

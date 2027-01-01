@@ -386,7 +386,7 @@ async function planTable(plan: Plan, folder: string, names: IPageNames): Promise
         [`domain/models/${record}.model.ts`]: templates.model(names),
         [`domain/interfaces/${record}-draft.interface.ts`]: templates.draftShape(names),
         [`domain/interfaces/${record}-form.interface.ts`]: templates.formShape(names),
-        [`infrastructure/dto/${record}-write.dto.ts`]: templates.writeDto(names),
+        [`infrastructure/dto/${record}-write.dto.ts`]: templates.writeDTO(names),
         [`infrastructure/constants/${page}-path.constants.ts`]: templates.path(names),
         [`view/constants/${record}-form.constants.ts`]: templates.form(names),
         [`view/interfaces/${page}-view.interface.ts`]: templates.viewShape(names),

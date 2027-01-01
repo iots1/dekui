@@ -3,7 +3,7 @@ import type { ApiClient, IServiceDeps } from '@dekui/desktop-shell';
 
 import { isContractFile, type IContractFile } from '../../domain/models/contract-file.model.ts';
 import { CONTRACT_ATTACHMENTS_PATH } from '../constants/paths.constants.ts';
-import type { IContractFileOwnerDto } from '../dto/contract-file-owner.dto.ts';
+import type { IContractFileOwnerDTO } from '../dto/contract-file-owner.dto.ts';
 
 export class ContractFileRepository {
     readonly #api: ApiClient;
@@ -20,7 +20,7 @@ export class ContractFileRepository {
     }
 
     attach(contractId: string, file: File): Promise<IContractFile> {
-        const owner: IContractFileOwnerDto = { contract_id: contractId };
+        const owner: IContractFileOwnerDTO = { contract_id: contractId };
         return this.#api.upload(CONTRACT_ATTACHMENTS_PATH, isContractFile, file, owner);
     }
 

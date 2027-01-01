@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import type { IEventDraft } from '../calendar/domain/interfaces/event-draft.interface.ts';
 import type { ISeriesChange } from '../calendar/domain/interfaces/series-change.interface.ts';
 import {
-    fromSeriesChangeDto,
-    isSeriesChangeDto,
-    toEventWriteDto,
-    toSeriesChangeDto,
+    fromSeriesChangeDTO,
+    isSeriesChangeDTO,
+    toEventWriteDTO,
+    toSeriesChangeDTO,
 } from '../calendar/infrastructure/event.mapper.ts';
 
 const draft: IEventDraft = {
@@ -30,7 +30,7 @@ const draft: IEventDraft = {
 
 test('an event is sent with its title in two columns, and everything else as it is', () => {
     const { title, ...columns } = draft;
-    assert.deepEqual(toEventWriteDto(draft), {
+    assert.deepEqual(toEventWriteDTO(draft), {
         ...columns,
         title_th: title.th,
         title_en: title.en,
@@ -48,7 +48,7 @@ test('a change of a series passes its guard, and arrives as it was asked for', (
         },
         draft,
     };
-    const sent = toSeriesChangeDto(change);
-    assert.equal(isSeriesChangeDto(sent), true);
-    assert.deepEqual(fromSeriesChangeDto(sent), change);
+    const sent = toSeriesChangeDTO(change);
+    assert.equal(isSeriesChangeDTO(sent), true);
+    assert.deepEqual(fromSeriesChangeDTO(sent), change);
 });

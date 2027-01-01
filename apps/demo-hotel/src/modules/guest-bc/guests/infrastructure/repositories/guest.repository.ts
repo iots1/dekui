@@ -10,7 +10,7 @@ import { GUESTS_PATH } from '../constants/guests-path.constants.ts';
 import { IDS_PER_REQUEST } from '../constants/ids-per-request.constants.ts';
 import { NAME_FIELDS } from '../constants/name-fields.constants.ts';
 import { NAME_COLUMNS, SEARCHED_COLUMNS } from '../constants/searched-columns.constants.ts';
-import { toGuestWriteDto } from '../guest.mapper.ts';
+import { toGuestWriteDTO } from '../guest.mapper.ts';
 
 /** `||` separates the parts of a filter, so a run of bars that was typed counts as one. */
 const asValue = (keyword: string): string => keyword.trim().replace(/\|{2,}/g, '|');
@@ -85,7 +85,7 @@ export class GuestRepository {
     }
 
     save(draft: IGuestDraft, id?: string): Promise<IGuest> {
-        const dto = toGuestWriteDto(draft);
+        const dto = toGuestWriteDTO(draft);
         return id === undefined
             ? this.#api.create(GUESTS_PATH, isGuest, dto)
             : this.#api.update(`${GUESTS_PATH}/${encodeURIComponent(id)}`, isGuest, dto);

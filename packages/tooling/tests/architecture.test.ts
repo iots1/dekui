@@ -127,16 +127,16 @@ test('models/ holds a record and its guard, dto/ a shape alone, and each stands 
     );
     await write(
         `${module}/infrastructure/dto/guest-write.dto.ts`,
-        "import type { IGuest } from '../../domain/models/guest.model.ts';\n\nexport interface IGuestWriteDto extends Omit<IGuest, 'id'> {}\n",
+        "import type { IGuest } from '../../domain/models/guest.model.ts';\n\nexport interface IGuestWriteDTO extends Omit<IGuest, 'id'> {}\n",
     );
     // One that no model stands behind, and one that is a union.
     await write(
         `${module}/infrastructure/dto/desk-today.dto.ts`,
-        'export interface IDeskTodayDto {}\n',
+        'export interface IDeskTodayDTO {}\n',
     );
     await write(
         `${module}/infrastructure/dto/answer.dto.ts`,
-        "export type AnswerDto = { code: 'A' } | { code: 'B' };\n",
+        "export type AnswerDTO = { code: 'A' } | { code: 'B' };\n",
     );
     await write(`${module}/infrastructure/repositories/guest.repository.ts`, '');
     await write(`${module}/infrastructure/guest.mapper.ts`, '');
@@ -151,7 +151,7 @@ test('models/ holds a record and its guard, dto/ a shape alone, and each stands 
     await write(`${module}/domain/rootless.usecase.ts`, '');
     await write(
         `${module}/infrastructure/dto/checked.dto.ts`,
-        'export interface ICheckedDto {}\nexport const isChecked = true;\n',
+        'export interface ICheckedDTO {}\nexport const isChecked = true;\n',
     );
     await write(`${module}/infrastructure/dto/plain.dto.ts`, 'export interface IPlain {}\n');
     await write(`${module}/infrastructure/stray.repository.ts`, '');
@@ -167,7 +167,7 @@ test('models/ holds a record and its guard, dto/ a shape alone, and each stands 
         /loose\.model\.ts: \*\.model\.ts belongs in domain\/models\//,
         /rootless\.usecase\.ts: \*\.usecase\.ts belongs in domain\/usecases\//,
         /checked\.dto\.ts holds a shape alone: .*mapper/,
-        /plain\.dto\.ts holds one record, named IPlainDto/,
+        /plain\.dto\.ts holds one record, named IPlainDTO/,
         /stray\.repository\.ts: \*\.repository\.ts belongs in infrastructure\/repositories\//,
         /odd\.util\.ts: only \*\.repository\.ts stands in repositories\//,
         /sent\.view\.ts imports .*view\/ may not import from infrastructure\//,

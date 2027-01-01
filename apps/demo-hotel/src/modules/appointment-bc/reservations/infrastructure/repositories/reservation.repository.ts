@@ -10,8 +10,8 @@ import type { ReservationStatus } from '../../domain/types/reservation-status.ty
 import type { StayView } from '../../domain/types/stay-view.type.ts';
 import { NO_ROW } from '../constants/no-row.constants.ts';
 import { RESERVATIONS_PATH } from '../constants/reservations-path.constants.ts';
-import type { IReservationStatusDto } from '../dto/reservation-status.dto.ts';
-import type { IStayPlaceDto } from '../dto/stay-place.dto.ts';
+import type { IReservationStatusDTO } from '../dto/reservation-status.dto.ts';
+import type { IStayPlaceDTO } from '../dto/stay-place.dto.ts';
 
 /** What the server is asked for a view: the same stays that `staysOf` keeps of those read. */
 function viewFilters(view: StayView, today: string): string[] {
@@ -141,7 +141,7 @@ export class ReservationRepository {
         { room_id, arrival_date, departure_date }: IReservation,
     ): Promise<IReservation> {
         const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
-        const dto: IStayPlaceDto = { room_id, arrival_date, departure_date };
+        const dto: IStayPlaceDTO = { room_id, arrival_date, departure_date };
         return this.#api.update(path, isReservation, dto);
     }
 
@@ -153,7 +153,7 @@ export class ReservationRepository {
 
     setStatus(id: string, status: ReservationStatus): Promise<IReservation> {
         const path = `${RESERVATIONS_PATH}/${encodeURIComponent(id)}`;
-        const dto: IReservationStatusDto = { status };
+        const dto: IReservationStatusDTO = { status };
         return this.#api.update(path, isReservation, dto);
     }
 }

@@ -58,6 +58,14 @@ const RESTRICTED_SYNTAX = [
         message:
             "!!x is true for the string 'false'. Compare explicitly (!== undefined, === true, !== '').",
     },
+    {
+        // At the end of a name or before its next word: a longer word that starts so is not meant.
+        selector: anyOf(
+            'Identifier[name=/Dto(?![a-z])/]',
+            'PrivateIdentifier[name=/Dto(?![a-z])/]',
+        ),
+        message: 'Write DTO in capitals: IGuestWriteDTO, toGuestWriteDTO.',
+    },
 ];
 
 // A test may cast the answer of its own mock; what ships may not.

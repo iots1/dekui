@@ -16,10 +16,10 @@ import type { IEventDraft } from '../domain/interfaces/event-draft.interface.ts'
 import type { ISeriesChange } from '../domain/interfaces/series-change.interface.ts';
 import { isAttendee } from '../domain/models/attendee.model.ts';
 import { isShownOccurrence } from '../domain/series-guard.util.ts';
-import type { IEventWriteDto } from './dto/event-write.dto.ts';
-import type { ISeriesChangeDto } from './dto/series-change.dto.ts';
+import type { IEventWriteDTO } from './dto/event-write.dto.ts';
+import type { ISeriesChangeDTO } from './dto/series-change.dto.ts';
 
-export const isEventWriteDto: Guard<IEventWriteDto> = guardOf<IEventWriteDto>({
+export const isEventWriteDTO: Guard<IEventWriteDTO> = guardOf<IEventWriteDTO>({
     calendar_id: isText,
     title_th: isText,
     title_en: nullOr(isText),
@@ -37,25 +37,25 @@ export const isEventWriteDto: Guard<IEventWriteDto> = guardOf<IEventWriteDto>({
     reminder_minutes: nullOr(listOf(isNumber)),
 });
 
-export const isSeriesChangeDto: Guard<ISeriesChangeDto> = guardOf<ISeriesChangeDto>({
+export const isSeriesChangeDTO: Guard<ISeriesChangeDTO> = guardOf<ISeriesChangeDTO>({
     scope: keyOf(SCOPES),
     shown: isShownOccurrence,
-    draft: isEventWriteDto,
+    draft: isEventWriteDTO,
 });
 
-export const toEventWriteDto = ({ title, ...columns }: IEventDraft): IEventWriteDto => ({
+export const toEventWriteDTO = ({ title, ...columns }: IEventDraft): IEventWriteDTO => ({
     ...columns,
     title_th: title.th ?? '',
     title_en: title.en,
 });
 
-export const toSeriesChangeDto = ({ draft, ...shown }: ISeriesChange): ISeriesChangeDto => ({
+export const toSeriesChangeDTO = ({ draft, ...shown }: ISeriesChange): ISeriesChangeDTO => ({
     ...shown,
-    draft: toEventWriteDto(draft),
+    draft: toEventWriteDTO(draft),
 });
 
 /** What was sent, as the domain reads it. */
-export const fromSeriesChangeDto = ({ draft, ...shown }: ISeriesChangeDto): ISeriesChange => {
+export const fromSeriesChangeDTO = ({ draft, ...shown }: ISeriesChangeDTO): ISeriesChange => {
     const { title_th, title_en, ...columns } = draft;
     return { ...shown, draft: { ...columns, title: { th: title_th, en: title_en } } };
 };

@@ -68,7 +68,7 @@ writes it, so the page is fetched when it is first opened: a manifest imports no
 |---|---|
 | `domain/models/guest.model.ts` | the record, `IGuest`, and the guard that checks it, `isGuest`. Nothing else |
 | `domain/usecases/guest-form.usecase.ts` | rules and use cases, pure functions; a small helper of theirs is a `*.util.ts` in `domain/` |
-| `infrastructure/dto/guest-write.dto.ts` | one shape as it travels, `IGuestWriteDto` |
+| `infrastructure/dto/guest-write.dto.ts` | one shape as it travels, `IGuestWriteDTO` |
 | `infrastructure/guest.mapper.ts` | a DTO into a model, or back; the guard of a DTO that is read |
 | `infrastructure/repositories/guest.repository.ts` | `GuestRepository`: asks the server, checks the answer, hands on a model |
 
@@ -155,6 +155,8 @@ and in CI. It knows that from `package.json` alone, so:
 - `===` only; compare explicitly (`!== null`, `!== ''`), never `!!x` or `Boolean(x)`.
 - 4 spaces, single quotes, semicolons, trailing commas, 100 columns.
 - Files are `kebab-case.type.ts`; the types are listed in `packages/tooling/src/constants/file-names.constants.ts`.
+- In a name of code it is `DTO`, never `Dto`: `IGuestWriteDTO`, `toGuestWriteDTO`. A file stays in kebab-case,
+  `guest-write.dto.ts`, and a variable that is the word alone is `dto`.
 - Data keys are `snake_case`; dates are ISO in data and formatted only on screen.
 - Identifiers, comments, commits and documents are English. A comment says why, not what.
 - **Nothing here names or is compared with a third party**: no other product, company or person, in code, class

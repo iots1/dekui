@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { ApiClient, ApiError, createMockFetch } from '@dekui/desktop-shell';
 
 import { toGuestDraft, toGuestForm } from '../guests/domain/usecases/guest-form.usecase.ts';
-import { toGuestWriteDto } from '../guests/infrastructure/guest.mapper.ts';
+import { toGuestWriteDTO } from '../guests/infrastructure/guest.mapper.ts';
 import { GuestRepository } from '../guests/infrastructure/repositories/guest.repository.ts';
 import { mockResources } from '../mock/index.ts';
 
@@ -39,7 +39,7 @@ test('typed text is trimmed, and an optional field left empty is null', () => {
 test('a guest is sent with a column for each language, and the form shows it as it was typed', () => {
     const typed = { name_th: 'ก', name_en: 'A', phone: '1', email: null, address: 'x' };
     const draft = toGuestDraft(typed);
-    assert.deepEqual(toGuestWriteDto(draft), typed);
+    assert.deepEqual(toGuestWriteDTO(draft), typed);
     assert.deepEqual(toGuestForm({ id: 'g1', ...draft }), typed);
 });
 
