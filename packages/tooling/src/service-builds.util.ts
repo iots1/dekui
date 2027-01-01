@@ -24,7 +24,7 @@ function importedNames(source: ts.SourceFile): Map<string, IBuiltService> {
     return found;
 }
 
-/** `new RoomService(…)`, `new Rooms(…)` under another name, and `new api.RoomService(…)`. */
+/** `new RoomRepository(…)`, `new Rooms(…)` under another name, and `new api.RoomRepository(…)`. */
 export function servicesBuiltIn(file: string): IBuiltService[] {
     const source = ts.createSourceFile(
         file,

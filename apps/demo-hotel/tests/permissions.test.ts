@@ -47,7 +47,7 @@ async function declaredPermissions(): Promise<string[]> {
     return [...found];
 }
 
-/** The rows as the mock answers them, through the service and its guard. */
+/** The rows as the mock answers them, through the repository and its guard. */
 function demoSessions(): Promise<ISession[]> {
     const stored = new Map<string, string>();
     const resources = authBc.map((resource) => ({

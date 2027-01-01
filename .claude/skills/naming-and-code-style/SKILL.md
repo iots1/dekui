@@ -34,6 +34,7 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | What | Form | Example | Checked by |
 |---|---|---|---|
 | Folder | kebab-case; a bounded context ends in `-bc` | `property-bc/rooms` | `-bc`: `arch`; case: `you` |
+| Folder of one type of file | `domain/models/`, `domain/usecases/`, `infrastructure/repositories/`, `infrastructure/dto/` | `domain/usecases/stay.usecase.ts` | `arch` |
 | File | `<kebab-case>.<type>.ts`, the types listed in `packages/tooling/src/constants/file-names.constants.ts` | `room-state.usecase.ts` | `check` |
 | Page: presenter, view | named for the page, a list in the plural | `guests.presenter.ts` | `you` |
 | Record: repository, model, mapper, DTO | named for one record, a DTO also for what it is for | `guest.repository.ts`, `guest-write.dto.ts` | `you` |
@@ -55,7 +56,9 @@ The pre-commit hook, the `verify` hook and CI run both `pnpm check` and `pnpm te
 | Use case | the verb the front desk would say | `checkIn`, `endContract` | `you` |
 | What a view reports | `on` and what happened | `onOpen`, `onAddFile` | `you` |
 | Interface | `I` + PascalCase | `IReservation`, `IGuestsView` | `check` |
-| DTO | `I` + the name of its file + `Dto` | `IGuestWriteDto` | `check` |
+| DTO | `I` + the name of its file + `Dto`; without the `I` when it is a union | `IGuestWriteDto` | `check` |
+| Guard of a record or a DTO | `is` + its name without the `I` | `isGuest`, `isEventWriteDto` | `is`, in `models/`: `check`; the rest: `you` |
+| Mapper | `to` + what it makes, `from` + what it reads | `toGuestWriteDto`, `fromSeriesChangeDto` | `you` |
 | Type alias | PascalCase, no prefix | `RoomStatus`, `StayPlace` | `check` |
 | Constant (§5) | UPPER_SNAKE_CASE; a unit goes in the name | `MAX_MONTHS`, `NOTICE_DAYS` | place: `check`; name: `you` |
 

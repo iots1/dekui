@@ -54,7 +54,7 @@ export const SERVICE_CLASS: RegExp = /(?:Service|Repository)$/;
 
 /**
  * The desktop builds the services, and needs to know who is signed in before it starts. So the entry
- * point builds the service of the session's module for that one question, and no other.
+ * point builds the repository of the session's module for that one question, and no other.
  */
 export const ENTRY_FILE = 'main.entry.ts';
 export const SESSION_UNIT = 'auth-bc/session';

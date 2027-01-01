@@ -38,7 +38,7 @@ export function scaffoldProblem(path: string, exists: (path: string) => boolean)
         return [
             'Run one of:',
             `  pnpm gen page ${module}/${page} --app ${app} --title "…" --title-th "…"`,
-            '    a list page with its own table, service and test',
+            '    a list page with its own table, repository and test',
             `  pnpm gen page ${module}/${page} --app ${app} --blank --title "…" --title-th "…"`,
             '    only a view and a presenter, for a page that shows data the application already has',
         ].join('\n');
