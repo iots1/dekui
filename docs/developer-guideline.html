@@ -100,7 +100,7 @@ pre > code, li pre > code { padding: 0; background: none; font-size: 0.875rem; o
 .code.presenter figcaption { background: var(--presenter); } .code.view figcaption { background: var(--view); }
 .code.domain figcaption { background: var(--domain); } .code.api figcaption { background: var(--api); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 60rem; margin: 0 0 2rem; }
-.pair > div { min-width: 0; border-top: 4px solid var(--go); } .pair > .dont { border-color: var(--stop); }
+.pair > div { min-width: 0; border-top: 4px solid var(--go); } .pair > .dont { border-color: var(--stop); } .pair > .same { border-color: var(--line); }
 .pair p { margin: 0; padding: 0.4rem 0; font-weight: 700; }
 
 .steps { margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: step; }
@@ -179,6 +179,7 @@ footer a { margin-left: auto; }
 </ol></div>
 <div><h2><span lang="th">ส่วนประกอบของหนึ่งหน้า</span><span lang="en">The parts of a page</span></h2>
 <ol>
+<li><a href="#html"><span lang="th">HTML อยู่ตรงไหน</span><span lang="en">Where is the HTML?</span></a></li>
 <li><a href="#layers"><span lang="th">ภาพรวม: สี่ layer</span><span lang="en">Overview: four layers</span></a></li>
 <li><a href="#model"><span lang="th">Model และ guard</span><span lang="en">Model and guard</span></a></li>
 <li><a href="#usecase"><span lang="th">Use case: กติกา</span><span lang="en">Use case: the rules</span></a></li>
@@ -305,6 +306,7 @@ pnpm dev</code></pre></figure>
 <tr><td><span lang="th">เพิ่มข้อมูลให้ record</span><span lang="en">add a field to a record</span></td><td><span class="layer domain">domain/</span> <code>models/</code></td><td><code>guest.model.ts</code></td></tr>
 <tr><td><span lang="th">เปลี่ยนกติกา เช่น ใครเช็กอินได้</span><span lang="en">change a rule, such as who may check in</span></td><td><span class="layer domain">domain/</span> <code>usecases/</code></td><td><code>guest-form.usecase.ts</code></td></tr>
 <tr><td><span lang="th">เปลี่ยนสิ่งที่ขอหรือส่งให้ server</span><span lang="en">change what is asked of the server</span></td><td><span class="layer api">infrastructure/</span> <code>repositories/</code></td><td><code>guest.repository.ts</code></td></tr>
+<tr><td><span lang="th">เขียน HTML</span><span lang="en">write HTML</span></td><td><span lang="th"><span class="layer view">view/</span> ด้วย <code>h()</code> (<a href="#html">ทำไมไม่มีไฟล์ .html</a>)</span><span lang="en"><span class="layer view">view/</span>, with <code>h()</code> (<a href="#html">why there are no .html files</a>)</span></td><td><code>index.view.ts</code></td></tr>
 <tr><td><span lang="th">เปลี่ยนหน้าตา คอลัมน์ ปุ่ม</span><span lang="en">change the look: columns, buttons</span></td><td><span class="layer view">view/</span></td><td><code>index.view.ts</code></td></tr>
 <tr><td><span lang="th">เปลี่ยนช่องในฟอร์ม</span><span lang="en">change the fields of a form</span></td><td><span class="layer view">view/</span> <code>constants/</code></td><td><code>guest-form.constants.ts</code></td></tr>
 <tr><td><span lang="th">เปลี่ยนปุ่มลัด หรือสิ่งที่เกิดเมื่อกด</span><span lang="en">change a shortcut, or what it does</span></td><td><span class="layer presenter">presenter/</span></td><td><code>guests.presenter.ts</code></td></tr>
@@ -357,6 +359,7 @@ pnpm dev</code></pre></figure>
 <tr><td>Use case</td><td><span lang="th">กติกาหรืองานหนึ่งอย่างของธุรกิจ เป็นฟังก์ชันธรรมดา</span><span lang="en">one rule or task of the business, as a plain function</span></td><td><code>checkIn</code></td></tr>
 <tr><td>Refusal code</td><td><span lang="th">เหตุผลที่กติกาไม่ยอม เป็นรหัส ไม่ใช่ประโยค</span><span lang="en">why a rule refused: a code, not a sentence</span></td><td><code>'ROOM_NOT_READY'</code></td></tr>
 <tr><td>Repository</td><td><span lang="th">ที่เดียวที่ถาม server เรื่อง record ชนิดหนึ่ง</span><span lang="en">the one place that asks the server about one kind of record</span></td><td><code>GuestRepository</code></td></tr>
+<tr><td><code>h()</code></td><td><span lang="th">ฟังก์ชันที่สร้าง HTML element หนึ่งตัว ใช้แทนการเขียนไฟล์ .html</span><span lang="en">the function that makes one HTML element, in place of writing an .html file</span></td><td><code>h('p', {}, 'Hello')</code></td></tr>
 <tr><td>View</td><td><span lang="th">สร้างสิ่งที่เห็นบนจอจากข้อมูลที่ได้รับ ไม่ตัดสินใจอะไร</span><span lang="en">builds what is on screen from what it is given, and decides nothing</span></td><td><code>createGuestsView</code></td></tr>
 <tr><td>Presenter</td><td><span lang="th">ผู้ประสานงานของหน้า: ขอข้อมูล ถามกติกา แล้วสั่ง view</span><span lang="en">runs the page: asks for data, asks the rules, tells the view</span></td><td><code>createGuestsPresenter</code></td></tr>
 <tr><td>Store</td><td><span lang="th">ของที่เบราว์เซอร์จำไว้เอง ไม่ได้ถาม server</span><span lang="en">what the browser remembers by itself, without a server</span></td><td><code>session-choice.store.ts</code></td></tr>
@@ -374,6 +377,131 @@ pnpm dev</code></pre></figure>
 <tr><td>Workspace</td><td><span lang="th">มีสองความหมาย: พื้นที่ทำงานบนจอของแอป และ package หนึ่งตัวใน repo ที่มี <code>package.json</code> ของตัวเอง</span><span lang="en">two meanings: a desktop of windows on screen, and one package of the repository with its own <code>package.json</code></span></td><td><code>@demo-hotel/guest-bc</code></td></tr>
 </tbody></table></div>
 </section>
+<section class="topic" aria-labelledby="html">
+<h2 id="html" tabindex="-1"><span lang="th">HTML อยู่ตรงไหน</span><span lang="en">Where is the HTML?</span></h2>
+<p lang="th"><strong>คำตอบสั้น: อยู่ใน <span class="layer view">view/</span> ของแต่ละ module</strong> แต่ไม่ได้เขียนเป็นไฟล์ <code>.html</code> เขียนเป็น TypeScript ด้วยฟังก์ชันชื่อ <code>h()</code> ทั้งแอปมีไฟล์ <code>.html</code> ไฟล์เดียว และข้างในเกือบว่าง</p>
+<p lang="en"><strong>In short: in the <span class="layer view">view/</span> of each module</strong>, written in TypeScript with a function called <code>h()</code> and not as <code>.html</code> files. The whole application has one <code>.html</code> file, and it is nearly empty.</p>
+<figure class="code" data-source="apps/demo-hotel/index.html"><figcaption><span lang="th">ทั้งหมดที่อยู่ใน body ของแอป</span><span lang="en">everything in the body of the application</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/index.html"><code>apps/demo-hotel/index.html</code></a></figcaption><pre tabindex="0"><code>&lt;body&gt;
+    &lt;div id="app" class="shell"&gt;&lt;/div&gt;
+    &lt;noscript&gt;This application needs JavaScript.&lt;/noscript&gt;
+&lt;/body&gt;</code></pre></figure>
+<p lang="th">สิ่งที่เห็นบนจอยังเป็น HTML จริงทุกอย่าง กด <kbd>F12</kbd> ในเบราว์เซอร์จะเห็น <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;table&gt;</code> ตามปกติ ต่างกันแค่ว่า<strong>ใครเป็นคนเขียน</strong>: ไฟล์ <code>.html</code> เขียนไว้ล่วงหน้า ส่วนเราให้โค้ดสร้างตอนเปิดหน้า</p>
+<p lang="en">What is on screen is still real HTML: press <kbd>F12</kbd> and you see <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code> and <code>&lt;table&gt;</code> as always. Only <strong>who writes it</strong> differs. An <code>.html</code> file is written beforehand; here, code makes it when a page is opened.</p>
+<h3><span lang="th">จากไฟล์ว่างมาเป็นหน้าจอได้อย่างไร</span><span lang="en">From an empty file to a page</span></h3>
+<ol>
+<li><span lang="th">เบราว์เซอร์เปิด <code>index.html</code> เจอกล่องว่าง <code>&lt;div id="app"&gt;</code> และโหลด <code>src/main.entry.ts</code></span><span lang="en">The browser opens <code>index.html</code>, finds the empty <code>&lt;div id="app"&gt;</code>, and loads <code>src/main.entry.ts</code>.</span></li>
+<li><span lang="th"><code>main.entry.ts</code> เริ่ม desktop ในกล่องนั้น</span><span lang="en"><code>main.entry.ts</code> starts the desktop inside it.</span></li>
+<li><span lang="th">ผู้ใช้เปิดหน้า เช่น ผังห้อง แอปเรียก <span class="layer presenter">presenter/</span> ของหน้านั้น</span><span lang="en">The user opens a page, such as the room plan, and the application calls its <span class="layer presenter">presenter/</span>.</span></li>
+<li><span lang="th">presenter เรียก <span class="layer view">view/</span> ซึ่งสร้าง element ด้วย <code>h()</code> แล้วคืนออกมาเป็น <code>el</code></span><span lang="en">The presenter calls the <span class="layer view">view/</span>, which builds elements with <code>h()</code> and hands them back as <code>el</code>.</span></li>
+<li><span lang="th">แอปเอา <code>el</code> ไปใส่ในหน้าต่าง</span><span lang="en">The application puts <code>el</code> in a window.</span></li>
+</ol>
+<h3><span lang="th">แปลง HTML เป็น h()</span><span lang="en">From HTML to h()</span></h3>
+<p lang="th">จำแค่รูปเดียว: <code>h(ชื่อ tag, { attribute }, ลูก, ลูก, …)</code></p>
+<p lang="en">There is one form to remember: <code>h(tag, { attributes }, child, child, …)</code></p>
+<div class="pair">
+<div class="same"><p><span lang="th">HTML ที่คุ้นเคย</span><span lang="en">The HTML you know</span></p><pre tabindex="0"><code>&lt;button type="button" class="room"&gt;
+    &lt;strong&gt;101&lt;/strong&gt;
+    &lt;small&gt;Single&lt;/small&gt;
+    &lt;span class="room__state"&gt;Ready&lt;/span&gt;
+&lt;/button&gt;</code></pre></div>
+<div><p><span lang="th">สิ่งเดียวกันในโค้ดของเรา</span><span lang="en">The same thing here</span></p><pre tabindex="0"><code>h(
+    'button',
+    { type: 'button', class: 'room' },
+    h('strong', {}, '101'),
+    h('small', {}, 'Single'),
+    h('span', { class: 'room__state' }, 'Ready'),
+);</code></pre></div>
+</div>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ใน HTML</span><span lang="en">In HTML</span></th><th scope="col"><span lang="th">ใน h()</span><span lang="en">In h()</span></th></tr></thead>
+<tbody>
+<tr><td><code>&lt;p&gt;Hello&lt;/p&gt;</code></td><td><code>h('p', {}, 'Hello')</code></td></tr>
+<tr><td><code>&lt;input type="text" disabled&gt;</code></td><td><code>h('input', { type: 'text', disabled: true })</code></td></tr>
+<tr><td><code>&lt;li data-id="7"&gt;</code></td><td><code>h('li', { dataset: { id: 7 } })</code></td></tr>
+<tr><td><code>&lt;button onclick="…"&gt;</code></td><td><code>h('button', { onclick: () =&gt; onAdd() }, …)</code></td></tr>
+<tr><td><span lang="th">แสดงเมื่อมีเงื่อนไข</span><span lang="en">shown under a condition</span></td><td><code>canAdd ? h('button', …) : null</code></td></tr>
+<tr><td><span lang="th">หลายแถวจากข้อมูล</span><span lang="en">a row for each record</span></td><td><code>h('ul', {}, names.map((name) =&gt; h('li', {}, name)))</code></td></tr>
+</tbody></table></div>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">ของจริง: เนื้อในของช่องห้องหนึ่งช่องในผังห้อง</span><span lang="en">for real: what is inside one room of the room plan</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><code>modules/property-bc/rooms/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>h('strong', {}, room.number),
+h('small', {}, room.type),
+h('span', { class: 'room__state' }, room.label),
+h('small', { class: 'room__guest' }, room.guest),</code></pre></figure>
+<h3><span lang="th">อยากเพิ่มสิ่งนี้ เขียนที่ไหน</span><span lang="en">Where do I write…?</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">อยากเพิ่ม</span><span lang="en">You want to add</span></th><th scope="col"><span lang="th">เขียนที่</span><span lang="en">Write it in</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ปุ่ม หัวข้อ หรือกล่องในหน้าที่มีอยู่</span><span lang="en">a button, a heading or a box on a page that exists</span></td><td><code>view/index.view.ts</code></td></tr>
+<tr><td><span lang="th">ส่วนของจอที่ใหญ่ หรือ dialog</span><span lang="en">a larger part of a screen, or a dialog</span></td><td><code>view/components/&lt;name&gt;.component.ts</code></td></tr>
+<tr><td><span lang="th">หน้าใหม่</span><span lang="en">a new page</span></td><td><span lang="th">ไม่ต้องสร้าง <code>.html</code> ใช้ <code>pnpm gen page</code> (<a href="#feature">ฝึก 3</a>)</span><span lang="en">no <code>.html</code>: use <code>pnpm gen page</code> (<a href="#feature">exercise 3</a>)</span></td></tr>
+<tr><td><span lang="th">สีและขนาด (CSS)</span><span lang="en">colour and size (CSS)</span></td><td><code>apps/demo-hotel/styles/index.scss</code></td></tr>
+<tr><td><span lang="th">ข้อความ</span><span lang="en">words</span></td><td><span lang="th"><code>&lt;module&gt;.text.ts</code> แล้วเรียก <code>t(…)</code> (<a href="#languages">สองภาษา</a>)</span><span lang="en"><code>&lt;module&gt;.text.ts</code>, shown with <code>t(…)</code> (<a href="#languages">two languages</a>)</span></td></tr>
+<tr><td><span lang="th">ชื่อบนแท็บเบราว์เซอร์ ไอคอน หรือ <code>&lt;meta&gt;</code></span><span lang="en">the title of the browser tab, its icon, a <code>&lt;meta&gt;</code></span></td><td><code>apps/demo-hotel/index.html</code></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ทำไมไม่เขียนเป็นไฟล์ .html</span><span lang="en">Why not .html files?</span></h3>
+<p lang="th">ไฟล์ <code>.html</code> เหมาะกับหน้าที่เนื้อหานิ่ง แต่แอปนี้แทบทุกอย่างมาจากข้อมูล และหน้าเดียวเปิดซ้อนกันได้หลายหน้าต่าง ถ้าใช้ไฟล์ <code>.html</code> ก็ยังต้องมีโค้ดมาเติมข้อมูลและผูกปุ่มอยู่ดี เราจึงเขียนที่เดียว</p>
+<p lang="en">An <code>.html</code> file suits a page whose content stands still. Here nearly everything comes from data, and one page can be open in several windows. With <code>.html</code> files there would still be code to fill them in and to connect the buttons, so we write it in one place.</p>
+<p lang="th">วิธีที่คนมักใช้แทนคือต่อข้อความแล้วใส่ <code>innerHTML</code> ซึ่งอันตราย เพราะข้อมูลจากผู้ใช้กลายเป็นโค้ดได้</p>
+<p lang="en">The usual shortcut is to join text and set <code>innerHTML</code>. That is dangerous: what a user typed can become code.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่เขียนแบบนี้</span><span lang="en">Not this</span></p><pre tabindex="0"><code><i>// name: '&lt;img src=x onerror="steal()"&gt;'</i>
+el.innerHTML = `&lt;b&gt;${name}&lt;/b&gt;`;
+<i>// The browser makes the image and runs steal().</i></code></pre></div>
+<div><p><span lang="th">เขียนแบบนี้</span><span lang="en">This</span></p><pre tabindex="0"><code><i>// the same name</i>
+h('b', {}, name);
+<i>// The screen shows the text as it was typed.</i></code></pre></div>
+</div>
+<p lang="th">lint จึงไม่ยอมให้ใช้ <code>innerHTML</code> เลย</p>
+<p lang="en">So lint refuses <code>innerHTML</code> altogether.</p>
+<h3><span lang="th">h() ดีและเสียตรงไหน</span><span lang="en">h(): good and bad</span></h3>
+<p lang="th">ไม่มีวิธีไหนดีทุกด้าน ข้อเสียเหล่านี้มีจริง และควรรู้ก่อนเลือกใช้</p>
+<p lang="en">No way is good at everything. These drawbacks are real, and worth knowing before you choose it.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ข้อดี</span><span lang="en">Good</span></th><th scope="col"><span lang="th">เพราะ</span><span lang="en">Because</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ข้อความจากผู้ใช้กลายเป็นโค้ดไม่ได้</span><span lang="en">Text from a user cannot become code</span></td><td><span lang="th">ข้อความถูกใส่เป็นข้อความเสมอ</span><span lang="en">text is always put in as text</span></td></tr>
+<tr><td><span lang="th">ปุ่มกับสิ่งที่มันทำอยู่ด้วยกัน</span><span lang="en">A button stands beside what it does</span></td><td><span lang="th">ไม่ต้องตั้ง <code>id</code> แล้วไปหาด้วย <code>querySelector</code></span><span lang="en">no <code>id</code> to set, and none to look for with <code>querySelector</code></span></td></tr>
+<tr><td><span lang="th">ผิดบางอย่างรู้ก่อนเปิดเบราว์เซอร์</span><span lang="en">Some mistakes show before you open a browser</span></td><td><span lang="th">ชื่อ tag ผิด field ที่ไม่มีใน record และคำที่ไม่มีคำไทย compile ไม่ผ่าน</span><span lang="en">a misspelt tag, a field the record lacks and a word without Thai do not compile</span></td></tr>
+<tr><td><span lang="th">ใช้ซ้ำง่าย</span><span lang="en">Easy to reuse</span></td><td><span lang="th">ส่วนของจอคือฟังก์ชัน เรียกกี่ครั้งก็ได้</span><span lang="en">a part of a screen is a function: call it as often as you like</span></td></tr>
+<tr><td><span lang="th">ไม่มีภาษาใหม่ให้เรียน</span><span lang="en">No new language to learn</span></td><td><span lang="th"><code>h()</code> ยาวราว 20 บรรทัด อ่านจบได้ใน <code>packages/desktop-shell/src/core/dom.util.ts</code></span><span lang="en"><code>h()</code> is some 20 lines; read all of it in <code>packages/desktop-shell/src/core/dom.util.ts</code></span></td></tr>
+</tbody></table></div>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ข้อเสียและจุดอ่อน</span><span lang="en">Bad, and weak</span></th><th scope="col"><span lang="th">เจอเมื่อ</span><span lang="en">You meet it when</span></th><th scope="col"><span lang="th">รับมือ</span><span lang="en">What to do</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">อ่านยากกว่า HTML</span><span lang="en">It is harder to read than HTML</span></td><td><span lang="th">ซ้อนกันหลายชั้น วงเล็บเยอะ</span><span lang="en">it is nested deeply, with many brackets</span></td><td><span lang="th">แยกเป็นฟังก์ชันหรือ component ที่มีชื่อ</span><span lang="en">take parts out as named functions or components</span></td></tr>
+<tr><td><span lang="th">ก๊อป HTML จากที่อื่นมาวางไม่ได้</span><span lang="en">HTML from elsewhere cannot be pasted</span></td><td><span lang="th">นักออกแบบส่งไฟล์ <code>.html</code> มาให้</span><span lang="en">a designer hands you an <code>.html</code> file</span></td><td><span lang="th">ต้องแปลงเอง ใช้ตารางข้างบน</span><span lang="en">translate it by hand, with the table above</span></td></tr>
+<tr><td><span lang="th">สะกด attribute ผิดแล้วไม่มีใครเตือน</span><span lang="en">Nobody warns of a misspelt attribute</span></td><td><span lang="th"><code>clas</code>, <code>onclik</code> หรือ <code>&lt;div&gt;</code> ใน <code>&lt;p&gt;</code>: เราลองแล้ว compile ผ่านทั้งหมด</span><span lang="en"><code>clas</code>, <code>onclik</code>, or a <code>&lt;div&gt;</code> in a <code>&lt;p&gt;</code>: we tried, and all compile</span></td><td><span lang="th">เปิดดูในเบราว์เซอร์ทุกครั้ง</span><span lang="en">always look in the browser</span></td></tr>
+<tr><td><span lang="th">ไม่ตรวจลิงก์ให้</span><span lang="en">It does not check links</span></td><td><span lang="th">ใส่ URL จากข้อมูลลงใน <code>href</code> ซึ่งอาจเป็น <code>javascript:…</code></span><span lang="en">a URL from data goes into <code>href</code>, and may be <code>javascript:…</code></span></td><td><span lang="th">ตรวจด้วย <code>isOpenableUrl</code> ของ kit ก่อน</span><span lang="en">check it first with <code>isOpenableUrl</code> of the kit</span></td></tr>
+<tr><td><span lang="th">จอไม่เปลี่ยนเองเมื่อข้อมูลเปลี่ยน</span><span lang="en">The screen does not follow the data by itself</span></td><td><span lang="th">แก้ตัวแปรแล้วจอยังเหมือนเดิม</span><span lang="en">you change a variable and see no change</span></td><td><span lang="th">presenter ต้องเรียก <code>view.show(…)</code></span><span lang="en">the presenter has to call <code>view.show(…)</code></span></td></tr>
+<tr><td><span lang="th">วาดใหม่แล้ว focus หาย</span><span lang="en">Drawing again loses the focus</span></td><td><span lang="th"><code>show()</code> สร้าง element ชุดใหม่แทนชุดเดิม</span><span lang="en"><code>show()</code> puts new elements in the place of the old</span></td><td><span lang="th">view ต้องคืน focus เอง เหมือนที่ผังห้องทำ (ด้านล่าง)</span><span lang="en">the view gives it back, as the room plan does (below)</span></td></tr>
+<tr><td><span lang="th">ไม่มี JavaScript ก็ไม่มีหน้า</span><span lang="en">Without JavaScript there is no page</span></td><td><span lang="th">สคริปต์โหลดไม่สำเร็จ หรือต้องการให้เครื่องมือค้นหาอ่านเนื้อหา</span><span lang="en">the script fails to load, or a search engine should read the content</span></td><td><span lang="th">อย่าใช้กับเว็บที่เน้นเนื้อหาสาธารณะ</span><span lang="en">do not use it for a public site of content</span></td></tr>
+<tr><td><span lang="th">สร้าง SVG ไม่ได้</span><span lang="en">It makes no SVG</span></td><td><span lang="th">อยากวาดกราฟหรือรูป</span><span lang="en">you want to draw a chart or a picture</span></td><td><span lang="th">ใช้ไฟล์รูป หรือ <code>document.createElementNS</code></span><span lang="en">use an image file, or <code>document.createElementNS</code></span></td></tr>
+</tbody></table></div>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><figcaption><span lang="th">ผังห้องจำไว้ว่าคีย์บอร์ดอยู่ในนี้ไหม วาดใหม่ แล้วคืนให้</span><span lang="en">the room plan notes whether it has the keyboard, draws again, and gives it back</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/property-bc/rooms/view/index.view.ts"><code>modules/property-bc/rooms/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>const hadFocus = el.contains(document.activeElement);
+<i>// …</i>
+if (hadFocus) stop.focus();</code></pre></figure>
+<h3><span lang="th">แล้วการแยกสี่ layer ล่ะ</span><span lang="en">And the four layers?</span></h3>
+<p lang="th"><a href="#layers">หน้าถัดไป</a>อธิบายว่าแต่ละ layer คืออะไร นี่คือสิ่งที่ได้และสิ่งที่ต้องจ่าย</p>
+<p lang="en"><a href="#layers">The next page</a> says what each layer is. This is what they give, and what they cost.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ข้อดี</span><span lang="en">Good</span></th><th scope="col"><span lang="th">ข้อเสียและจุดอ่อน</span><span lang="en">Bad, and weak</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ทดสอบกติกาได้ในไม่ถึงวินาที ไม่ต้องเปิดเบราว์เซอร์</span><span lang="en">Rules are tested in under a second, without a browser</span></td><td><span lang="th">ไฟล์เยอะ หน้าแรกของ context ใหม่ได้ไฟล์ใหม่กว่า 20 ไฟล์ จึงต้องมี <code>pnpm gen</code></span><span lang="en">Many files: the first page of a new context is more than 20, which is why there is <code>pnpm gen</code></span></td></tr>
+<tr><td><span lang="th">รู้ว่าต้องเปิดไฟล์ไหน ทุกหน้าโครงเดียวกัน</span><span lang="en">You know which file to open: every page has the same shape</span></td><td><span lang="th">งานเล็กก็ต้องแตะหลายไฟล์ เพิ่ม field เดียวแก้ราวสิบไฟล์ (<a href="#add-field">ฝึก 1</a>)</span><span lang="en">Small work touches many files: one field is about ten (<a href="#add-field">exercise 1</a>)</span></td></tr>
+<tr><td><span lang="th">เปลี่ยน server หรือเปลี่ยนหน้าตา โดยกติกาไม่ขยับ</span><span lang="en">The server or the look changes, and the rules stay</span></td><td><span lang="th">ไล่โค้ดครั้งแรกต้องกระโดดหลายไฟล์ (<a href="#press">กดปุ่มเดียว</a>)</span><span lang="en">Following the code for the first time means jumping between files (<a href="#press">one key press</a>)</span></td></tr>
+<tr><td><span lang="th">หลายคนทำพร้อมกันได้ ชนกันน้อย</span><span lang="en">Several people can work at once and seldom collide</span></td><td><span lang="th"><span class="layer view">view/</span> และลำดับงานใน <span class="layer presenter">presenter/</span> ไม่มี test อัตโนมัติ ต้องลองในเบราว์เซอร์เอง</span><span lang="en">The <span class="layer view">view/</span>, and the order of steps in a <span class="layer presenter">presenter/</span>, have no automatic test: try them in the browser</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">เหมาะกับงานแบบไหน</span><span lang="en">What it suits</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">เหมาะ</span><span lang="en">Suits</span></th><th scope="col"><span lang="th">ไม่เหมาะ</span><span lang="en">Does not suit</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">แอปทำงานภายในที่เปิดใช้ทั้งวัน</span><span lang="en">an application people work in all day</span></td><td><span lang="th">เว็บบริษัท บล็อก หรือหน้าขายของที่ต้องให้คนค้นเจอ</span><span lang="en">a company site, a blog or a shop that people should find by searching</span></td></tr>
+<tr><td><span lang="th">ข้อมูลและกติกาเยอะ และจะโตต่อ</span><span lang="en">much data, many rules, and more to come</span></td><td><span lang="th">ฟอร์มหน้าเดียวที่ทำแล้วจบ: HTML ธรรมดาง่ายกว่า</span><span lang="en">one form, done once: plain HTML is simpler</span></td></tr>
+</tbody></table></div>
+<aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
+<p lang="th">ครั้งต่อไปที่คิดว่า “จะเขียน HTML ตรงไหน” ให้เปิดโฟลเดอร์ <span class="layer view">view/</span> ของ module นั้น แล้วหา <code>h(</code></p>
+<p lang="en">Next time you wonder where the HTML goes, open the <span class="layer view">view/</span> folder of that module and look for <code>h(</code>.</p>
+</aside>
+</section>
 <section class="topic" aria-labelledby="layers">
 <h2 id="layers" tabindex="-1"><span lang="th">ภาพรวม: สี่ layer</span><span lang="en">Overview: four layers</span></h2>
 <p lang="th">โค้ดของหนึ่ง module แบ่งเป็นสี่กอง ลองนึกถึงเคาน์เตอร์โรงแรม แต่ละกองคือคนหรือของหนึ่งอย่างที่ทำหน้าที่เดียว</p>
@@ -388,6 +516,65 @@ pnpm dev</code></pre></figure>
 </tbody></table></div>
 <p lang="th">รูปแบบนี้ชื่อ Model–View–Presenter แบบ passive view: view ไม่ตัดสินใจอะไรเลย</p>
 <p lang="en">The pattern is Model–View–Presenter with a passive view: the view decides nothing.</p>
+<h3><span lang="th">ไฟล์จริงของหน้ารายชื่อแขก</span><span lang="en">The real files of the guest list</span></h3>
+<p lang="th">layer คือโฟลเดอร์ ไม่ใช่แค่ความคิด นี่คือไฟล์ในโฟลเดอร์ <code>guest-bc/guests/</code> (ตัดไฟล์ค่าคงที่และ interface บางตัวออก) สีเดียวกันคือ layer เดียวกัน และใช้สีนี้ทั้งคู่มือ</p>
+<p lang="en">A layer is a folder, not only an idea. These are the files of <code>guest-bc/guests/</code>, some constants and interfaces left out. One colour is one layer, here and on every page.</p>
+<ul class="tree">
+<li><code class="domain" style="--d:0">domain/</code><span class="note"><span lang="th">กติกาและรูปร่างของข้อมูล</span><span lang="en">the rules, and the shape of the data</span></span></li>
+<li><code class="domain" style="--d:1">models/guest.model.ts</code><span class="note"><span lang="th">แขกหนึ่งคนมีอะไรบ้าง และตัวตรวจ <code>isGuest</code></span><span lang="en">what a guest holds, and its guard <code>isGuest</code></span></span></li>
+<li><code class="domain" style="--d:1">usecases/guest-form.usecase.ts</code><span class="note"><span lang="th">ตัดช่องว่าง ช่องที่ไม่กรอกเป็น <code>null</code></span><span lang="en">trims what was typed; an empty field becomes <code>null</code></span></span></li>
+<li><code class="domain" style="--d:1">phone-search.util.ts</code><span class="note"><span lang="th">คำค้นนี้เป็นเบอร์โทรหรือเปล่า</span><span lang="en">is this keyword a phone number?</span></span></li>
+<li><code class="domain" style="--d:1">constants/permissions.constants.ts</code><span class="note"><span lang="th">ชื่อสิทธิ์ เช่น <code>guest:delete</code></span><span lang="en">the names of the permissions, such as <code>guest:delete</code></span></span></li>
+<li><code class="api" style="--d:0">infrastructure/</code><span class="note"><span lang="th">การคุยกับ server</span><span lang="en">talking to the server</span></span></li>
+<li><code class="api" style="--d:1">repositories/guest.repository.ts</code><span class="note"><span lang="th">ค้น อ่าน บันทึก ลบแขก</span><span lang="en">finds, reads, saves and removes guests</span></span></li>
+<li><code class="api" style="--d:1">dto/guest-write.dto.ts</code><span class="note"><span lang="th">รูปร่างที่ server รับ</span><span lang="en">the shape the server takes</span></span></li>
+<li><code class="api" style="--d:1">guest.mapper.ts</code><span class="note"><span lang="th">แปลงแขกเป็นรูปร่างนั้น</span><span lang="en">turns a guest into that shape</span></span></li>
+<li><code class="view" style="--d:0">view/</code><span class="note"><span lang="th">สิ่งที่เห็น</span><span lang="en">what is seen</span></span></li>
+<li><code class="view" style="--d:1">index.view.ts</code><span class="note"><span lang="th">ช่องค้นหา ปุ่มเพิ่ม และตาราง</span><span lang="en">the search box, the button and the table</span></span></li>
+<li><code class="view" style="--d:1">components/guest-dialog.component.ts</code><span class="note"><span lang="th">ฟอร์มเพิ่มและแก้ไขแขก</span><span lang="en">the form for a guest</span></span></li>
+<li><code class="presenter" style="--d:0">presenter/</code><span class="note"><span lang="th">ลำดับงานของหน้า</span><span lang="en">the steps of the page</span></span></li>
+<li><code class="presenter" style="--d:1">guests.presenter.ts</code><span class="note"><span lang="th">โหลดรายชื่อ เปิดฟอร์ม บันทึก ลบ และปุ่มลัด</span><span lang="en">loads the list, opens the form, saves, deletes; the shortcuts</span></span></li>
+<li><code class="presenter" style="--d:1">guest-delete.util.ts</code><span class="note"><span lang="th">ถามว่าลบได้ไหม แยกออกมาเพื่อให้ test ได้</span><span lang="en">may this guest be deleted? Apart, so that a test can call it</span></span></li>
+<li><code style="--d:0">guests.module.ts</code><span class="note"><span lang="th">อยู่นอก layer: <a href="#module">แนะนำตัวกับแอป</a></span><span lang="en">beside the layers: <a href="#module">joins the application</a></span></span></li>
+<li><code style="--d:0">guests.text.ts</code><span class="note"><span lang="th">อยู่นอก layer: <a href="#languages">คำไทยและอังกฤษ</a></span><span lang="en">beside the layers: <a href="#languages">the words</a></span></span></li>
+</ul>
+<h3><span lang="th">แต่ละ layer รับอะไร และให้อะไร</span><span lang="en">What goes in, and what comes out</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">layer</span><span lang="en">Layer</span></th><th scope="col"><span lang="th">รับเข้า</span><span lang="en">In</span></th><th scope="col"><span lang="th">ให้ออก</span><span lang="en">Out</span></th><th scope="col"><span lang="th">ถามตัวเองว่า</span><span lang="en">Ask yourself</span></th></tr></thead>
+<tbody>
+<tr><td><span class="layer domain">domain/</span></td><td><span lang="th">ข้อมูลที่คนเรียกเตรียมให้ รวมทั้งวันที่ของวันนี้</span><span lang="en">data that the caller prepared, today’s date included</span></td><td><span lang="th">คำตอบ หรือรหัสเหตุผลที่ไม่ได้</span><span lang="en">an answer, or the code of a refusal</span></td><td><span lang="th">“อะไรถูก อะไรผิด”</span><span lang="en">“what is right, and what is not?”</span></td></tr>
+<tr><td><span class="layer api">infrastructure/</span></td><td><span lang="th">คำถาม เช่น หน้าไหน คำค้นอะไร หรือ record ที่จะบันทึก</span><span lang="en">a question, such as a page and a keyword, or a record to save</span></td><td><span lang="th">model ที่ตรวจแล้ว หรือ error</span><span lang="en">checked models, or an error</span></td><td><span lang="th">“ขอจากไหน ส่งอย่างไร”</span><span lang="en">“where is it asked, and how is it sent?”</span></td></tr>
+<tr><td><span class="layer view">view/</span></td><td><span lang="th">ข้อมูลพร้อมแสดง และฟังก์ชันที่จะเรียกเมื่อถูกกด</span><span lang="en">data ready to show, and functions to call when something is pressed</span></td><td><span lang="th">element (<code>el</code>) และการแจ้งว่าผู้ใช้ทำอะไร</span><span lang="en">an element (<code>el</code>), and reports of what the user did</span></td><td><span lang="th">“หน้าตาเป็นอย่างไร”</span><span lang="en">“what does it look like?”</span></td></tr>
+<tr><td><span class="layer presenter">presenter/</span></td><td><span lang="th"><code>ctx</code>: services, สิทธิ์ และการแจ้งเตือน</span><span lang="en"><code>ctx</code>: the services, permissions and toasts</span></td><td><span lang="th">หน้าหนึ่งหน้าพร้อมปุ่มลัด</span><span lang="en">a page with its shortcuts</span></td><td><span lang="th">“อะไรเกิดก่อน อะไรเกิดหลัง”</span><span lang="en">“what comes first, and what next?”</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">ตามคำค้นหนึ่งคำ ผ่านทั้งสี่ layer</span><span lang="en">Follow one search through all four</span></h3>
+<p lang="th">ผู้ใช้พิมพ์ <code>083</code> ในช่องค้นหาของหน้ารายชื่อแขก ดูว่าแต่ละ layer ทำอะไร โค้ดทั้งหมดเป็นของจริง</p>
+<p lang="en">A user types <code>083</code> in the search box of the guest list. See what each layer does. All of the code is real.</p>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">1. view รู้แค่ว่ามีคนพิมพ์ มันไม่ค้นเอง แค่เรียก onFilter ที่ได้รับมา</span><span lang="en">1. The view only knows that somebody typed. It does not search: it calls the onFilter it was given</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><code>modules/guest-bc/guests/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>connectSearch(input, grid, onFilter, onSearchKey);</code></pre></figure>
+<figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">2. presenter ต่อสาย: เมื่อ view แจ้ง ให้ค้นใหม่ ถามจาก repository แล้วส่งผลให้ view</span><span lang="en">2. The presenter connects the two: when the view reports, search; ask the repository; hand the result to the view</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><code>modules/guest-bc/guests/presenter/guests.presenter.ts</code></a></figcaption><pre tabindex="0"><code>    onFilter: () =&gt; list.search(),
+    <i>// …</i>
+const list = createPagedList({
+    grid: view.grid,
+    keyword: () =&gt; view.keyword,
+    read: (query) =&gt; guests.findListPage(query),
+    show: ({ rows, pagination }, shouldReset) =&gt; {
+        view.show(rows, { meta: pagination, shouldReset });
+    },
+    onError: (error) =&gt; showLoadError(ctx, view.grid, error, list.reload),
+    onNothing: () =&gt; {
+        if (canAdd) void edit();
+    },
+});</code></pre></figure>
+<figure class="code api" data-source="apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><figcaption><span lang="th">3. repository แปลงคำค้นเป็นคำถามที่ server เข้าใจ แล้วตรวจคำตอบด้วย isGuest</span><span lang="en">3. The repository turns the keyword into a question the server understands, and checks the answer with isGuest</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts"><code>modules/guest-bc/guests/infrastructure/repositories/guest.repository.ts</code></a></figcaption><pre tabindex="0"><code>findListPage({ page, limit, sort, search }: IListQuery): Promise&lt;IPagedRows&lt;IGuest&gt;&gt; {
+    const needle = asValue(search);
+    const or = needle === '' ? [] : containing(SEARCHED_COLUMNS, needle);
+    if (isPhoneKeyword(needle)) or.push(`phone||$digits||${needle}`);
+    return this.#api.findPage(GUESTS_PATH, isGuest, { page, limit, sort, or });
+}</code></pre></figure>
+<figure class="code domain" data-source="apps/demo-hotel/src/modules/guest-bc/guests/domain/phone-search.util.ts"><figcaption><span lang="th">4. domain ตอบคำถามเดียว: คำนี้เป็นเบอร์โทรไหม repository เป็นคนถาม</span><span lang="en">4. The domain answers one question for the repository: is this word a phone number?</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/domain/phone-search.util.ts"><code>modules/guest-bc/guests/domain/phone-search.util.ts</code></a></figcaption><pre tabindex="0"><code>export const isPhoneKeyword = (keyword: string): boolean =&gt; PHONE_KEYWORD_PATTERN.test(keyword);</code></pre></figure>
+<figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">5. ผลกลับมาถึง view ซึ่งวาดแถวลงตาราง</span><span lang="en">5. The result is back at the view, which puts the rows in the table</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><code>modules/guest-bc/guests/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>show: (rows, shown) =&gt; grid.setRows(rows, shown),</code></pre></figure>
+<p lang="th">สังเกตสองอย่าง: คำสั่งวิ่ง<strong>ลง</strong>จาก presenter เสมอ ส่วน view ส่งเรื่อง<strong>ขึ้น</strong>ด้วยฟังก์ชันที่ได้รับมา และไม่มี layer ไหนรู้ทั้งเรื่อง นอกจาก presenter</p>
+<p lang="en">Notice two things. Orders always go <strong>down</strong> from the presenter, and the view sends news <strong>up</strong> through the functions it was given. And no layer knows the whole story but the presenter.</p>
 <h3><span lang="th">ใครเรียกใครได้</span><span lang="en">Who may use whom</span></h3>
 <figure class="diagram"><div class="scroll" tabindex="0"><svg viewBox="0 0 960 330" role="img" aria-labelledby="fig-3">
 <rect class="frame" x="8" y="8" width="944" height="314" rx="14"/>
@@ -412,6 +599,28 @@ pnpm dev</code></pre></figure>
 <text lang="th" x="324" y="244" class="s">แค่ type</text><text lang="en" x="324" y="244" class="s">types</text>
 <text lang="th" x="640" y="244" class="s">ใช้</text><text lang="en" x="640" y="244" class="s">uses</text>
 </svg></div><figcaption id="fig-3"><span lang="th">ลูกศรคือใคร import ใครได้ ไม่มีลูกศรย้อนขึ้นไปหา presenter: view แจ้งเหตุการณ์กลับด้วย callback ที่ได้รับมา</span><span lang="en">An arrow is a permitted import. None points back up to the presenter: a view reports through the callbacks it was given.</span></figcaption></figure>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ไฟล์ใน ↓ import จาก →</span><span lang="en">A file in ↓ imports from →</span></th><th scope="col">domain</th><th scope="col">infrastructure</th><th scope="col">view</th><th scope="col">presenter</th></tr></thead>
+<tbody>
+<tr><td><span class="layer domain">domain/</span></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+<tr><td><span class="layer api">infrastructure/</span></td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+<tr><td><span class="layer view">view/</span></td><td><span lang="th">แค่ type</span><span lang="en">types only</span></td><td>✗</td><td>✓</td><td>✗</td></tr>
+<tr><td><span class="layer presenter">presenter/</span></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+</tbody></table></div>
+<p lang="th">ไม่ต้องจำตารางนี้ <code>pnpm test</code> ตรวจทุก import ให้ และบอกชื่อไฟล์ที่ผิด ถ้าเจอข้อความเตือน ดูวิธีแก้ใน <a href="#mistakes">error ที่เจอบ่อย</a></p>
+<p lang="en">No need to remember the table: <code>pnpm test</code> checks every import and names the file that is wrong. What to do about each message is in <a href="#mistakes">common errors</a>.</p>
+<div class="pair">
+<div class="dont"><p><span lang="th">ไม่ผ่าน</span><span lang="en">Refused</span></p><pre tabindex="0"><code><i>// in view/index.view.ts</i>
+import { isPhoneKeyword }
+    from '../domain/phone-search.util.ts';
+import { toGuestWriteDTO }
+    from '../infrastructure/guest.mapper.ts';</code></pre></div>
+<div><p><span lang="th">ผ่าน</span><span lang="en">Accepted</span></p><pre tabindex="0"><code><i>// in view/index.view.ts</i>
+import type { IGuest }
+    from '../domain/models/guest.model.ts';
+
+<i>// The rest arrives as data and callbacks.</i></code></pre></div>
+</div>
 <h3><span lang="th">ทำไมต้องแยก</span><span lang="en">Why bother?</span></h3>
 <p lang="th">ดูปุ่ม “เช็กอิน” ปุ่มเดียว เขียนรวมกันก็ทำงานได้ แต่ทดสอบกติกาไม่ได้เลยถ้าไม่เปิดเบราว์เซอร์ และเมื่อ URL เปลี่ยนต้องตามแก้ทุกหน้า</p>
 <p lang="en">Take one “Check in” button. Written in one piece it works, but its rule cannot be tested without a browser, and a changed URL has to be found on every page.</p>
@@ -423,7 +632,9 @@ pnpm dev</code></pre></figure>
     }
     await fetch(`/api/stays/${id}`, {
         method: 'PUT',
-        body: JSON.stringify({ status: 'CHECKED_IN' }),
+        body: JSON.stringify({
+            status: 'CHECKED_IN',
+        }),
     });
     row.className = 'checked-in';
 };</code></pre></div>
@@ -440,12 +651,52 @@ await load();
 <i>// view: the drawing</i>
 view.show(floors);</code></pre></div>
 </div>
+<p lang="th">ผลที่ได้คือ เมื่อมีอะไรเปลี่ยน รู้ทันทีว่าต้องแก้ตรงไหน และส่วนอื่นไม่ขยับ</p>
+<p lang="en">What you get: when something changes, you know where, and the rest stays still.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">สิ่งที่เปลี่ยน</span><span lang="en">What changes</span></th><th scope="col"><span lang="th">แก้ที่</span><span lang="en">You change</span></th><th scope="col"><span lang="th">ไม่ต้องแตะ</span><span lang="en">You leave alone</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">server เปลี่ยนชื่อ column</span><span lang="en">the server renames a column</span></td><td><span class="layer api">infrastructure/</span></td><td><span class="layer domain">domain/</span> <span class="layer view">view/</span> <span class="layer presenter">presenter/</span></td></tr>
+<tr><td><span lang="th">ผู้จัดการเปลี่ยนเงื่อนไขการเช็กอิน</span><span lang="en">the manager changes who may check in</span></td><td><span class="layer domain">domain/</span></td><td><span class="layer api">infrastructure/</span> <span class="layer view">view/</span></td></tr>
+<tr><td><span lang="th">ย้ายปุ่ม เปลี่ยนคอลัมน์</span><span lang="en">a button moves, a column is swapped</span></td><td><span class="layer view">view/</span></td><td><span class="layer domain">domain/</span> <span class="layer api">infrastructure/</span></td></tr>
+<tr><td><span lang="th">บันทึกแล้วให้ปิดหน้าต่างเลย</span><span lang="en">after a save, close the window</span></td><td><span class="layer presenter">presenter/</span></td><td><span class="layer domain">domain/</span> <span class="layer api">infrastructure/</span> <span class="layer view">view/</span></td></tr>
+</tbody></table></div>
+<p lang="th">ถ้ากติกาใหม่มีเหตุผลปฏิเสธใหม่ presenter ต้องเพิ่มคำให้ด้วย ส่วนการเพิ่ม field แตะทุก layer เพราะข้อมูลเดินทางผ่านทุกชั้น (<a href="#add-field">ฝึก 1</a>) การแยกไม่ได้ทำให้ทุกงานเล็กลง ข้อเสียอื่นอยู่ใน <a href="#html">HTML อยู่ตรงไหน</a></p>
+<p lang="en">A rule with a new refusal also needs its words in the presenter. And a new field touches every layer, because data travels through them all (<a href="#add-field">exercise 1</a>): layers do not make every job smaller. Their other costs are in <a href="#html">where is the HTML?</a></p>
+<h3><span lang="th">ลองทาย: บรรทัดนี้อยู่ layer ไหน</span><span lang="en">Quiz: which layer?</span></h3>
+<p lang="th">ปิดสองคอลัมน์ขวาไว้ แล้วตอบเองก่อน</p>
+<p lang="en">Cover the two columns on the right, and answer first.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">โค้ดหรืองาน</span><span lang="en">Code or task</span></th><th scope="col"><span lang="th">อยู่ใน</span><span lang="en">Goes in</span></th><th scope="col"><span lang="th">เพราะ</span><span lang="en">Because</span></th></tr></thead>
+<tbody>
+<tr><td><code>stay.arrival_date &gt; today</code></td><td><span class="layer domain">domain/</span></td><td><span lang="th">เป็นกติกา หน้าจอเปลี่ยนก็ยังจริง</span><span lang="en">a rule; still true on any screen</span></td></tr>
+<tr><td><code>/rooms/${id}</code></td><td><span class="layer api">infrastructure/</span></td><td><span lang="th">เป็น URL</span><span lang="en">a URL</span></td></tr>
+<tr><td><code>class: 'btn btn--primary'</code></td><td><span class="layer view">view/</span></td><td><span lang="th">เป็นหน้าตา</span><span lang="en">the look</span></td></tr>
+<tr><td><span lang="th">บันทึกเสร็จแล้วโหลดรายการใหม่</span><span lang="en">read the list again after a save</span></td><td><span class="layer presenter">presenter/</span></td><td><span lang="th">เป็นลำดับงาน</span><span lang="en">the order of steps</span></td></tr>
+<tr><td><span lang="th">รวมค่าห้องทุกคืน</span><span lang="en">add up the price of all nights</span></td><td><span class="layer domain">domain/</span></td><td><span lang="th">เป็นการคำนวณของธุรกิจ</span><span lang="en">a sum of the business</span></td></tr>
+<tr><td><span lang="th">แปลง <code>name.th</code> เป็น <code>name_th</code></span><span lang="en">turn <code>name.th</code> into <code>name_th</code></span></td><td><span class="layer api">infrastructure/</span></td><td><span lang="th">มีแค่ server ที่ต้องการแบบนั้น</span><span lang="en">only the server wants it so</span></td></tr>
+<tr><td><span lang="th">ตัดสินว่าจะมีปุ่ม “เพิ่ม” ไหม</span><span lang="en">decide whether there is an “add” button</span></td><td><span class="layer presenter">presenter/</span></td><td><span lang="th">ถาม <code>ctx.isAllowed</code> แล้วบอก view เป็น <code>canAdd</code></span><span lang="en">it asks <code>ctx.isAllowed</code>, and tells the view <code>canAdd</code></span></td></tr>
+<tr><td><span lang="th">วาดปุ่ม “เพิ่ม” เมื่อ <code>canAdd</code></span><span lang="en">draw the “add” button when <code>canAdd</code></span></td><td><span class="layer view">view/</span></td><td><span lang="th">แค่ทำตามที่บอก</span><span lang="en">it does as it is told</span></td></tr>
+<tr><td><span lang="th">คำว่า “ห้อง 101 ยังไม่พร้อม”</span><span lang="en">the words “Room 101 is not ready”</span></td><td><span lang="th"><span class="layer presenter">presenter/</span> เลือกคำ จาก <code>*.text.ts</code></span><span lang="en"><span class="layer presenter">presenter/</span> picks them from <code>*.text.ts</code></span></td><td><span lang="th">domain ตอบแค่รหัส <code>ROOM_NOT_READY</code></span><span lang="en">the domain answers only <code>ROOM_NOT_READY</code></span></td></tr>
+<tr><td><span lang="th">จำตัวเลือกไว้ใน <code>localStorage</code></span><span lang="en">remember a choice in <code>localStorage</code></span></td><td><span lang="th"><span class="layer api">infrastructure/</span> เป็น <code>*.store.ts</code></span><span lang="en"><span class="layer api">infrastructure/</span>, as a <code>*.store.ts</code></span></td><td><span lang="th">เป็นการเก็บข้อมูล</span><span lang="en">it is storage</span></td></tr>
+</tbody></table></div>
+<h3><span lang="th">คำถามที่มักสงสัย</span><span lang="en">Questions people ask</span></h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th scope="col"><span lang="th">ถาม</span><span lang="en">Question</span></th><th scope="col"><span lang="th">ตอบ</span><span lang="en">Answer</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="th">ทุกหน้าต้องมีครบสี่ layer ไหม</span><span lang="en">Does every page need all four?</span></td><td><span lang="th">ไม่ หน้าที่แสดงข้อมูลที่มีอยู่แล้วอาจมีแค่ view กับ presenter และใช้ model กับ repository ที่มีอยู่ สร้างด้วย <code>--blank</code></span><span lang="en">No. A page over data that exists may be only a view and a presenter, using the models and repositories there are: generate it with <code>--blank</code></span></td></tr>
+<tr><td><span lang="th">presenter เรียก repository ตรงๆ โดยไม่ผ่าน use case ได้ไหม</span><span lang="en">May a presenter call a repository without a use case?</span></td><td><span lang="th">ได้ ถ้าไม่มีกติกาให้ตัดสิน เช่น โหลดรายชื่อ อย่าสร้าง use case เปล่าๆ ที่แค่ส่งต่อ</span><span lang="en">Yes, when there is no rule to decide, as when a list is loaded. Do not write a use case that only passes things on</span></td></tr>
+<tr><td><span lang="th">ทำไม view เรียกฟังก์ชันใน domain ไม่ได้</span><span lang="en">Why may a view not call a function of the domain?</span></td><td><span lang="th">เพราะ view จะเริ่มตัดสินใจเอง และ view ไม่มี test อัตโนมัติ การตัดสินใจจึงหลุดจากการตรวจ</span><span lang="en">Because it would begin to decide, and views have no automatic test: the decision would go unchecked</span></td></tr>
+<tr><td><span lang="th">ทำไม infrastructure ใช้ domain ได้ แต่กลับกันไม่ได้</span><span lang="en">Why may infrastructure use the domain, and not the reverse?</span></td><td><span lang="th">มันต้องรู้จัก model และ guard ถ้ากลับกัน กติกาจะทดสอบไม่ได้โดยไม่มี server</span><span lang="en">It needs the model and the guard. The other way round, no rule could be tested without a server</span></td></tr>
+<tr><td><span lang="th">ตัวแปรที่หน้าต้องจำอยู่ที่ไหน</span><span lang="en">Where are the variables of a page?</span></td><td><span lang="th">ข้อมูลที่โหลดมาอยู่ใน presenter ส่วนเรื่องของจอล้วนๆ เช่น ห้องไหนถูกเลือกอยู่ อยู่ใน view</span><span lang="en">What was loaded is in the presenter. What is only about the screen, such as the room that has the keyboard, is in the view</span></td></tr>
+<tr><td><span lang="th">อยากใช้ของ module อื่น</span><span lang="en">I need something of another module</span></td><td><span lang="th">ใช้ได้แค่ <code>domain/</code> ของเขา และ service ของเขาทาง <code>ctx.services</code> (<a href="#contexts">แบ่งด้วย bounded context</a>)</span><span lang="en">Only its <code>domain/</code>, and its services through <code>ctx.services</code> (<a href="#contexts">bounded contexts</a>)</span></td></tr>
+</tbody></table></div>
 <aside class="note"><strong><span lang="th">จำสั้นๆ</span><span lang="en">In short</span></strong>
 <p lang="th">ไม่รู้ว่าโค้ดควรอยู่ไหน ให้ถามว่า <strong>“ถ้าเปลี่ยนหน้าจอใหม่ทั้งหมด บรรทัดนี้ยังถูกอยู่ไหม”</strong> ถ้าใช่และไม่ได้ถาม server มันคือ <span class="layer domain">domain/</span></p>
 <p lang="en">Not sure where a line goes? Ask: <strong>“if the whole screen were redesigned, would this line still be right?”</strong> If so, and it asks no server, it is <span class="layer domain">domain/</span>.</p>
 </aside>
-<p lang="th">หกหน้าถัดไปดูทีละชิ้นจากหน้ารายชื่อแขกและผังห้อง แล้วหน้า <a href="#press">กดปุ่มเดียว ผ่านอะไรบ้าง</a> จะต่อทุกชิ้นเข้าด้วยกัน</p>
-<p lang="en">The next pages take one part at a time, from the guest list and the room plan. Then <a href="#press">what one key press goes through</a> puts them together.</p>
+<p lang="th">หน้าถัดไปลงลึกทีละชิ้น แล้ว <a href="#press">กดปุ่มเดียว ผ่านอะไรบ้าง</a> จะต่อทุกชิ้นเข้าด้วยกันอีกครั้งกับงานที่มีกติกาจริงจังกว่านี้</p>
+<p lang="en">The next pages go into each part. Then <a href="#press">what one key press goes through</a> puts them together again, for a task with stricter rules.</p>
 </section>
 <section class="topic" aria-labelledby="model">
 <h2 id="model" tabindex="-1"><span lang="th">Model และ guard</span><span lang="en">Model and guard</span></h2>
@@ -710,8 +961,8 @@ const all = await rooms.findAll();</code></pre></div>
     show: (rows: IGuest[], shown: IShownPage) =&gt; void;
 }</code></pre></figure>
 <h3><span lang="th">สร้าง DOM ด้วย h()</span><span lang="en">Build DOM with h()</span></h3>
-<p lang="th"><code>h(tag, attributes, ...children)</code> สร้าง element หนึ่งตัว ข้อความที่ใส่เป็นข้อความเสมอ ต่อให้ชื่อแขกมี <code>&lt;script&gt;</code> อยู่ก็ไม่ถูกรัน</p>
-<p lang="en"><code>h(tag, attributes, ...children)</code> makes one element. Text stays text: a guest named <code>&lt;script&gt;</code> runs nothing.</p>
+<p lang="th"><code>h(tag, attributes, ...children)</code> สร้าง element หนึ่งตัว ข้อความที่ใส่เป็นข้อความเสมอ ต่อให้ชื่อแขกมี <code>&lt;script&gt;</code> อยู่ก็ไม่ถูกรัน ถ้าเพิ่งเคยเห็น อ่าน <a href="#html">HTML อยู่ตรงไหน</a> ก่อน</p>
+<p lang="en"><code>h(tag, attributes, ...children)</code> makes one element. Text stays text: a guest named <code>&lt;script&gt;</code> runs nothing. New to this? Read <a href="#html">where is the HTML?</a> first.</p>
 <figure class="code view" data-source="apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><figcaption><span lang="th">ปุ่ม “เพิ่มผู้เข้าพัก”: แสดงเมื่อ presenter บอกว่า canAdd</span><span lang="en">the “New guest” button, there when the presenter says canAdd</span><a class="file" href="https://github.com/iots1/dekui/blob/main/apps/demo-hotel/src/modules/guest-bc/guests/view/index.view.ts"><code>modules/guest-bc/guests/view/index.view.ts</code></a></figcaption><pre tabindex="0"><code>canAdd
     ? h(
           'button',
