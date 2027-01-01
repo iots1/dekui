@@ -403,15 +403,19 @@ test('api: any other refusal renews nothing and ends nothing', async () => {
     assert.deepEqual(counts, { renewals: 0, ends: 0 });
 });
 
-test('api: a renewal that never answers is not waited for', async () => {
+test('api: a renewal that takes longer than an answer is not waited for', async () => {
     const asked: string[] = [];
     const counts = { ends: 0 };
     const fetch: Fetch = (url) => {
         asked.push(url);
         return Promise.resolve(new Response(JSON.stringify(signedOut), { status: 401 }));
     };
-    const renewSession = (): Promise<void> => new Promise(() => undefined);
-    const api = new ApiClient({ baseUrl: '/api', fetch, renewSession, timeoutMs: 10 });
+    // It answers in the end: a timer that nothing waits for would let the test run stop early.
+    const renewSession = (): Promise<void> =>
+        new Promise((resolve) => {
+            setTimeout(resolve, 40);
+        });
+    const api = new ApiClient({ baseUrl: '/api', fetch, renewSession, timeoutMs: 5 });
     api.whenSessionEnds(() => {
         counts.ends += 1;
     });
