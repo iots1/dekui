@@ -5,13 +5,14 @@ import {
     joinFacts,
     localized,
     openMenu,
+    readAgainOnRefusal,
     timeOf,
     type FormSave,
     type IDialogAction,
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import { confirmDelete, readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
+import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/usecases/floor-plan.usecase.ts';
 import { t } from '../calendar.text.ts';

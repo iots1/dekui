@@ -2,13 +2,13 @@
 import type {
     ApiClient,
     Guard,
+    IListQuery,
     IPagedRows,
     IReadOptions,
     IServiceDeps,
     Query,
 } from '@dekui/desktop-shell';
 
-import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
 import type { IGuestDraft } from '../../domain/interfaces/guest-draft.interface.ts';
 import { isGuestName, type IGuestName } from '../../domain/models/guest-name.model.ts';
 import { isGuest, type IGuest } from '../../domain/models/guest.model.ts';

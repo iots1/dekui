@@ -31,4 +31,4 @@ Field types: `text` (default), `textarea`, `digits`, `number`, `date`, `time`, `
 `select` (short fixed list), `combobox` (long or dependent list) and `lookup` (asks as you type; with
 `isPickOnly` it holds the `id` of the row picked, and `picked` is the row a saved value stands for).
 The `search` of a `lookup` is handed a `signal` second, which gives the search up at the next letter:
-a presenter passes it to `readLookup` of `shared/presenter/lookup-read.util.ts` and to its request.
+a presenter passes it to `readLookup` of `@dekui/desktop-shell` and to its request.

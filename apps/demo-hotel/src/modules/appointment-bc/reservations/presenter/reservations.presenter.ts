@@ -1,14 +1,14 @@
 import {
+    createPagedList,
     openMenu,
+    showLoadError,
     todayIso,
     type IMenuItem,
     type IPage,
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import { showLoadError } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import type { IReservation } from '../domain/models/reservation.model.ts';

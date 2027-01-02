@@ -45,9 +45,14 @@ export const path = ({ page }: IPageNames): string =>
 
 export const repository = ({ page, record, Record }: IPageNames): string =>
     `/** /${page} */
-import type { ApiClient, IPagedRows, IReadOptions, IServiceDeps } from '@dekui/desktop-shell';
+import type {
+    ApiClient,
+    IListQuery,
+    IPagedRows,
+    IReadOptions,
+    IServiceDeps,
+} from '@dekui/desktop-shell';
 
-import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
 import type { I${Record}Draft } from '../../domain/interfaces/${record}-draft.interface.ts';
 import { is${Record}, type I${Record} } from '../../domain/models/${record}.model.ts';
 import { to${Record}WriteDTO } from '../${record}.mapper.ts';
@@ -362,16 +367,18 @@ export const presenter = ({
     updateKey,
     deleteKey,
 }: IPageNames): string =>
-    `import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
-
-import {
-    confirmDelete,
+    `import {
+    createPagedList,
+    localized,
     readAgainOnRefusal,
     showLoadError,
     writeThenReload,
-} from '../../../../shared/presenter/page-data.util.ts';
+    type IPage,
+    type IPageContext,
+} from '@dekui/desktop-shell';
+
+import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { ${permissions} } from '../domain/constants/permissions.constants.ts';
 import type { I${Record} } from '../domain/models/${record}.model.ts';

@@ -1,14 +1,16 @@
-import { localized, type IPage, type IPageContext } from '@dekui/desktop-shell';
-
-import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import {
-    confirmDelete,
+    createHeldRead,
+    createPagedList,
+    localized,
     readAgainOnRefusal,
     showLoadError,
     writeThenReload,
-} from '../../../../shared/presenter/page-data.util.ts';
+    type IPage,
+    type IPageContext,
+} from '@dekui/desktop-shell';
+
+import { confirmDelete } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey, gridKeys } from '../../../../shared/presenter/page-keys.util.ts';
-import { createPagedList } from '../../../../shared/presenter/paged-list.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUESTS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';
 import type { IGuest } from '../domain/models/guest.model.ts';

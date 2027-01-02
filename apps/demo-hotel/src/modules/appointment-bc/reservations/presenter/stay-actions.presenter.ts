@@ -1,17 +1,17 @@
 /** What the list and the calendar both do to stays. */
 import {
     addDays,
+    createHeldRead,
     joinFacts,
     localized,
     messageOf,
+    readAgainOnRefusal,
+    readLookup,
     todayIso,
     type ILookupItem,
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
-import { readLookup } from '../../../../shared/presenter/lookup-read.util.ts';
-import { readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { GUEST_PICK_LIMIT } from '../../../guest-bc/guests/domain/constants/pick.constants.ts';
 import type { IGuestName } from '../../../guest-bc/guests/domain/models/guest-name.model.ts';

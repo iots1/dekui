@@ -1,5 +1,6 @@
 /** The room calendar: who has which room on which night. */
 import {
+    createLatest,
     daysBetween,
     joinFacts,
     localized,
@@ -15,7 +16,6 @@ import {
 
 import { VIEWS } from '../../../../shared/domain/constants/views.constants.ts';
 import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
-import { createLatest } from '../../../../shared/presenter/latest.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { byFloor } from '../../../property-bc/rooms/domain/usecases/floor-plan.usecase.ts';

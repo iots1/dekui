@@ -3,8 +3,7 @@
  * a read that is not wanted any more is given up, and a key meant for its rows waits until they are
  * there.
  */
-import type { IPagedRows } from '@dekui/desktop-shell';
-
+import type { IPagedRows } from '../api/interfaces/paged-rows.interface.ts';
 import { ROW_KEYS, SEARCH_DELAY_MS } from './constants/paged-list.constants.ts';
 import type { IPagedListOptions } from './interfaces/paged-list-options.interface.ts';
 import type { IPagedList } from './interfaces/paged-list.interface.ts';

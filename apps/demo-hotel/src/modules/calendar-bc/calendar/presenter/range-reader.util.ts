@@ -1,5 +1,6 @@
 /** What a calendar reads as the days on screen change. Only the latest answer is shown. */
-import { createLatest } from '../../../../shared/presenter/latest.util.ts';
+import { createLatest } from '@dekui/desktop-shell';
+
 import type { IDays } from './interfaces/days.interface.ts';
 import type { IRangeReaderOptions } from './interfaces/range-reader-options.interface.ts';
 import type { IRangeReader } from './interfaces/range-reader.interface.ts';

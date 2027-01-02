@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createHeldRead } from '../src/shared/presenter/held-read.util.ts';
-import type { KeyboardHold } from '../src/shared/presenter/types/keyboard-hold.type.ts';
+import { createHeldRead } from '../src/pages/held-read.util.ts';
+import type { KeyboardHold } from '../src/pages/types/keyboard-hold.type.ts';
 
 test('the keyboard is held once for a read, however often its key is pressed', async () => {
     let held = 0;

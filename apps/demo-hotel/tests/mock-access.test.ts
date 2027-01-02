@@ -12,6 +12,7 @@ import {
     isText,
     listOf,
     todayIso,
+    writeThenReload,
     type Fetch,
 } from '@dekui/desktop-shell';
 import { createMemoryFiles, createMockFetch, type MockSession } from '@dekui/desktop-shell/mock';
@@ -33,7 +34,6 @@ import { GuestRepository } from '../src/modules/guest-bc/guests/infrastructure/r
 import { ROOMS_PERMISSIONS as ROOMS } from '../src/modules/property-bc/rooms/domain/constants/permissions.constants.ts';
 import { RoomRepository } from '../src/modules/property-bc/rooms/infrastructure/repositories/room.repository.ts';
 import { RoomDeskOperationsService } from '../src/operations/room-desk/infrastructure/room-desk-operations.service.ts';
-import { writeThenReload } from '../src/shared/presenter/page-data.util.ts';
 
 // The pretend server checks in, signs and ends by its own clock, so the rows stand around the real day.
 const TODAY = todayIso();

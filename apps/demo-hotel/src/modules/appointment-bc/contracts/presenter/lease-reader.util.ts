@@ -1,5 +1,6 @@
 /** Reads the paper of a contract. An answer that a newer question has overtaken is dropped. */
-import { createLatest } from '../../../../shared/presenter/latest.util.ts';
+import { createLatest } from '@dekui/desktop-shell';
+
 import { canHoldScan } from '../domain/usecases/scan.usecase.ts';
 import type { ILeaseReaderOptions } from './interfaces/lease-reader-options.interface.ts';
 

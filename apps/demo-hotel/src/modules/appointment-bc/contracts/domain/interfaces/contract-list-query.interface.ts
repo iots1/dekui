@@ -1,4 +1,4 @@
-import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
+import type { IListQuery } from '@dekui/desktop-shell';
 
 /** One page of the contracts list. */
 export interface IContractListQuery extends IListQuery {

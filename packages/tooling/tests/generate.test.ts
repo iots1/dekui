@@ -276,12 +276,17 @@ test('each constant the generator writes stands in constants/', async () => {
     assert.ok(existsSync(join(app, 'src/shared/view/constants/keys.constants.ts')));
 });
 
-test('a generated list page asks the server for one page, through what the pages share', async () => {
+test('a generated list page asks the server for one page, through the paged list of the kit', async () => {
     const module = join(app, 'src/modules/housekeeping-bc/housekeepers');
     const presenter = await readFile(join(module, 'presenter/rounds.presenter.ts'), 'utf8');
+    assert.match(
+        presenter,
+        /^import \{[^}]*\bcreatePagedList,[^}]*\} from '@dekui\/desktop-shell';$/m,
+    );
     assert.match(presenter, /createPagedList\(\{/);
     assert.match(presenter, /rounds\.findListPage\(query, /);
-    assert.ok(existsSync(join(app, 'src/shared/presenter/paged-list.util.ts')));
+    // The application holds no copy of its own, which a fix of the kit would not reach.
+    assert.ok(!existsSync(join(app, 'src/shared/presenter/paged-list.util.ts')));
 });
 
 test('a generated list page gives its read up when a newer one is asked, or the page closes', async () => {
@@ -385,14 +390,14 @@ test('a shared file that differs is left as it is, and named with what is needed
     assert.deepEqual(unedited.differing, []);
     assert.equal(differingNote(unedited.differing), '');
 
-    // As an application generated earlier has it: no paged list, a search box without its last
-    // argument, fewer keys, and words of its own.
+    // As an application generated earlier has it: no shape for the rows of a page, a search box
+    // without its last argument, fewer keys, and words of its own.
     const shared = 'apps/sample/src/shared';
-    const pagedList = `${shared}/presenter/paged-list.util.ts`;
+    const shownPage = `${shared}/view/interfaces/shown-page.interface.ts`;
     const searchBox = `${shared}/view/search-box.util.ts`;
     const keys = `${shared}/view/constants/keys.constants.ts`;
     const words = `${shared}/shared.text.ts`;
-    await rm(join(root, pagedList));
+    await rm(join(root, shownPage));
     const older = 'export function connectSearch(): void {}\n';
     await writeFile(join(root, searchBox), older);
     await writeFile(join(root, keys), "export const KEYS = { add: 'Alt+N' } as const;\n");
@@ -412,7 +417,7 @@ test('a shared file that differs is left as it is, and named with what is needed
         assert.ok(note.includes(part), note);
     }
     // Only what was missing is written.
-    assert.equal(plan.files.get(pagedList)?.action, 'create');
+    assert.equal(plan.files.get(shownPage)?.action, 'create');
     assert.ok(!plan.files.has(searchBox) && !plan.files.has(keys));
     await plan.write();
     assert.equal(await readFile(join(root, searchBox), 'utf8'), older);

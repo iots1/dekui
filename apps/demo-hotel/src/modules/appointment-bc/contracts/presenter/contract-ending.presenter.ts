@@ -1,7 +1,12 @@
 /** Ending a signed contract: the form, and what it comes to before it is done. */
-import { formatDate, joinFacts, todayIso, type IPageContext } from '@dekui/desktop-shell';
+import {
+    formatDate,
+    joinFacts,
+    readAgainOnRefusal,
+    todayIso,
+    type IPageContext,
+} from '@dekui/desktop-shell';
 
-import { readAgainOnRefusal } from '../../../../shared/presenter/page-data.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';
 import { formatAmount } from '../domain/baht.util.ts';

@@ -1,5 +1,6 @@
 /** The paper of one contract: read it, print it, and say it was signed. */
 import {
+    createHeldRead,
     formatDate,
     formatDateLong,
     joinFacts,
@@ -10,7 +11,6 @@ import {
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import { createHeldRead } from '../../../../shared/presenter/held-read.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { t } from '../contracts.text.ts';

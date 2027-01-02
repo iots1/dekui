@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createLatest } from '../src/shared/presenter/latest.util.ts';
+import { createLatest } from '../src/pages/latest.util.ts';
 
 test('only the answer to the latest question is taken, in whatever order they come', () => {
     const questions = createLatest();

@@ -168,7 +168,7 @@ still have been done.
 
 A list page of such a table asks the server for the page it shows: `page`, `limit`, `sort`, and the search as
 `or` filters. The data grid takes the answer's `pagination` as `meta` and reports `onPage` and `onSort`;
-`src/shared/presenter/paged-list.util.ts` asks after typing pauses, shows only the answer to the latest
+`createPagedList` of `@dekui/desktop-shell` asks after typing pauses, shows only the answer to the latest
 question, and holds `Enter` until the rows it was meant for are there. It hands its `read` a `signal`, which
 gives the read up when a newer question is asked or the page is gone: the page hands it to every request of
 the read, `guests.findListPage(query, { signal })`, and returns `onClose: list.close`. A column of another table is read by

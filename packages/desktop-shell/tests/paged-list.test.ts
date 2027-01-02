@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { IPagedRows } from '@dekui/desktop-shell';
 
-import type { IListQuery } from '../src/shared/domain/interfaces/list-query.interface.ts';
-import { SEARCH_DELAY_MS } from '../src/shared/presenter/constants/paged-list.constants.ts';
-import { createPagedList } from '../src/shared/presenter/paged-list.util.ts';
-import type { HeldKey } from '../src/shared/presenter/types/held-key.type.ts';
+import type { IPagedRows } from '../src/api/interfaces/paged-rows.interface.ts';
+import { SEARCH_DELAY_MS } from '../src/pages/constants/paged-list.constants.ts';
+import type { IListQuery } from '../src/pages/interfaces/list-query.interface.ts';
+import { createPagedList } from '../src/pages/paged-list.util.ts';
+import type { HeldKey } from '../src/pages/types/held-key.type.ts';
 
 interface Asked {
     query: IListQuery;
@@ -167,6 +167,16 @@ test('what acts on a row is dropped when the question changes again, or fails', 
     list.whenShown(() => log.push('third'));
     await asked[2]?.answer(['b']);
     assert.deepEqual(log, ['error', 'show b from the top', 'third']);
+});
+
+test('what was asked of the rows of one question is not run on those of the next', async (t) => {
+    const { list, asked, log, type } = setUp(t);
+    type('h');
+    list.whenShown(() => log.push('delete'));
+    type('ha');
+    t.mock.timers.tick(SEARCH_DELAY_MS);
+    await asked[1]?.answer(['a']);
+    assert.deepEqual(log, ['show a from the top']);
 });
 
 test('a newer question gives up the read before it, and not its own', async (t) => {

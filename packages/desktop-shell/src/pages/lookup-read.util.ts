@@ -1,4 +1,5 @@
-import { messageOf, type IPageContext } from '@dekui/desktop-shell';
+import type { IPageContext } from '../core/interfaces/page-context.interface.ts';
+import { messageOf } from '../utils/error.util.ts';
 
 /**
  * What a lookup field is given for the words typed into it. A read that fails is told, and finds

@@ -248,7 +248,7 @@ export const PAGE_SIZES: readonly number[] = [10, 20];     // ✓
 ## 6. Where shared code goes
 
 Look before writing: `packages/desktop-shell/src/index.ts` lists what the kit gives (`addDays`,
-`formatDate`, `messageOf`, …), and `src/shared/` what the application has.
+`formatDate`, `messageOf`, `createPagedList`, …), and `src/shared/` what the application has.
 
 | Used in | It stands in |
 |---|---|

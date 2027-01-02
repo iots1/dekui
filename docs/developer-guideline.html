@@ -2205,8 +2205,8 @@ const start: StayView = isNarrowed ? 'all' : 'arrivals';</code></pre></figure>
 <p lang="en">A name in two languages becomes the one on screen, and a state becomes a word. How it is drawn is the <a href="#view">view</a>’s business.</p>
 <p lang="th"><code>createPlanReader</code> เป็นคนรอคำตอบและจับ error หน้านี้บอกแค่ว่าอ่านด้วยอะไร และทำอะไรกับคำตอบ ข้างในมีอะไร ดูใน “คำตอบที่มาช้า” ข้างล่าง</p>
 <p lang="en"><code>createPlanReader</code> waits for the answer and catches the error. The page says what to read, and what to do with the answer. What is inside comes under “A late answer” below.</p>
-<p lang="th">หน้ารายการที่ค้นและแบ่งหน้าได้ มี <code>createPagedList</code> ใน <code>shared/presenter/</code> ทำแบบเดียวกันให้</p>
-<p lang="en">For a list that searches and has pages, <code>createPagedList</code> in <code>shared/presenter/</code> does the same.</p>
+<p lang="th">หน้ารายการที่ค้นและแบ่งหน้าได้ มี <code>createPagedList</code> ของ kit (<code>@dekui/desktop-shell</code>) ทำแบบเดียวกันให้</p>
+<p lang="en">For a list that searches and has pages, the kit’s <code>createPagedList</code> (<code>@dekui/desktop-shell</code>) does the same.</p>
 <figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">หน้าแขก: อ่าน และทำอะไรเมื่ออ่านไม่ได้</span><span lang="en">the guests page: what to read, and what on failure</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>const list = createPagedList({
     grid: view.grid,
     keyword: () =&gt; view.keyword,
@@ -2247,7 +2247,7 @@ const room = allRooms.find(({ id }) =&gt; id === contract.room_id);</code></pre>
 <h3><span lang="th">คำตอบที่มาช้า</span><span lang="en">A late answer</span></h3>
 <p lang="th">คำตอบไม่ได้กลับมาตามลำดับที่ถามเสมอ พิมพ์ <code>a</code> แล้วต่อเป็น <code>ab</code> คำตอบของ <code>a</code> อาจมาทีหลังแล้วทับของใหม่</p>
 <p lang="en">Answers do not always come back in the order of the questions. Type <code>a</code>, then <code>ab</code>: the answer for <code>a</code> may arrive last, and cover the newer one.</p>
-<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/latest.util.ts"><figcaption><span lang="th">นับคำถาม แล้วรับเฉพาะคำตอบของคำถามล่าสุด</span><span lang="en">count the questions, and take the answer of the latest only</span><code class="file">shared/presenter/latest.util.ts</code></figcaption><pre tabindex="0"><code>export function createLatest(): ILatest {
+<figure class="code presenter" data-source="packages/desktop-shell/src/pages/latest.util.ts"><figcaption><span lang="th">นับคำถาม แล้วรับเฉพาะคำตอบของคำถามล่าสุด</span><span lang="en">count the questions, and take the answer of the latest only</span><code class="file">packages/desktop-shell/src/pages/latest.util.ts</code></figcaption><pre tabindex="0"><code>export function createLatest(): ILatest {
     let asked = 0;
     return {
         ask(): () =&gt; boolean {
@@ -2314,7 +2314,7 @@ return {
 <p lang="en">A read can be given up: <code>findAll</code>, <code>findPage</code> and <code>findOne</code> of <code>ApiClient</code> take <code>{ signal }</code> as their last argument. A read given up ends in an <code>ApiError</code> whose <code>isAborted</code> is <code>true</code>, which is not for the user.</p>
 <p lang="th">หน้ารายการใช้สิ่งนี้ผ่าน <code>createPagedList</code> ซึ่งสร้าง signal ให้คำถามแต่ละครั้ง แล้วยกเลิกเมื่อมีคำถามใหม่กว่า หรือเมื่อหน้าปิด หลังปิดแล้วมันไม่ถามอะไรอีก</p>
 <p lang="en">The list pages do so through <code>createPagedList</code>. It makes a signal for each question, and gives the read up when a newer question is asked, or when the page is gone. Once the page is gone it asks nothing more.</p>
-<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/paged-list.util.ts"><figcaption><span lang="th">คำถามใหม่และการปิดหน้า ยกเลิกการอ่านที่ค้างอยู่</span><span lang="en">a newer question, and the page going, give up the read on its way</span><code class="file">shared/presenter/paged-list.util.ts</code></figcaption><pre tabindex="0"><code><i>/** What is on its way, or waiting for the typing to pause, is not wanted any more. */</i>
+<figure class="code presenter" data-source="packages/desktop-shell/src/pages/paged-list.util.ts"><figcaption><span lang="th">คำถามใหม่และการปิดหน้า ยกเลิกการอ่านที่ค้างอยู่</span><span lang="en">a newer question, and the page going, give up the read on its way</span><code class="file">packages/desktop-shell/src/pages/paged-list.util.ts</code></figcaption><pre tabindex="0"><code><i>/** What is on its way, or waiting for the typing to pause, is not wanted any more. */</i>
 function forget(): void {
     clearTimeout(timer);
     timer = undefined;
@@ -2413,9 +2413,9 @@ async function change(write: () =&gt; Promise&lt;unknown&gt;, done: string): Pro
 <p lang="th"><code>keymap</code> ไม่รอผลของ <code>run</code> ถ้างานแบบ <code>async</code> ล้มโดยไม่มีใครจับ แอปมีตาข่ายรับไว้ เราลอง <code>throw</code> ธรรมดา ได้ข้อความ “เกิดข้อผิดพลาด โปรดตรวจสอบขั้นตอนล่าสุดก่อนทำต่อ” ส่วน error จาก server ขึ้นคำของมันเอง เช่น “ไม่พบข้อมูล” ตาข่ายมีไว้กันหลุด ไม่ใช่วิธีรายงาน หน้าที่รู้ว่าควรพูดอะไรต้องจับเอง</p>
 <p lang="en">The <code>keymap</code> does not wait for <code>run</code>. When an <code>async</code> action fails and nobody catches it, the application has a net. A plain <code>throw</code> gave “Something went wrong. Check your last step before you go on.” An error of the server gave its own words, such as “Record not found”. The net is there for what slipped: a page catches what it can say more about.</p>
 <h3><span lang="th">บันทึกไม่ได้ ก็อ่านใหม่</span><span lang="en">Refused? Read again all the same</span></h3>
-<p lang="th">การถูกปฏิเสธอาจแปลว่าจอเก่าแล้ว เช่น มีคนเช็กอินห้องนั้นไปก่อน จึงอ่านใหม่ทั้งตอนสำเร็จและตอนไม่สำเร็จ งานแบบนี้มีตัวช่วยสองตัวใน <code>shared/presenter/</code></p>
-<p lang="en">A refusal may mean that the screen is old: somebody else checked that room in first. So a page reads again whether the write was done or not. <code>shared/presenter/</code> has two helpers for it.</p>
-<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/page-data.util.ts"><figcaption><span lang="th">ตัวที่ 1: งานที่กดแล้วจบ</span><span lang="en">the first: an action that is done at once</span><code class="file">shared/presenter/page-data.util.ts</code></figcaption><pre tabindex="0"><code>export async function writeThenReload(
+<p lang="th">การถูกปฏิเสธอาจแปลว่าจอเก่าแล้ว เช่น มีคนเช็กอินห้องนั้นไปก่อน จึงอ่านใหม่ทั้งตอนสำเร็จและตอนไม่สำเร็จ kit มีตัวช่วยสองตัวสำหรับงานแบบนี้ เรียกใช้จาก <code>@dekui/desktop-shell</code></p>
+<p lang="en">A refusal may mean that the screen is old: somebody else checked that room in first. So a page reads again whether the write was done or not. The kit has two helpers for it, in <code>@dekui/desktop-shell</code>.</p>
+<figure class="code presenter" data-source="packages/desktop-shell/src/pages/page-data.util.ts"><figcaption><span lang="th">ตัวที่ 1: งานที่กดแล้วจบ</span><span lang="en">the first: an action that is done at once</span><code class="file">packages/desktop-shell/src/pages/page-data.util.ts</code></figcaption><pre tabindex="0"><code>export async function writeThenReload(
     ctx: Pick&lt;IPageContext, 'toast'&gt;,
     write: () =&gt; Promise&lt;unknown&gt;,
     done: string,
@@ -2430,7 +2430,7 @@ async function change(write: () =&gt; Promise&lt;unknown&gt;, done: string): Pro
     <i>// After a refusal too: the screen must show what is really there.</i>
     await reload();
 }</code></pre></figure>
-<figure class="code presenter" data-source="apps/demo-hotel/src/shared/presenter/page-data.util.ts"><figcaption><span lang="th">ตัวที่ 2: ปุ่มบันทึกของฟอร์ม</span><span lang="en">the second: the save of a form</span><code class="file">shared/presenter/page-data.util.ts</code></figcaption><pre tabindex="0"><code>export function readAgainOnRefusal&lt;Values, Saved&gt;(
+<figure class="code presenter" data-source="packages/desktop-shell/src/pages/page-data.util.ts"><figcaption><span lang="th">ตัวที่ 2: ปุ่มบันทึกของฟอร์ม</span><span lang="en">the second: the save of a form</span><code class="file">packages/desktop-shell/src/pages/page-data.util.ts</code></figcaption><pre tabindex="0"><code>export function readAgainOnRefusal&lt;Values, Saved&gt;(
     save: (values: Values) =&gt; Promise&lt;Saved&gt;,
     reload: () =&gt; Promise&lt;void&gt;,
 ): (values: Values) =&gt; Promise&lt;Saved&gt; {
@@ -2455,6 +2455,8 @@ async function change(write: () =&gt; Promise&lt;unknown&gt;, done: string): Pro
 <p lang="th">ตัวที่ 2 โยน error ต่อ ฟอร์มจึงยังเปิดอยู่พร้อมสิ่งที่พิมพ์ไว้ ส่วนรายการข้างหลังอ่านใหม่ทันที บันทึกสำเร็จ หรือกดยกเลิก จึงมาถึงบรรทัด <code>if (saved === null) return;</code></p>
 <p lang="en">The second one throws the error on, so the form stays open with what was typed, while the list behind it is read again. Only a save that was done, or a cancel, reaches <code>if (saved === null) return;</code>.</p>
 <h3><span lang="th">ก่อนลบ ถามก่อน</span><span lang="en">Ask before you delete</span></h3>
+<p lang="th"><code>confirmDelete</code> ยังอยู่ใน <code>shared/presenter/</code> ของแอป เพราะคำและปุ่มของคำถามเป็นของแอป ส่วน <code>writeThenReload</code> มาจาก kit</p>
+<p lang="en"><code>confirmDelete</code> stays in the application’s <code>shared/presenter/</code>, because the words and keys of the question are the application’s own. <code>writeThenReload</code> comes from the kit.</p>
 <figure class="code presenter" data-source="apps/demo-hotel/src/modules/guest-bc/guests/presenter/guests.presenter.ts"><figcaption><span lang="th">ลบแขกหนึ่งคน</span><span lang="en">deleting a guest</span><code class="file">modules/guest-bc/guests/presenter/guests.presenter.ts</code></figcaption><pre tabindex="0"><code>async function remove(): Promise&lt;void&gt; {
     const row = view.grid.current;
     if (row === null) return;
@@ -2623,7 +2625,7 @@ export function offeredRoomActions(
 <tr><td><span lang="th">การอ่านที่มีหลายขั้น</span><span lang="en">a read of several steps</span></td><td><code>*-page.util.ts</code>, <code>*-read.util.ts</code></td><td><code>stay-page.util.ts</code>, <code>calendar-read.util.ts</code></td></tr>
 <tr><td><span lang="th">คำของรหัส</span><span lang="en">the words of codes</span></td><td><code>*-refusal.util.ts</code></td><td><code>desk-refusal.util.ts</code></td></tr>
 <tr><td><span lang="th">การตัดสินใจ</span><span lang="en">a decision</span></td><td><span lang="th"><code>*.util.ts</code> พร้อม test</span><span lang="en"><code>*.util.ts</code>, with a test</span></td><td><code>offered-room-actions.util.ts</code></td></tr>
-<tr><td><span lang="th">สิ่งที่มากกว่าสองที่ใช้</span><span lang="en">what more than two places use</span></td><td><code>shared/presenter/</code></td><td><code>paged-list.util.ts</code></td></tr>
+<tr><td><span lang="th">สิ่งที่มากกว่าสองที่ใช้</span><span lang="en">what more than two places use</span></td><td><code>shared/presenter/</code></td><td><code>page-keys.util.ts</code></td></tr>
 <tr><td><span lang="th">งานที่ต้องใช้สอง context</span><span lang="en">work that needs two contexts</span></td><td><span lang="th"><code>src/operations/</code> (<a href="#facade">facade</a>)</span><span lang="en"><code>src/operations/</code> (a <a href="#facade">facade</a>)</span></td><td><code>room-desk</code></td></tr>
 </tbody></table></div>
 <p lang="th">ไฟล์ใน <code>presenter/</code> ไม่ได้เป็นหน้าทุกไฟล์ หน้าคือตัวที่คืน <code>IPage</code> ส่วน <code>reminders.presenter.ts</code> เฝ้าเวลาเตือน และ <code>sign-in-as.presenter.ts</code> เปิดเมนูเปลี่ยนผู้ใช้</p>

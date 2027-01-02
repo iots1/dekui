@@ -3,12 +3,12 @@ import {
     messageOf,
     openMenu,
     todayIso,
+    writeThenReload,
     type IMenuItem,
     type IPage,
     type IPageContext,
 } from '@dekui/desktop-shell';
 
-import { writeThenReload } from '../../../../shared/presenter/page-data.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { ROOMS_PERMISSIONS } from '../domain/constants/permissions.constants.ts';

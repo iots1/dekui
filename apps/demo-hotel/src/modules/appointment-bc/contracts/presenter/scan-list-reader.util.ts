@@ -1,5 +1,6 @@
 /** Reads the scans of a contract. A list that a newer question has overtaken is dropped. */
-import { createLatest } from '../../../../shared/presenter/latest.util.ts';
+import { createLatest } from '@dekui/desktop-shell';
+
 import type { ContractFileRepository } from '../infrastructure/repositories/contract-file.repository.ts';
 import type { IContractFilesView } from './interfaces/contract-files-view.interface.ts';
 

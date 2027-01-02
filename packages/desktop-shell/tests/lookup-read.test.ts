@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { readLookup } from '../src/shared/presenter/lookup-read.util.ts';
+import { readLookup } from '../src/pages/lookup-read.util.ts';
 
 /** A page that writes down what it is told. */
 function page(): { told: string[]; toast: (message: string, tone?: string) => void } {

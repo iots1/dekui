@@ -2,6 +2,7 @@
 import {
     messageOf,
     parseDate,
+    readLookup,
     todayIso,
     type CalendarViewName,
     type IBinding,
@@ -13,7 +14,6 @@ import {
 
 import { VIEWS } from '../../../../shared/domain/constants/views.constants.ts';
 import type { PageView } from '../../../../shared/domain/types/page-view.type.ts';
-import { readLookup } from '../../../../shared/presenter/lookup-read.util.ts';
 import { closeKey } from '../../../../shared/presenter/page-keys.util.ts';
 import { KEYS } from '../../../../shared/view/constants/keys.constants.ts';
 import { RESERVATIONS_PERMISSIONS } from '../../../appointment-bc/reservations/domain/constants/permissions.constants.ts';

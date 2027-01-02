@@ -1,5 +1,6 @@
 /** Reads the room plan. An answer that a newer question has overtaken is dropped. */
-import { createLatest } from '../../../../shared/presenter/latest.util.ts';
+import { createLatest } from '@dekui/desktop-shell';
+
 import type { IPlanReaderOptions } from './interfaces/plan-reader-options.interface.ts';
 
 export function createPlanReader({ read, show, onError }: IPlanReaderOptions): () => Promise<void> {

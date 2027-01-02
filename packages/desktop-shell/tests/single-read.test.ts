@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createSingleRead } from '../src/shared/presenter/single-read.util.ts';
+import { createSingleRead } from '../src/pages/single-read.util.ts';
 
 test('a key pressed again while its read is on the way opens nothing', async () => {
     const reading = createSingleRead();

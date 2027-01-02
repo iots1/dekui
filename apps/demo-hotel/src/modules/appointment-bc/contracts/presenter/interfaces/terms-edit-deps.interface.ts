@@ -1,4 +1,4 @@
-import type { HeldRead } from '../../../../../shared/presenter/types/held-read.type.ts';
+import type { HeldRead } from '@dekui/desktop-shell';
 
 /** What asking for the terms of a contract needs of the page that asks. */
 export interface ITermsEditDeps {

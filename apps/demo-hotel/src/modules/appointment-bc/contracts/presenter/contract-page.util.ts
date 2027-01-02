@@ -1,7 +1,6 @@
 /** What the list reads for one question: a page of contracts, and the tenants and rooms it names. */
-import { localized, type IReadOptions } from '@dekui/desktop-shell';
+import { localized, type IListQuery, type IReadOptions } from '@dekui/desktop-shell';
 
-import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IContractPageServices } from './interfaces/contract-page-services.interface.ts';
 import type { IContractPage } from './interfaces/contract-page.interface.ts';

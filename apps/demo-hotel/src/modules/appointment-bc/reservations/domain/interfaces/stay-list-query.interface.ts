@@ -1,4 +1,5 @@
-import type { IListQuery } from '../../../../../shared/domain/interfaces/list-query.interface.ts';
+import type { IListQuery } from '@dekui/desktop-shell';
+
 import type { StayView } from '../types/stay-view.type.ts';
 import type { IStayMatch } from './stay-match.interface.ts';
 

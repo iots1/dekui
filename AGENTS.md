@@ -11,7 +11,7 @@ no framework, no runtime dependency, no bundler.
 |---|---|---|
 | `apps/<app>` | an application | building a feature: almost always here |
 | `apps/storybook` | a story for each widget and style of the kit; not an application | the kit gains or changes a widget |
-| `packages/desktop-shell` | windows, keymap, palette, widgets, storage | the kit itself lacks something |
+| `packages/desktop-shell` | windows, keymap, palette, widgets, storage, list pages | the kit itself lacks something |
 | `packages/ui-framework` | CSS framework, themes, icons, fonts | a style or token every app needs |
 | `packages/tooling` | check, dev server, build, generator | a convention changes |
 
@@ -106,7 +106,11 @@ Those that the files beside the layers use, such as a module's services, stand i
 
 `src/shared/` holds what more than two places of an application use, in the same layers
 (`shared/presenter/`, `shared/view/`, …) but `infrastructure/`. The same import rules hold, and `shared/` knows no
-module: no record, no stored status, nothing named for one. A list page takes its keys, delete question, load error and search box from there.
+module: no record, no stored status, nothing named for one. A list page takes its keys, delete question and search box from there.
+
+What every application does alike comes with the kit, and is not copied into `shared/`: `createPagedList`,
+`createLatest`, `createSingleRead`, `createHeldRead`, `readLookup`, `writeThenReload`, `readAgainOnRefusal` and
+`showLoadError` of `@dekui/desktop-shell`.
 
 So a presenter never calls `h()`, and a view never sees `ctx` or `services`. Another module is used
 only through its `domain/`; its services arrive in `ctx.services`. Each app's

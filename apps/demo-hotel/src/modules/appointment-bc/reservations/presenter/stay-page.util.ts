@@ -1,7 +1,6 @@
 /** What the list reads for one question: a page of stays, and the guests and rooms it names. */
-import { localized, type IReadOptions } from '@dekui/desktop-shell';
+import { localized, type IListQuery, type IReadOptions } from '@dekui/desktop-shell';
 
-import type { IListQuery } from '../../../../shared/domain/interfaces/list-query.interface.ts';
 import { STATUS_LABELS } from '../domain/constants/status.constants.ts';
 import type { IStayMatch } from '../domain/interfaces/stay-match.interface.ts';
 import type { IReservation } from '../domain/models/reservation.model.ts';

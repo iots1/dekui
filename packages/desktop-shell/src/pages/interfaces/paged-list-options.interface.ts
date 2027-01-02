@@ -1,7 +1,6 @@
-import type { IPagedRows } from '@dekui/desktop-shell';
-
-import type { IListQuery } from '../../domain/interfaces/list-query.interface.ts';
+import type { IPagedRows } from '../../api/interfaces/paged-rows.interface.ts';
 import type { HeldKey } from '../types/held-key.type.ts';
+import type { IListQuery } from './list-query.interface.ts';
 import type { IPagedGrid } from './paged-grid.interface.ts';
 
 export interface IPagedListOptions<Answer extends IPagedRows<unknown>, Key extends HeldKey> {

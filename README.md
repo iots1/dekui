@@ -128,7 +128,7 @@ dekui/
 │       ├── .storybook/             configuration
 │       └── src/                    the stories: framework/ and widgets/
 ├── packages/
-│   ├── desktop-shell/          windows, keymap, command palette, widgets, mock server
+│   ├── desktop-shell/          windows, keymap, command palette, widgets, list pages, mock server
 │   ├── ui-framework/           SCSS framework, themes as JSON, icons, fonts
 │   └── tooling/                check, dev server, static build, generator
 ├── docs/                       developer guide, recipes, hotel schema
