@@ -12,6 +12,8 @@ export const FILE_TYPES: readonly string[] = [
     'presenter',
     'repository',
     'service',
+    // A flow that needs a browser. Not `test`, which the Node runner would take.
+    'smoke',
     'store',
     'stories',
     'test',

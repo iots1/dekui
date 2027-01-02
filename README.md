@@ -52,6 +52,7 @@ it, builds the packages a workspace depends on first, and caches what has not ch
 | `pnpm check` | types, lint, style order, format, file names, where interfaces, types and constants stand, repeated style values; changes nothing |
 | `pnpm typecheck` | types only |
 | `pnpm test` | the tests |
+| `pnpm smoke` | builds the demo, then does a few of its tasks by keyboard in a real browser ([install it once](docs/guide.md#browser-flows)) |
 | `pnpm lint` | ESLint, **rewriting files** to fix what it can |
 | `pnpm format` | Prettier, then Stylelint for the order of style declarations, **rewriting files** |
 | `pnpm gen` | the [generator](#generator-cli) |
@@ -104,7 +105,8 @@ See [add a page](docs/recipes/add-a-page.md) for what a generated page holds.
 
 The demo in `apps/demo-hotel` is only an example. Once you have an application of your own, delete
 the folder, and point `APP` in `.github/workflows/ci.yml` and the `preview` script in
-`package.json` at yours.
+`package.json` at yours. The [browser flows](docs/guide.md#browser-flows) are the demo's: write yours
+before you delete it, or remove their two steps from `ci.yml` and `smoke` from `package.json`.
 
 ## Project structure
 
@@ -123,7 +125,8 @@ dekui/
 │   │   ├── mock/               the pretend backend: the tables of every context together
 │   │   ├── data/               its sample rows
 │   │   ├── styles/             styles only this application needs
-│   │   └── tests/              what needs the whole application: its architecture and registry
+│   │   └── tests/              what needs the whole application: its architecture, its registry, and
+│   │                           in smoke/ the flows in a browser
 │   └── storybook/              the widgets one by one, in every theme and both languages
 │       ├── .storybook/             configuration
 │       └── src/                    the stories: framework/ and widgets/
@@ -132,7 +135,7 @@ dekui/
 │   ├── ui-framework/           SCSS framework, themes as JSON, icons, fonts
 │   └── tooling/                check, dev server, static build, generator
 ├── docs/                       developer guide, recipes, hotel schema
-├── .github/workflows/ci.yml    circular dependencies, check, test, build, publish to GitHub Pages
+├── .github/workflows/ci.yml    circular dependencies, check, test, build, browser flows, GitHub Pages
 ├── .githooks/                  pre-commit refuses a commit that fails one of them; post-merge builds the packages
 ├── AGENTS.md                   the rules for AI coding tools
 ├── turbo.json                  what each task needs and produces

@@ -8,6 +8,7 @@
         "build": "sass --pkg-importer=node styles/index.scss:dist/app.css --no-source-map --style=compressed && node ../../packages/tooling/src/site/build-site.command.ts",
         "preview": "node ../../packages/tooling/src/site/serve.command.ts dist/site",
         "test": "node --test \"tests/**/*.test.ts\"",
+        "smoke": "playwright test --config tests/smoke/playwright.config.ts",
         "check": "node ../../packages/tooling/src/check.command.ts",
         "typecheck": "tsc && tsc -p tests",
         "lint": "eslint \"{src,mock,tests,scripts}/**/*.ts\" --ignore-pattern \"src/modules/*/**\" --ignore-pattern \"src/shared/**\" --ignore-pattern \"src/operations/**\" --fix --max-warnings 0",
@@ -26,6 +27,7 @@
     },
     "devDependencies": {
         "@dekui/tooling": "workspace:*",
+        "@playwright/test": "^1.66.1",
         "@types/node": "catalog:",
         "sass": "catalog:",
         "typescript": "catalog:"

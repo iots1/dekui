@@ -9,6 +9,7 @@
     "build": "turbo run check build",
     "preview": "pnpm --filter demo-hotel preview",
     "test": "turbo run test",
+    "smoke": "turbo run smoke",
     "check": "turbo run check",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

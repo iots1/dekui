@@ -3,6 +3,15 @@
     "extends": ["//"],
     "tasks": {
         // The developer guideline quotes this application, and a test here compares the two.
-        "test": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/developer-guideline.html"] }
+        "test": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/developer-guideline.html"] },
+        // The flows of tests/smoke, in a real browser, against the built site. A task of their own:
+        // the hooks run `test`, and no browser is to start there. Never taken from the cache, so that
+        // CI asks the browser on every push: what it does is more than a hash of files says.
+        "smoke": {
+            "dependsOn": ["build"],
+            "cache": false,
+            // Where the browser is, on a computer that keeps it elsewhere than usual.
+            "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
+        }
     }
 }

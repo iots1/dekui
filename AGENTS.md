@@ -24,7 +24,9 @@ Use **pnpm** (Node 22.18 or later): `pnpm install`, `pnpm dev` (http://localhost
 `pnpm storybook` (http://localhost:6006; `pnpm dev` starts it too), `pnpm check` (types, lint,
 style order, format, file names, where interfaces, types and constants stand, repeated style values),
 `pnpm analyze:circular` (no files and no contexts that need each other in a circle), `pnpm test`,
-`pnpm build`, `pnpm lint` and `pnpm format` (both rewrite files), `pnpm gen` (generator).
+`pnpm smoke` (builds the demo and drives a few tasks of it by keyboard in a real browser, installed
+once with `pnpm --filter demo-hotel exec playwright install chromium`), `pnpm build`, `pnpm lint`
+and `pnpm format` (both rewrite files), `pnpm gen` (generator).
 
 ## Adding a page
 
@@ -307,6 +309,8 @@ reload. `tests/mock-access.test.ts` asks the mock for every write as each role.
 
 ## Before calling a change done
 
-`pnpm check`, `pnpm test`, the searches of [the self-review](.claude/skills/self-review/SKILL.md) over your diff, then the
-flow in a browser with the keyboard only, in both languages. Never edit an assertion just to make a test pass.
+`pnpm check`, `pnpm test`, the searches of [the self-review](.claude/skills/self-review/SKILL.md) over your diff,
+`pnpm smoke` when the change can reach the screen (a view, a presenter, `packages/`, `index.html`, how a file is
+loaded), then the flow in a browser with the keyboard only, in both languages. The browser flows walk through a few
+tasks and stand in for none of yours. Never edit an assertion just to make a test pass.
 Do not commit with `--no-verify`.

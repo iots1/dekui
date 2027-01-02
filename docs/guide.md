@@ -340,13 +340,40 @@ Once that is gone, a page the tab has not opened yet cannot be loaded, and its w
 the application. A server that keeps the folders of earlier builds for a while spares its users that.
 
 `.github/workflows/ci.yml` checks, tests and publishes it from
-`main`, with Storybook (`apps/storybook/dist`) under `storybook/` and
+`main`, after the [browser flows](#browser-flows) have passed on it, with Storybook
+(`apps/storybook/dist`) under `storybook/` and
 [developer-guideline.html](developer-guideline.html) under `docs/`. The published guideline holds the files its
 texts refer to, and shows them in place, and it comes with the fonts it is shown in; to see it so, run
 `node packages/tooling/src/site/guideline.command.ts <folder>` and open the page in that folder. In a fork, set **Settings → Pages → Source** to *GitHub Actions*.
 
 The pages carry a Content-Security-Policy. A web server of your own should also send the headers in
 `packages/tooling/src/site/constants/security.constants.ts`.
+
+## Browser flows
+
+`pnpm test` runs in Node, without a DOM. `pnpm smoke` builds the demo and drives it by keyboard in a
+headless Chromium, served as `pnpm preview` serves it, Content-Security-Policy included: the desktop,
+every page the desktop offers, a guest searched, added, edited and deleted, a booking with a lookup
+field, workspaces and the two languages. A flow fails on an error in the console, an error that
+nothing caught, or a request that answers 4xx or 5xx.
+
+The browser is installed once, and again after an update of `@playwright/test`:
+
+```sh
+pnpm --filter demo-hotel exec playwright install chromium
+```
+
+The flows are in `apps/demo-hotel/tests/smoke/`, in `*.smoke.ts` files, and `desk.util.ts` holds what
+they share. They are served on port 5191; `PORT` gives another. `pnpm test` does not run them, and no
+hook does.
+
+- A flow does the work with `page.keyboard` alone: no `click`, and no `fill` or `press` of a locator,
+  which would put the keyboard where a user could not. Locators are for looking, by role and name.
+- Each starts with an empty browser, so with the rows of `data/`, and needs no other flow.
+- The clock of the page stands at one fixed moment, so that a flow does not depend on the day it runs.
+- After a failure, `apps/demo-hotel/test-results/` holds a trace of the run:
+  `pnpm --filter demo-hotel exec playwright show-trace test-results/<flow>/trace.zip`. CI keeps
+  only its log, which names what the page reported and what was on screen.
 
 ## Recipes
 
